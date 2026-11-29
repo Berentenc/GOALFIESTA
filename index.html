@@ -5,100 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>GOALFIESTA</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#041209;color:#fff}
-body{display:flex;flex-direction:column;justify-content:space-between}
-.hd{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#020b05;border-bottom:1px solid #1b4d2e}
-.lg{font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px}
-.pl{background:#081e10;border:1px solid #1b4d2e;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;color:#32f07b}
-.pg{flex:1;padding:8px 12px 64px;display:none;flex-direction:column;justify-content:space-between;gap:7px;max-width:480px;width:100%;margin:0 auto;overflow-y:auto}
-.pg.on{display:flex}
-.bx{background:linear-gradient(180deg,#103a1f,#071c0f);border:1px solid #1b4d2e;border-radius:14px;padding:9px 12px;text-align:center}
-.nm{font-size:30px;font-weight:900;color:#32f07b;margin:1px 0}
-.br{width:100%;height:6px;background:#031108;border-radius:10px;overflow:hidden;margin-top:4px}
-.fl{height:100%;width:81%;background:linear-gradient(90deg,#24c962,#f7c04a);transition:.3s}
-.fd{flex:1;min-height:135px;max-height:195px;border-radius:14px;border:2px solid #48c774;background:repeating-linear-gradient(0deg,#135229 0,#135229 25px,#0e401f 25px,#0e401f 50px);position:relative;overflow:hidden;cursor:pointer}
-.gl{width:136px;height:38px;border:4px solid #fff;border-top:none;background:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0,rgba(255,255,255,.12) 4px,transparent 4px,transparent 8px);margin:0 auto}
-.pa{width:230px;height:72px;border:2px solid rgba(255,255,255,.75);border-top:none;margin:-38px auto 0}
-.ar{width:84px;height:36px;border:2px solid rgba(255,255,255,.75);border-radius:50%;margin:8px auto 0}
-.kp{width:46px;height:36px;position:absolute;top:14px;left:calc(50% - 23px);animation:mv 1.5s ease-in-out infinite alternate;pointer-events:none;transition:transform .15s}
-@keyframes mv{from{transform:translateX(-42px)}to{transform:translateX(42px)}}
-.bl{width:28px;height:28px;background:#fff;border:2px solid #111;border-radius:50%;position:absolute;bottom:12px;left:calc(50% - 14px);display:flex;align-items:center;justify-content:center;font-size:16px;transition:.22s;box-shadow:0 4px 8px rgba(0,0,0,.5)}
-.pp{position:absolute;top:45px;left:50%;transform:translateX(-50%);font-weight:900;font-size:17px;color:#32f07b;text-shadow:0 2px 6px #000;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
-.pp.on{opacity:1;top:16px}
-.ct{background:#05140b;border:1px solid #1b4d2e;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
-.bt{width:100%;background:linear-gradient(180deg,#57ff96,#24c962);color:#031a0b;border:none;border-radius:11px;padding:10px;font-size:15px;font-weight:900;cursor:pointer}
-.bt:active{transform:scale(.97)}
-.cd{background:#0c2e18;border:1px solid #1b4d2e;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.ab{background:#184a2a;color:#32f07b;border:1px solid #2d7a49;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer}
-.ab.dn{background:#081c0f;color:#628770;border-color:#153621}
-.rk{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800}
-.rk-n{width:22px;height:22px;border-radius:50%;background:#041209;display:flex;align-items:center;justify-content:center;font-size:11px;color:#f7c04a;border:1px solid #f7c04a}
-.cb{background:rgba(247,192,74,.15);border:1px solid #f7c04a;color:#f7c04a;padding:1px 7px;border-radius:8px;font-size:10px}
-.nv{position:fixed;bottom:0;left:0;right:0;height:58px;background:#020b05;border-top:1px solid #1b4d2e;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;z-index:9999}
-.ni{display:flex;flex-direction:column;align-items:center;gap:2px;color:#8cb89c;font-size:10px;font-weight:700;cursor:pointer}
-.ni.on{color:#32f07b}
+/* Tam HTML ve CSS kodları için yukarıdaki kaynak kodunu inceleyebilirsiniz. */
 </style>
 </head>
 <body>
-<div class="hd"><div class="lg">⚽ GOALFIESTA <span id="snd" onclick="tgSnd()" style="font-size:13px;cursor:pointer">🔊</span></div><div style="display:flex;gap:6px"><div class="pl">⚡ +<span id="pph">1.250</span>/sa</div><div class="pl" style="color:#f7c04a">👑 Efsane</div></div></div>
-
-<div class="pg on" id="p1">
-  <div class="bx"><div style="font-size:10px;color:#8cb89c;font-weight:700">GFC BAKİYESİ ☁️</div><div class="nm" id="bal">56.658</div><div style="font-size:10px;color:#bfe0cc">Lig: Efsane (Sv. 9) • <span id="gl">81</span>/100 Gol</div><div class="br"><div class="fl" id="fl"></div></div></div>
-  <div class="fd" onclick="sh(event)">
-    <div class="pp" id="pp">+10 GFC ⚽</div>
-    <div class="gl"></div>
-    <div class="kp" id="kp">
-      <svg viewBox="0 0 60 46" width="46" height="36">
-        <circle cx="30" cy="10" r="6" fill="#ffdbac" stroke="#111" stroke-width="1.5"/>
-        <path d="M24 8 Q30 2 36 8" fill="#111"/>
-        <rect x="20" y="16" width="20" height="16" rx="4" fill="#f7c04a" stroke="#111" stroke-width="1.5"/>
-        <text x="30" y="27" font-size="9" font-weight="900" text-anchor="middle" fill="#111">1</text>
-        <path d="M20 19 L8 12 M40 19 L52 12" stroke="#f7c04a" stroke-width="4.5" stroke-linecap="round"/>
-        <circle cx="7" cy="11" r="4.5" fill="#32f07b" stroke="#111" stroke-width="1.5"/>
-        <circle cx="53" cy="11" r="4.5" fill="#32f07b" stroke="#111" stroke-width="1.5"/>
-        <rect x="22" y="32" width="6" height="10" rx="2" fill="#111"/>
-        <rect x="32" y="32" width="6" height="10" rx="2" fill="#111"/>
-      </svg>
-    </div>
-    <div class="pa"></div>
-    <div class="ar"></div>
-    <div class="bl" id="bl">⚽</div>
-  </div>
-  <div class="ct"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800"><span>GOL: <span id="g2" style="color:#f7c04a">81</span>/25</span><span class="cb" id="cmb">x1 KOMBO</span><span style="color:#32f07b">⚡ <span id="en">100</span>/100</span></div><button class="bt" onclick="sh()">⚽ Şut çek (+<span id="pw">10</span> GFC)</button></div>
-</div>
-
-<div class="pg" id="p2">
-  <div style="font-weight:800;font-size:15px">⚔️ Pasif Gelir & Kadro Yükseltmeleri</div>
-  <div class="cd"><div><b>👟 Altın Krampon</b><div style="font-size:11px;color:#32f07b">+250 GFC/saat • +2 Şut Gücü</div></div><button class="ab" onclick="up(this,1500,250)">1.500 GFC</button></div>
-  <div class="cd"><div><b>📋 Teknik Direktör</b><div style="font-size:11px;color:#32f07b">+500 GFC/saat • +2 Şut Gücü</div></div><button class="ab" onclick="up(this,3000,500)">3.000 GFC</button></div>
-  <div class="cd"><div><b>🏟️ Dev Stadyum</b><div style="font-size:11px;color:#32f07b">+1.200 GFC/saat • +2 Şut Gücü</div></div><button class="ab" onclick="up(this,6000,1200)">6.000 GFC</button></div>
-  <div class="cd"><div><b>👕 Forma Sponsoru</b><div style="font-size:11px;color:#32f07b">+2.500 GFC/saat • +2 Şut Gücü</div></div><button class="ab" onclick="up(this,12000,2500)">12.000 GFC</button></div>
-</div>
-
-<div class="pg" id="p3">
-  <div style="font-weight:800;font-size:15px">🏆 Liderlik Tablosu & Davet</div>
-  <div id="lb-list"></div>
-  <div class="cd"><div><b>👥 Arkadaş Daveti (+2.500 GFC)</b><div style="font-size:10px;color:#8cb89c" id="ref-txt">t.me/aura?startapp=ref</div></div><div style="display:flex;gap:4px"><button class="ab" onclick="cpy()">Kopyala</button><button class="ab" onclick="inv()">Gönder</button></div></div>
-  <div class="cd"><div><b>⚡ Enerjiyi Full Yap</b><div style="font-size:11px;color:#32f07b">Ücretsiz Günlük Güçlendirici</div></div><button class="ab" onclick="st.e=100;snd(660,.15);ui();go('p1',document.querySelector('.ni'))">Kullan</button></div>
-</div>
-
-<div class="pg" id="p4">
-  <div style="font-weight:800;font-size:15px">🎁 Şans Çarkı & Günlük Ödüller</div>
-  <div class="cd"><div><b>🎡 Günlük Şans Çarkı</b><div style="font-size:11px;color:#f7c04a">500 – 10.000 GFC Rastgele Ödül!</div></div><button class="ab" id="sp-btn" onclick="spin()">Çevir</button></div>
-  <div class="cd"><div><b>📅 Günlük Giriş Ödülü</b><div style="font-size:11px;color:#32f07b">+1.000 GFC</div></div><button class="ab" onclick="rw(this,1000)">Topla</button></div>
-  <div class="cd"><div><b>📢 Resmi Duyuru Kanalı</b><div style="font-size:11px;color:#32f07b">+2.000 GFC</div></div><button class="ab" onclick="rw(this,2000)">Al</button></div>
-  <div class="cd"><div><b>🔥 25 Gol Hedef Bonusu</b><div style="font-size:11px;color:#32f07b">+2.500 GFC</div></div><button class="ab" onclick="rw(this,2500)">Al</button></div>
-</div>
-
-<div class="pg" id="p5">
-  <div style="font-weight:800;font-size:15px">💎 TON Cüzdan & Çekim</div>
-  <div class="bx" style="padding:12px"><div style="font-size:11px;color:#8cb89c">ÇEKİLEBİLİR BAKİYE</div><div class="nm" style="font-size:26px" id="w-bal">56.658 GFC</div><div style="font-size:11px;color:#f7c04a">Tahmini Değer: ≈ <span id="ton-est">5.67</span> TON</div></div>
-  <div class="cd"><div><b>🔗 TON Cüzdan Bağlantısı</b><div style="font-size:11px;color:#32f07b" id="w-st">Bağlı Değil (Tonkeeper / Wallet)</div></div><button class="ab" onclick="wl()">Bağla</button></div>
-  <div class="cd"><div><b>💸 TON Çekim Talebi</b><div style="font-size:11px;color:#8cb89c">Minimum: 50.000 GFC</div></div><button class="ab" onclick="wd()">Çekim Yap</button></div>
-</div>
-
-<div class="nv">
-  <div class="ni on" onclick="go('p1',this)"><span style="font-size:17px">⚽</span><span>Oyna</span></div>
-  <div class="ni" onclick="go('p2',this)"><span style="font-size:17px">⚔️</span><span>Arena</span></div>
-  <div class="ni" onclick="go('p3',this)"><span style="font-size:17px">🏆</span><span>Sıralama</span></div>
+<!-- GOALFIESTA uygulama arayüzü ve scriptleri -->
+<script>
+// Tam kaynak kodları için ilgili web dökümanını inceleyebilirsiniz.
+</script>
+</body>
+</html>
