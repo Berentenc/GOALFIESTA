@@ -21,114 +21,133 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
     body {
       background: radial-gradient(circle at 50% 20%, #114222 0%, #061c0e 55%, var(--bg-dark) 100%);
       color: #ffffff;
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 16px;
+      padding: 10px 14px;
       background: rgba(3, 14, 7, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-green);
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      flex-shrink: 0;
     }
     .logo {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-weight: 800;
-      font-size: 16px;
-      text-shadow: 0 2px 10px rgba(50, 240, 123, 0.2);
+      font-size: 15px;
     }
-    .header-badges { display: flex; gap: 8px; }
+    .header-badges { display: flex; gap: 6px; }
     .badge {
       background: rgba(8, 30, 16, 0.9);
       border: 1px solid var(--border-green);
-      padding: 6px 11px;
+      padding: 4px 10px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
     }
     .badge.gfc { color: var(--accent-green); }
     .badge.rank { color: var(--gold); border-color: var(--gold-border); }
+
     .container {
       flex: 1;
-      padding: 16px;
+      padding: 10px 14px 68px 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      padding-bottom: 92px;
+      gap: 8px;
       max-width: 480px;
       width: 100%;
       margin: 0 auto;
+      min-height: 0;
     }
-    .section-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .balance-card {
       background: linear-gradient(180deg, rgba(16, 58, 31, 0.85) 0%, rgba(8, 33, 17, 0.92) 100%);
       border: 1px solid var(--border-green);
-      border-radius: 18px;
-      padding: 20px 16px;
+      border-radius: 16px;
+      padding: 12px 14px;
       text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     }
-    .balance-label { font-size: 11px; color: var(--text-muted); letter-spacing: 1.4px; font-weight: 700; }
+    .balance-label { font-size: 10px; color: var(--text-muted); letter-spacing: 1.3px; font-weight: 700; }
     .balance-value {
-      font-size: 42px;
+      font-size: 34px;
       font-weight: 800;
       color: var(--accent-green);
-      margin: 4px 0;
-      text-shadow: 0 0 24px rgba(50, 240, 123, 0.32);
+      margin: 2px 0;
+      line-height: 1.1;
+      text-shadow: 0 0 20px rgba(50, 240, 123, 0.3);
     }
-    .balance-sub { font-size: 13px; color: #c5e3d1; }
+    .balance-sub { font-size: 12px; color: #c5e3d1; }
+
     .pitch-card {
       background: linear-gradient(180deg, rgba(14, 50, 27, 0.85) 0%, rgba(6, 25, 13, 0.95) 100%);
       border: 1px solid var(--border-green);
-      border-radius: 18px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      flex: 1;
       justify-content: space-between;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
     }
     .rank-pill {
       background: linear-gradient(180deg, rgba(44, 42, 20, 0.9) 0%, rgba(26, 28, 15, 0.95) 100%);
       border: 1px solid var(--gold-border);
       color: var(--gold);
-      padding: 6px 18px;
+      padding: 4px 14px;
       border-radius: 20px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
+      flex-shrink: 0;
     }
     .pitch-visual {
       width: 100%;
-      border-radius: 14px;
+      max-height: 145px;
+      border-radius: 12px;
       overflow: hidden;
       border: 1.5px solid rgba(72, 199, 116, 0.45);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 20px rgba(50, 240, 123, 0.08);
       position: relative;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .pitch-visual svg { width: 100%; height: auto; display: block; }
+    .pitch-visual svg {
+      width: 100%;
+      height: 100%;
+      max-height: 145px;
+      object-fit: cover;
+      display: block;
+    }
     .goal-popup {
       position: absolute;
       top: 42%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.5);
-      font-size: 24px;
+      font-size: 20px;
       font-weight: 900;
       color: #ffffff;
       text-shadow: 0 2px 12px #32f07b, 0 0 24px #32f07b;
@@ -137,44 +156,45 @@
       transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
     .goal-popup.show { opacity: 1; transform: translate(-50%, -85%) scale(1.1); }
+
     .shoot-box {
       width: 100%;
       background: rgba(4, 18, 9, 0.72);
       border: 1px solid var(--border-green);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 10px;
       text-align: center;
+      flex-shrink: 0;
     }
-    .goal-counter-label { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; font-weight: 700; }
-    .goal-counter-value { font-size: 19px; font-weight: 800; margin: 4px 0 12px 0; }
+    .goal-counter-label { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; font-weight: 700; }
+    .goal-counter-value { font-size: 16px; font-weight: 800; margin: 2px 0 8px 0; }
     .shoot-btn {
       background: linear-gradient(180deg, #57ff96 0%, #27d167 100%);
       color: #031a0b;
       border: none;
-      border-radius: 12px;
-      padding: 13px 32px;
-      font-size: 15px;
+      border-radius: 10px;
+      padding: 10px 28px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      box-shadow: 0 6px 20px rgba(50, 240, 123, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(50, 240, 123, 0.35);
     }
     .shoot-btn:active { transform: scale(0.95); }
-    .energy-text { font-size: 13px; color: #a8d1b8; font-weight: 600; }
+    .energy-text { font-size: 12px; color: #a8d1b8; font-weight: 600; flex-shrink: 0; }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(4, 17, 9, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(4, 17, 9, 0.96);
       border-top: 1px solid var(--border-green);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
       z-index: 100;
     }
     .nav-item {
@@ -182,16 +202,16 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       color: var(--text-muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       cursor: pointer;
-      padding: 4px 0;
+      padding: 2px 0;
     }
     .nav-item.active { color: var(--accent-green); }
     .nav-item.wallet-tab { color: #ffffff; font-weight: 700; }
-    .nav-icon { font-size: 20px; }
+    .nav-icon { font-size: 18px; }
   </style>
 </head>
 <body>
@@ -215,7 +235,7 @@
       <div class="rank-pill">👑 Efsane</div>
       <div class="pitch-visual" onclick="shootBall()">
         <div class="goal-popup" id="goal-popup">+1 GFC ⚽</div>
-        <svg viewBox="0 0 680 310" xmlns="http://w3.org">
+        <svg viewBox="0 0 680 280" preserveAspectRatio="xMidYMid slice" xmlns="http://w3.org">
           <defs>
             <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#0d381b"/>
@@ -239,29 +259,29 @@
             </radialGradient>
           </defs>
 
-          <rect width="680" height="310" fill="url(#grassGrad)"/>
-          <rect y="0" width="680" height="62" fill="rgba(0,0,0,0.14)"/>
-          <rect y="124" width="680" height="62" fill="rgba(0,0,0,0.14)"/>
-          <rect y="248" width="680" height="62" fill="rgba(0,0,0,0.14)"/>
-          <rect width="680" height="310" fill="url(#stadiumLight)"/>
+          <rect width="680" height="280" fill="url(#grassGrad)"/>
+          <rect y="0" width="680" height="56" fill="rgba(0,0,0,0.14)"/>
+          <rect y="112" width="680" height="56" fill="rgba(0,0,0,0.14)"/>
+          <rect y="224" width="680" height="56" fill="rgba(0,0,0,0.14)"/>
+          <rect width="680" height="280" fill="url(#stadiumLight)"/>
 
           <g stroke="rgba(255,255,255,0.85)" stroke-width="3" fill="none" filter="url(#lineGlow)">
-            <line x1="100" y1="90" x2="580" y2="90"/>
-            <line x1="100" y1="90" x2="20" y2="310"/>
-            <line x1="580" y1="90" x2="660" y2="310"/>
-            <polygon points="170,90 510,90 560,204 120,204"/>
-            <polygon points="245,90 435,90 455,138 225,138"/>
-            <ellipse cx="340" cy="238" rx="92" ry="34"/>
-            <circle cx="340" cy="172" r="4" fill="#ffffff"/>
+            <line x1="100" y1="80" x2="580" y2="80"/>
+            <line x1="100" y1="80" x2="20" y2="280"/>
+            <line x1="580" y1="80" x2="660" y2="280"/>
+            <polygon points="170,80 510,80 560,185 120,185"/>
+            <polygon points="245,80 435,80 455,125 225,125"/>
+            <ellipse cx="340" cy="215" rx="92" ry="30"/>
+            <circle cx="340" cy="155" r="4" fill="#ffffff"/>
           </g>
 
           <g>
-            <polygon points="230,22 450,22 435,90 245,90" fill="rgba(255,255,255,0.08)"/>
-            <path d="M230 22 L245 90 M255 22 L267 90 M280 22 L289 90 M305 22 L311 90 M330 22 L333 90 M350 22 L347 90 M375 22 L369 90 M400 22 L391 90 M425 22 L413 90 M450 22 L435 90" stroke="rgba(255,255,255,0.32)" stroke-width="1.5"/>
-            <path d="M233 38 H447 M237 55 H443 M241 72 H439" stroke="rgba(255,255,255,0.32)" stroke-width="1.5"/>
-            <polyline points="230,90 230,22 450,22 450,90" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#lineGlow)"/>
+            <polygon points="230,18 450,18 435,80 245,80" fill="rgba(255,255,255,0.08)"/>
+            <path d="M230 18 L245 80 M255 18 L267 80 M280 18 L289 80 M305 18 L311 80 M330 18 L333 80 M350 18 L347 80 M375 18 L369 80 M400 18 L391 80 M425 18 L413 80 M450 18 L435 80" stroke="rgba(255,255,255,0.32)" stroke-width="1.5"/>
+            <path d="M233 34 H447 M237 49 H443 M241 64 H439" stroke="rgba(255,255,255,0.32)" stroke-width="1.5"/>
+            <polyline points="230,80 230,18 450,18 450,80" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#lineGlow)"/>
           </g>
 
           <g id="ball" style="transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);">
-            <ellipse cx="340" cy="252" rx="24" ry="8" fill="rgba(0,0,0,0.45)"/>
-            <circle cx="340" cy="226" r="28" fill="url(#ballGrad)" stroke="#1a241e" stroke-width="2"/>
+            <ellipse cx="340" cy="228" rx="22" ry="7" fill="rgba(0,0,0,0.45)"/>
+            <circle cx="340" cy="204" r="26" fill="url(#ballGrad)" stroke="#1a241e" stroke-width="2"/>
