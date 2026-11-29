@@ -2,200 +2,431 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
   <title>GoalFiesta</title>
-  <script src="https://telegram.org"></script>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
-    body { background: #0f172a; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-    
-    /* Üst Bilgi & Lig Rozeti */
-    .header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; background: #1e293b; border-bottom: 1px solid #334155; }
-    .user-info { font-size: 14px; font-weight: 600; color: #94a3b8; }
-    .user-info span { color: #fff; }
-    .league-badge { background: linear-gradient(90deg, #f59e0b, #d97706); color: #000; padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 800; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3); }
-
-    /* Sekme İçerikleri */
-    .content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px; overflow-y: auto; }
+    :root {
+      color-scheme: dark;
+      --page: #0f172a;
+      --surface: #1e293b;
+      --surface-deep: #0f172a;
+      --border: #334155;
+      --text: #fff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--page); color: var(--text); display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+    .header { flex: 0 0 auto; padding: 14px 16px; padding-top: max(14px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .user-info { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--muted); }
+    .user-info span { color: var(--text); }
+    .header-right { display: flex; align-items: center; gap: 9px; }
+    .league-badge { background: linear-gradient(90deg, #f59e0b, #d97706); color: #000; padding: 6px 11px; border-radius: 14px; font-size: 12px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 10px rgba(245, 158, 11, .25); }
+    .sound-btn { width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-deep); color: var(--text); font-size: 17px; cursor: pointer; }
+    .content { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 18px 20px; overflow-y: auto; overscroll-behavior: contain; }
     .tab-pane { display: none; width: 100%; max-width: 420px; flex-direction: column; align-items: center; margin: auto 0; }
     .tab-pane.active { display: flex; }
-
-    /* Puan & Top */
-    .score-box { text-align: center; margin-bottom: 24px; }
-    .score-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
-    .score-value { font-size: 46px; font-weight: 900; color: #38bdf8; margin-top: 4px; }
-    .next-league { font-size: 12px; color: #64748b; margin-top: 4px; }
-    
-    .ball-btn { width: 175px; height: 175px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7); border: 6px solid #1e293b; box-shadow: 0 0 35px rgba(56, 189, 248, 0.45); display: flex; align-items: center; justify-content: center; font-size: 78px; cursor: pointer; transition: transform 0.08s; }
-    .ball-btn:active { transform: scale(0.92); }
-
-    /* Enerji Barı */
-    .energy-box { width: 100%; margin-top: 30px; }
-    .energy-text { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: #cbd5e1; font-weight: 600; }
-    .energy-bar { width: 100%; height: 10px; background: #1e293b; border-radius: 5px; overflow: hidden; }
-    .energy-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #38bdf8); width: 100%; transition: width 0.2s; }
-
-    /* Kartlar (Market & Görevler) */
-    .section-title { width: 100%; font-size: 18px; font-weight: 800; margin-bottom: 14px; color: #f8fafc; }
-    .card { width: 100%; background: #1e293b; padding: 14px; border-radius: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #334155; }
-    .card-info { display: flex; align-items: center; gap: 12px; }
-    .card-icon { font-size: 26px; background: #0f172a; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+    #tab-play { justify-content: center; }
+    #tab-boost, #tab-tasks { margin: 0 auto; padding: 2px 0 14px; }
+    .score-box { text-align: center; margin-bottom: 20px; }
+    .score-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .score-value { font-size: clamp(40px, 12vw, 48px); line-height: 1.15; font-weight: 900; color: var(--accent); margin-top: 4px; overflow-wrap: anywhere; }
+    .next-league { font-size: 12px; color: #64748b; margin-top: 6px; }
+    .league-progress { width: min(230px, 70vw); height: 6px; margin: 8px auto 0; overflow: hidden; background: var(--surface); border-radius: 10px; }
+    .league-progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, #f59e0b, var(--accent)); border-radius: inherit; transition: width .3s ease; }
+    .ball-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 175px; height: 175px; flex: 0 0 auto; border-radius: 50%; background: radial-gradient(circle at 30% 30%, var(--accent), var(--accent-dark)); border: 6px solid var(--surface); box-shadow: 0 0 35px rgba(56, 189, 248, .28), inset 0 3px 12px rgba(255,255,255,.2); font-size: 84px; cursor: pointer; touch-action: manipulation; transition: transform .12s, box-shadow .12s; }
+    .ball-btn:active { transform: scale(.92) rotate(-5deg); box-shadow: 0 0 50px rgba(56, 189, 248, .5); }
+    .energy-box { width: 100%; margin-top: 26px; }
+    .energy-text { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 7px; color: #cbd5e1; font-weight: 600; }
+    .energy-bar { width: 100%; height: 10px; background: var(--surface); border-radius: 5px; overflow: hidden; }
+    .energy-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--accent)); width: 100%; transition: width .2s; }
+    .section-title { width: 100%; font-size: 18px; font-weight: 800; margin: 4px 0 14px; color: #f8fafc; }
+    .card { width: 100%; background: var(--surface); padding: 14px; border-radius: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--border); }
+    .card-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .card-icon { flex: 0 0 44px; font-size: 26px; background: var(--surface-deep); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
     .card-title { font-size: 15px; font-weight: 700; }
-    .card-sub { font-size: 12px; color: #38bdf8; margin-top: 3px; font-weight: 600; }
-    .action-btn { background: #38bdf8; color: #0f172a; border: none; padding: 9px 14px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; min-width: 85px; }
-    .action-btn:disabled, .action-btn.done { background: #334155; color: #64748b; cursor: not-allowed; }
-
-    /* Alt Menü */
-    .nav { display: flex; background: #1e293b; border-top: 1px solid #334155; padding: 8px 0; }
-    .nav-btn { flex: 1; background: none; border: none; color: #94a3b8; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-    .nav-btn.active { color: #38bdf8; }
+    .card-sub { font-size: 12px; color: var(--accent); margin-top: 3px; font-weight: 600; line-height: 1.4; }
+    .action-btn { background: var(--accent); color: var(--page); border: none; padding: 9px 13px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; min-width: 82px; flex: 0 0 auto; }
+    .action-btn:disabled, .action-btn.done { background: var(--border); color: #94a3b8; cursor: not-allowed; }
+    .invite-copy { width: 100%; overflow-wrap: anywhere; background: var(--surface-deep); border: 1px solid var(--border); border-radius: 10px; padding: 11px; color: #cbd5e1; font-size: 12px; line-height: 1.5; }
+    .invite-actions { width: 100%; display: flex; gap: 9px; }
+    .invite-actions .action-btn { flex: 1; min-width: 0; }
+    .action-btn.secondary { background: var(--border); color: var(--text); }
+    .hint { width: 100%; color: var(--muted); font-size: 12px; line-height: 1.5; margin: -4px 0 12px; }
+    .nav { flex: 0 0 auto; display: flex; background: var(--surface); border-top: 1px solid var(--border); padding: 8px 0 calc(8px + var(--safe-bottom)); }
+    .nav-btn { flex: 1; background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 2px 4px; }
+    .nav-btn.active { color: var(--accent); }
     .nav-icon { font-size: 20px; }
-
-    /* Uçan Puan Efekti */
-    .float-num { position: fixed; color: #38bdf8; font-weight: 900; font-size: 24px; pointer-events: none; animation: floatUp 0.8s ease-out forwards; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
-    @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-65px); } }
+    .float-num { position: fixed; z-index: 20; color: var(--accent); font-weight: 900; font-size: 24px; pointer-events: none; animation: floatUp .8s ease-out forwards; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+    @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(.8); } 25% { transform: translate(-50%, -12px) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -72px) scale(1); } }
+    @media (max-height: 640px) { .content { padding-top: 10px; padding-bottom: 10px; } .score-box { margin-bottom: 12px; } .ball-btn { width: 145px; height: 145px; font-size: 70px; } .energy-box { margin-top: 18px; } }
   </style>
 </head>
 <body>
-
-  <div class="header">
+  <header class="header">
     <div class="user-info">Oyuncu: <span id="username">Misafir</span></div>
-    <div class="league-badge" id="league-badge">🥉 Amatör Lig</div>
-  </div>
+    <div class="header-right">
+      <div class="league-badge" id="league-badge">🥉 Amatör Lig</div>
+      <button class="sound-btn" id="sound-toggle" type="button" aria-label="Sesi kapat" title="Sesi kapat">🔊</button>
+    </div>
+  </header>
 
-  <div class="content">
-    <!-- 1. SEKME: OYUN -->
-    <div id="tab-play" class="tab-pane active">
+  <main class="content">
+    <section id="tab-play" class="tab-pane active" aria-label="Oyna">
       <div class="score-box">
         <div class="score-label">Toplam Goal Puanı</div>
         <div class="score-value" id="score">0</div>
-        <div class="next-league" id="next-league-text">Sonraki Lig: 5,000 Puan</div>
+        <div class="next-league" id="next-league-text">Sonraki Lig: 5.000 Puan</div>
+        <div class="league-progress"><div class="league-progress-fill" id="league-progress-fill"></div></div>
       </div>
-
-      <div class="ball-btn" id="ball">⚽</div>
-
+      <button class="ball-btn" id="ball" type="button" aria-label="Şut çek">⚽</button>
       <div class="energy-box">
-        <div class="energy-text">
-          <span>⚡ Şut Enerjisi</span>
-          <span id="energy-label">500 / 500</span>
-        </div>
+        <div class="energy-text"><span>⚡ Şut Enerjisi</span><span id="energy-label">500 / 500</span></div>
         <div class="energy-bar"><div class="energy-fill" id="energy-fill"></div></div>
       </div>
-    </div>
+    </section>
 
-    <!-- 2. SEKME: MARKET / YÜKSELTME -->
-    <div id="tab-boost" class="tab-pane">
-      <div class="section-title">🚀 Geliştirmeler</div>
-      
+    <section id="tab-boost" class="tab-pane" aria-label="Güçlendir">
+      <h2 class="section-title">🚀 Güçlendir</h2>
       <div class="card">
-        <div class="card-info">
-          <div class="card-icon">👟</div>
-          <div>
-            <div class="card-title">Şut Gücü <span id="multitap-lvl" style="color:#94a3b8; font-size:12px;">(Sv. 1)</span></div>
-            <div class="card-sub" id="multitap-desc">+10 Puan / Tıklama</div>
-          </div>
-        </div>
-        <button class="action-btn" id="buy-multitap" onclick="buyMultitap()">500 Puan</button>
-      </div>
-
-      <div class="card">
-        <div class="card-info">
-          <div class="card-icon">🔋</div>
-          <div>
-            <div class="card-title">Enerji Deposu <span id="energy-lvl" style="color:#94a3b8; font-size:12px;">(Sv. 1)</span></div>
-            <div class="card-sub" id="energy-desc">Maksimum 500 Enerji</div>
-          </div>
-        </div>
-        <button class="action-btn" id="buy-energy" onclick="buyEnergy()">500 Puan</button>
-      </div>
-
-      <div class="card">
-        <div class="card-info">
-          <div class="card-icon">⚡</div>
-          <div>
-            <div class="card-title">Tam Enerji Dolumu</div>
-            <div class="card-sub">Enerjiyi hemen %100 yap</div>
-          </div>
-        </div>
-        <button class="action-btn" onclick="refillEnergy()">Ücretsiz</button>
-      </div>
-    </div>
-
-    <!-- 3. SEKME: GÖREVLER -->
-    <div id="tab-tasks" class="tab-pane">
-      <div class="section-title">📋 Günlük Görevler</div>
-      <div class="card">
-        <div class="card-info">
-          <div class="card-icon">🎁</div>
-          <div>
-            <div class="card-title">Günlük Giriş Ödülü</div>
-            <div class="card-sub">+500 GOAL Puan</div>
-          </div>
-        </div>
-        <button class="action-btn" id="daily-btn" onclick="claimDaily()">Al</button>
+        <div class="card-info"><div class="card-icon">👟</div><div><div class="card-title">Şut Gücü <span id="kick-level" style="color:#94a3b8;font-size:12px"></span></div><div class="card-sub" id="kick-desc">Her şutta +1 puan</div></div></div>
+        <button class="action-btn" id="buy-kick" type="button">100 Puan</button>
       </div>
       <div class="card">
-        <div class="card-info">
-          <div class="card-icon">📢</div>
-          <div>
-            <div class="card-title">Telegram Kanalına Katıl</div>
-            <div class="card-sub">+1,000 GOAL Puan</div>
-          </div>
+        <div class="card-info"><div class="card-icon">🔋</div><div><div class="card-title">Enerji Kapasitesi <span id="energy-level" style="color:#94a3b8;font-size:12px"></span></div><div class="card-sub" id="capacity-desc">Maksimum 500 Enerji</div></div></div>
+        <button class="action-btn" id="buy-energy" type="button">150 Puan</button>
+      </div>
+      <p class="hint">Yükseltmeler Goal puanlarınla satın alınır. Her seviyede sonraki fiyat iki katına çıkar.</p>
+    </section>
+
+    <section id="tab-tasks" class="tab-pane" aria-label="Görevler ve davet">
+      <h2 class="section-title">🎁 Görevler &amp; Davet</h2>
+      <div class="card" style="flex-direction:column;align-items:stretch;gap:11px">
+        <div class="card-title">👥 Takımını kur, arkadaşlarını davet et</div>
+        <div class="invite-copy" id="invite-link">Davet bağlantısı hazırlanıyor…</div>
+        <div class="invite-actions">
+          <button class="action-btn secondary" id="copy-link" type="button">Linki Kopyala</button>
+          <button class="action-btn" id="invite-friend" type="button">Arkadaşını Davet Et</button>
         </div>
-        <button class="action-btn" id="task-tg" onclick="completeTask(this, 'tg', 1000)">Katıl</button>
       </div>
-    </div>
-
-    <!-- 4. SEKME: ARKADAŞLAR -->
-    <div id="tab-friends" class="tab-pane">
-      <div class="section-title">👥 Takımını Kur</div>
-      <p style="font-size: 13px; color: #94a3b8; margin-bottom: 18px; width: 100%; line-height: 1.5;">
-        Davet linkinle oyuna katılan her arkadaşın için anında <b>+2,500 GOAL</b> kazanırsın!
-      </p>
-      <div class="card" style="flex-direction: column; gap: 12px; align-items: stretch;">
-        <button class="action-btn" style="padding: 14px; font-size: 15px;" onclick="inviteFriend()">📩 Davet Linkini Paylaş</button>
+      <div class="card">
+        <div class="card-info"><div class="card-icon">🎁</div><div><div class="card-title">Günlük Giriş Ödülü</div><div class="card-sub">+500 GOAL Puan · Günde 1 kez</div></div></div>
+        <button class="action-btn" id="daily-btn" type="button">Al</button>
       </div>
-    </div>
-  </div>
+      <div class="card">
+        <div class="card-info"><div class="card-icon">📣</div><div><div class="card-title">Oyunu Paylaş Ödülü</div><div class="card-sub">+1.000 GOAL Puan · Bir kez alınabilir</div></div></div>
+        <button class="action-btn" id="share-btn" type="button">Paylaş</button>
+      </div>
+    </section>
+  </main>
 
-  <!-- ALT MENÜ -->
-  <div class="nav">
-    <button class="nav-btn active" onclick="switchTab('play', this)"><span class="nav-icon">⚽</span>Şut Çek</button>
-    <button class="nav-btn" onclick="switchTab('boost', this)"><span class="nav-icon">🚀</span>Market</button>
-    <button class="nav-btn" onclick="switchTab('tasks', this)"><span class="nav-icon">📋</span>Görevler</button>
-    <button class="nav-btn" onclick="switchTab('friends', this)"><span class="nav-icon">👥</span>Arkadaşlar</button>
-  </div>
+  <nav class="nav" aria-label="Ana gezinme">
+    <button class="nav-btn active" type="button" data-tab="play"><span class="nav-icon">⚽</span>Oyna</button>
+    <button class="nav-btn" type="button" data-tab="boost"><span class="nav-icon">🚀</span>Güçlendir</button>
+    <button class="nav-btn" type="button" data-tab="tasks"><span class="nav-icon">🎁</span>Görevler &amp; Davet</button>
+  </nav>
 
   <script>
-    // ==========================================
-    // AYARLAR (Kendi bilgilerinizi buraya girin)
-    // ==========================================
-    const BOT_USERNAME = "GoalFiestaBot"; 
-    const SUPABASE_URL = "BURAYA_SUPABASE_URL_YAZIN"; 
-    const SUPABASE_KEY = "BURAYA_SUPABASE_ANON_KEY_YAZIN";
-    // ==========================================
+    (() => {
+      'use strict';
+      const tg = window.Telegram?.WebApp;
+      const user = tg?.initDataUnsafe?.user;
+      const userId = user?.id ? String(user.id) : 'guest';
+      const username = user?.first_name || user?.username || 'Misafir';
+      const KEYS = ['score', 'kickPowerLevel', 'maxEnergyLevel', 'currentEnergy', 'lastTimestamp', 'dailyClaimedDate', 'shareClaimed'];
+      const DEFAULTS = { score: 0, kickPowerLevel: 1, maxEnergyLevel: 1, currentEnergy: 500, lastTimestamp: Date.now(), dailyClaimedDate: '', shareClaimed: false };
+      const localKey = (key) => `gf_${key}`;
+      let state = { ...DEFAULTS };
+      let cloudTimer = null;
+      let audioContext = null;
+      let soundEnabled = localStorage.getItem('gf_sound') !== 'false';
+      const leagues = [
+        { min: 0, name: '🥉 Amatör Lig' },
+        { min: 5000, name: '🥈 Yarı Profesyonel Lig' },
+        { min: 25000, name: '🥇 Profesyonel Lig' },
+        { min: 100000, name: '🏆 Süper Lig' },
+        { min: 500000, name: '🌟 Şampiyonlar Ligi' },
+        { min: 2000000, name: '👑 Efsane Lig' }
+      ];
+      const byId = (id) => document.getElementById(id);
+      const format = (number) => Math.floor(number).toLocaleString('tr-TR');
 
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        const theme = tg.themeParams || {};
+        const root = document.documentElement;
+        if (theme.bg_color) root.style.setProperty('--page', theme.bg_color);
+        if (theme.secondary_bg_color) root.style.setProperty('--surface', theme.secondary_bg_color);
+        if (theme.text_color) root.style.setProperty('--text', theme.text_color);
+        if (theme.hint_color) root.style.setProperty('--muted', theme.hint_color);
+        if (theme.button_color) root.style.setProperty('--accent', theme.button_color);
+        if (theme.button_text_color) root.style.setProperty('--page', theme.button_text_color);
+        try { tg.setHeaderColor?.(theme.secondary_bg_color || '#1e293b'); } catch (_) {}
+        try { tg.setBackgroundColor?.(theme.bg_color || '#0f172a'); } catch (_) {}
+      }
+      byId('username').textContent = username;
+      byId('invite-link').textContent = `https://t.me/NovaAureliaBot/goalfiesta?startapp=${encodeURIComponent(userId)}`;
 
-    const user = tg?.initDataUnsafe?.user;
-    const userId = user?.id ? String(user.id) : "guest_user";
-    const userName = user?.first_name || "Misafir";
-    document.getElementById('username').innerText = userName;
+      function readLocal() {
+        for (const key of KEYS) {
+          const raw = localStorage.getItem(localKey(key));
+          if (raw !== null) {
+            if (key === 'dailyClaimedDate') state[key] = raw;
+            else if (key === 'shareClaimed') state[key] = raw === 'true';
+            else if (Number.isFinite(Number(raw))) state[key] = Number(raw);
+          }
+        }
+        // Migrate the original version's local save keys.
+        if (!localStorage.getItem(localKey('score'))) state.score = Number(localStorage.getItem('gf_score')) || 0;
+        if (!localStorage.getItem(localKey('currentEnergy'))) state.currentEnergy = Number(localStorage.getItem('gf_energy')) || 500;
+        if (!localStorage.getItem(localKey('maxEnergyLevel'))) {
+          const legacyMax = Number(localStorage.getItem('gf_max_energy'));
+          if (legacyMax > 500) state.maxEnergyLevel = Math.max(1, Math.round((legacyMax - 500) / 250) + 1);
+        }
+        if (!localStorage.getItem(localKey('kickPowerLevel'))) state.kickPowerLevel = Number(localStorage.getItem('gf_multitap')) || 1;
+        state.score = Math.max(0, Math.floor(state.score));
+        state.kickPowerLevel = Math.max(1, Math.floor(state.kickPowerLevel));
+        state.maxEnergyLevel = Math.max(1, Math.floor(state.maxEnergyLevel));
+        state.currentEnergy = Math.max(0, Math.min(state.maxEnergy, Math.floor(state.currentEnergy)));
+        state.lastTimestamp = Number(state.lastTimestamp) || Date.now();
+      }
+      Object.defineProperty(state, 'maxEnergy', { get() { return 500 + (state.maxEnergyLevel - 1) * 250; } });
 
-    let db = null;
-    if (SUPABASE_URL.startsWith("http")) {
-      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    }
+      function applyOfflineRecharge() {
+        const now = Date.now();
+        const elapsedSeconds = Math.max(0, Math.floor((now - Number(state.lastTimestamp || now)) / 1000));
+        state.currentEnergy = Math.min(state.maxEnergy, state.currentEnergy + elapsedSeconds * 2);
+        state.lastTimestamp = now;
+      }
+      function persistLocal() {
+        state.lastTimestamp = Date.now();
+        for (const key of KEYS) localStorage.setItem(localKey(key), String(state[key]));
+        // Keep legacy keys readable for users updating from the earlier game build.
+        localStorage.setItem('gf_energy', String(state.currentEnergy));
+        localStorage.setItem('gf_max_energy', String(state.maxEnergy));
+        localStorage.setItem('gf_multitap', String(state.kickPowerLevel));
+        localStorage.setItem('gf_score', String(state.score));
+      }
+      function persistCloud() {
+        if (!tg?.CloudStorage?.setItems) return;
+        const items = {};
+        for (const key of KEYS) items[localKey(key)] = String(state[key]);
+        try { tg.CloudStorage.setItems(items, () => {}); } catch (_) {}
+      }
+      function saveState(immediate = false) {
+        persistLocal();
+        if (cloudTimer) clearTimeout(cloudTimer);
+        cloudTimer = setTimeout(persistCloud, immediate ? 0 : 1800);
+      }
+      function loadCloud() {
+        if (!tg?.CloudStorage?.getItems) return;
+        const cloudKeys = KEYS.map(localKey);
+        try {
+          tg.CloudStorage.getItems(cloudKeys, (error, values) => {
+            if (error || !values) return;
+            const cloudTime = Number(values[localKey('lastTimestamp')]) || 0;
+            if (cloudTime > Number(state.lastTimestamp || 0)) {
+              for (const key of KEYS) {
+                const value = values[localKey(key)];
+                if (value === undefined || value === null) continue;
+                if (key === 'dailyClaimedDate') state[key] = String(value);
+                else if (key === 'shareClaimed') state[key] = value === 'true';
+                else if (Number.isFinite(Number(value))) state[key] = Number(value);
+              }
+              state.currentEnergy = Math.max(0, Math.min(state.maxEnergy, state.currentEnergy));
+              applyOfflineRecharge();
+              render();
+            }
+            saveState(true);
+          });
+        } catch (_) {}
+      }
 
-    let state = {
-      score: parseInt(localStorage.getItem('gf_score')) || 0,
-      energy: parseInt(localStorage.getItem('gf_energy')) || 500,
-      maxEnergy: parseInt(localStorage.getItem('gf_max_energy')) || 500,
-      multitap: parseInt(localStorage.getItem('gf_multitap')) || 1
-    };
+      function leagueForScore(score) {
+        let index = 0;
+        for (let i = 0; i < leagues.length; i++) if (score >= leagues[i].min) index = i;
+        return { current: leagues[index], next: leagues[index + 1] || null };
+      }
+      function render() {
+        const league = leagueForScore(state.score);
+        byId('score').textContent = format(state.score);
+        byId('league-badge').textContent = league.current.name;
+        if (league.next) {
+          byId('next-league-text').textContent = `Sonraki Lig: ${format(league.next.min)} Puan`;
+          const progress = ((state.score - league.current.min) / (league.next.min - league.current.min)) * 100;
+          byId('league-progress-fill').style.width = `${Math.max(0, Math.min(100, progress))}%`;
+        } else {
+          byId('next-league-text').textContent = 'En üst lige ulaştın! Efsane devam ediyor.';
+          byId('league-progress-fill').style.width = '100%';
+        }
+        byId('energy-label').textContent = `${format(state.currentEnergy)} / ${format(state.maxEnergy)}`;
+        byId('energy-fill').style.width = `${Math.max(0, Math.min(100, (state.currentEnergy / state.maxEnergy) * 100))}%`;
+        byId('kick-level').textContent = `(Sv. ${state.kickPowerLevel})`;
+        byId('kick-desc').textContent = `Her şutta +${format(state.kickPowerLevel)} puan`;
+        byId('capacity-desc').textContent = `Maksimum ${format(state.maxEnergy)} Enerji`;
+        byId('energy-level').textContent = `(Sv. ${state.maxEnergyLevel})`;
+        const kickCost = 100 * (2 ** (state.kickPowerLevel - 1));
+        const energyCost = 150 * (2 ** (state.maxEnergyLevel - 1));
+        const kickButton = byId('buy-kick');
+        kickButton.textContent = `${format(kickCost)} Puan`;
+        kickButton.disabled = state.score < kickCost || !Number.isFinite(kickCost);
+        const energyButton = byId('buy-energy');
+        energyButton.textContent = `${format(energyCost)} Puan`;
+        energyButton.disabled = state.score < energyCost || !Number.isFinite(energyCost);
+        const today = new Date().toLocaleDateString('sv-SE');
+        const dailyButton = byId('daily-btn');
+        const dailyDone = state.dailyClaimedDate === today;
+        dailyButton.textContent = dailyDone ? 'Alındı' : 'Al';
+        dailyButton.disabled = dailyDone;
+        dailyButton.classList.toggle('done', dailyDone);
+        const shareButton = byId('share-btn');
+        shareButton.textContent = state.shareClaimed ? 'Alındı' : 'Paylaş';
+        shareButton.disabled = state.shareClaimed;
+        shareButton.classList.toggle('done', state.shareClaimed);
+        byId('sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+        byId('sound-toggle').setAttribute('aria-label', soundEnabled ? 'Sesi kapat' : 'Sesi aç');
+        byId('sound-toggle').title = soundEnabled ? 'Sesi kapat' : 'Sesi aç';
+      }
 
-    const leagues = [
-      { min: 0, name: "🥉 Amatör Lig", next: 5000 },
-      { min: 5000, name: "🥈 2. Lig", next: 25000 },
+      function haptic() {
+        try { tg?.HapticFeedback?.impactOccurred?.('medium'); } catch (_) {}
+      }
+      function playKickSound() {
+        if (!soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioContext ||= new AudioContextClass();
+          if (audioContext.state === 'suspended') audioContext.resume();
+          const now = audioContext.currentTime;
+          const thud = audioContext.createOscillator();
+          const thudGain = audioContext.createGain();
+          thud.type = 'sine';
+          thud.frequency.setValueAtTime(115, now);
+          thud.frequency.exponentialRampToValueAtTime(48, now + .13);
+          thudGain.gain.setValueAtTime(.42, now);
+          thudGain.gain.exponentialRampToValueAtTime(.001, now + .16);
+          thud.connect(thudGain).connect(audioContext.destination);
+          thud.start(now); thud.stop(now + .17);
+          const click = audioContext.createOscillator();
+          const clickGain = audioContext.createGain();
+          click.type = 'triangle';
+          click.frequency.setValueAtTime(380, now);
+          click.frequency.exponentialRampToValueAtTime(130, now + .075);
+          clickGain.gain.setValueAtTime(.14, now);
+          clickGain.gain.exponentialRampToValueAtTime(.001, now + .09);
+          click.connect(clickGain).connect(audioContext.destination);
+          click.start(now); click.stop(now + .1);
+        } catch (_) {}
+      }
+      function showFloatingScore(x, y, amount) {
+        const floater = document.createElement('span');
+        floater.className = 'float-num';
+        floater.textContent = `+${format(amount)}`;
+        floater.style.left = `${x}px`;
+        floater.style.top = `${y}px`;
+        document.body.appendChild(floater);
+        floater.addEventListener('animationend', () => floater.remove(), { once: true });
+      }
+      byId('ball').addEventListener('click', (event) => {
+        if (state.currentEnergy < 1) {
+          haptic();
+          return;
+        }
+        const rect = byId('ball').getBoundingClientRect();
+        const x = event.clientX || rect.left + rect.width / 2;
+        const y = event.clientY || rect.top + rect.height / 2;
+        state.currentEnergy = Math.max(0, state.currentEnergy - 1);
+        state.score += state.kickPowerLevel;
+        haptic();
+        playKickSound();
+        showFloatingScore(x, y, state.kickPowerLevel);
+        render();
+        saveState();
+      });
+      byId('buy-kick').addEventListener('click', () => {
+        const cost = 100 * (2 ** (state.kickPowerLevel - 1));
+        if (state.score < cost || !Number.isFinite(cost)) return;
+        state.score -= cost;
+        state.kickPowerLevel += 1;
+        haptic(); render(); saveState(true);
+      });
+      byId('buy-energy').addEventListener('click', () => {
+        const cost = 150 * (2 ** (state.maxEnergyLevel - 1));
+        if (state.score < cost || !Number.isFinite(cost)) return;
+        state.score -= cost;
+        state.maxEnergyLevel += 1;
+        state.currentEnergy = Math.min(state.maxEnergy, state.currentEnergy + 250);
+        haptic(); render(); saveState(true);
+      });
+      byId('daily-btn').addEventListener('click', () => {
+        const today = new Date().toLocaleDateString('sv-SE');
+        if (state.dailyClaimedDate === today) return;
+        state.dailyClaimedDate = today;
+        state.score += 500;
+        haptic(); render(); saveState(true);
+      });
+      byId('share-btn').addEventListener('click', () => {
+        if (state.shareClaimed) return;
+        const url = byId('invite-link').textContent;
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent('GoalFiesta\'da benimle futbol oyna!')}`;
+        try {
+          if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+          else if (navigator.share) navigator.share({ title: 'GoalFiesta', text: 'GoalFiesta\'da benimle futbol oyna!', url }).catch(() => {});
+          else if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+          else window.open(shareUrl, '_blank', 'noopener');
+        } catch (_) {}
+        state.shareClaimed = true;
+        state.score += 1000;
+        haptic(); render(); saveState(true);
+      });
+      byId('copy-link').addEventListener('click', async () => {
+        const link = byId('invite-link').textContent;
+        try {
+          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(link);
+          else {
+            const input = document.createElement('textarea'); input.value = link; input.style.position = 'fixed'; input.style.opacity = '0'; document.body.appendChild(input); input.select(); document.execCommand('copy'); input.remove();
+          }
+          byId('copy-link').textContent = 'Kopyalandı ✓';
+          setTimeout(() => { byId('copy-link').textContent = 'Linki Kopyala'; }, 1600);
+        } catch (_) { byId('copy-link').textContent = 'Kopyalanamadı'; setTimeout(() => { byId('copy-link').textContent = 'Linki Kopyala'; }, 1600); }
+      });
+      byId('invite-friend').addEventListener('click', () => {
+        const link = byId('invite-link').textContent;
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('GoalFiesta\'da benimle futbol oyna!')}`;
+        try { if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl); else if (navigator.share) navigator.share({ title: 'GoalFiesta', text: 'GoalFiesta\'da benimle futbol oyna!', url: link }).catch(() => {}); else window.open(shareUrl, '_blank', 'noopener'); } catch (_) {}
+      });
+      byId('sound-toggle').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem('gf_sound', String(soundEnabled));
+        render();
+        if (soundEnabled) playKickSound();
+      });
+      document.querySelectorAll('.nav-btn').forEach((button) => button.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach((item) => item.classList.toggle('active', item === button));
+        document.querySelectorAll('.tab-pane').forEach((pane) => pane.classList.toggle('active', pane.id === `tab-${button.dataset.tab}`));
+      }));
+
+      readLocal();
+      applyOfflineRecharge();
+      render();
+      saveState();
+      loadCloud();
+      setInterval(() => {
+        if (state.currentEnergy < state.maxEnergy) state.currentEnergy = Math.min(state.maxEnergy, state.currentEnergy + 2);
+        state.lastTimestamp = Date.now();
+        render();
+        saveState();
+      }, 1000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(true); });
+      window.addEventListener('pagehide', () => saveState(true));
+    })();
+  </script>
+</body>
+</html>
