@@ -1,9 +1,45 @@
 (() => {
   'use strict';
 
-  const VERSION = '2026.11.30.1';
+  const VERSION = '2026.11.30.3';
 
-  // 1. HD STADYUM SAHASI VE ŞUT ANİMASYONU STİLLERİ
+  // 1. TEK DOSYA İÇİNDEN OTOMATİK HIZLI ÖNBELLEK (INLINE SERVICE WORKER)
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      const swCode = `
+        const CACHE = 'gf-fast-v3';
+        self.addEventListener('install', e => { self.skipWaiting(); });
+        self.addEventListener('activate', e => {
+          e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+          self.clients.claim();
+        });
+        self.addEventListener('fetch', e => {
+          if (e.request.method !== 'GET') return;
+          const u = new URL(e.request.url);
+          if (u.origin !== location.origin) return;
+          e.respondWith(
+            caches.match(e.request).then(cached => {
+              const net = fetch(e.request).then(res => {
+                if (res && res.status === 200) {
+                  const c = res.clone();
+                  caches.open(CACHE).then(cache => cache.put(e.request, c));
+                }
+                return res;
+              }).catch(() => cached);
+              return cached || net;
+            })
+          );
+        });
+      `;
+      try {
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch {}
+    }, { once: true });
+  }
+
+  // 2. HD STADYUM SAHASI VE ŞUT ANİMASYONU STİLLERİ
   const STADIUM_CSS = `
     .gf-stadium-scene {
       position: relative;
@@ -71,7 +107,7 @@
     }
   `;
 
-  // 2. CÜZDAN MODALI VE ALT MENÜ BUTONU
+  // 3. CÜZDAN MODALI (TEMBEL YÜKLEMELİ - AÇILIŞI YAVAŞLATMAZ)
   function installWallet() {
     if (!document.body) return;
 
@@ -81,7 +117,7 @@
       modal.setAttribute('role', 'dialog');
       modal.setAttribute('aria-modal', 'true');
       modal.setAttribute('aria-label', 'Cüzdan ve ödül merkezi');
-      modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.84);backdrop-filter:blur(4px);padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));';
+      modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.84);padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));';
 
       const panel = document.createElement('div');
       panel.style.cssText = 'display:flex;flex-direction:column;width:min(760px,100%);height:100%;margin:auto;overflow:hidden;border:1px solid rgba(89,255,170,.35);border-radius:20px;background:#06130d;box-shadow:0 0 40px #14df7d28;';
@@ -100,8 +136,8 @@
       close.style.cssText = 'border:1px solid #61ffad55;border-radius:10px;background:#ffffff0c;color:#fff;padding:7px 12px;font-size:13px;cursor:pointer;';
 
       const frame = document.createElement('iframe');
-      frame.src = `wallet.html?v=${VERSION}`;
       frame.title = 'GoalFiesta cüzdanı';
+      frame.loading = 'lazy';
       frame.style.cssText = 'width:100%;height:100%;border:0;flex:1;background:#06130d;';
 
       let bodyOverflow = '';
@@ -110,6 +146,9 @@
         document.body.style.overflow = bodyOverflow;
       }
       function show() {
+        if (!frame.src) {
+          frame.src = `wallet.html?v=${VERSION}`;
+        }
         bodyOverflow = document.body.style.overflow;
         modal.style.display = 'block';
         document.body.style.overflow = 'hidden';
@@ -181,7 +220,7 @@
     nav.append(launcher);
   }
 
-  // 3. HD STADYUM SAHASI YERLEŞTİRİCİ
+  // 4. HD STADYUM SAHASI YERLEŞTİRİCİ
   function installScene() {
     if (!document.head || !document.body) return;
 
@@ -217,30 +256,3 @@
             <stop offset="1" stop-color="#03180d"/>
           </linearGradient>
           <filter id="gf-glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2.8" result="b"/>
-            <feMerge>
-              <feMergeNode in="b"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-          <pattern id="gf-net" width="16" height="16" patternUnits="userSpaceOnUse">
-            <path d="M0 0L16 16M16 0L0 16" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="1.4"/>
-          </pattern>
-        </defs>
-        <rect width="800" height="360" fill="url(#gf-grass)"/>
-        <path d="M0 80L800 80M0 150L800 150M0 220L800 220M0 290L800 290" stroke="#70ff9e" stroke-opacity=".13" stroke-width="28"/>
-        <g fill="none" stroke="#effff6" stroke-width="3" opacity=".92" filter="url(#gf-glow)">
-          <path d="M42 360L270 20H530L758 360M130 360L300 20M670 360L500 20"/>
-          <path d="M0 335H800M210 130H590M210 130V20M590 130V20"/>
-          <ellipse cx="400" cy="250" rx="115" ry="43"/>
-        </g>
-        <g class="gf-goal-net">
-          <path d="M285 118V30H515V118" fill="url(#gf-net)" stroke="#ffffff" stroke-width="7.5" stroke-linejoin="round" filter="url(#gf-glow)"/>
-          <path d="M285 118L260 137M515 118L540 137" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
-        </g>
-        <path d="M400 24V337M0 180H800" stroke="#eafff3" stroke-opacity=".4" stroke-width="2" stroke-dasharray="8 9"/>
-      </svg>
-      <div class="gf-stadium-ball" aria-hidden="true">
-        <svg viewBox="0 0 100 100">
-          <defs>
-            <radialGradient id="gf-ballshine" cx="32%" cy="25%">
