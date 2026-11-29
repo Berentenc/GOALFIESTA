@@ -3,285 +3,145 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>GOALFIESTA - Altın Gol Sahası</title>
+  <title>GOALFIESTA PRO</title>
   <style>
     :root {
-      --bg-dark: #041309;
-      --border-green: rgba(58, 173, 98, 0.28);
-      --accent-green: #32f07b;
-      --text-muted: #8cb89c;
+      --bg: #041209;
+      --card: rgba(12, 42, 23, 0.85);
+      --border: rgba(50, 240, 123, 0.25);
+      --green: #32f07b;
       --gold: #f7c04a;
-      --gold-border: rgba(247, 192, 74, 0.45);
+      --muted: #8cb89c;
     }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-    html, body {
-      height: 100%;
-      overflow: hidden;
-    }
-    body {
-      background: radial-gradient(circle at 50% 20%, #114222 0%, #061c0e 55%, var(--bg-dark) 100%);
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      -webkit-font-smoothing: antialiased;
-    }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      background: rgba(3, 14, 7, 0.85);
-      border-bottom: 1px solid var(--border-green);
-      flex-shrink: 0;
-    }
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 800;
-      font-size: 15px;
-    }
-    .header-badges { display: flex; gap: 6px; }
-    .badge {
-      background: rgba(8, 30, 16, 0.9);
-      border: 1px solid var(--border-green);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .badge.gfc { color: var(--accent-green); }
-    .badge.rank { color: var(--gold); border-color: var(--gold-border); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100dvh; overflow: hidden; background: radial-gradient(circle at 50% 15%, #114724 0%, #05180c 60%, #020b05 100%); color: #fff; }
+    body { display: flex; flex-direction: column; justify-content: space-between; }
 
-    .container {
-      flex: 1;
-      padding: 10px 14px 68px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 480px;
-      width: 100%;
-      margin: 0 auto;
-      min-height: 0;
-    }
-    .section-title {
-      font-size: 16px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .balance-card {
-      background: linear-gradient(180deg, rgba(16, 58, 31, 0.85) 0%, rgba(8, 33, 17, 0.92) 100%);
-      border: 1px solid var(--border-green);
-      border-radius: 16px;
-      padding: 12px 14px;
-      text-align: center;
-      flex-shrink: 0;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-    }
-    .balance-label { font-size: 10px; color: var(--text-muted); letter-spacing: 1.3px; font-weight: 700; }
-    .balance-value {
-      font-size: 34px;
-      font-weight: 800;
-      color: var(--accent-green);
-      margin: 2px 0;
-      line-height: 1.1;
-      text-shadow: 0 0 20px rgba(50, 240, 123, 0.3);
-    }
-    .balance-sub { font-size: 12px; color: #c5e3d1; }
+    /* Üst Bar */
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; background: rgba(2, 11, 5, 0.85); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .logo { font-weight: 900; font-size: 15px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+    .stats-row { display: flex; gap: 6px; }
+    .pill { background: rgba(8, 30, 16, 0.95); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+    .pill.pph { color: var(--green); }
+    .pill.rank { color: var(--gold); border-color: rgba(247, 192, 74, 0.45); }
 
-    .pitch-card {
-      background: linear-gradient(180deg, rgba(14, 50, 27, 0.85) 0%, rgba(6, 25, 13, 0.95) 100%);
-      border: 1px solid var(--border-green);
-      border-radius: 16px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex: 1;
-      min-height: 0;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
-    }
-    .rank-pill {
-      background: linear-gradient(180deg, rgba(44, 42, 20, 0.9) 0%, rgba(26, 28, 15, 0.95) 100%);
-      border: 1px solid var(--gold-border);
-      color: var(--gold);
-      padding: 4px 14px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-    .pitch-visual {
-      width: 100%;
-      max-height: 145px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1.5px solid rgba(72, 199, 116, 0.45);
-      position: relative;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .pitch-visual svg {
-      width: 100%;
-      height: 100%;
-      max-height: 145px;
-      object-fit: cover;
-      display: block;
-    }
-    .goal-popup {
-      position: absolute;
-      top: 42%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.5);
-      font-size: 20px;
-      font-weight: 900;
-      color: #ffffff;
-      text-shadow: 0 2px 12px #32f07b, 0 0 24px #32f07b;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    .goal-popup.show { opacity: 1; transform: translate(-50%, -85%) scale(1.1); }
+    /* Sayfa Yapısı */
+    .page { flex: 1; padding: 8px 12px 64px 12px; display: none; flex-direction: column; justify-content: space-between; gap: 8px; max-width: 480px; width: 100%; margin: 0 auto; overflow-y: auto; }
+    .page.active { display: flex; }
 
-    .shoot-box {
-      width: 100%;
-      background: rgba(4, 18, 9, 0.72);
-      border: 1px solid var(--border-green);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .goal-counter-label { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; font-weight: 700; }
-    .goal-counter-value { font-size: 16px; font-weight: 800; margin: 2px 0 8px 0; }
-    .shoot-btn {
-      background: linear-gradient(180deg, #57ff96 0%, #27d167 100%);
-      color: #031a0b;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 28px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 16px rgba(50, 240, 123, 0.35);
-    }
-    .shoot-btn:active { transform: scale(0.95); }
-    .energy-text { font-size: 12px; color: #a8d1b8; font-weight: 600; flex-shrink: 0; }
+    /* Bakiye & Seviye Barı */
+    .top-panel { background: linear-gradient(180deg, rgba(16, 58, 31, 0.85), rgba(7, 28, 15, 0.92)); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; text-align: center; flex-shrink: 0; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    .bal-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1.2px; font-weight: 700; }
+    .bal-num { font-size: 32px; font-weight: 900; color: var(--green); line-height: 1.1; margin: 2px 0; text-shadow: 0 0 20px rgba(50, 240, 123, 0.35); }
+    .lvl-wrap { margin-top: 4px; }
+    .lvl-info { display: flex; justify-content: space-between; font-size: 10px; color: #bfe0cc; font-weight: 700; margin-bottom: 3px; }
+    .lvl-bar { width: 100%; height: 6px; background: #031108; border-radius: 10px; overflow: hidden; border: 1px solid #1a472a; }
+    .lvl-fill { height: 100%; width: 68%; background: linear-gradient(90deg, #24c962, #f7c04a); border-radius: 10px; transition: width 0.3s ease; }
 
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(4, 17, 9, 0.96);
-      border-top: 1px solid var(--border-green);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      z-index: 100;
-    }
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      color: var(--text-muted);
-      font-size: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 2px 0;
-    }
-    .nav-item.active { color: var(--accent-green); }
-    .nav-item.wallet-tab { color: #ffffff; font-weight: 700; }
-    .nav-icon { font-size: 18px; }
+    /* 60FPS Retina Canvas Saha */
+    .canvas-box { flex: 1; min-height: 140px; max-height: 210px; width: 100%; border-radius: 14px; overflow: hidden; border: 1.5px solid rgba(72, 199, 116, 0.5); position: relative; box-shadow: 0 10px 28px rgba(0,0,0,0.5); cursor: pointer; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hint-tag { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.55); color: #d6f5e2; font-size: 10px; font-weight: 700; padding: 2px 10px; border-radius: 10px; pointer-events: none; white-space: nowrap; }
+
+    /* Kontrol & Enerji Paneli */
+    .ctrl-panel { background: rgba(5, 20, 11, 0.85); border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .ctrl-top { display: flex; justify-content: space-between; align-items: center; }
+    .goal-stat { font-size: 12px; font-weight: 800; color: #fff; }
+    .goal-stat span { color: var(--gold); }
+    .combo-badge { background: rgba(247, 192, 74, 0.15); border: 1px solid var(--gold); color: var(--gold); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 8px; }
+    .shoot-btn { width: 100%; background: linear-gradient(180deg, #57ff96 0%, #24c962 100%); color: #031a0b; border: none; border-radius: 11px; padding: 10px; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 18px rgba(50, 240, 123, 0.35); transition: transform 0.08s; }
+    .shoot-btn:active { transform: scale(0.96); }
+    .energy-row { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: #a8d1b8; }
+    .e-bar { flex: 1; height: 6px; background: #031108; border-radius: 6px; overflow: hidden; }
+    .e-fill { height: 100%; width: 100%; background: #32f07b; transition: width 0.2s; }
+
+    /* Hamster Tarzı Yükseltme & Görev Kartları */
+    .sec-head { font-size: 15px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .up-card { background: linear-gradient(180deg, #0f381e, #071e10); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .up-top { display: flex; align-items: center; gap: 8px; }
+    .up-ico { font-size: 22px; background: #041209; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid #1d4d2c; }
+    .up-name { font-size: 12px; font-weight: 800; }
+    .up-pph { font-size: 10px; color: var(--green); font-weight: 700; }
+    .up-bot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; }
+    .up-lvl { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .buy-btn { background: linear-gradient(180deg, #f7c04a, #d99b26); color: #1a1100; border: none; border-radius: 7px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .buy-btn:active { transform: scale(0.95); }
+
+    .list-card { background: linear-gradient(180deg, #0f381e, #071e10); border: 1px solid var(--border); border-radius: 12px; padding: 11px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .act-btn { background: #184a2a; color: var(--green); border: 1px solid #2d7a49; border-radius: 8px; padding: 6px 12px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .act-btn.done { background: #091f11; color: #5f826c; border-color: #153621; }
+
+    /* Sabit 5'li Alt Menü */
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; height: 58px; background: rgba(2, 11, 5, 0.96); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 999; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; }
+    .nav-item.active { color: var(--green); }
+    .nav-item.wallet { color: #fff; }
+    .nav-ico { font-size: 18px; }
   </style>
 </head>
 <body>
   <div class="header">
     <div class="logo">⚽ GOALFIESTA</div>
-    <div class="header-badges">
-      <div class="badge gfc" id="top-gfc">56.658 GFC</div>
-      <div class="badge rank">👑 Efsane</div>
+    <div class="stats-row">
+      <div class="pill pph">⚡ +<span id="pph-val">1.250</span>/sa</div>
+      <div class="pill rank">👑 Efsane</div>
     </div>
   </div>
 
-  <div class="container">
-    <div class="section-title">⚽ Altın Gol Sahası</div>
-    <div class="balance-card">
-      <div class="balance-label">GFC BAKİYESİ</div>
-      <div class="balance-value" id="main-gfc">56.658</div>
-      <div class="balance-sub">Gol attıkça ödül kazan!</div>
+  <!-- 1. OYNA (CANVAS SAHASI) -->
+  <div class="page active" id="p-play">
+    <div class="top-panel">
+      <div class="bal-lbl">GFC BAKİYESİ</div>
+      <div class="bal-num" id="bal-val">56.658</div>
+      <div class="lvl-wrap">
+        <div class="lvl-info"><span>Lig: Efsane (Sv. 9)</span><span id="next-goal">81 / 100 Gol</span></div>
+        <div class="lvl-bar"><div class="lvl-fill" id="lvl-fill"></div></div>
+      </div>
     </div>
 
-    <div class="pitch-card">
-      <div class="rank-pill">👑 Efsane</div>
-      <div class="pitch-visual" onclick="shootBall()">
-        <div class="goal-popup" id="goal-popup">+1 GFC ⚽</div>
-        <svg viewBox="0 0 680 280" preserveAspectRatio="xMidYMid slice" xmlns="http://w3.org">
-          <defs>
-            <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0d381b"/>
-              <stop offset="100%" stop-color="#17592d"/>
-            </linearGradient>
-            <radialGradient id="stadiumLight" cx="50%" cy="25%" r="65%">
-              <stop offset="0%" stop-color="rgba(120, 255, 165, 0.22)"/>
-              <stop offset="100%" stop-color="rgba(0, 0, 0, 0)"/>
-            </radialGradient>
-            <filter id="lineGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.5" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-            <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="70%" stop-color="#e2e8e4"/>
-              <stop offset="100%" stop-color="#9aa89f"/>
-            </radialGradient>
-          </defs>
+    <div class="canvas-box" id="canvas-wrap">
+      <canvas id="pitchCanvas"></canvas>
+      <div class="hint-tag">Kaleye dokun veya Şut Çek'e bas!</div>
+    </div>
 
-          <rect width="680" height="280" fill="url(#grassGrad)"/>
-          <rect y="0" width="680" height="56" fill="rgba(0,0,0,0.14)"/>
-          <rect y="112" width="680" height="56" fill="rgba(0,0,0,0.14)"/>
-          <rect y="224" width="680" height="56" fill="rgba(0,0,0,0.14)"/>
-          <rect width="680" height="280" fill="url(#stadiumLight)"/>
+    <div class="ctrl-panel">
+      <div class="ctrl-top">
+        <div class="goal-stat">GOL SAYISI: <span id="goals-val">81</span> / 25</div>
+        <div class="combo-badge" id="combo-val">x1 KOMBO</div>
+      </div>
+      <button class="shoot-btn" onclick="triggerShoot(0.5)">⚽ Şut çek (+<span id="tap-power">10</span> GFC)</button>
+      <div class="energy-row">
+        <span>⚡ <span id="en-val">100</span>/100</span>
+        <div class="e-bar"><div class="e-fill" id="e-fill"></div></div>
+      </div>
+    </div>
+  </div>
 
-          <g stroke="rgba(255,255,255,0.85)" stroke-width="3" fill="none" filter="url(#lineGlow)">
-            <line x1="100" y1="80" x2="580" y2="80"/>
-            <line x1="100" y1="80" x2="20" y2="280"/>
-            <line x1="580" y1="80" x2="660" y2="280"/>
-            <polygon points="170,80 510,80 560,185 120,185"/>
-            <polygon points="245,80 435,80 455,125 225,125"/>
-            <ellipse cx="340" cy="215" rx="92" ry="30"/>
-            <circle cx="340" cy="155" r="4" fill="#ffffff"/>
-          </g>
+  <!-- 2. ARENA (SAATLİK KAZANÇ & YÜKSELTMELER) -->
+  <div class="page" id="p-arena">
+    <div class="sec-head"><span>⚔️ Kulüp & Kadro Yükseltmeleri</span><span style="font-size:11px;color:var(--green);">Pasif Gelir</span></div>
+    <div class="grid-2" id="upgrades-grid"></div>
+  </div>
 
-          <g>
-            <polygon points="230,18 450,18 435,80 245,80" fill="rgba(255,255,255,0.08)"/>
-            <path d="M230 18 L245 80 M255 18 L267 80 M280 18 L289 80 M305 18 L311 80 M330 18 L333 80 M350 18 L347 80 M375 18 L369 80 M400 18 L391 80 M425 18 L413 80 M450 18 L435 80" stroke="rgba(255,255,255,0.32)" stroke-width="1.5"/>
-            <path d="M233 34 H447 M237 49 H443 M241 64 H439" stroke="rgba(255,255,255,0.32)" stroke-width="1.5"/>
-            <polyline points="230,80 230,18 450,18 450,80" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#lineGlow)"/>
-          </g>
+  <!-- 3. KULÜP & DAVET -->
+  <div class="page" id="p-club">
+    <div class="sec-head"><span>🗣️ Kulüp & Arkadaş Daveti</span></div>
+    <div class="list-card">
+      <div class="up-top"><div class="up-ico">🏟️</div><div><div class="up-name">GOALFIESTA Resmi Kulübü</div><div class="up-pph">Lig: Efsane • 18.450 Üye</div></div></div>
+      <button class="act-btn done">Üyesin</button>
+    </div>
+    <div class="list-card">
+      <div class="up-top"><div class="up-ico">👥</div><div><div class="up-name">Arkadaşını Davet Et</div><div class="up-pph">+2.500 GFC Anında Ödül</div></div></div>
+      <button class="act-btn" onclick="inviteFriend()">Davet Et</button>
+    </div>
+    <div class="list-card">
+      <div class="up-top"><div class="up-ico">⚡</div><div><div class="up-name">Tam Enerji Yenileme</div><div class="up-pph">Günlük Ücretsiz Güçlendirici</div></div></div>
+      <button class="act-btn" onclick="fullEnergy()">Kullan</button>
+    </div>
+  </div>
 
-          <g id="ball" style="transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);">
-            <ellipse cx="340" cy="228" rx="22" ry="7" fill="rgba(0,0,0,0.45)"/>
-            <circle cx="340" cy="204" r="26" fill="url(#ballGrad)" stroke="#1a241e" stroke-width="2"/>
+  <!-- 4. ÖDÜLLER -->
+  <div class="page" id="p-rewards">
+    <div class="sec-head"><span>🎁 Günlük Görevler & Ödüller</span></div>
+    <div class="list-card">
