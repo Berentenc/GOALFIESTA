@@ -9,24 +9,20 @@
   <style>
     :root {
       --bg-dark: #041309;
-      --bg-mid: #0a2915;
       --border-green: rgba(58, 173, 98, 0.28);
       --accent-green: #32f07b;
-      --accent-dark: #19b856;
       --text-muted: #8cb89c;
       --gold: #f7c04a;
       --gold-border: rgba(247, 192, 74, 0.45);
     }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
-
     body {
       background: radial-gradient(circle at 50% 20%, #114222 0%, #061c0e 55%, var(--bg-dark) 100%);
       color: #ffffff;
@@ -34,40 +30,26 @@
       flex-direction: column;
       min-height: 100vh;
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
-
-    /* Üst Bar */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 14px 16px;
-      background: rgba(3, 14, 7, 0.75);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(3, 14, 7, 0.85);
       border-bottom: 1px solid var(--border-green);
       position: sticky;
       top: 0;
       z-index: 50;
     }
-
     .logo {
       display: flex;
       align-items: center;
       gap: 8px;
       font-weight: 800;
       font-size: 16px;
-      letter-spacing: 0.6px;
-      text-shadow: 0 2px 10px rgba(50, 240, 123, 0.2);
     }
-
-    .header-badges {
-      display: flex;
-      gap: 8px;
-    }
-
+    .header-badges { display: flex; gap: 8px; }
     .badge {
       background: rgba(8, 30, 16, 0.9);
       border: 1px solid var(--border-green);
@@ -75,13 +57,9 @@
       border-radius: 20px;
       font-size: 12px;
       font-weight: 700;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
-
     .badge.gfc { color: var(--accent-green); }
     .badge.rank { color: var(--gold); border-color: var(--gold-border); }
-
-    /* Ana Konteyner */
     .container {
       flex: 1;
       padding: 16px;
@@ -93,49 +71,17 @@
       width: 100%;
       margin: 0 auto;
     }
-
-    .section-title {
-      font-size: 18px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      letter-spacing: -0.2px;
-    }
-
-    /* Bakiye Kartı */
+    .section-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .balance-card {
       background: linear-gradient(180deg, rgba(16, 58, 31, 0.85) 0%, rgba(8, 33, 17, 0.92) 100%);
       border: 1px solid var(--border-green);
       border-radius: 18px;
       padding: 20px 16px;
       text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-
-    .balance-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 1.4px;
-      font-weight: 700;
-    }
-
-    .balance-value {
-      font-size: 42px;
-      font-weight: 800;
-      color: var(--accent-green);
-      margin: 4px 0;
-      letter-spacing: -0.5px;
-      text-shadow: 0 0 24px rgba(50, 240, 123, 0.32);
-    }
-
-    .balance-sub {
-      font-size: 13px;
-      color: #c5e3d1;
-      font-weight: 500;
-    }
-
-    /* Oyun Alanı Kartı */
+    .balance-label { font-size: 11px; color: var(--text-muted); letter-spacing: 1.4px; font-weight: 700; }
+    .balance-value { font-size: 42px; font-weight: 800; color: var(--accent-green); margin: 4px 0; }
+    .balance-sub { font-size: 13px; color: #c5e3d1; }
     .pitch-card {
       background: linear-gradient(180deg, rgba(14, 50, 27, 0.85) 0%, rgba(6, 25, 13, 0.95) 100%);
       border: 1px solid var(--border-green);
@@ -147,38 +93,25 @@
       gap: 14px;
       flex: 1;
       justify-content: space-between;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
-
     .rank-pill {
-      background: linear-gradient(180deg, rgba(44, 42, 20, 0.9) 0%, rgba(26, 28, 15, 0.95) 100%);
+      background: #1c2414;
       border: 1px solid var(--gold-border);
       color: var(--gold);
       padding: 6px 18px;
       border-radius: 20px;
       font-size: 13px;
       font-weight: 700;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
-
-    /* HD Saha Çizimi */
     .pitch-visual {
       width: 100%;
       border-radius: 14px;
       overflow: hidden;
       border: 1.5px solid rgba(72, 199, 116, 0.45);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 20px rgba(50, 240, 123, 0.08);
       position: relative;
       cursor: pointer;
     }
-
-    .pitch-visual svg {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    /* Gol Yazısı Animasyonu */
+    .pitch-visual svg { width: 100%; height: auto; display: block; }
     .goal-popup {
       position: absolute;
       top: 42%;
@@ -187,18 +120,12 @@
       font-size: 24px;
       font-weight: 900;
       color: #ffffff;
-      text-shadow: 0 2px 12px #32f07b, 0 0 24px #32f07b;
+      text-shadow: 0 2px 12px #32f07b;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transition: all 0.35s ease;
     }
-
-    .goal-popup.show {
-      opacity: 1;
-      transform: translate(-50%, -85%) scale(1.1);
-    }
-
-    /* Şut Kontrol Kutusu */
+    .goal-popup.show { opacity: 1; transform: translate(-50%, -85%) scale(1.1); }
     .shoot-box {
       width: 100%;
       background: rgba(4, 18, 9, 0.72);
@@ -207,20 +134,8 @@
       padding: 14px;
       text-align: center;
     }
-
-    .goal-counter-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 1px;
-      font-weight: 700;
-    }
-
-    .goal-counter-value {
-      font-size: 19px;
-      font-weight: 800;
-      margin: 4px 0 12px 0;
-    }
-
+    .goal-counter-label { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; font-weight: 700; }
+    .goal-counter-value { font-size: 19px; font-weight: 800; margin: 4px 0 12px 0; }
     .shoot-btn {
       background: linear-gradient(180deg, #57ff96 0%, #27d167 100%);
       color: #031a0b;
@@ -233,37 +148,21 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 6px 20px rgba(50, 240, 123, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-      transition: transform 0.08s ease, filter 0.15s ease;
     }
-
-    .shoot-btn:active {
-      transform: scale(0.95);
-      filter: brightness(0.95);
-    }
-
-    .energy-text {
-      font-size: 13px;
-      color: #a8d1b8;
-      font-weight: 600;
-    }
-
-    /* 5'li Alt Menü */
+    .shoot-btn:active { transform: scale(0.95); }
+    .energy-text { font-size: 13px; color: #a8d1b8; font-weight: 600; }
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(4, 17, 9, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: #041109;
       border-top: 1px solid var(--border-green);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      padding: 8px 4px;
       z-index: 100;
     }
-
     .nav-item {
       display: flex;
       flex-direction: column;
@@ -275,16 +174,13 @@
       font-weight: 600;
       cursor: pointer;
       padding: 4px 0;
-      transition: color 0.15s ease;
     }
-
     .nav-item.active { color: var(--accent-green); }
     .nav-item.wallet-tab { color: #ffffff; font-weight: 700; }
-    .nav-icon { font-size: 20px; line-height: 1; }
+    .nav-icon { font-size: 20px; }
   </style>
 </head>
 <body>
-
   <div class="header">
     <div class="logo">⚽ GOALFIESTA</div>
     <div class="header-badges">
@@ -295,7 +191,6 @@
 
   <div class="container">
     <div class="section-title">⚽ Altın Gol Sahası</div>
-
     <div class="balance-card">
       <div class="balance-label">GFC BAKİYESİ</div>
       <div class="balance-value" id="main-gfc">56.658</div>
@@ -304,42 +199,92 @@
 
     <div class="pitch-card">
       <div class="rank-pill">👑 Efsane</div>
-
-      <!-- Yüksek Çözünürlüklü (HD) Vektörel Saha ve Kale -->
       <div class="pitch-visual" onclick="shootBall()">
         <div class="goal-popup" id="goal-popup">+1 GFC ⚽</div>
         <svg viewBox="0 0 680 310" xmlns="http://w3.org">
-          <defs>
-            <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0d381b"/>
-              <stop offset="100%" stop-color="#17592d"/>
-            </linearGradient>
-            <radialGradient id="stadiumLight" cx="50%" cy="25%" r="65%">
-              <stop offset="0%" stop-color="rgba(120, 255, 165, 0.22)"/>
-              <stop offset="100%" stop-color="rgba(0, 0, 0, 0)"/>
-            </radialGradient>
-            <filter id="lineGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.5" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-            <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="70%" stop-color="#e2e8e4"/>
-              <stop offset="100%" stop-color="#9aa89f"/>
-            </radialGradient>
-          </defs>
-
-          <!-- Zemin ve Çim Şeritleri -->
-          <rect width="680" height="310" fill="url(#grassGrad)"/>
+          <rect width="680" height="310" fill="#124a25"/>
           <rect y="0" width="680" height="62" fill="rgba(0,0,0,0.14)"/>
           <rect y="124" width="680" height="62" fill="rgba(0,0,0,0.14)"/>
           <rect y="248" width="680" height="62" fill="rgba(0,0,0,0.14)"/>
-          <rect width="680" height="310" fill="url(#stadiumLight)"/>
-
-          <!-- Parlak Saha Çizgileri -->
-          <g stroke="rgba(255,255,255,0.82)" stroke-width="3" fill="none" filter="url(#lineGlow)">
+          <g stroke="rgba(255,255,255,0.82)" stroke-width="3" fill="none">
             <line x1="100" y1="90" x2="580" y2="90"/>
             <line x1="100" y1="90" x2="20" y2="310"/>
+            <line x1="580" y1="90" x2="660" y2="310"/>
+            <polygon points="170,90 510,90 560,204 120,204"/>
+            <polygon points="245,90 435,90 455,138 225,138"/>
+            <ellipse cx="340" cy="238" rx="92" ry="34"/>
+            <circle cx="340" cy="172" r="4" fill="#ffffff"/>
+          </g>
+          <g>
+            <polygon points="230,22 450,22 435,90 245,90" fill="rgba(255,255,255,0.08)"/>
+            <path d="M230 22 L245 90 M255 22 L267 90 M280 22 L289 90 M305 22 L311 90 M330 22 L333 90 M350 22 L347 90 M375 22 L369 90 M400 22 L391 90 M425 22 L413 90 M450 22 L435 90" stroke="rgba(255,255,255,0.32)" stroke-width="1.5"/>
+            <path d="M233 38 H447 M237 55 H443 M241 72 H439" stroke="rgba(255,255,255,0.32)" stroke-width="1.5"/>
+            <polyline points="230,90 230,22 450,22 450,90" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g id="ball" style="transition: transform 0.28s ease;">
+            <ellipse cx="340" cy="252" rx="24" ry="8" fill="rgba(0,0,0,0.45)"/>
+            <circle cx="340" cy="226" r="28" fill="#ffffff" stroke="#1a241e" stroke-width="2"/>
+            <polygon points="340,211 353,221 348,236 332,236 327,221" fill="#18211b"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="shoot-box">
+        <div class="goal-counter-label">GOL SAYISI</div>
+        <div class="goal-counter-value"><span id="goal-count">81</span> / 25</div>
+        <button class="shoot-btn" onclick="shootBall()">⚽ Şut çek</button>
+      </div>
+
+      <div class="energy-text">Enerji <span id="energy-val">100</span> / 100</div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="selectTab(this)">
+      <span class="nav-icon">⚽</span>
+      <span>Oyna</span>
+    </div>
+    <div class="nav-item" onclick="selectTab(this)">
+      <span class="nav-icon">⚔️</span>
+      <span>Arena</span>
+    </div>
+    <div class="nav-item" onclick="selectTab(this)">
+      <span class="nav-icon">🗣️</span>
+      <span>Kulüp</span>
+    </div>
+    <div class="nav-item" onclick="selectTab(this)">
+      <span class="nav-icon">🎁</span>
+      <span>Ödüller</span>
+    </div>
+    <div class="nav-item wallet-tab" onclick="connectTonWallet()">
+      <span class="nav-icon">⚽</span>
+      <span id="wallet-label">Cüzdan</span>
+    </div>
+  </nav>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor('#041309');
+
+    let state = { gfcBalance: 56658, goals: 81, energy: 100 };
+
+    function loadProgress() {
+      const saved = localStorage.getItem('goalfiesta_state');
+      if (saved) {
+        try { state = Object.assign(state, JSON.parse(saved)); } catch (e) {}
+      }
+      updateUI();
+    }
+
+    function saveProgress() {
+      localStorage.setItem('goalfiesta_state', JSON.stringify(state));
+      if (tg.CloudStorage) tg.CloudStorage.setItem('goalfiesta_state', JSON.stringify(state));
+    }
+
+    function formatNumber(num) {
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function updateUI() {
