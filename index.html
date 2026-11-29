@@ -29,9 +29,11 @@ body{display:flex;flex-direction:column;justify-content:space-between}
 .ct{background:#05140b;border:1px solid #1b4d2e;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
 .bt{width:100%;background:linear-gradient(180deg,#57ff96,#24c962);color:#031a0b;border:none;border-radius:11px;padding:10px;font-size:15px;font-weight:900;cursor:pointer}
 .bt:active{transform:scale(.97)}
-.cd{background:#0c2e18;border:1px solid #1b4d2e;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cd{background:#0c2e18;border:1px solid #1b4d2e;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .ab{background:#184a2a;color:#32f07b;border:1px solid #2d7a49;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer}
 .ab.dn{background:#081c0f;color:#628770;border-color:#153621}
+.rk{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800}
+.rk-n{width:22px;height:22px;border-radius:50%;background:#041209;display:flex;align-items:center;justify-content:center;font-size:11px;color:#f7c04a;border:1px solid #f7c04a}
 .nv{position:fixed;bottom:0;left:0;right:0;height:58px;background:#020b05;border-top:1px solid #1b4d2e;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;z-index:9999}
 .ni{display:flex;flex-direction:column;align-items:center;gap:2px;color:#8cb89c;font-size:10px;font-weight:700;cursor:pointer}
 .ni.on{color:#32f07b}
@@ -41,7 +43,7 @@ body{display:flex;flex-direction:column;justify-content:space-between}
 <div class="hd"><div class="lg">⚽ GOALFIESTA <span id="snd" onclick="tgSnd()" style="font-size:13px;cursor:pointer">🔊</span></div><div style="display:flex;gap:6px"><div class="pl">⚡ +<span id="pph">1.250</span>/sa</div><div class="pl" style="color:#f7c04a">👑 Efsane</div></div></div>
 
 <div class="pg on" id="p1">
-  <div class="bx"><div style="font-size:10px;color:#8cb89c;font-weight:700">GFC BAKİYESİ</div><div class="nm" id="bal">56.658</div><div style="font-size:10px;color:#bfe0cc">Lig: Efsane (Sv. 9) • <span id="gl">81</span>/100 Gol</div><div class="br"><div class="fl" id="fl"></div></div></div>
+  <div class="bx"><div style="font-size:10px;color:#8cb89c;font-weight:700">GFC BAKİYESİ <span id="cloud-st" style="color:#32f07b">☁️</span></div><div class="nm" id="bal">56.658</div><div style="font-size:10px;color:#bfe0cc">Lig: Efsane (Sv. 9) • <span id="gl">81</span>/100 Gol</div><div class="br"><div class="fl" id="fl"></div></div></div>
   <div class="fd" onclick="sh()"><div class="pp" id="pp">+10 GFC ⚽</div><div class="gl"></div><div class="kp"></div><div class="pa"></div><div class="ar"></div><div class="bl" id="bl">⚽</div></div>
   <div class="ct"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>GOL: <span id="g2" style="color:#f7c04a">81</span>/25</span><span style="color:#32f07b">⚡ <span id="en">100</span>/100</span></div><button class="bt" onclick="sh()">⚽ Şut çek (+<span id="pw">10</span> GFC)</button></div>
 </div>
@@ -55,10 +57,9 @@ body{display:flex;flex-direction:column;justify-content:space-between}
 </div>
 
 <div class="pg" id="p3">
-  <div style="font-weight:800;font-size:15px">🗣️ Kulüp & Arkadaş Daveti</div>
-  <div class="cd"><div><b>🏟️ GOALFIESTA Resmi Kulübü</b><div style="font-size:11px;color:#32f07b">Lig: Efsane • 18.450 Üye</div></div><button class="ab dn">Üyesin</button></div>
-  <div class="cd"><div><b>👥 Arkadaşını Davet Et</b><div style="font-size:11px;color:#32f07b">Kişisel Ref Linki (+2.500 GFC)</div></div><button class="ab" onclick="inv()">Davet Et</button></div>
-  <div class="cd"><div><b>📋 Davet Linkini Kopyala</b><div style="font-size:10px;color:#8cb89c" id="ref-txt">t.me/aura?start=ref</div></div><button class="ab" onclick="cpy()">Kopyala</button></div>
+  <div style="font-weight:800;font-size:15px">🏆 Liderlik Tablosu & Davet</div>
+  <div id="lb-list"></div>
+  <div class="cd"><div><b>👥 Arkadaş Daveti (+2.500 GFC)</b><div style="font-size:10px;color:#8cb89c" id="ref-txt">t.me/aura?startapp=ref</div></div><div style="display:flex;gap:4px"><button class="ab" onclick="cpy()">Kopyala</button><button class="ab" onclick="inv()">Gönder</button></div></div>
   <div class="cd"><div><b>⚡ Enerjiyi Full Yap</b><div style="font-size:11px;color:#32f07b">Ücretsiz Günlük Güçlendirici</div></div><button class="ab" onclick="st.e=100;snd(660,.15);ui();go('p1',document.querySelector('.ni'))">Kullan</button></div>
 </div>
 
@@ -79,17 +80,15 @@ body{display:flex;flex-direction:column;justify-content:space-between}
 <div class="nv">
   <div class="ni on" onclick="go('p1',this)"><span style="font-size:17px">⚽</span><span>Oyna</span></div>
   <div class="ni" onclick="go('p2',this)"><span style="font-size:17px">⚔️</span><span>Arena</span></div>
-  <div class="ni" onclick="go('p3',this)"><span style="font-size:17px">🗣️</span><span>Kulüp</span></div>
+  <div class="ni" onclick="go('p3',this)"><span style="font-size:17px">🏆</span><span>Sıralama</span></div>
   <div class="ni" onclick="go('p4',this)"><span style="font-size:17px">🎁</span><span>Ödüller</span></div>
   <div class="ni" style="color:#fff" onclick="go('p5',this)"><span style="font-size:17px">💎</span><span id="wl">Cüzdan</span></div>
 </div>
 
 <script>
-var st={b:56658,g:81,e:100,p:1250,pw:10,s:true},ton=null,uid='player',ac=null;
-try{var s=JSON.parse(localStorage.getItem('gf4'));if(s)st=Object.assign(st,s)}catch(e){}
+var st={b:56658,g:81,e:100,p:1250,pw:10,s:true,refDone:false},ton=null,uid='player',uname='Sen',ac=null,wAddr='';
+try{var s=JSON.parse(localStorage.getItem('gf_tg'));if(s)st=Object.assign(st,s)}catch(e){}
 function f(n){return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
-function sv(){localStorage.setItem('gf4',JSON.stringify(st))}
+function sv(){var js=JSON.stringify(st);localStorage.setItem('gf_tg',js);try{if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.CloudStorage){window.Telegram.WebApp.CloudStorage.setItem('gf_data',js)}}catch(e){}}
 function snd(fq,du){if(!st.s)return;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=fq;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+du);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+du)}catch(e){}}
 function tgSnd(){st.s=!st.s;document.getElementById('snd').innerText=st.s?'🔊':'🔇';sv()}
-function ui(){document.getElementById('bal').innerText=f(st.b);document.getElementById('w-bal').innerText=f(st.b)+' GFC';document.getElementById('ton-est').innerText=(st.b/10000).toFixed(2);document.getElementById('pph').innerText=f(st.p);document.getElementById('gl').innerText=st.g;document.getElementById('g2').innerText=st.g;document.getElementById('en').innerText=st.e;document.getElementById('pw').innerText=st.pw;document.getElementById('fl').style.width=(st.g%100)+'%'}
-ui();
