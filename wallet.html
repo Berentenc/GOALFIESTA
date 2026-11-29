@@ -14,4 +14,63 @@
 </main><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 (()=>{'use strict';const ADMIN_WALLET='UQBZASBrkg4fIlmkiv7KedLguJ6_eYh9yjLXZlmwcDLac2QD',manifestUrl='https://berentenc.github.io/GOALFIESTA/tonconnect-manifest.json',tg=window.Telegram?.WebApp,userId=String(tg?.initDataUnsafe?.user?.id||'guest'),$=id=>document.getElementById(id);let ui=null,extraSpins=+(localStorage.getItem('gf_extra_spins')||0);const fmt=n=>Math.floor(+n||0).toLocaleString('tr-TR'),today=()=>new Date().toLocaleDateString('sv-SE');function toast(s){const el=$('toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800)}function get(k,d='0'){return localStorage.getItem(k)??d}function score(){return Math.max(0,+get('gf_score',get('gf_score_legacy','0'))||0)}function state(){try{return JSON.parse(get('gf_wallet_state_'+userId,'{}'))||{}}catch{return {}}}function update(payload){const msg={type:'goalfiesta:update',payload};try{parent.postMessage(msg,location.origin)}catch{};try{localStorage.setItem('gf_wallet_sync',JSON.stringify({...payload,at:Date.now()}))}catch{};render()}function render(){const n=score(),energy=+get('gf_currentEnergy','500')||0,max=+get('gf_maxEnergy','500')||500;$('balance').textContent=fmt(n);$('energy').textContent=`${fmt(energy)} / ${fmt(max)}`;$('streak').textContent=(+get('gf_loginStreak','0')||0)+' gün';const saved=state();$('admin-total').textContent=fmt(saved.contributed||0);let arena={};try{arena=JSON.parse(get('gf_arena_stats','{}'))}catch{};$('wins').textContent=fmt(arena.wins||0);$('matches').textContent=fmt(arena.matches||0);$('ref-link').textContent=`https://t.me/NovaAureliaBot/goalfiesta?startapp=REF_${encodeURIComponent(userId)}`}function updateWallet(wallet){const address=wallet?.account?.address||'';$('connected-badge').style.display=address?'inline-flex':'none';$('wallet-address').textContent=address?`${address.slice(0,12)}…${address.slice(-8)}`:'Henüz cüzdan bağlanmadı.';$('connect-wallet').hidden=!!address;$('disconnect-wallet').hidden=!address}async function initialize(){if(ui)return ui;if(!window.TON_CONNECT_UI?.TonConnectUI)throw Error('TON Connect yüklenemedi.');ui=new window.TON_CONNECT_UI.TonConnectUI({manifestUrl});ui.uiOptions={...ui.uiOptions, language:'tr', twaReturnUrl:'https://t.me/NovaAureliaBot/goalfiesta'};ui.onStatusChange(updateWallet);updateWallet(ui.wallet);return ui}async function ensureWallet(){const ton=await initialize();if(!ton.wallet)await ton.openModal();if(!ton.wallet)throw Error('İşleme devam etmek için cüzdanını bağla.');return ton}const payments={spin:{amount:'100000000',memo:'GoalFiesta extra spin'},energy:{amount:'100000000',memo:'GoalFiesta energy refill'},speed:{amount:'500000000',memo:'GoalFiesta permanent 2x GFC'}};async function pay(kind){const item=payments[kind];if(!item)return;try{const ton=await ensureWallet();const result=await ton.sendTransaction({validUntil:Math.floor(Date.now()/1000)+300,messages:[{address:ADMIN_WALLET,amount:item.amount}]});if(!result)throw Error('İşlem cüzdanda onaylanmadı.');if(kind==='spin'){extraSpins++;localStorage.setItem('gf_extra_spins',String(extraSpins));toast('Ödeme onaylandı: ekstra çevirme hakkın eklendi.')}if(kind==='energy'){const max=+get('gf_maxEnergy','500')||500;localStorage.setItem('gf_currentEnergy',String(max));toast('Ödeme onaylandı: enerjin dolduruldu.');update({energy:max})}if(kind==='speed'){localStorage.setItem('gf_double_speed','true');toast('Ödeme onaylandı: kalıcı 2x GFC hızı aktif!');update({speed:true})}render()}catch(err){toast(err?.message||'Ödeme tamamlanamadı. Cüzdan bağlantını kontrol et.')}}document.querySelectorAll('[data-payment]').forEach(b=>b.addEventListener('click',()=>pay(b.dataset.payment)));$('extra-spin').onclick=()=>pay('spin');$('connect-wallet').onclick=async()=>{try{const ton=await initialize();await ton.openModal()}catch(e){toast(e.message||'Cüzdan açılamadı.')}};$('disconnect-wallet').onclick=async()=>{try{await ui?.disconnect();updateWallet(null)}catch{toast('Bağlantı kesilemedi.')}};$('back').onclick=()=>{if(parent!==window)parent.postMessage({type:'goalfiesta:close'},location.origin);else history.back()};$('contribute').onclick=()=>{const n=score();if(n<5000){toast('Aktarmak için en az 5.000 GFC gerekli.');return}localStorage.setItem('gf_score',String(n-5000));const s=state();s.contributed=(+s.contributed||0)+5000;localStorage.setItem('gf_wallet_state_'+userId,JSON.stringify(s));update({score:n-5000});toast('5.000 GFC ödül havuzuna aktarıldı.')} ;$('claim-daily').onclick=()=>{if(get('gf_wallet_daily_date','')===today()){toast('Günlük ödülünü bugün zaten aldın.');return}const n=score()+250;localStorage.setItem('gf_score',String(n));localStorage.setItem('gf_wallet_daily_date',today());const streak=+get('gf_loginStreak','0')+1;localStorage.setItem('gf_loginStreak',String(streak));update({score:n,streak});try{tg?.HapticFeedback?.notificationOccurred?.('success')}catch{};toast('+250 GFC günlük ödülün eklendi!')};function spin(){const date=today(),free=get('gf_wallet_spin_date','')!==date;if(!free&&extraSpins<1){toast('Ücretsiz çevirme hakkın tükendi. Ekstra hak için 0,1 TON öde.');return}if(free)localStorage.setItem('gf_wallet_spin_date',date);else{extraSpins--;localStorage.setItem('gf_extra_spins',String(extraSpins))}const reward=[100,250,500,1000,1500,2000][Math.floor(Math.random()*6)],n=score()+reward;localStorage.setItem('gf_score',String(n));update({score:n});try{tg?.HapticFeedback?.notificationOccurred?.('success')}catch{};toast(`Tebrikler, +${fmt(reward)} GFC kazandın!`)}$('free-spin').onclick=spin;$('copy-ref').onclick=async()=>{try{await navigator.clipboard.writeText($('ref-link').textContent);toast('Davet bağlantısı kopyalandı.')}catch{toast($('ref-link').textContent)}};window.addEventListener('storage',e=>{if(['gf_score','gf_currentEnergy','gf_maxEnergy','gf_double_speed','gf_arena_stats'].includes(e.key))render()});window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.type==='goalfiesta:close')return});try{tg?.ready?.();tg?.expand?.();tg?.disableVerticalSwipes?.()}catch{};render();initialize().catch(()=>{});setInterval(render,1500)})();
-</script></body></html>
+</script>     <script>
+(() => {
+  'use strict';
+
+  try {
+    const parentDocument = window.parent.document;
+    const parentWindow = window.parent;
+
+    function applyWalletFixes() {
+      const launcher = parentDocument.querySelector('#gf-wallet-launcher');
+      const nav = launcher?.parentElement;
+      const referenceButton = nav
+        ? [...nav.querySelectorAll('button')].find(button => button !== launcher)
+        : null;
+
+      if (launcher && referenceButton) {
+        launcher.style.fontSize =
+          parentWindow.getComputedStyle(referenceButton).fontSize;
+
+        const walletIcon = launcher.querySelector('span');
+        const referenceIcon = referenceButton.querySelector('span');
+
+        if (walletIcon && referenceIcon) {
+          walletIcon.style.fontSize =
+            parentWindow.getComputedStyle(referenceIcon).fontSize;
+        }
+      }
+
+      const leaderboard = parentDocument.querySelector('#leaderboard');
+      if (!leaderboard) return;
+
+      const walker = parentDocument.createTreeWalker(
+        leaderboard,
+        parentWindow.NodeFilter.SHOW_TEXT
+      );
+
+      let node;
+      while ((node = walker.nextNode())) {
+        node.nodeValue = node.nodeValue.replace(
+          /GoalMaster 🛡️ KURUCU/g,
+          'GoalMaster'
+        );
+      }
+    }
+
+    applyWalletFixes();
+
+    const leaderboard = parentDocument.querySelector('#leaderboard');
+    if (leaderboard) {
+      new parentWindow.MutationObserver(applyWalletFixes).observe(leaderboard, {
+        childList: true,
+        characterData: true,
+        subtree: true
+      });
+    }
+  } catch {
+    // Üst pencereye erişilemiyorsa sessizce devam et.
+  }
+})();
+</script>  </body></html>
