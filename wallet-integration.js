@@ -31,12 +31,36 @@ function installWallet(){
   bar.append(title,close);panel.append(bar,frame);modal.append(panel);document.body.append(modal);
   window.addEventListener('gf:open-wallet',show);
   document.querySelectorAll('[data-wallet]').forEach(button=>button.addEventListener('click',show));
-  const launcher=document.createElement('button');
-  launcher.id='gf-wallet-launcher';launcher.type='button';
-  launcher.innerHTML='<span style="font-size:19px">⚽</span><span>Cüzdan</span>';
-  launcher.setAttribute('aria-label','Cüzdanı aç');
-  launcher.style.cssText='flex:1;min-width:0;border:0;background:none;color:#ffda73;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:850;';
-  launcher.addEventListener('click',show);nav.append(launcher);
+
+  // Diğer alt menü butonlarının sınıfını ve boyutunu birebir kopyala
+  const refBtn = nav.querySelector('button');
+  const launcher = document.createElement('button');
+  launcher.id = 'gf-wallet-launcher';
+  launcher.type = 'button';
+  if (refBtn && refBtn.className) {
+    launcher.className = refBtn.className.replace(/\bactive\b/g, '').trim();
+  }
+  launcher.innerHTML = '<span>⚽</span><span>Cüzdan</span>';
+  launcher.setAttribute('aria-label', 'Cüzdanı aç');
+  launcher.style.cssText = 'color:#ffda73;';
+  
+  if (refBtn) {
+    const refStyle = window.getComputedStyle(refBtn);
+    launcher.style.fontSize = refStyle.fontSize;
+    launcher.style.fontWeight = refStyle.fontWeight;
+    launcher.style.padding = refStyle.padding;
+    launcher.style.gap = refStyle.gap;
+    const refIcon = refBtn.querySelector('span');
+    const launcherIcon = launcher.querySelector('span');
+    if (refIcon && launcherIcon) {
+      const iconStyle = window.getComputedStyle(refIcon);
+      launcherIcon.style.fontSize = iconStyle.fontSize;
+      launcherIcon.style.lineHeight = iconStyle.lineHeight;
+    }
+  }
+
+  launcher.addEventListener('click',show);
+  nav.append(launcher);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installWallet,{once:true});else installWallet();
 })();
@@ -73,30 +97,25 @@ function start(){if(!document.head)return;installScene();const observer=new Muta
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 
-// Evrensel GoalMaster kurucu rozeti: yeni içerikleri izler ve 500 ms'de bir tüm metinleri tarar.
+// Temiz GoalMaster rozet düzeltmesi (kalkan ikonunu ve fazla çerçeveleri temizler)
 (()=>{'use strict';
-const founderLabel='GoalMaster 🛡️ KURUCU',dots=/\.{3,}/g;
-function decorateTextNode(node){
- if(node.nodeType!==Node.TEXT_NODE||!node.parentElement)return;
- const parent=node.parentElement;
- if(parent.closest('script,style,noscript,template'))return;
- const original=node.nodeValue||'';
- if(!/\.{3,}/.test(original))return;
- node.nodeValue=original.replace(dots,founderLabel);
- const bubble=parent.closest('[class*="message"],[class*="bubble"],.chat-card .card,div');
- if(bubble){bubble.style.border='1px solid #fbbf24';bubble.style.boxShadow='0 0 12px rgba(251, 191, 36, 0.25)'}
-}
-function scan(root=document.body){
+function cleanBadges(root=document.body){
  if(!root)return;
- if(root.nodeType===Node.TEXT_NODE){decorateTextNode(root);return}
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
- let node;while((node=walker.nextNode()))decorateTextNode(node);
+ let node;
+ while((node=walker.nextNode())){
+  if(node.parentElement&&node.parentElement.closest('script,style,textarea,input'))continue;
+  const val=node.nodeValue||'';
+  if(val.includes('🛡️') || val.includes('...')){
+   node.nodeValue=val.replace(/GoalMaster\s*🛡️\s*KURUCU/g,'GoalMaster').replace(/\.{3,}/g,'GoalMaster');
+  }
+ }
 }
 function start(){
  if(!document.body)return;
- const observer=new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')scan(record.target);for(const node of record.addedNodes)scan(node)}});
+ cleanBadges(document.body);
+ const observer=new MutationObserver(()=>cleanBadges(document.body));
  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
- scan(document.body);window.setInterval(()=>scan(document.body),500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
