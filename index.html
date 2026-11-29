@@ -7,30 +7,26 @@
   <style>
     :root {
       --bg: #041209;
-      --card: rgba(12, 42, 23, 0.85);
       --border: rgba(50, 240, 123, 0.25);
       --green: #32f07b;
       --gold: #f7c04a;
       --muted: #8cb89c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100dvh; overflow: hidden; background: radial-gradient(circle at 50% 15%, #114724 0%, #05180c 60%, #020b05 100%); color: #fff; }
+    html, body { height: 100%; overflow: hidden; background: radial-gradient(circle at 50% 15%, #114724 0%, #05180c 60%, #020b05 100%); color: #fff; }
     body { display: flex; flex-direction: column; justify-content: space-between; }
 
-    /* Üst Bar */
-    .header { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; background: rgba(2, 11, 5, 0.85); border-bottom: 1px solid var(--border); flex-shrink: 0; }
-    .logo { font-weight: 900; font-size: 15px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; background: #020b05; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .logo { font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 6px; }
     .stats-row { display: flex; gap: 6px; }
-    .pill { background: rgba(8, 30, 16, 0.95); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+    .pill { background: #081e10; border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
     .pill.pph { color: var(--green); }
     .pill.rank { color: var(--gold); border-color: rgba(247, 192, 74, 0.45); }
 
-    /* Sayfa Yapısı */
     .page { flex: 1; padding: 8px 12px 64px 12px; display: none; flex-direction: column; justify-content: space-between; gap: 8px; max-width: 480px; width: 100%; margin: 0 auto; overflow-y: auto; }
     .page.active { display: flex; }
 
-    /* Bakiye & Seviye Barı */
-    .top-panel { background: linear-gradient(180deg, rgba(16, 58, 31, 0.85), rgba(7, 28, 15, 0.92)); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; text-align: center; flex-shrink: 0; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    .top-panel { background: linear-gradient(180deg, #103a1f, #071c0f); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; text-align: center; flex-shrink: 0; }
     .bal-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1.2px; font-weight: 700; }
     .bal-num { font-size: 32px; font-weight: 900; color: var(--green); line-height: 1.1; margin: 2px 0; text-shadow: 0 0 20px rgba(50, 240, 123, 0.35); }
     .lvl-wrap { margin-top: 4px; }
@@ -38,24 +34,21 @@
     .lvl-bar { width: 100%; height: 6px; background: #031108; border-radius: 10px; overflow: hidden; border: 1px solid #1a472a; }
     .lvl-fill { height: 100%; width: 68%; background: linear-gradient(90deg, #24c962, #f7c04a); border-radius: 10px; transition: width 0.3s ease; }
 
-    /* 60FPS Retina Canvas Saha */
-    .canvas-box { flex: 1; min-height: 140px; max-height: 210px; width: 100%; border-radius: 14px; overflow: hidden; border: 1.5px solid rgba(72, 199, 116, 0.5); position: relative; box-shadow: 0 10px 28px rgba(0,0,0,0.5); cursor: pointer; }
+    .canvas-box { flex: 1; min-height: 130px; max-height: 200px; width: 100%; border-radius: 14px; overflow: hidden; border: 1.5px solid #48c774; position: relative; background: #124a25; cursor: pointer; }
     canvas { width: 100%; height: 100%; display: block; }
-    .hint-tag { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.55); color: #d6f5e2; font-size: 10px; font-weight: 700; padding: 2px 10px; border-radius: 10px; pointer-events: none; white-space: nowrap; }
+    .hint-tag { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.65); color: #d6f5e2; font-size: 10px; font-weight: 700; padding: 2px 10px; border-radius: 10px; pointer-events: none; white-space: nowrap; }
 
-    /* Kontrol & Enerji Paneli */
-    .ctrl-panel { background: rgba(5, 20, 11, 0.85); border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .ctrl-panel { background: #05140b; border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
     .ctrl-top { display: flex; justify-content: space-between; align-items: center; }
     .goal-stat { font-size: 12px; font-weight: 800; color: #fff; }
     .goal-stat span { color: var(--gold); }
     .combo-badge { background: rgba(247, 192, 74, 0.15); border: 1px solid var(--gold); color: var(--gold); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 8px; }
-    .shoot-btn { width: 100%; background: linear-gradient(180deg, #57ff96 0%, #24c962 100%); color: #031a0b; border: none; border-radius: 11px; padding: 10px; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 18px rgba(50, 240, 123, 0.35); transition: transform 0.08s; }
+    .shoot-btn { width: 100%; background: linear-gradient(180deg, #57ff96 0%, #24c962 100%); color: #031a0b; border: none; border-radius: 11px; padding: 10px; font-size: 15px; font-weight: 900; cursor: pointer; }
     .shoot-btn:active { transform: scale(0.96); }
     .energy-row { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: #a8d1b8; }
     .e-bar { flex: 1; height: 6px; background: #031108; border-radius: 6px; overflow: hidden; }
     .e-fill { height: 100%; width: 100%; background: #32f07b; transition: width 0.2s; }
 
-    /* Hamster Tarzı Yükseltme & Görev Kartları */
     .sec-head { font-size: 15px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .up-card { background: linear-gradient(180deg, #0f381e, #071e10); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
@@ -66,14 +59,12 @@
     .up-bot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; }
     .up-lvl { font-size: 10px; color: var(--muted); font-weight: 700; }
     .buy-btn { background: linear-gradient(180deg, #f7c04a, #d99b26); color: #1a1100; border: none; border-radius: 7px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .buy-btn:active { transform: scale(0.95); }
 
     .list-card { background: linear-gradient(180deg, #0f381e, #071e10); border: 1px solid var(--border); border-radius: 12px; padding: 11px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .act-btn { background: #184a2a; color: var(--green); border: 1px solid #2d7a49; border-radius: 8px; padding: 6px 12px; font-size: 11px; font-weight: 800; cursor: pointer; }
     .act-btn.done { background: #091f11; color: #5f826c; border-color: #153621; }
 
-    /* Sabit 5'li Alt Menü */
-    .nav { position: fixed; bottom: 0; left: 0; right: 0; height: 58px; background: rgba(2, 11, 5, 0.96); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 999; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; height: 58px; background: #020b05; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 9999; }
     .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; }
     .nav-item.active { color: var(--green); }
     .nav-item.wallet { color: #fff; }
@@ -89,7 +80,7 @@
     </div>
   </div>
 
-  <!-- 1. OYNA (CANVAS SAHASI) -->
+  <!-- 1. OYNA -->
   <div class="page active" id="p-play">
     <div class="top-panel">
       <div class="bal-lbl">GFC BAKİYESİ</div>
@@ -101,7 +92,7 @@
     </div>
 
     <div class="canvas-box" id="canvas-wrap">
-      <canvas id="pitchCanvas"></canvas>
+      <canvas id="pitchCanvas" width="600" height="300"></canvas>
       <div class="hint-tag">Kaleye dokun veya Şut Çek'e bas!</div>
     </div>
 
@@ -118,13 +109,13 @@
     </div>
   </div>
 
-  <!-- 2. ARENA (SAATLİK KAZANÇ & YÜKSELTMELER) -->
+  <!-- 2. ARENA -->
   <div class="page" id="p-arena">
     <div class="sec-head"><span>⚔️ Kulüp & Kadro Yükseltmeleri</span><span style="font-size:11px;color:var(--green);">Pasif Gelir</span></div>
     <div class="grid-2" id="upgrades-grid"></div>
   </div>
 
-  <!-- 3. KULÜP & DAVET -->
+  <!-- 3. KULÜP -->
   <div class="page" id="p-club">
     <div class="sec-head"><span>🗣️ Kulüp & Arkadaş Daveti</span></div>
     <div class="list-card">
@@ -145,3 +136,14 @@
   <div class="page" id="p-rewards">
     <div class="sec-head"><span>🎁 Günlük Görevler & Ödüller</span></div>
     <div class="list-card">
+      <div class="up-top"><div class="up-ico">📅</div><div><div class="up-name">Günlük Giriş Bonusu</div><div class="up-pph">+1.000 GFC</div></div></div>
+      <button class="act-btn" onclick="claimReward(this, 1000)">Topla</button>
+    </div>
+    <div class="list-card">
+      <div class="up-top"><div class="up-ico">📢</div><div><div class="up-name">Resmi Duyuru Kanalı</div><div class="up-pph">+2.000 GFC</div></div></div>
+      <button class="act-btn" onclick="claimReward(this, 2000)">Katıl & Al</button>
+    </div>
+    <div class="list-card">
+      <div class="up-top"><div class="up-ico">🔥</div><div><div class="up-name">25 Gol Hedef Ödülü</div><div class="up-pph">+5.000 GFC</div></div></div>
+      <button class="act-btn" onclick="claimReward(this, 5000)">Al</button>
+    </div>
