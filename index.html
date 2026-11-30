@@ -115,6 +115,19 @@
     <div id="p4" class="pnl">
       <div class="crd vip"><div><h4>📸 Telegram Story Paylaş</h4><p style="font-size:10px;color:#9ca3af">Gerçek Story açar • +0.50 TON & 3000 GFC</p></div><button class="btn y" onclick="var b=document.body.dataset,g=parseInt(b.gfc)+3000,t=(parseFloat(b.ton)+0.50).toFixed(2),a=(parseFloat(b.adm)+0.05).toFixed(2);b.gfc=g;b.ton=t;b.adm=a;document.getElementById('mg').innerText=g;document.getElementById('mt').innerText=t+' 💎';document.getElementById('adb').innerText=a+' TON';this.innerText='✅';try{if(window.Telegram&&window.Telegram.WebApp.shareToStory){window.Telegram.WebApp.shareToStory('https://github.io',{text:'⚽ GOALFIESTA ESPORTS! https://t.me'});}}catch(e){}">Paylaş</button></div>
       <div class="crd"><div><h4>🎯 Hedef: 10 Gol At (Günlük Görev)</h4><p style="font-size:10px;color:#9ca3af">Ödül: +2500 GFC</p></div><button class="btn" onclick="var b=document.body.dataset,g=parseInt(b.gfc)+2500;b.gfc=g;document.getElementById('mg').innerText=g;this.innerText='Alındı ✅';document.getElementById('msg').innerText='🎯 Hedef Ödülü Alındı!';">Ödülü Al</button></div>
+           <div class="crd vip"><div><h4>💎 VIP Paket Satın Al (5000 GFC + 2 TON)</h4><p style="font-size:10px;color:#9ca3af">TON / Stars Anında Yükleme</p></div><button class="btn t" onclick="var b=document.body.dataset,g=parseInt(b.gfc)+5000,t=(parseFloat(b.ton)+2.00).toFixed(2),a=(parseFloat(b.adm)+0.20).toFixed(2);b.gfc=g;b.ton=t;b.adm=a;document.getElementById('mg').innerText=g;document.getElementById('mt').innerText=t+' 💎';document.getElementById('adb').innerText=a+' TON';document.getElementById('msg').innerText='💎 VIP Paket Hesabına Tanımlandı!';">Satın Al</button></div>
+    </div>
+    <div id="p5" class="pnl">
+      <div class="crd vip"><span>🥇 1. 🇹🇷 @aura (ESPORTS PRO)</span><strong>99.400 GFC</strong></div>
+      <div class="crd"><span>🥈 2. ☀️ @rojhat_21</span><strong>84.200 GFC</strong></div>
+      <div class="crd"><span>🥉 3. 🇧🇷 @neymar_jr</span><strong>79.500 GFC</strong></div>
+      <div style="display:flex;gap:5px;margin-top:4px"><input id="ci" style="flex:1;background:#040d07;border:1px solid #4ade80;color:#fff;padding:7px;border-radius:8px;font-size:11px" placeholder="Global Tribüne Yaz..."><button class="btn" onclick="var i=document.getElementById('ci');if(i.value.trim()!=''){document.getElementById('msg').innerText='💬 @aura: '+i.value;i.value='';}">Gönder</button></div>
+    </div>
+    <div id="p6" class="pnl">
+      <div class="crd vip"><div><h4>👑 Kurucu %10 Gelir Havuzu</h4><p style="font-size:10px;color:#9ca3af">Tüm Online Maç, Paket ve Story işlemlerinden %10 pay</p></div><strong style="color:#38bdf8;font-size:14px" id="adb">0.35 TON</strong></div>
+      <div class="crd"><div><h4>🔗 Resmi Bot Linki</h4><p style="font-size:10px;color:#9ca3af">https://t.me</p></div><button class="btn" onclick="if(navigator.clipboard)navigator.clipboard.writeText('https://t.me');document.getElementById('msg').innerText='🔗 Kopyalandı!';">Kopyala</button></div>
+    </div>
+  </div>
   <div class="nav">
     <label for="r1"><span>🏟️</span><div id="n1">Arena</div></label>
     <label for="r2"><span>⚔️</span><div id="n2">Online Maç</div></label>
