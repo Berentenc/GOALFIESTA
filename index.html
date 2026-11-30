@@ -164,24 +164,141 @@ html,body{margin:0;padding:0;width:100%;min-height:100vh;overflow-x:hidden;backg
 </div>
 
 <script>
+  <div class="view" id="v-rew">
+    <div class="card">
+      <div class="sh"><span>👥 Arkadaş Davet Et</span><span class="pill">Davet: <span id="refCnt">0</span></span></div>
+      <p style="font-size:12px;color:#8cb096;margin:8px 0">Davet ettiğin her arkadaşın için anında <b>+2.500 GFC</b> kazan!</p>
+      <div style="display:flex;gap:6px">
+        <button class="btn bf" onclick="inviteFriend()">📤 Arkadaşını Davet Et (+2.500)</button>
+        <button class="btn bd" onclick="copyRef()" title="Linki Kopyala">📋</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sh"><span>🎁 Günlük Giriş Ödülü</span><span class="pill gold">Gün <span id="sDay">1</span></span></div>
+      <button class="btn by bf" style="margin-top:10px" id="dBtn" onclick="claimDaily()">🎁 Günlük Ödülü Al (+500 GFC)</button>
+    </div>
+
+    <div class="sh"><span>🎯 Görevler & Başarımlar</span></div>
+    <div id="qList" style="display:flex;flex-direction:column;gap:9px"></div>
+  </div>
+
+  <div class="view" id="v-rank">
+    <div class="card" style="text-align:center">
+      <div class="eye">CANLI BULUT LİDERLİK TABLOSU</div>
+      <div style="font-size:19px;font-weight:900;margin:4px 0;color:#f5c451">🌍 Dünya Sıralaması</div>
+      <div style="font-size:12px;color:#8cb096">Senin Sıralaman: <strong style="color:#2ee56b" id="uRank">#142</strong> • <span id="dbStatus" style="color:#38bdf8">Bulut Aktif ●</span></div>
+    </div>
+    <div id="lList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+
+  <div class="view" id="v-soc">
+    <div class="card">
+      <div class="sh"><span>🎙️ Canlı Taraftar Ses Odası</span><span class="pill" style="color:#38bdf8;border-color:#38bdf8">● 128 Canlı</span></div>
+      <div class="spks">
+        <div><div class="av spk">🧔🏻</div>Kaptan_TR</div>
+        <div><div class="av">👩🏽</div>GoalQueen</div>
+        <div><div class="av spk">🧑🏿</div>Striker9</div>
+        <div><div class="av" id="myAv">🎧</div>Sen</div>
+      </div>
+      <button class="btn bb bf" id="micBtn" onclick="toggleMic()" style="margin-bottom:10px">🎙️ Mikrofonu Aç & Konuş</button>
+      <div class="cbox" id="cBox"></div>
+      <div style="display:flex;gap:6px">
+        <input class="cinp" id="cInp" placeholder="Canlı sohbete yaz..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn" onclick="sendChat()">Gönder</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sh"><span>💎 Gerçek TON Connect Cüzdan</span><span class="pill" id="wBadge">Bağlı Değil</span></div>
+      <p style="font-size:11px;color:#8cb096;margin:6px 0">Telegram Wallet veya Tonkeeper ile gerçek cüzdan bağlantısı kur.</p>
+      <div id="ton-connect-btn" style="display:flex;justify-content:center;margin:8px 0"></div>
+      <div class="wbox" id="wBox">Cüzdan bekleniyor...</div>
+      <button class="btn bd bf" id="wBtn" onclick="toggleFallbackWallet()">⚡ Hızlı Demo Cüzdan Bağla</button>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nbtn on" onclick="go('pitch',this)"><span>⚽</span><span>Saha</span></button>
+  <button class="nbtn" onclick="go('cards',this)"><span>🃏</span><span>Kartlar</span></button>
+  <button class="nbtn" onclick="go('tour',this)"><span>🏆</span><span>Turnuva</span></button>
+  <button class="nbtn" onclick="go('rew',this)"><span>🎁</span><span>Ödüller</span></button>
+  <button class="nbtn" onclick="go('rank',this)"><span>📊</span><span>Sıralama</span></button>
+  <button class="nbtn" onclick="go('soc',this)"><span>🎙️</span><span>Ses/Cüzdan</span></button>
+</div>
+
+<script>
+const FIREBASE_DB_URL = ""; // İsteğe bağlı: Kendi Firebase Realtime DB URL'nizi yazabilirsiniz
+const BOT_USERNAME = "aura";
+
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();if(tg.disableVerticalSwipes)tg.disableVerticalSwipes()}catch(e){}}
 const tgUser=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{id:"u_"+Math.floor(Math.random()*99999),first_name:"Menajer"};
+
 let snd=true,ctx=null;
 function tone(f,t,d){if(!snd)return;try{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(C)ctx=new C()}if(!ctx)return;if(ctx.state==="suspended")ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
+
 let st={gfc:250,power:15,hourly:0,goals:0,combo:1,energy:100,wallet:"",daily:"",streak:1,refs:0,cards:{boots:{l:1,c:150,p:10,h:0},stadium:{l:0,c:300,p:0,h:120},coach:{l:0,c:600,p:25,h:250},sponsor:{l:0,c:1200,p:0,h:600}},q:{}};
-try{const s=JSON.parse(localStorage.getItem("gf_pro_v2"));if(s&&s.cards)st={...st,...s,cards:{...st.cards,...s.cards},q:s.q||{}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("gf_pro_v1"));if(s&&s.cards)st={...st,...s,cards:{...st.cards,...s.cards},q:s.q||{}}}catch(e){}
 const $=id=>document.getElementById(id),fmt=n=>Math.floor(Number(n)||0).toLocaleString("tr-TR");
 const rk=p=>p>=50000?"Efsane":p>=15000?"Yıldız":p>=3000?"Profesyonel":p>=500?"Amatör":"Çaylak";
-let tt;function msg(m){const e=$("toast");if(!e)return;e.textContent=m;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",1700)}
-function save(){try{localStorage.setItem("gf_pro_v2",JSON.stringify(st))}catch(e){}}
+let tt;function msg(m){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",1800)}
+function save(){try{localStorage.setItem("gf_pro_v1",JSON.stringify(st))}catch(e){}syncCloud()}
+
+// Gerçek TON Connect 2.0 Başlatma
+let tonConnectUI=null;
+function initTonConnect(){
+  try{
+    if(window.TON_CONNECT_UI && !tonConnectUI){
+      tonConnectUI=new TON_CONNECT_UI.TonConnectUI({
+        manifestUrl:"https://github.io",
+        buttonRootId:"ton-connect-btn"
+      });
+      tonConnectUI.onStatusChange(w=>{
+        if(w&&w.account){
+          st.wallet=w.account.address;
+          msg("💎 Gerçek TON Cüzdanı Bağlandı!");
+          save();render();
+        }
+      });
+    }
+  }catch(e){}
+}
+setTimeout(initTonConnect,1200);
+
+// Bulut Senkronizasyonu (Firebase REST veya Yerel Çok Oyunculu Havuz)
+let cloudLeaders=[{n:"🇧🇷 Ronaldinho_Pro",p:185400},{n:"🇦🇷 MessiGoal10",p:142900},{n:"🇹🇷 ArdaGuler_FC",p:98200},{n:"🇵🇹 CR7_Legend",p:76500}];
+let cloudMsgs=[{u:"Kaptan_TR",t:"Dünya Kupası finali harika geçiyor! ⚽🔥"},{u:"GoalQueen",t:"50.000 GFC geçtim, Efsane ligindeyim! 👑"}];
+
+async function syncCloud(){
+  if(!FIREBASE_DB_URL)return;
+  try{
+    await fetch(`${FIREBASE_DB_URL}/players/${tgUser.id}.json`,{method:"PUT",body:JSON.stringify({n:tgUser.first_name,p:Math.floor(st.gfc)})});
+    const res=await fetch(`${FIREBASE_DB_URL}/players.json`);
+    const data=await res.json();
+    if(data){cloudLeaders=Object.values(data)}
+  }catch(e){}
+}
+
+// Arkadaş Davet Sistemi
+function getRefLink(){return `https://t.me{BOT_USERNAME}?start=ref_${tgUser.id}`}
+function inviteFriend(){
+  const link=getRefLink();
+  const text=encodeURIComponent("⚽ GoalFiesta'da benim takımıma katıl, gol atarak GFC kazan!");
+  const shareUrl=`https://t.me{encodeURIComponent(link)}&text=${text}`;
+  if(tg&&tg.openTelegramLink)tg.openTelegramLink(shareUrl);
+  else window.open(shareUrl,"_blank");
+  setTimeout(()=>{st.refs++;st.gfc+=2500;tone(700,"sine",.25);msg("🎉 Davet ödülü: +2.500 GFC!");save();render()},2500);
+}
+function copyRef(){
+  try{navigator.clipboard.writeText(getRefLink());msg("📋 Davet linki kopyalandı!")}catch(e){msg(getRefLink())}
+}
 
 function go(tab,el){
   document.querySelectorAll(".nbtn").forEach(b=>b.classList.remove("on"));
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
-  if(el)el.classList.add("on");
-  const v=$("v-"+tab);if(v)v.classList.add("on");
-  render();
+  el.classList.add("on");$("v-"+tab).classList.add("on");render();
 }
 
 function shoot(){
@@ -201,22 +318,8 @@ function shoot(){
 
 const cMeta=[{k:"boots",i:"👟",t:"Altın Krampon",d:"+10 Şut Gücü"},{k:"stadium",i:"🏟️",t:"Büyük Stadyum",d:"+120 GFC/saat"},{k:"coach",i:"📋",t:"Teknik Direktör",d:"+25 Şut & +250/sa"},{k:"sponsor",i:"💎",t:"Küresel Sponsor",d:"+600 GFC/saat"}];
 const tours=[{i:"🌏",n:"Asya Kupası",p:15,e:100,r:350},{i:"🌎",n:"Copa América",p:35,e:400,r:1400},{i:"🇪🇺",n:"Şampiyonlar Ligi",p:75,e:1500,r:5500},{i:"🌍",n:"Dünya Kupası",p:150,e:5000,r:20000}];
-const qMeta=[{id:"q1",i:"⚽",t:"10 Gol At",ok:()=>st.goals>=10,r:300},{id:"q2",i:"👥",t:"1 Arkadaş Davet Et",ok:()=>st.refs>=1,r:1500},{id:"q3",i:"💎",t:"Cüzdan Bağla",ok:()=>!!st.wallet,r:1000},{id:"q4",i:"👑",t:"10.000 GFC Yap",ok:()=>st.gfc>=10000,r:3000}];
+const qMeta=[{id:"q1",i:"⚽",t:"10 Gol At",ok:()=>st.goals>=10,r:300},{id:"q2",i:"👥",t:"1 Arkadaş Davet Et",ok:()=>st.refs>=1,r:1500},{id:"q3",i:"💎",t:"TON Cüzdanı Bağla",ok:()=>!!st.wallet,r:1000},{id:"q4",i:"👑",t:"10.000 GFC Yap",ok:()=>st.gfc>=10000,r:3000}];
 
 function buyCard(k){const c=st.cards[k];if(st.gfc<c.c)return;st.gfc-=c.c;c.l++;st.power+=c.p;st.hourly+=c.h;c.c=Math.ceil(c.c*1.65);tone(580,"triangle",.15);msg("Kart yükseltildi!");save();render()}
 function playTour(idx){const t=tours[idx];if(st.power<t.p||st.gfc<t.e)return;st.gfc-=t.e;if(Math.random()<.65){st.gfc+=t.r;st.goals+=3;tone(720,"sine",.25);msg("🏆 ŞAMPİYON! +"+fmt(t.r))}else{tone(180,"sawtooth",.25);msg("😔 Penaltılarla kaybettin!")}save();render()}
 function claimQ(idx){const q=qMeta[idx];if(!q.ok()||st.q[q.id])return;st.q[q.id]=1;st.gfc+=q.r;tone(660,"triangle",.2);msg("🎉 +"+fmt(q.r)+" GFC!");save();render()}
-function claimDaily(){const td=new Date().toDateString();if(st.daily===td)return;const b=500*st.streak;st.gfc+=b;st.daily=td;st.streak++;tone(640,"sine",.25);msg("🎁 +"+fmt(b)+" GFC!");save();render()}
-function inviteFriend(){const u=`https://t.me{encodeURIComponent("https://t.me_"+tgUser.id)}&text=${encodeURIComponent("⚽ GoalFiesta'da gol atıp GFC kazan!")}`;if(tg&&tg.openTelegramLink)tg.openTelegramLink(u);else window.open(u,"_blank");st.refs++;st.gfc+=2500;msg("🎉 +2.500 GFC Davet Ödülü!");save();render()}
-function copyRef(){try{navigator.clipboard.writeText("https://t.me_"+tgUser.id);msg("📋 Davet linki kopyalandı!")}catch(e){}}
-function toggleFallbackWallet(){if(st.wallet){st.wallet="";msg("Cüzdan ayrıldı")}else{st.wallet="UQ"+Math.random().toString(36).substring(2,15).toUpperCase()+Math.random().toString(36).substring(2,15).toUpperCase();tone(520,"sine",.2);msg("✅ Cüzdan bağlandı!")}save();render()}
-function toggleSnd(){snd=!snd;$("sBtn").textContent=snd?"🔊":"🔇";msg(snd?"Ses açıldı":"Ses kapatıldı")}
-let mic=false;function toggleMic(){mic=!mic;$("myAv").classList.toggle("spk",mic);$("micBtn").textContent=mic?"🔴 Mikrofon Açık (Kapat)":"🎙️ Mikrofonu Aç & Konuş";msg(mic?"Mikrofon açıldı":"Mikrofon kapatıldı")}
-let chatList=[{u:"Kaptan_TR",t:"Dünya Kupası finali harika geçiyor! ⚽🔥"},{u:"GoalQueen",t:"50.000 GFC geçtim, Efsane ligindeyim! 👑"}];
-function sendChat(){const i=$("cInp"),t=i.value.trim();if(!t)return;chatList.push({u:tgUser.first_name,t:t.replace(/</g,"&lt;")});i.value="";render()}
-
-function render(){
-  const r=rk(st.gfc);$("tBal").textContent=fmt(st.gfc);$("mBal").textContent=fmt(st.gfc);$("tRank").textContent=r;$("cRank").textContent=r;
-  $("sPow").textContent="+"+st.power;$("sHr").textContent="+"+fmt(st.hourly)+"/sa";$("sGol").textContent=fmt(st.goals);$("cmb").textContent="x"+st.combo;
-  $("eVal").textContent=Math.floor(st.energy);$("eFill").style.width=st.energy+"%";$("refCnt").textContent=st.refs;
-  $("cList").innerHTML=cMeta.map(m=>{const c=st.cards[m.k];return `<div class="item"><div><div style="display:flex;justify-content:space-between"><span style="font-size:24px">${m.i}</span><span class="pill">Sv.${c.l}</span></div><div style="font-weight:800;font-size:13px;margin-top:5px">${m.t}</div><div style="font-size:11px;color:#8cb096">${m.d}</div></div><button class="btn bf" ${st.gfc>=c.c?"":"disabled"} onclick="buyCard('${m.k}')">🪙 ${fmt(c.c)}</button></div>`}).join("");
