@@ -108,7 +108,7 @@
 
     <div id="msg">Şut çekmek için topa dokun! ⚽</div>
 
-    <!-- 1. SAHA (Satır içi onclick ile %100 çalışır) -->
+    <!-- 1. SAHA -->
     <div id="p-saha" class="tab-panel">
       <div class="pitch-card">
         <div class="pitch-top">
@@ -182,3 +182,4 @@
           var b = document.body.dataset;
           var g = parseInt(b.gfc);
           if(g >= 200) {
+            g -= 200; b.gfc = g;
