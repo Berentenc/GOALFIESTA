@@ -6,57 +6,52 @@
   <title>GOALFIESTA HD</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-    body{background:#060d0a;color:#f4fff7;min-height:100vh;overflow-x:hidden}
-    header{position:sticky;top:0;z-index:20;padding:12px 16px;background:#08130e;border-bottom:1px solid #1b3b2c;display:flex;justify-content:space-between;align-items:center}
+    body{background:#060d0a;color:#f4fff7;min-height:100vh;padding-bottom:80px}
+    header{padding:12px 16px;background:#08130e;border-bottom:1px solid #1b3b2c;display:flex;justify-content:space-between;align-items:center}
     .brand{font-size:16px;font-weight:900}.brand span{color:#2ee878}
     .pill{background:#0d2118;border:1px solid #1b3b2c;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700}
     .pill.gold{color:#f5c34d;border-color:#5c4310}
-    main{max-width:540px;margin:0 auto;padding:12px 14px 90px}
-    .tab{display:none;flex-direction:column;gap:12px}.tab.active{display:flex}
+    .wrap{max-width:540px;margin:0 auto;padding:12px 14px}
+    .page{display:none;flex-direction:column;gap:12px}.page.active{display:flex}
     .card{background:#0c1a14;border:1px solid #1b3b2c;border-radius:18px;padding:14px 16px}
-    .bal-row{display:flex;justify-content:space-between;align-items:center}
+    .row{display:flex;justify-content:space-between;align-items:center}
     .amount{color:#2ee878;font-size:32px;font-weight:900}
-    .stadium{position:relative;width:100%;height:320px;border-radius:20px;overflow:hidden;border:2px solid #224d39;background:#07120e;cursor:pointer}
-    .stands{position:absolute;top:0;left:0;right:0;height:65px;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.7) 0%,transparent 45%),radial-gradient(circle at 80% 20%,rgba(255,255,255,.7) 0%,transparent 45%),#0c1d16;z-index:1}
-    .led{position:absolute;top:58px;left:0;right:0;height:15px;background:#144d30;border-top:1px solid #2ee878;text-align:center;font-size:9px;font-weight:900;line-height:15px;color:#a8ffca;letter-spacing:2px;z-index:1}
-    .pitch{position:absolute;top:73px;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,#165934 0,#165934 25px,#114729 25px,#114729 50px);z-index:2}
-    .box1{position:absolute;top:0;left:50%;transform:translateX(-50%);width:76%;height:110px;border:2px solid rgba(255,255,255,.5);border-top:none}
-    .box2{position:absolute;top:0;left:50%;transform:translateX(-50%);width:48%;height:48px;border:2px solid rgba(255,255,255,.5);border-top:none}
-    .goal{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:56%;height:58px;border:5px solid #fff;border-bottom:none;border-radius:4px 4px 0 0;background:rgba(0,0,0,.35);background-image:linear-gradient(rgba(255,255,255,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.25) 1px,transparent 1px);background-size:10px 10px;z-index:4}
-    .keeper{position:absolute;top:40px;left:50%;width:34px;height:42px;margin-left:-17px;z-index:5;transition:all .3s ease;display:flex;flex-direction:column;align-items:center}
+    .stadium{position:relative;width:100%;height:310px;border-radius:20px;overflow:hidden;border:2px solid #224d39;background:#07120e}
+    .stands{position:absolute;top:0;left:0;right:0;height:60px;background:#0c1d16;z-index:1}
+    .led{position:absolute;top:52px;left:0;right:0;height:15px;background:#144d30;text-align:center;font-size:9px;font-weight:900;line-height:15px;color:#a8ffca;letter-spacing:2px;z-index:1}
+    .pitch{position:absolute;top:67px;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,#165934 0,#165934 25px,#114729 25px,#114729 50px);z-index:2}
+    .box1{position:absolute;top:0;left:50%;transform:translateX(-50%);width:76%;height:105px;border:2px solid rgba(255,255,255,.5);border-top:none}
+    .goal{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:56%;height:56px;border:5px solid #fff;border-bottom:none;background:rgba(0,0,0,.35);background-image:linear-gradient(rgba(255,255,255,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.25) 1px,transparent 1px);background-size:10px 10px;z-index:4}
+    .keeper{position:absolute;top:36px;left:50%;width:34px;height:40px;margin-left:-17px;z-index:5;transition:all .3s;display:flex;flex-direction:column;align-items:center}
     .k-head{width:13px;height:13px;background:#ffd1a4;border-radius:50%;border:1px solid #000}
-    .k-body{width:24px;height:18px;background:#ff9d00;border-radius:5px;border:1px solid #000}
-    .k-legs{width:16px;height:11px;background:#111}
-    .ball{position:absolute;bottom:28px;left:50%;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#bbb 70%,#777);box-shadow:0 4px 10px rgba(0,0,0,.6);z-index:8;transition:all .4s ease;display:flex;align-items:center;justify-content:center;pointer-events:none}
+    .k-body{width:24px;height:17px;background:#ff9d00;border-radius:5px;border:1px solid #000}
+    .k-legs{width:16px;height:10px;background:#111}
+    .ball{position:absolute;bottom:26px;left:50%;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#bbb 70%,#777);z-index:8;transition:all .4s;display:flex;align-items:center;justify-content:center;pointer-events:none}
     .ball::before{content:"";width:15px;height:15px;background:#1c1c1c;clip-path:polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%)}
-    .toast{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) scale(.5);font-size:26px;font-weight:900;padding:6px 16px;border-radius:12px;opacity:0;z-index:15;transition:all .2s;pointer-events:none}
+    .toast{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) scale(.5);font-size:24px;font-weight:900;padding:6px 16px;border-radius:12px;opacity:0;z-index:15;transition:all .2s;pointer-events:none}
     .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-    .t-goal{color:#2ee878;background:rgba(6,20,14,.92);border:2px solid #2ee878}
-    .t-save{color:#ff5252;background:rgba(25,8,8,.92);border:2px solid #ff5252}
-    .hint{position:absolute;bottom:8px;width:100%;text-align:center;font-size:11px;color:rgba(255,255,255,.8);z-index:6}
+    .t-goal{color:#2ee878;background:#06140e;border:2px solid #2ee878}
+    .t-save{color:#ff5252;background:#190808;border:2px solid #ff5252}
     .bar-bg{width:100%;height:10px;background:#07100c;border-radius:10px;overflow:hidden;border:1px solid #1b3b2c;margin:10px 0}
-    .bar-fill{height:100%;width:100%;background:#2ee878;transition:width .2s}
+    .bar-fill{height:100%;width:100%;background:#2ee878}
     .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .btn{background:#12291f;border:1px solid #1b3b2c;color:#fff;padding:12px 10px;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer}
-    .btn:active,.btn-g:active{transform:scale(0.96)}
-    .btn-g{background:#2ee878;color:#04120a;border:none;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer}
-    .btn-g:disabled{opacity:.4}
-    .up-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #1b3b2c}
-    nav{position:fixed;bottom:0;left:0;right:0;background:#08130e;border-top:1px solid #1b3b2c;display:flex;padding:8px 0 12px;z-index:99}
-    .n-btn{flex:1;background:none;border:none;color:#8fb39e;font-size:12px;font-weight:700;cursor:pointer;padding:4px 0}
-    .n-btn.active{color:#2ee878}
+    .btn{background:#12291f;border:1px solid #1b3b2c;color:#fff;padding:12px;border-radius:12px;font-weight:700;font-size:13px}
+    .btn-g{background:#2ee878;color:#04120a;border:none;padding:10px 14px;border-radius:10px;font-weight:800}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:#08130e;border-top:1px solid #1b3b2c;display:flex;padding:10px 0 14px;z-index:99}
+    .nav div{flex:1;text-align:center;color:#8fb39e;font-size:12px;font-weight:700;padding:4px 0}
+    .nav div.active{color:#2ee878}
   </style>
 </head>
 <body>
   <header>
     <div class="brand">⚽ GOALFIESTA <span>HD</span></div>
-    <div class="pill" id="rank">Çaylak 🥚</div>
+    <div class="pill">Çaylak 🥚</div>
     <div class="pill gold"><span id="hGfc">0</span> GFC</div>
   </header>
 
-  <main>
-    <section id="t-play" class="tab active">
-      <div class="card bal-row">
+  <div class="wrap">
+    <div id="p-play" class="page active">
+      <div class="card row">
         <div>
           <div style="font-size:11px;color:#8fb39e">GFC BAKİYESİ</div>
           <div class="amount" id="mGfc">0</div>
@@ -70,92 +65,117 @@
       <div class="stadium" id="stadium">
         <div class="stands"></div>
         <div class="led">GOALFIESTA ARENA • TON NETWORK</div>
-        <div class="pitch"><div class="box1"></div><div class="box2"></div></div>
+        <div class="pitch"><div class="box1"></div></div>
         <div class="goal"></div>
         <div class="keeper" id="keeper"><div class="k-head"></div><div class="k-body"></div><div class="k-legs"></div></div>
         <div class="ball" id="ball"></div>
         <div class="toast" id="toast">GOOOL!</div>
-        <div class="hint">Şut çekmek için kalenin sol, orta veya sağına dokun</div>
       </div>
 
       <div class="card">
-        <div class="bal-row" style="font-weight:800;font-size:14px">
+        <div class="row" style="font-weight:800;font-size:14px">
           <span>GOL: <strong id="goals" style="color:#2ee878">0</strong></span>
           <span style="color:#f5c34d" id="combo">x1 SERİ</span>
           <span>⚡ <span id="eTxt">100/100</span></span>
         </div>
         <div class="bar-bg"><div class="bar-fill" id="eBar"></div></div>
         <div class="grid2">
-          <button type="button" class="btn" id="btnFull">🔋 Full Enerji</button>
-          <button type="button" class="btn" id="btnTurbo">🚀 Turbo (x5)</button>
+          <div class="btn" style="text-align:center" id="btnFull">🔋 Full Enerji</div>
+          <div class="btn" style="text-align:center" id="btnTurbo">🚀 Turbo (x5)</div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <section id="t-up" class="tab">
+    <div id="p-up" class="page">
       <div class="card">
-        <h3 style="color:#f5c34d;margin-bottom:8px">Yetenek Geliştirme</h3>
-        <div class="up-row">
+        <h3 style="color:#f5c34d;margin-bottom:12px">Yetenek Geliştirme</h3>
+        <div class="row" style="padding:10px 0;border-bottom:1px solid #1b3b2c">
           <div><b>Şut Gücü (Sv.<span id="lPow">1</span>)</b><div style="font-size:12px;color:#8fb39e">Her golde +1 ek GFC</div></div>
-          <button type="button" class="btn-g" id="bPow">50 GFC</button>
+          <div class="btn-g" id="bPow">50 GFC</div>
         </div>
-        <div class="up-row" style="border:none">
+        <div class="row" style="padding:10px 0">
           <div><b>Sponsorluk (Sv.<span id="lPas">0</span>)</b><div style="font-size:12px;color:#8fb39e">Saatte +200 pasif GFC</div></div>
-          <button type="button" class="btn-g" id="bPas">100 GFC</button>
+          <div class="btn-g" id="bPas">100 GFC</div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <section id="t-arena" class="tab">
+    <div id="p-arena" class="page">
       <div class="card" style="text-align:center">
         <h3 style="color:#f5c34d;margin-bottom:8px">⚔️ Penaltı Düellosu</h3>
         <p style="font-size:13px;color:#8fb39e;margin-bottom:14px">50 GFC yatır, kazanırsan 100 GFC al!</p>
-        <button type="button" class="btn-g" style="width:100%;padding:14px" id="btnDuel">Düelloya Gir (50 GFC)</button>
+        <div class="btn-g" style="padding:14px" id="btnDuel">Düelloya Gir (50 GFC)</div>
       </div>
-    </section>
+    </div>
 
-    <section id="t-wal" class="tab">
+    <div id="p-wal" class="page">
       <div class="card" style="text-align:center">
         <h3 style="color:#0098EA;margin-bottom:8px">💎 TON Cüzdan</h3>
         <p style="font-size:13px;color:#8fb39e;margin-bottom:14px">Airdrop ve turnuvalar için cüzdanını bağla.</p>
-        <button type="button" class="btn-g" style="width:100%;padding:14px;background:#0098EA;color:#fff" id="btnWal">Cüzdan Bağla</button>
+        <div class="btn-g" style="padding:14px;background:#0098EA;color:#fff" id="btnWal">Cüzdan Bağla</div>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
-  <nav>
-    <button type="button" class="n-btn active" data-tab="play">⚽<br>Oyna</button>
-    <button type="button" class="n-btn" data-tab="up">⬆️<br>Yükselt</button>
-    <button type="button" class="n-btn" data-tab="arena">⚔️<br>Arena</button>
-    <button type="button" class="n-btn" data-tab="wal">💎<br>Cüzdan</button>
-  </nav>
+  <div class="nav">
+    <div class="active" data-p="play">⚽<br>Oyna</div>
+    <div data-p="up">⬆️<br>Yükselt</div>
+    <div data-p="arena">⚔️<br>Arena</div>
+    <div data-p="wal">💎<br>Cüzdan</div>
+  </div>
 
   <script>
-    var s = {gfc:0, goals:0, combo:1, e:100, maxE:100, pow:1, pas:0, tb:false};
+    var s = {gfc:0, goals:0, combo:1, e:100, pow:1, pas:0, tb:false};
     var busy = false;
     var st = document.getElementById('stadium');
     var bl = document.getElementById('ball');
     var kp = document.getElementById('keeper');
     var ts = document.getElementById('toast');
 
-    st.addEventListener('click', function(ev) {
+    function showToast(t, c) {
+      ts.textContent = t;
+      ts.className = 'toast show ' + c;
+      setTimeout(function() { ts.classList.remove('show'); }, 650);
+    }
+
+    function updateUI() {
+      document.getElementById('hGfc').textContent = Math.floor(s.gfc);
+      document.getElementById('mGfc').textContent = Math.floor(s.gfc);
+      document.getElementById('pRate').textContent = s.pas * 200;
+      document.getElementById('goals').textContent = s.goals;
+      document.getElementById('combo').textContent = 'x' + s.combo + ' SERİ';
+      document.getElementById('eTxt').textContent = s.e + '/100';
+      document.getElementById('eBar').style.width = s.e + '%';
+      document.getElementById('lPow').textContent = s.pow;
+      document.getElementById('bPow').textContent = (s.pow * 50) + ' GFC';
+      document.getElementById('lPas').textContent = s.pas;
+      document.getElementById('bPas').textContent = ((s.pas + 1) * 100) + ' GFC';
+    }
+
+    st.onclick = function(ev) {
       if (busy) return;
-      if (s.e < 5) { msg('ENERJİ BİTTİ!', 't-save'); return; }
+      if (s.e < 5) { showToast('ENERJİ BİTTİ!', 't-save'); return; }
       var r = st.getBoundingClientRect();
       var x = (ev.clientX - r.left) / r.width;
       var d = x < 0.38 ? 0 : (x > 0.62 ? 2 : 1);
       var lf = d === 0 ? '31%' : (d === 2 ? '69%' : '50%');
       busy = true;
       s.e -= 5;
-      ui();
+      updateUI();
 
       var kd = Math.floor(Math.random() * 3);
       kp.style.left = kd === 0 ? '32%' : (kd === 2 ? '68%' : '50%');
       kp.style.transform = 'rotate(' + (kd === 0 ? -35 : (kd === 2 ? 35 : 0)) + 'deg)';
 
-      bl.style.bottom = '240px';
+      bl.style.bottom = '230px';
       bl.style.left = lf;
       bl.style.width = '24px';
       bl.style.height = '24px';
       bl.style.marginLeft = '-12px';
 
+      setTimeout(function() {
+        if (d !== kd) {
+          var win = s.pow * s.combo * (s.tb ? 5 : 1);
+          s.gfc += win;
+          s.goals++;
+          s.combo = Math.min(10, s.combo + 1);
