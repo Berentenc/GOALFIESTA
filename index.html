@@ -21,7 +21,6 @@
     </div>
   </div>
 
-  <!-- 5 SEKMELİ MENÜ ÇUBUĞU -->
   <div style="display:grid;grid-template-columns:repeat(5,1fr);background:#0a2116;border-top:1px solid #133323;padding:6px 0;text-align:center;">
     <div id="nav-play" onclick="document.getElementById('page-play').style.display='flex';document.getElementById('page-arena').style.display='none';document.getElementById('page-social').style.display='none';document.getElementById('page-market').style.display='none';document.getElementById('page-rewards').style.display='none';this.style.color='#4ade80';document.getElementById('nav-arena').style.color='#9ca3af';document.getElementById('nav-social').style.color='#9ca3af';document.getElementById('nav-market').style.color='#9ca3af';document.getElementById('nav-rewards').style.color='#9ca3af';" style="color:#4ade80;font-size:11px;font-weight:800;cursor:pointer;">⚽ Oyna</div>
     <div id="nav-arena" onclick="document.getElementById('page-play').style.display='none';document.getElementById('page-arena').style.display='flex';document.getElementById('page-social').style.display='none';document.getElementById('page-market').style.display='none';document.getElementById('page-rewards').style.display='none';this.style.color='#4ade80';document.getElementById('nav-play').style.color='#9ca3af';document.getElementById('nav-social').style.color='#9ca3af';document.getElementById('nav-market').style.color='#9ca3af';document.getElementById('nav-rewards').style.color='#9ca3af';" style="color:#9ca3af;font-size:11px;font-weight:800;cursor:pointer;">🏁 Yarış</div>
@@ -47,27 +46,26 @@
     </div>
 
     <div style="background:#0a2417;border:1px solid #16422b;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;">
-      <!-- NİŞAN ALMA VE STADYUM ALANI -->
-      <div id="stadium-box" onpointermove="var r=this.getBoundingClientRect();var x=Math.max(105,Math.min(255,((event.clientX-r.left)/r.width)*360));var y=Math.max(18,Math.min(52,((event.clientY-r.top)/r.height)*200));window.gf.tx=x;window.gf.ty=y;var l=document.getElementById('aim-line');var c=document.getElementById('aim-target');var d=document.getElementById('aim-dot');l.setAttribute('x2',x);l.setAttribute('y2',y);c.setAttribute('cx',x);c.setAttribute('cy',y);d.setAttribute('cx',x);d.setAttribute('cy',y);" onpointerdown="var r=this.getBoundingClientRect();var x=Math.max(105,Math.min(255,((event.clientX-r.left)/r.width)*360));var y=Math.max(18,Math.min(52,((event.clientY-r.top)/r.height)*200));window.gf.tx=x;window.gf.ty=y;var l=document.getElementById('aim-line');var c=document.getElementById('aim-target');var d=document.getElementById('aim-dot');l.setAttribute('x2',x);l.setAttribute('y2',y);c.setAttribute('cx',x);c.setAttribute('cy',y);d.setAttribute('cx',x);d.setAttribute('cy',y);" onclick="document.getElementById('btn-sut').click();" style="position:relative;width:100%;height:165px;overflow:hidden;border:1px solid #22c55e;border-radius:10px;background:#04120b;cursor:crosshair;touch-action:none;">
+      <!-- STADYUM VE HEDEF ÇİZGİSİ -->
+      <div id="stadium-box" onpointermove="var r=this.getBoundingClientRect();var x=Math.max(105,Math.min(255,((event.clientX-r.left)/r.width)*360));var y=Math.max(16,Math.min(52,((event.clientY-r.top)/r.height)*200));window.gf.tx=x;window.gf.ty=y;var l=document.getElementById('aim-line');var c=document.getElementById('aim-target');var d=document.getElementById('aim-dot');l.setAttribute('x2',x);l.setAttribute('y2',y);c.setAttribute('cx',x);c.setAttribute('cy',y);d.setAttribute('cx',x);d.setAttribute('cy',y);" onpointerdown="var r=this.getBoundingClientRect();var x=Math.max(105,Math.min(255,((event.clientX-r.left)/r.width)*360));var y=Math.max(16,Math.min(52,((event.clientY-r.top)/r.height)*200));window.gf.tx=x;window.gf.ty=y;var l=document.getElementById('aim-line');var c=document.getElementById('aim-target');var d=document.getElementById('aim-dot');l.setAttribute('x2',x);l.setAttribute('y2',y);c.setAttribute('cx',x);c.setAttribute('cy',y);d.setAttribute('cx',x);d.setAttribute('cy',y);" onclick="document.getElementById('btn-sut').click();" style="position:relative;width:100%;height:165px;overflow:hidden;border:1px solid #22c55e;border-radius:10px;background:#04120b;cursor:crosshair;touch-action:none;">
         <div id="gf-flash" style="position:absolute;inset:0;background:rgba(74,222,128,0.35);opacity:0;pointer-events:none;transition:opacity 0.2s;z-index:6;"></div>
 
         <svg viewBox="0 0 360 200" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
-          <rect x="0" y="0" width="360" height="45" fill="#04120b"/>
-          <circle cx="45" cy="14" r="16" fill="#0f3d24"/>
-          <circle cx="315" cy="14" r="16" fill="#3d310f"/>
-          <rect x="0" y="37" width="115" height="10" fill="#1e1b4b" stroke="#6366f1" stroke-width="0.6"/>
+          <rect x="0" y="0" width="360" height="45" fill="#04120b"></rect>
+          <circle cx="45" cy="14" r="16" fill="#0f3d24"></circle>
+          <circle cx="315" cy="14" r="16" fill="#3d310f"></circle>
+          <rect x="0" y="37" width="115" height="10" fill="#1e1b4b" stroke="#6366f1" stroke-width="0.6"></rect>
           <text x="57" y="44" fill="#a5b4fc" font-size="5.5" font-weight="bold" text-anchor="middle">TON COIN • GFC DEX</text>
-          <rect x="116" y="37" width="128" height="10" fill="#064e3b" stroke="#10b981" stroke-width="0.6"/>
+          <rect x="116" y="37" width="128" height="10" fill="#064e3b" stroke="#10b981" stroke-width="0.6"></rect>
           <text x="180" y="44" fill="#6ee7b7" font-size="5.5" font-weight="bold" text-anchor="middle">GOALFIESTA • HD ARENA</text>
-          <rect x="245" y="37" width="115" height="10" fill="#451a03" stroke="#f59e0b" stroke-width="0.6"/>
+          <rect x="245" y="37" width="115" height="10" fill="#451a03" stroke="#f59e0b" stroke-width="0.6"></rect>
           <text x="302" y="44" fill="#fcd34d" font-size="5.5" font-weight="bold" text-anchor="middle">VIP KART MARKETİ</text>
 
-          <polygon points="18,47 342,47 360,200 0,200" fill="#0d5c32"/>
-          <polygon points="18,47 342,47 346,78 14,78" fill="#116b3b"/>
-          <polygon points="8,110 352,110 356,142 4,142" fill="#116b3b"/>
-          <line x1="18" y1="47" x2="342" y2="47" stroke="#ffffff" stroke-width="2"/>
-          <polygon points="75,47 285,47 315,138 45,138" fill="none" stroke="#ffffff" stroke-width="2"/>
-          <polygon points="120,47 240,47 252,84 108,84" fill="none" stroke="#ffffff" stroke-width="1.5"/>
-          <path d="M 140 138 Q 180 164 220 138" fill="none" stroke="#ffffff" stroke-width="2"/>
-          <circle cx="180" cy="112" r="2.5" fill="#ffffff"/>
-          <polygon points="118,18 242,18 236,47 124,47" fill="rgba(255,255,255,0.15)"/>
+          <polygon points="18,47 342,47 360,200 0,200" fill="#0d5c32"></polygon>
+          <polygon points="18,47 342,47 346,78 14,78" fill="#116b3b"></polygon>
+          <polygon points="8,110 352,110 356,142 4,142" fill="#116b3b"></polygon>
+          <line x1="18" y1="47" x2="342" y2="47" stroke="#ffffff" stroke-width="2"></line>
+          <polygon points="75,47 285,47 315,138 45,138" fill="none" stroke="#ffffff" stroke-width="2"></polygon>
+          <polygon points="120,47 240,47 252,84 108,84" fill="none" stroke="#ffffff" stroke-width="1.5"></polygon>
+          <path d="M 140 138 Q 180 164 220 138" fill="none" stroke="#ffffff" stroke-width="2"></path>
+          <circle cx="180" cy="112" r="2.5" fill="#ffffff"></circle>
