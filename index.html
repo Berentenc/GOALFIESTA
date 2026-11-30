@@ -6,7 +6,7 @@
 <title>GOALFIESTA HD</title>
 <script src="https://telegram.org"></script>
 </head>
-<body style="margin:0;padding:0;background:#05110b;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;height:100dvh;min-height:100vh;width:100vw;overflow:hidden;box-sizing:border-box;">
+<body onload="if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand();}window.gf={gfc:56644,gol:67,en:100,busy:false};" style="margin:0;padding:0;background:#05110b;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;height:100dvh;min-height:100vh;width:100vw;overflow:hidden;box-sizing:border-box;">
 
 <div id="toast" style="position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#4ade80;color:#04170c;font-weight:800;padding:6px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity 0.2s;z-index:99;">GOOOOL! +15 GFC ⚽</div>
 
@@ -28,7 +28,7 @@
     </div>
 
     <div style="background:#0a2417;border:1px solid #16422b;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;">
-      <div onclick="shootBall()" style="position:relative;width:100%;height:175px;overflow:hidden;border:1px solid #22c55e;border-radius:14px;background:#04120b;cursor:pointer;">
+      <div onclick="document.getElementById('btn-sut').click();" style="position:relative;width:100%;height:175px;overflow:hidden;border:1px solid #22c55e;border-radius:14px;background:#04120b;cursor:pointer;">
         <div id="gf-flash" style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(74,222,128,0.35);opacity:0;pointer-events:none;transition:opacity 0.2s;z-index:6;"></div>
 
         <svg viewBox="0 0 360 200" preserveAspectRatio="none" style="position:absolute;top:0;left:0;width:100%;height:100%;">
@@ -72,7 +72,7 @@
       <div style="width:100%;background:#092115;border:1px solid #18472f;border-radius:14px;padding:10px;margin-top:10px;text-align:center;box-sizing:border-box;">
         <div style="font-size:11px;color:#9ca3af;font-weight:700;">GOL SAYISI</div>
         <div style="font-size:17px;font-weight:900;color:#ffffff;margin:2px 0 8px;"><span id="gol-val">67</span> / 25</div>
-        <button onclick="shootBall()" style="background:#4ade80;color:#04170c;border:none;padding:10px 24px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;width:100%;">⚽ Şut çek</button>
+        <button id="btn-sut" onclick="var s=window.gf||(window.gf={gfc:56644,gol:67,en:100,busy:false});if(s.busy)return;if(s.en<2){s.en=100;document.getElementById('en-val').innerText=100;return;}s.busy=true;s.en-=2;document.getElementById('en-val').innerText=s.en;var d=[-44,0,44];var sx=d[Math.floor(Math.random()*3)];var kx=d[Math.floor(Math.random()*3)];var b=document.getElementById('gf-ball');var k=document.getElementById('gf-keeper');var t=document.getElementById('toast');var fl=document.getElementById('gf-flash');k.style.transform='translateX('+kx+'px)';b.style.transform='translate(calc(-50% + '+sx+'px),-98px) scale(0.52)';setTimeout(function(){if(sx!==kx){s.gol+=1;s.gfc+=15;var f=s.gfc.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');document.getElementById('gol-val').innerText=s.gol;document.getElementById('top-gfc').innerText=f;document.getElementById('main-gfc').innerText=f;document.getElementById('rank-self').innerText=f+' GFC';fl.style.opacity=1;setTimeout(function(){fl.style.opacity=0;},250);t.innerText='GOOOOL! +15 GFC ⚽';t.style.background='#4ade80';}else{t.innerText='Kaleci kurtardı! 🧤';t.style.background='#fbbf24';}t.style.opacity=1;setTimeout(function(){t.style.opacity=0;},1000);},300);setTimeout(function(){b.style.transform='translate(-50%,-50%) scale(1)';k.style.transform='translateX(0px)';s.busy=false;},600);" style="background:#4ade80;color:#04170c;border:none;padding:10px 24px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;width:100%;">⚽ Şut çek</button>
       </div>
       <div style="font-size:11px;color:#9ca3af;margin-top:8px;font-weight:600;">Enerji <span id="en-val">100</span> / 100</div>
     </div>
@@ -82,7 +82,7 @@
     <div style="font-size:17px;font-weight:800;color:#ffffff;">⚔️ Penaltı Arenası</div>
     <div style="background:#092115;border:1px solid #18472f;border-radius:16px;padding:16px;text-align:center;">
       <p style="font-size:13px;color:#9ca3af;margin-bottom:14px;">Rakiple penaltı düellosuna çık, kazanırsan +150 GFC kazan!</p>
-      <button onclick="playDuel()" style="background:#4ade80;color:#04170c;border:none;padding:11px 24px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;width:100%;">⚔️ Düello Başlat (10 Enerji)</button>
+      <button onclick="var s=window.gf||(window.gf={gfc:56644,gol:67,en:100,busy:false});var m=document.getElementById('duel-msg');if(s.en<10){m.style.color='#f87171';m.innerText='Yetersiz enerji!';return;}s.en-=10;document.getElementById('en-val').innerText=s.en;if(Math.random()>0.45){s.gfc+=150;var f=s.gfc.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');document.getElementById('top-gfc').innerText=f;document.getElementById('main-gfc').innerText=f;document.getElementById('rank-self').innerText=f+' GFC';m.style.color='#4ade80';m.innerText='🎉 Kazandın! +150 GFC eklendi.';}else{m.style.color='#f87171';m.innerText='❌ Rakip kurtardı, tekrar dene!';}" style="background:#4ade80;color:#04170c;border:none;padding:11px 24px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;width:100%;">⚔️ Düello Başlat (10 Enerji)</button>
       <div id="duel-msg" style="margin-top:12px;font-weight:800;font-size:14px;"></div>
     </div>
   </div>
@@ -97,30 +97,3 @@
       <div><b>#2 GolMakinesi</b></div>
       <div style="color:#9ca3af;font-weight:700;">48.200 GFC</div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;background:#092115;border:1px solid #18472f;padding:12px;border-radius:12px;font-size:13px;">
-      <div><b>#3 KralForvet</b></div>
-      <div style="color:#9ca3af;font-weight:700;">39.510 GFC</div>
-    </div>
-  </div>
-
-  <div id="page-rewards" style="display:none;flex-direction:column;gap:12px;">
-    <div style="font-size:17px;font-weight:800;color:#ffffff;">🎁 Günlük Ödüller</div>
-    <div style="background:#092115;border:1px solid #18472f;border-radius:16px;padding:16px;text-align:center;">
-      <p style="font-size:13px;color:#9ca3af;margin-bottom:14px;">Günlük giriş bonusunu ve tam enerji paketini al!</p>
-      <button onclick="claimDaily()" style="background:#4ade80;color:#04170c;border:none;padding:11px 24px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;width:100%;">🎁 +500 GFC & Full Enerji Al</button>
-    </div>
-  </div>
-
-</div>
-
-<div style="display:grid;grid-template-columns:repeat(4,1fr);background:#07170f;border-top:1px solid #133323;padding:8px 0 10px;width:100%;flex-shrink:0;z-index:50;">
-  <div id="nav-play" onclick="openTab('play')" style="display:flex;flex-direction:column;align-items:center;gap:2px;color:#4ade80;font-size:11px;font-weight:700;cursor:pointer;"><div style="font-size:18px;">⚽</div>Oyna</div>
-  <div id="nav-arena" onclick="openTab('arena')" style="display:flex;flex-direction:column;align-items:center;gap:2px;color:#6b7280;font-size:11px;font-weight:700;cursor:pointer;"><div style="font-size:18px;">⚔️</div>Arena</div>
-  <div id="nav-club" onclick="openTab('club')" style="display:flex;flex-direction:column;align-items:center;gap:2px;color:#6b7280;font-size:11px;font-weight:700;cursor:pointer;"><div style="font-size:18px;">🗣️</div>Kulüp</div>
-  <div id="nav-rewards" onclick="openTab('rewards')" style="display:flex;flex-direction:column;align-items:center;gap:2px;color:#6b7280;font-size:11px;font-weight:700;cursor:pointer;"><div style="font-size:18px;">🎁</div>Ödüller</div>
-</div>
-
-<script>
-var tg = window.Telegram ? window.Telegram.WebApp : null;
-if (tg) { tg.ready(); tg.expand(); }
-
