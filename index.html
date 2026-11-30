@@ -3,227 +3,186 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GOALFIESTA - TON Düellosu</title>
+    <title>GOALFIESTA - Futbol Evreni</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <!-- TON Connect Kütüphanesi -->
-    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
     <style>
         :root {
             --bg-main: #02120a;
-            --panel-bg: #082315;
+            --panel-bg: rgba(8, 35, 21, 0.85);
             --green-primary: #28e878;
             --gold: #f5c34d;
             --text-main: #f4fff7;
             --text-muted: #a8cbb4;
-            --border-color: #1b7040;
-            --ton-blue: #0098EA;
+            --border-color: rgba(40, 232, 120, 0.3);
+            --card-bronze: linear-gradient(135deg, #5c3a21, #2c1a0e);
+            --card-gold: linear-gradient(135deg, #c99b2b, #6b4e11);
+            --card-diamond: linear-gradient(135deg, #2bc9c9, #0e4a4a);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
-        body { background: radial-gradient(circle at top, #0b4828, var(--bg-main) 80%); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 75px; overflow: hidden; }
+        
+        body { 
+            background: radial-gradient(circle at top, #0b4828, var(--bg-main) 80%); 
+            color: var(--text-main); 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+        }
 
-        /* Üst Bilgi */
-        header { position: sticky; top: 0; z-index: 10; padding: 12px 20px; background: rgba(2, 8, 4, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(27, 112, 64, 0.5); display: flex; justify-content: space-between; align-items: center; white-space: nowrap; }
-        .brand { display: flex; align-items: center; font-size: 16px; font-weight: 900; }
-        .brand span { color: var(--green-primary); margin-left: 5px; }
-        .header-right { display: flex; gap: 8px; }
-        .pill { background: #051a0e; color: var(--green-primary); border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 4px; }
-        .pill.gold { color: var(--gold); border-color: #5c4310; background: #1a1304; }
+        /* ÜST BAR */
+        header { padding: 10px 15px; background: rgba(2, 8, 4, 0.95); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; z-index: 10;}
+        .brand { display: flex; align-items: center; font-size: 14px; font-weight: 900; letter-spacing: 0.5px; }
+        .brand span { color: var(--green-primary); margin-left: 4px; }
 
-        /* Ana İçerik */
-        main { flex: 1; width: 100%; max-width: 600px; margin: 0 auto; position: relative; }
-        .tab-content { display: none; height: 100%; overflow-y: auto; padding: 16px; padding-bottom: 20px; }
-        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        /* ANA İÇERİK */
+        main { flex: 1; width: 100%; max-width: 600px; margin: 0 auto; position: relative; display: flex; flex-direction: column; overflow: hidden; }
+        .tab-content { display: none; height: 100%; overflow-y: auto; padding: 12px; flex-direction: column; }
+        .tab-content.active { display: flex; animation: fadeIn 0.3s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* OYNA SEKME */
-        .balance-card { text-align: center; padding: 20px; border-radius: 24px; border: 1px solid rgba(40, 232, 120, 0.3); background: linear-gradient(180deg, #0e3a20 0%, #061c10 100%); margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .amount { color: var(--green-primary); font-size: 48px; font-weight: 900; margin: 5px 0; }
+        /* --- OYNA SEKME --- */
+        .balance-card { text-align: center; padding: 10px; border-radius: 16px; background: var(--panel-bg); border: 1px solid var(--border-color); margin-bottom: 8px; backdrop-filter: blur(10px); }
+        .amount { color: var(--green-primary); font-size: 32px; font-weight: 900; margin: 0; text-shadow: 0 0 15px rgba(40, 232, 120, 0.4); }
         
-        /* SAHA VE TOP */
-        .arena { position: relative; overflow: hidden; height: 280px; border: 3px solid #1a4a2a; border-radius: 20px; background: repeating-linear-gradient(0deg, #0a5128 0px, #0a5128 50px, #084321 50px, #084321 100px); margin-bottom: 15px; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 0 60px rgba(0,0,0,0.6); }
-        .goal-net { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 35%; height: 40px; border: 2px solid #fff; border-top: none; background-image: linear-gradient(45deg, rgba(255,255,255,0.4) 25%, transparent 25%), linear-gradient(45deg, rgba(255,255,255,0.4) 25%, transparent 25%); background-size: 8px 8px; background-position: 0 0, 4px 4px; }
+        /* SAHA */
+        .arena { position: relative; flex: 1; min-height: 320px; border-radius: 16px; background: repeating-linear-gradient(0deg, #0d6b35 0px, #0d6b35 40px, #0a5228 40px, #0a5228 80px); border: 2px solid rgba(255,255,255,0.15); box-shadow: inset 0 0 60px rgba(0,0,0,0.6); margin-bottom: 8px; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 25px;}
         
-        /* TIKLANABİLİR TOP */
-        .ball { 
-            position: absolute; bottom: 50px; width: 60px; height: 60px; 
-            background: radial-gradient(circle at 30% 30%, #fff, #ccc 60%, #666 100%); 
-            border-radius: 50%; box-shadow: 0 10px 15px rgba(0,0,0,0.6); 
-            transition: all 0.4s cubic-bezier(0.2, 1, 0.3, 1); 
-            cursor: pointer; /* Tıklanabilir olduğunu gösterir */
-            display: flex; justify-content: center; align-items: center;
-            z-index: 5;
-        }
-        .ball::after { content: '⚽'; font-size: 40px; display: block; }
+        .center-line { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.2); }
+        .center-circle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100px; height: 100px; border: 2px solid rgba(255,255,255,0.2); border-radius: 50%; }
+        .penalty-area { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 70%; height: 80px; border: 2px solid rgba(255,255,255,0.3); border-top: none; }
+        .goal-post { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 45%; height: 40px; border: 3px solid #fff; border-top: none; background: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.3) 4px, rgba(255,255,255,0.3) 8px); box-shadow: inset 0 -10px 20px rgba(0,0,0,0.5); z-index: 2; }
         
-        /* Topa basıldığı andaki efekt */
-        .ball:active { transform: scale(0.9); }
+        /* Top ve Aktif Oyuncu Bilgisi */
+        .active-player-badge { position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 10px; font-size: 12px; color: var(--gold); border: 1px solid var(--gold); white-space: nowrap; z-index: 4; }
+        .ball { position: relative; width: 50px; height: 50px; background: radial-gradient(circle at 35% 35%, #fff, #dcdcdc 50%, #666 100%); border-radius: 50%; box-shadow: 0 12px 15px rgba(0,0,0,0.5); transition: all 0.4s cubic-bezier(0.2, 1, 0.3, 1); cursor: pointer; display: flex; justify-content: center; align-items: center; z-index: 5; }
+        .ball::after { content: '⚽'; font-size: 32px; }
+        .ball:active { transform: scale(0.85); }
 
-        .controls-card { background: rgba(8, 35, 21, 0.8); border: 1px solid var(--border-color); border-radius: 20px; padding: 15px 20px; backdrop-filter: blur(5px); display: flex; flex-direction: column; gap: 10px; }
-        .stats-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: bold; }
-        .combo-badge { background: rgba(245, 195, 77, 0.15); color: var(--gold); padding: 4px 12px; border-radius: 12px; font-size: 12px; border: 1px solid var(--gold); }
-        .energy-text { color: var(--gold); font-size: 14px; }
-        .tap-info { text-align: center; color: var(--text-muted); font-size: 13px; margin-top: 10px; font-weight: bold; animation: pulse 2s infinite; }
+        /* Kontrol Paneli */
+        .controls-card { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px; backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 6px; }
+        .stats-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: bold; }
+        .combo-badge { background: rgba(245, 195, 77, 0.15); color: var(--gold); padding: 2px 10px; border-radius: 12px; font-size: 11px; border: 1px solid var(--gold); }
+        .tap-info { text-align: center; color: var(--text-muted); font-size: 12px; font-weight: bold; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; color: var(--green-primary); } 100% { opacity: 0.6; } }
+
+        /* --- TRANSFER / TAKIM SEKME --- */
+        .section-title { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 12px; text-align: center; }
+        .player-card { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.1); position: relative; overflow: hidden; }
+        .player-card.bronze { background: var(--card-bronze); }
+        .player-card.gold { background: var(--card-gold); }
+        .player-card.diamond { background: var(--card-diamond); }
+        .player-card.owned { opacity: 0.5; border: 2px solid var(--green-primary); }
+        .player-card.active-card { border: 2px solid #fff; box-shadow: 0 0 15px rgba(255,255,255,0.4); opacity: 1; }
         
-        @keyframes pulse { 0% { opacity: 0.7; } 50% { opacity: 1; color: var(--green-primary); } 100% { opacity: 0.7; } }
+        .p-info { display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+        .p-name { font-size: 16px; font-weight: 900; color: #fff; text-shadow: 1px 1px 2px #000; }
+        .p-power { font-size: 12px; color: #ddd; font-weight: bold; }
+        .p-action { z-index: 2; }
+        .btn-buy { background: rgba(0,0,0,0.6); color: var(--green-primary); border: 1px solid var(--green-primary); padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; }
+        .btn-equip { background: var(--green-primary); color: #000; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; }
 
-        /* ARENA (DÜELLO) */
-        .duel-box { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 20px; text-align: center; margin-bottom: 20px; }
-        .duel-title { font-size: 20px; color: var(--gold); font-weight: bold; margin-bottom: 10px; }
-        .duel-desc { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
-        .bet-amounts { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
-        .bet-btn { background: #03150c; border: 1px solid var(--border-color); color: white; padding: 10px 20px; border-radius: 15px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        .bet-btn.active { border-color: var(--ton-blue); color: var(--ton-blue); background: rgba(0, 152, 234, 0.1); box-shadow: 0 0 10px rgba(0, 152, 234, 0.3); }
-        .btn-duel { width: 100%; background: var(--ton-blue); color: white; border: none; border-radius: 12px; padding: 16px; font-size: 18px; font-weight: 900; cursor: pointer; }
-        .btn-duel:active { opacity: 0.8; }
-
-        /* SIRALAMA */
-        .leaderboard-item { background: linear-gradient(90deg, #3a2b0c, #082315); border: 1px solid var(--gold); border-radius: 15px; padding: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .leaderboard-item.silver { background: var(--panel-bg); border-color: #666; }
-        .leaderboard-item.bronze { background: var(--panel-bg); border-color: #8b5a2b; }
-
-        /* SOHBET */
-        .chat-messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; background: var(--bg-main); height: calc(100vh - 200px); }
-        .msg-bubble { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 14px; }
-        .msg-other { background: #1e2e24; align-self: flex-start; }
-        .msg-my { background: #124b2b; align-self: flex-end; border: 1px solid var(--border-color); }
-        .chat-input-area { padding: 10px; background: var(--panel-bg); display: flex; gap: 10px; }
-        .chat-input { flex: 1; background: #000; border: 1px solid #333; color: white; padding: 12px; border-radius: 20px; outline: none; }
-        .chat-send-btn { background: var(--green-primary); border: none; width: 45px; height: 45px; border-radius: 50%; font-size: 18px; }
-
-        /* CÜZDAN */
-        .wallet-card { background: linear-gradient(135deg, #0098EA 0%, #005f91 100%); border-radius: 24px; padding: 25px; color: white; margin-bottom: 20px; box-shadow: 0 10px 20px rgba(0,152,234,0.3); }
-        .wallet-balance { font-size: 42px; font-weight: 900; margin: 10px 0; }
-        .wallet-actions { display: flex; gap: 10px; margin-top: 20px; }
-        .btn-wallet { flex: 1; background: rgba(255,255,255,0.2); border: none; color: white; padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; }
-        .placeholder-box { background: var(--panel-bg); border: 1px dashed var(--border-color); border-radius: 20px; padding: 30px 20px; text-align: center; color: var(--text-muted); }
-
-        /* Alt Menü */
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(2, 8, 4, 0.98); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; padding: 10px 5px; z-index: 100; padding-bottom: env(safe-area-inset-bottom, 10px); }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-muted); font-size: 10px; background: none; border: none; flex: 1; }
+        /* Diğer Sekmeler İçin Temel Stiller */
+        .duel-box { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; text-align: center; }
+        .btn-duel { width: 100%; background: var(--green-primary); color: #000; border: none; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: bold; margin-top: 15px; }
+        
+        /* ALT MENÜ */
+        .bottom-nav { display: flex; justify-content: space-between; padding: 8px 5px; background: rgba(2, 8, 4, 0.98); border-top: 1px solid var(--border-color); padding-bottom: env(safe-area-inset-bottom, 8px); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text-muted); font-size: 10px; background: none; border: none; flex: 1; }
         .nav-item.active { color: var(--green-primary); }
-        .nav-icon { font-size: 20px; }
+        .nav-icon { font-size: 22px; }
+
         .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--green-primary); color: #000; padding: 10px 20px; border-radius: 20px; font-weight: bold; opacity: 0; transition: opacity 0.3s; z-index: 200; pointer-events: none; }
         .toast.show { opacity: 1; }
     </style>
 </head>
 <body>
 
+    <!-- SESLER -->
+    <audio id="soundKick" src="https://assets.mixkit.co/active_storage/sfx/2049/2049-preview.mp3" preload="auto"></audio>
+    <audio id="soundCheer" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3" preload="auto"></audio>
+
     <header>
         <div class="brand">⚽ GOALFIESTA <span>HD</span></div>
-        <div class="header-right">
-            <div class="pill">⚡ +1.250/sa</div>
-            <div class="pill gold">👑 Efsane</div>
-        </div>
+        <div style="font-size: 14px; font-weight: 900; color: var(--gold);" id="header-gfc">0 GFC</div>
     </header>
 
     <main>
-        <!-- 1. SEKME: OYNA -->
+        <!-- 1. OYNA SEKME -->
         <div id="tab-oyna" class="tab-content active">
             <div class="balance-card">
-                <div style="color: var(--text-muted); font-size: 13px;">GFC BAKİYESİ ☁️</div>
+                <div style="color: var(--text-muted); font-size: 11px;">GFC BAKİYESİ ☁️</div>
                 <div class="amount" id="gfc-balance">0</div>
-                <div style="font-size: 13px; color: #8cb89e; margin-bottom: 12px;" id="league-info">Lig: Amatör · 0/200 Gol</div>
-                <div style="width: 100%; height: 10px; background: #000; border-radius: 10px; overflow: hidden;">
-                    <div id="progress-fill" style="height: 100%; background: linear-gradient(90deg, #28e878, #f5c34d); width: 0%; transition: width 0.3s ease;"></div>
-                </div>
+                <div style="font-size: 11px; color: #8cb89e;" id="league-info">Lig: Amatör</div>
             </div>
 
             <div class="arena">
-                <div class="goal-net"></div>
-                <!-- TOPA TIKLAMA ÖZELLİĞİ EKLENDİ (onclick="shoot()") -->
+                <div class="center-line"></div>
+                <div class="center-circle"></div>
+                <div class="penalty-area"></div>
+                <div class="goal-post"></div>
+                
+                <div class="active-player-badge" id="current-player-badge">Aktif: Amatör Oyuncu</div>
+                
                 <div class="ball" id="ball" onclick="shoot()"></div>
             </div>
 
             <div class="controls-card">
                 <div class="stats-row">
-                    <div>GOL: <span id="goal-count">0</span>/25</div>
+                    <div>GOL: <span id="goal-count">0</span></div>
                     <div class="combo-badge" id="combo-text">x1 KOMBO</div>
-                    <div class="energy-text">⚡ <span id="energy-text">100</span>/100</div>
+                    <div style="color: var(--gold);">⚡ <span id="energy-text">100</span>/100</div>
                 </div>
-                <!-- Buton kaldırıldı, yerine bilgilendirme yazısı eklendi -->
                 <div class="tap-info">👆 Şut çekmek için topa dokun!</div>
             </div>
         </div>
 
-        <!-- 2. SEKME: ARENA -->
+        <!-- 2. TAKIM / TRANSFER SEKME -->
+        <div id="tab-takim" class="tab-content">
+            <div class="section-title">👥 Futbolcu Transfer Pazarı</div>
+            
+            <div id="transfer-list">
+                <!-- Oyuncular JavaScript ile buraya eklenecek -->
+            </div>
+        </div>
+
+        <!-- 3. ARENA SEKME -->
         <div id="tab-arena" class="tab-content">
             <div class="duel-box">
-                <div class="duel-title">⚔️ Dünya Çapında Düello</div>
-                <div class="duel-desc">Rakibini bul, maça gir ve Toncoin (TON) kazan. Kaybedersen yatırdığın miktarı kaybedersin!</div>
-                <div class="bet-amounts">
-                    <div class="bet-btn active" onclick="selectBet(this, 1)">1 TON</div>
-                    <div class="bet-btn" onclick="selectBet(this, 5)">5 TON</div>
-                    <div class="bet-btn" onclick="selectBet(this, 10)">10 TON</div>
-                </div>
-                <button class="btn-duel" id="btn-find-match" onclick="findMatch()">Rakip Bul ve Oyna</button>
+                <div style="font-size: 20px; color: var(--gold); font-weight: bold; margin-bottom: 10px;">⚔️ Dünya Düellosu</div>
+                <p style="font-size: 13px; margin-bottom: 15px;">Rakibini bul, maça gir ve Toncoin kazan!</p>
+                <button class="btn-duel" style="background: #0098EA; color: #fff;" onclick="showToast('Düello sistemi yakında TON ağına bağlanacak!')">Rakip Bul (1 TON)</button>
             </div>
         </div>
 
-        <!-- 3. SEKME: SIRALAMA -->
+        <!-- 4. SIRALAMA SEKME -->
         <div id="tab-siralama" class="tab-content">
-            <div class="duel-title" style="text-align: center; margin-bottom: 20px;">🏆 Global Liderler</div>
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-                <div class="leaderboard-item">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="font-size: 24px;">🥇</span>
-                        <div><div style="font-weight: bold; color: var(--gold);">Berentenc</div><div style="font-size: 11px; color: var(--text-muted);">Efsane Lig</div></div>
-                    </div>
-                    <div style="font-weight: 900; color: var(--gold); font-size: 18px;">156.909 GFC</div>
-                </div>
-                <div class="leaderboard-item silver">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="font-size: 24px;">🥈</span>
-                        <div><div style="font-weight: bold; color: #ccc;">Golcü_44</div><div style="font-size: 11px; color: var(--text-muted);">Profesyonel</div></div>
-                    </div>
-                    <div style="font-weight: 900; color: #ccc; font-size: 18px;">120.450 GFC</div>
-                </div>
-                <div class="leaderboard-item bronze">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="font-size: 24px;">🥉</span>
-                        <div><div style="font-weight: bold; color: #cd7f32;">Kral_Kaleci</div><div style="font-size: 11px; color: var(--text-muted);">Yarı Profesyonel</div></div>
-                    </div>
-                    <div style="font-weight: 900; color: #cd7f32; font-size: 18px;">98.200 GFC</div>
-                </div>
+            <div class="section-title">🏆 Global Liderler</div>
+            <div style="background: var(--panel-bg); padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; margin-bottom: 8px; border: 1px solid var(--gold);">
+                <div style="font-weight: bold; color: var(--gold);">🥇 Berentenc</div>
+                <div style="color: var(--gold);">156.909 GFC</div>
+            </div>
+            <div style="background: var(--panel-bg); padding: 15px; border-radius: 12px; display: flex; justify-content: space-between;">
+                <div style="font-weight: bold;">🥈 Golcü_44</div>
+                <div>120.450 GFC</div>
             </div>
         </div>
 
-        <!-- 4. SEKME: SOHBET -->
-        <div id="tab-sohbet" class="tab-content" style="display:none; flex-direction:column; padding:0;">
-            <div style="padding:15px; background:var(--panel-bg); font-weight:bold; border-bottom:1px solid var(--border-color);">💬 Global Sohbet</div>
-            <div class="chat-messages" id="chat-messages">
-                <div class="msg-bubble msg-other"><b>Golcü_44:</b> Topa tıklamak çok daha zevkli olmuş!</div>
-                <div class="msg-bubble msg-my"><b>Sen:</b> Aynen, düelloda görüşürüz 🚀</div>
-            </div>
-            <div class="chat-input-area">
-                <input type="text" id="chat-input" class="chat-input" placeholder="Mesaj yaz...">
-                <button class="chat-send-btn" onclick="sendChat()">➤</button>
-            </div>
-        </div>
-
-        <!-- 5. SEKME: CÜZDAN -->
+        <!-- 5. CÜZDAN SEKME -->
         <div id="tab-cuzdan" class="tab-content">
-            <div class="wallet-card">
+            <div class="duel-box" style="background: linear-gradient(135deg, #0098EA, #005f91); color: white;">
                 <div style="font-size: 14px; opacity: 0.8;">TON Cüzdan Bakiyesi</div>
-                <div class="wallet-balance" id="ton-balance">0.00 TON</div>
-                <div style="font-size: 13px; opacity: 0.9;">≈ $0.00 USD</div>
-                <div class="wallet-actions">
-                    <button class="btn-wallet" onclick="connectWallet()">Cüzdan Bağla</button>
-                    <button class="btn-wallet" onclick="showToast('Çekim talebi alındı')">TON Çek</button>
-                </div>
-            </div>
-            <div class="placeholder-box">
-                <p>GFC bakiyeni TON'a çevir!</p>
-                <button class="btn-duel" style="margin-top: 15px; background: var(--green-primary); color:#000;" onclick="convertGfc()">1.000 GFC = 0.1 TON</button>
+                <div style="font-size: 36px; font-weight: 900; margin: 10px 0;" id="ton-balance">0.00 TON</div>
+                <button class="btn-duel" style="background: rgba(255,255,255,0.2); color: white;" onclick="connectWallet()">Cüzdan Bağla</button>
             </div>
         </div>
     </main>
 
     <nav class="bottom-nav">
         <button class="nav-item active" onclick="switchTab(this, 'oyna')"><span class="nav-icon">⚽</span>Oyna</button>
+        <button class="nav-item" onclick="switchTab(this, 'takim')"><span class="nav-icon">👥</span>Takım</button>
         <button class="nav-item" onclick="switchTab(this, 'arena')"><span class="nav-icon">⚔️</span>Arena</button>
         <button class="nav-item" onclick="switchTab(this, 'siralama')"><span class="nav-icon">🏆</span>Sıralama</button>
-        <button class="nav-item" onclick="switchTab(this, 'sohbet')"><span class="nav-icon">💬</span>Sohbet</button>
         <button class="nav-item" onclick="switchTab(this, 'cuzdan')"><span class="nav-icon">💎</span>Cüzdan</button>
     </nav>
 
@@ -233,31 +192,187 @@
         const tg = window.Telegram?.WebApp;
         if (tg) { tg.ready(); tg.expand(); }
 
-        let gameState = { gfc: 0, goals: 0, energy: 100, maxEnergy: 100, combo: 1, ton: 0, selectedBet: 1 };
-        let isShooting = false; // Top havadayken tekrar tıklamayı engeller
+        // --- OYUN DURUMU (STATE) ---
+        let state = { 
+            gfc: 5000, // Test için başlangıç parası
+            goals: 0, 
+            energy: 100, 
+            maxEnergy: 100, 
+            combo: 1, 
+            ton: 0,
+            activePlayer: 'default' 
+        };
 
+        // --- FUTBOLCU VERİ TABANI ---
+        const allPlayers = [
+            { id: 'default', name: 'Amatör Oyuncu', power: 10, cost: 0, rarity: 'bronze', icon: '👤' },
+            { id: 'rashford', name: 'M. Rashford', power: 25, cost: 1000, rarity: 'bronze', icon: '🏃‍♂️' },
+            { id: 'griezmann', name: 'A. Griezmann', power: 50, cost: 5000, rarity: 'gold', icon: '🎯' },
+            { id: 'vinicius', name: 'Vinicius Jr.', power: 90, cost: 25000, rarity: 'gold', icon: '⚡' },
+            { id: 'mbappe', name: 'K. Mbappé', power: 150, cost: 100000, rarity: 'diamond', icon: '🐢' },
+            { id: 'haaland', name: 'E. Haaland', power: 250, cost: 500000, rarity: 'diamond', icon: '🤖' },
+            { id: 'messi', name: 'L. Messi', power: 400, cost: 1000000, rarity: 'diamond', icon: '🐐' }
+        ];
+
+        // Kullanıcının sahip olduğu oyuncular
+        let ownedPlayerIds = ['default']; 
+
+        // --- DOM ELEMENTLERİ ---
         const elGfc = document.getElementById('gfc-balance');
+        const elHeaderGfc = document.getElementById('header-gfc');
         const elTon = document.getElementById('ton-balance');
         const elToast = document.getElementById('toast');
         const elGoalCount = document.getElementById('goal-count');
         const elEnergy = document.getElementById('energy-text');
         const elCombo = document.getElementById('combo-text');
-        const elLeague = document.getElementById('league-info');
-        const elProgress = document.getElementById('progress-fill');
         const elBall = document.getElementById('ball');
-        const elChatMessages = document.getElementById('chat-messages');
+        const elTransferList = document.getElementById('transfer-list');
+        const elCurrentPlayerBadge = document.getElementById('current-player-badge');
+        let isShooting = false;
 
+        // --- ARAYÜZ GÜNCELLEME ---
         function updateUI() {
-            elGfc.textContent = gameState.gfc.toLocaleString('tr-TR');
-            elTon.textContent = gameState.ton.toFixed(2) + ' TON';
-            elGoalCount.textContent = gameState.goals;
-            elEnergy.textContent = gameState.energy;
-            elCombo.textContent = `x${gameState.combo} KOMBO`;
+            elGfc.textContent = state.gfc.toLocaleString('tr-TR');
+            elHeaderGfc.textContent = state.gfc.toLocaleString('tr-TR') + ' GFC';
+            elTon.textContent = state.ton.toFixed(2) + ' TON';
+            elGoalCount.textContent = state.goals;
+            elEnergy.textContent = state.energy;
+            elCombo.textContent = `x${state.combo} KOMBO`;
 
-            let nextGoal = gameState.goals < 20 ? 20 : (gameState.goals < 50 ? 50 : 100);
-            let ligName = gameState.goals < 20 ? 'Amatör' : (gameState.goals < 50 ? 'Yarı Profesyonel' : 'Profesyonel');
-            elLeague.textContent = `Lig: ${ligName} · ${gameState.goals}/${nextGoal} Gol`;
-            elProgress.style.width = `${(gameState.goals / nextGoal) * 100}%`;
+            // Aktif oyuncuyu bul ve rozeti güncelle
+            const activeP = allPlayers.find(p => p.id === state.activePlayer);
+            elCurrentPlayerBadge.textContent = `Aktif: ${activeP.name} (Güç: ${activeP.power})`;
+
+            renderTransferList();
+        }
+
+        // --- TRANSFER LİSTESİNİ ÇİZME ---
+        function renderTransferList() {
+            elTransferList.innerHTML = '';
+            
+            allPlayers.forEach(player => {
+                const isOwned = ownedPlayerIds.includes(player.id);
+                const isActive = state.activePlayer === player.id;
+                
+                let cardClass = `player-card ${player.rarity}`;
+                if (isActive) cardClass += ' active-card';
+                else if (isOwned) cardClass += ' owned';
+
+                let actionBtn = '';
+                if (isActive) {
+                    actionBtn = `<div style="color:#fff; font-size:12px; font-weight:bold;">Sahada</div>`;
+                } else if (isOwned) {
+                    actionBtn = `<button class="btn-equip" onclick="equipPlayer('${player.id}')">İlk 11'e Al</button>`;
+                } else {
+                    actionBtn = `<button class="btn-buy" onclick="buyPlayer('${player.id}')">${player.cost.toLocaleString('tr-TR')} GFC</button>`;
+                }
+
+                const html = `
+                    <div class="${cardClass}">
+                        <div class="p-info">
+                            <div class="p-name">${player.icon} ${player.name}</div>
+                            <div class="p-power">Şut Gücü: +${player.power} GFC</div>
+                        </div>
+                        <div class="p-action">
+                            ${actionBtn}
+                        </div>
+                    </div>
+                `;
+                elTransferList.innerHTML += html;
+            });
+        }
+
+        // --- TRANSFER MANTIĞI ---
+        function buyPlayer(id) {
+            const player = allPlayers.find(p => p.id === id);
+            if (state.gfc >= player.cost) {
+                state.gfc -= player.cost;
+                ownedPlayerIds.push(player.id);
+                showToast(`${player.name} transfer edildi! 🎉`);
+                if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                updateUI();
+            } else {
+                showToast("Yetersiz GFC bakiyesi! 😔");
+                if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+            }
+        }
+
+        function equipPlayer(id) {
+            state.activePlayer = id;
+            showToast("Futbolcu ilk 11'e alındı! ⚽");
+            updateUI();
+        }
+
+        // --- ŞUT ÇEKME MANTIĞI ---
+        function shoot() {
+            if (isShooting || state.energy < 1) {
+                if(state.energy < 1) showToast("Enerjin bitti! ⚡");
+                return;
+            }
+
+            isShooting = true;
+            state.energy -= 1;
+            
+            const soundKick = document.getElementById('soundKick');
+            soundKick.currentTime = 0; soundKick.volume = 0.5; soundKick.play().catch(e=>e);
+            if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+
+            const isGoal = Math.random() < 0.85; 
+            const ballX = Math.random() * 100 - 50;
+            const ballY = -220 - Math.random() * 50;
+
+            elBall.style.transform = `translate(${ballX}px, ${ballY}px) scale(0.4) rotate(720deg)`;
+            elBall.style.opacity = '0';
+
+            setTimeout(() => {
+                if (isGoal) {
+                    state.goals += 1;
+                    state.combo += 1;
+                    
+                    // AKTİF OYUNCUNUN GÜCÜNÜ HESAPLA
+                    const activeP = allPlayers.find(p => p.id === state.activePlayer);
+                    const earned = activeP.power * state.combo; 
+                    
+                    state.gfc += earned;
+                    
+                    const soundCheer = document.getElementById('soundCheer');
+                    soundCheer.currentTime = 0; soundCheer.volume = 0.6; soundCheer.play().catch(e=>e);
+                    
+                    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                    showToast(`GOL! +${earned} GFC 🎉 (${activeP.name})`);
+                } else {
+                    state.combo = 1;
+                    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+                    showToast("Kaçırdın! 😅");
+                }
+                
+                elBall.style.transition = 'none';
+                elBall.style.transform = 'translate(0, 0) scale(1) rotate(0deg)';
+                elBall.style.opacity = '1';
+                void elBall.offsetWidth; 
+                elBall.style.transition = 'all 0.4s cubic-bezier(0.2, 1, 0.3, 1)';
+                
+                updateUI();
+                isShooting = false;
+            }, 400);
+        }
+
+        // --- CÜZDAN ---
+        function connectWallet() {
+            showToast("Cüzdan bağlanıyor...");
+            setTimeout(() => {
+                state.ton += 10;
+                showToast("Bağlandı! +10 Test TON");
+                updateUI();
+            }, 1500);
+        }
+
+        // --- SEKME DEĞİŞTİRME ---
+        function switchTab(btn, tabName) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
         }
 
         function showToast(msg) {
@@ -266,145 +381,15 @@
             setTimeout(() => elToast.classList.remove('show'), 2000);
         }
 
-        // --- 1. TOPA TIKLAYARAK ŞUT ÇEKME MANTIĞI ---
-        function shoot() {
-            // Eğer top zaten havadaysa veya enerji yoksa işlem yapma
-            if (isShooting || gameState.energy < 1) {
-                if(gameState.energy < 1) showToast("Enerjin bitti! ⚡");
-                return;
-            }
-
-            isShooting = true;
-            gameState.energy -= 1;
-            
-            // Dokunma titreşimi (Haptic)
-            if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-
-            // %80 Gol şansı
-            const isGoal = Math.random() < 0.80; 
-            const ballX = Math.random() * 120 - 60;
-            const ballY = -200 - Math.random() * 50;
-
-            // Topu uçur
-            elBall.style.transform = `translate(${ballX}px, ${ballY}px) scale(0.4) rotate(720deg)`;
-            elBall.style.opacity = '0';
-
-            setTimeout(() => {
-                if (isGoal) {
-                    gameState.goals += 1;
-                    gameState.combo += 1;
-                    const earned = 10 * gameState.combo;
-                    gameState.gfc += earned;
-                    
-                    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                    showToast(`GOL! +${earned} GFC 🎉`);
-                } else {
-                    gameState.combo = 1;
-                    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-                    showToast("Kaçırdın! 😅");
-                }
-                
-                // Topu yerine geri getir
-                elBall.style.transition = 'none';
-                elBall.style.transform = 'translate(0, 0) scale(1) rotate(0deg)';
-                elBall.style.opacity = '1';
-                void elBall.offsetWidth; 
-                elBall.style.transition = 'all 0.4s cubic-bezier(0.2, 1, 0.3, 1)';
-                
-                updateUI();
-                isShooting = false; // Tıklama kilidini aç
-            }, 400);
-        }
-
-        // --- 2. ARENA (DÜELLO) ---
-        function selectBet(el, amount) {
-            document.querySelectorAll('.bet-btn').forEach(btn => btn.classList.remove('active'));
-            el.classList.add('active');
-            gameState.selectedBet = amount;
-        }
-
-        function findMatch() {
-            const bet = gameState.selectedBet;
-            const btn = document.getElementById('btn-find-match');
-            
-            if (gameState.ton < bet) return showToast(`Yetersiz TON! Cüzdana yükle.`);
-
-            btn.textContent = 'Rakip Aranıyor... ⏳';
-            btn.disabled = true;
-
-            setTimeout(() => {
-                btn.textContent = `${bet} TON Düellosu Başladı! ⚽`;
-                setTimeout(() => {
-                    const win = Math.random() > 0.5;
-                    if (win) {
-                        gameState.ton += bet;
-                        showToast(`🏆 Maçı Kazandın! +${bet} TON`);
-                        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                    } else {
-                        gameState.ton -= bet;
-                        showToast(`😔 Maçı Kaybettin. -${bet} TON`);
-                        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-                    }
-                    updateUI();
-                    btn.textContent = 'Rakip Bul ve Oyna';
-                    btn.disabled = false;
-                }, 3000);
-            }, 2000);
-        }
-
-        // --- 3. CÜZDAN ---
-        function connectWallet() {
-            showToast("Cüzdan bağlantısı simüle ediliyor...");
-            setTimeout(() => {
-                gameState.ton += 10;
-                showToast("Cüzdan Bağlandı! +10 Test TON");
-                updateUI();
-            }, 1500);
-        }
-
-        function convertGfc() {
-            if (gameState.gfc >= 1000) {
-                gameState.gfc -= 1000;
-                gameState.ton += 0.1;
-                showToast("Dönüşüm Başarılı! +0.1 TON");
-                updateUI();
-            } else {
-                showToast("En az 1.000 GFC gerekli!");
-            }
-        }
-
-        // --- 4. SOHBET ---
-        function sendChat() {
-            const input = document.getElementById('chat-input');
-            if(!input.value) return;
-            const div = document.createElement('div');
-            div.className = 'msg-bubble msg-my';
-            div.innerHTML = `<b>Sen:</b> ${input.value}`;
-            elChatMessages.appendChild(div);
-            input.value = '';
-            elChatMessages.scrollTop = elChatMessages.scrollHeight;
-        }
-
-        // --- SEKME DEĞİŞTİRME ---
-        function switchTab(btn, tabName) {
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            btn.classList.add('active');
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            const target = document.getElementById('tab-' + tabName);
-            target.classList.add('active');
-            
-            if(tabName === 'sohbet') target.style.display = 'flex';
-            else document.getElementById('tab-sohbet').style.display = 'none';
-        }
-
-        // Enerji Yenileme (Her 5 saniyede 1 enerji)
+        // Enerji Yenileme
         setInterval(() => {
-            if (gameState.energy < gameState.maxEnergy) {
-                gameState.energy += 1;
+            if (state.energy < state.maxEnergy) {
+                state.energy += 1;
                 updateUI();
             }
-        }, 5000);
+        }, 3000); // Her 3 saniyede 1 enerji
 
+        // Başlat
         updateUI();
     </script>
 </body>
