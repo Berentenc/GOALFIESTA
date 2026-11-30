@@ -69,7 +69,7 @@
         .goal-container {
             position: absolute; top: 0; left: 50%; transform: translateX(-50%);
             width: 50%; height: 50px;
-            z-index: 2; /* Kaleci ve topun arkasında kalması için */
+            z-index: 2; 
         }
         
         .goal-net {
@@ -87,36 +87,36 @@
         .goal-post-r { position: absolute; top: 0; right: 0; width: 4px; height: 100%; background: #fff; box-shadow: -2px 0 5px rgba(0,0,0,0.5); z-index: 3; border-radius: 2px;}
         .goal-crossbar { position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.5); z-index: 3; border-radius: 2px;}
 
-        /* KALECİ TASARIMI */
+        /* KALECİ (Kalenin İçinde) */
         .goalkeeper {
             position: absolute;
-            bottom: 0px; /* Kale çizgisinde duruyor */
+            top: 45px; /* Kalenin hemen altına, çizgiye konumlandırdık */
             left: 50%;
             transform: translateX(-50%);
-            width: 30px;
-            height: 40px;
+            width: 24px;
+            height: 32px;
             display: flex;
             flex-direction: column;
             align-items: center;
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            z-index: 4; /* Topun önünde */
+            z-index: 4;
         }
-        .gk-head { width: 10px; height: 10px; background: #fcdbb3; border-radius: 50%; border: 1px solid #000; }
+        .gk-head { width: 8px; height: 8px; background: #fcdbb3; border-radius: 50%; border: 1px solid #000; }
         .gk-body { 
-            width: 16px; height: 16px; background: #f5c34d; border-radius: 4px; 
+            width: 14px; height: 14px; background: #f5c34d; border-radius: 3px; 
             position: relative; border: 1px solid #000; margin-top: 1px;
             display: flex; justify-content: center;
         }
         /* Kollar */
         .gk-arm-l, .gk-arm-r { 
-            position: absolute; width: 6px; height: 12px; background: #f5c34d; 
-            top: 1px; border: 1px solid #000; border-radius: 4px; 
+            position: absolute; width: 5px; height: 10px; background: #f5c34d; 
+            top: 1px; border: 1px solid #000; border-radius: 3px; 
         }
-        .gk-arm-l { left: -8px; transform: rotate(45deg); }
-        .gk-arm-r { right: -8px; transform: rotate(-45deg); }
+        .gk-arm-l { left: -6px; transform: rotate(45deg); }
+        .gk-arm-r { right: -6px; transform: rotate(-45deg); }
         /* Bacaklar */
-        .gk-legs { display: flex; gap: 3px; margin-top: 1px; }
-        .gk-leg { width: 5px; height: 10px; background: #000; border-radius: 0 0 2px 2px; }
+        .gk-legs { display: flex; gap: 2px; margin-top: 1px; }
+        .gk-leg { width: 4px; height: 8px; background: #000; border-radius: 0 0 2px 2px; }
 
         /* Top ve Aktif Oyuncu Bilgisi */
         .active-player-badge { position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); padding: 4px 12px; border-radius: 10px; font-size: 12px; color: var(--gold); border: 1px solid var(--gold); white-space: nowrap; z-index: 6; backdrop-filter: blur(5px);}
@@ -173,10 +173,9 @@
 </head>
 <body>
 
-    <audio id="soundKick" src="https://actions.google.com/sounds/v1/sports/soccer_ball_kick.ogg" preload="auto"></audio>
-    <audio id="soundCheer" src="https://actions.google.com/sounds/v1/crowds/stadium_crowd_cheering.ogg" preload="auto"></audio>
-    <!-- Kaleci kurtarınca çalacak ses (Taraftar "Oooh" çeker) -->
-    <audio id="soundSave" src="https://actions.google.com/sounds/v1/crowds/crowd_boo.ogg" preload="auto"></audio>
+    <!-- Tezahürat Sesleri (MP3 formatında, daha uyumlu) -->
+    <audio id="soundCheer" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3" preload="auto"></audio>
+    <audio id="soundSave" src="https://assets.mixkit.co/active_storage/sfx/2042/2042-preview.mp3" preload="auto"></audio>
 
     <header>
         <div class="brand">⚽ GOALFIESTA <span>HD</span></div>
@@ -205,7 +204,7 @@
                     <div class="goal-crossbar"></div>
                 </div>
 
-                <!-- KALECİ -->
+                <!-- KALECİ (Artık Kalenin İçinde) -->
                 <div class="goalkeeper" id="goalkeeper">
                     <div class="gk-head"></div>
                     <div class="gk-body">
@@ -305,10 +304,40 @@
         const elCurrentPlayerBadge = document.getElementById('current-player-badge');
         const elGoalkeeper = document.getElementById('goalkeeper');
         
-        const soundKick = document.getElementById('soundKick');
         const soundCheer = document.getElementById('soundCheer');
         const soundSave = document.getElementById('soundSave');
         let isShooting = false;
+
+        // SES FONKSİYONLARI (Web Audio API ile vuruş sesi garantili)
+        let audioCtx;
+        function playKickSound() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                
+                gain.gain.setValueAtTime(1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            } catch(e) { console.log("Ses çalınamadı", e); }
+        }
+
+        function playAudio(audioEl) {
+            try {
+                audioEl.currentTime = 0;
+                audioEl.play().catch(e => console.log("Ses engellendi:", e));
+            } catch(e) {}
+        }
 
         function updateUI() {
             elGfc.textContent = state.gfc.toLocaleString('tr-TR');
@@ -375,26 +404,20 @@
             isShooting = true;
             state.energy -= 1;
             
-            soundKick.currentTime = 0; soundKick.volume = 0.6; soundKick.play().catch(e => console.log(e));
+            // Vuruş sesini çal (Web Audio API)
+            playKickSound();
             if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
 
-            // Kaleci rastgele bir yöne dalış yapsın (Sol, Orta, Sağ)
             const diveDirections = [-35, 0, 35]; 
             const dive = diveDirections[Math.floor(Math.random() * diveDirections.length)];
             
-            // Kaleci animasyonu
             elGoalkeeper.style.transform = `translateX(calc(-50% + ${dive}px)) rotate(${dive > 0 ? '-30deg' : dive < 0 ? '30deg' : '0'})`;
 
-            // Topun gideceği yön
             const ballX = Math.random() * 80 - 40;
             const ballY = -260;
-
-            // Gol mü kurtarış mı?
-            // Eğer topun gittiği yön ile kalecinin daldığı yön çok yakınsa (%20 ihtimalle) kaleci kurtarır
             const isSaved = Math.abs(dive - ballX) < 25 || Math.random() < 0.15; 
 
             if (!isSaved) {
-                // GOL
                 elBall.style.transform = `translate(${ballX}px, ${ballY}px) scale(0.3) rotate(720deg)`;
                 elBall.style.opacity = '0.8';
                 
@@ -405,20 +428,19 @@
                     const earned = activeP.power * state.combo; 
                     state.gfc += earned;
                     
-                    soundCheer.currentTime = 0; soundCheer.volume = 0.8; soundCheer.play().catch(e => console.log(e));
+                    playAudio(soundCheer); // Tezahürat
                     if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
                     showToast(`GOL! +${earned} GFC 🎉`);
                     
                     resetRound();
                 }, 500);
             } else {
-                // KURTARIŞ
                 elBall.style.transform = `translate(${ballX}px, ${ballY + 40}px) scale(0.4) rotate(360deg)`;
                 elBall.style.opacity = '0';
                 
                 setTimeout(() => {
                     state.combo = 1;
-                    soundSave.currentTime = 0; soundSave.volume = 0.5; soundSave.play().catch(e => console.log(e));
+                    playAudio(soundSave); // Üzüntü sesi
                     if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
                     showToast("Kaleci kurtardı! 🧤😲");
                     
