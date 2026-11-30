@@ -1,4 +1,14 @@
 import os
+import sys
+import subprocess
+
+# Eksik kütüphaneleri otomatik kurar (requirements.txt gerekmez)
+try:
+    import aiohttp
+    import aiogram
+except ImportError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "aiogram>=3.0.0", "aiohttp>=3.9.0"])
+
 import asyncio
 import time
 import sqlite3
@@ -6,7 +16,7 @@ from aiohttp import web
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 
-# Ortam Değişkenleri (Render Environment kısmından eklenecek)
+# ================= AYARLAR =================
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://example.com").rstrip("/")
 PORT = int(os.getenv("PORT", 8080))
@@ -15,7 +25,7 @@ DB = "data.db"
 dp = Dispatcher()
 db_lock = asyncio.Lock()
 
-# ================= VERİTABANI İŞLEMLERİ =================
+# ================= VERİTABANI =================
 def init_db():
     c = sqlite3.connect(DB)
     c.executescript("""
@@ -35,15 +45,6 @@ def init_db():
             text TEXT,
             ts INT
         );
-        CREATE TABLE IF NOT EXISTS help(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user TEXT,
-            q TEXT,
-            a TEXT DEFAULT '',
-            answered_by TEXT DEFAULT '',
-            ts INT,
-            solved INT DEFAULT 0
-        );
     """)
     c.commit()
     c.close()
@@ -62,7 +63,7 @@ def db_fetch(q, args=()):
     c.close()
     return r
 
-# ================= WEBAPP HTML & JAVASCRIPT =================
+# ================= WEBAPP ARAYÜZÜ (HTML/CSS/JS) =================
 HTML = r"""<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -73,19 +74,13 @@ HTML = r"""<!DOCTYPE html>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
   body { background: #091510; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-  
-  /* Üst Bar */
   .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; background: #0d1f18; border-bottom: 1px solid #1b3b2e; }
   .logo { font-weight: 900; font-size: 16px; letter-spacing: 0.5px; }
   .logo span { color: #2ecc71; }
   .badge { background: #162e24; border: 1px solid #254d3c; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
   .coins { background: #26210f; border: 1px solid #f1c40f; color: #f1c40f; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-
-  /* Sayfa Alanı */
   .content { flex: 1; overflow-y: auto; padding: 12px; display: none; flex-direction: column; }
   .content.active { display: flex; }
-
-  /* Saha ve Oyun Alanı */
   .stadium { position: relative; width: 100%; height: 280px; background: repeating-linear-gradient(0deg, #166e32 0px, #166e32 28px, #1b823c 28px, #1b823c 56px); border-radius: 16px; border: 2px solid #2ecc71; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 15px; box-shadow: inset 0 0 30px rgba(0,0,0,0.6); }
   .crowd { position: absolute; top: 0; left: 0; right: 0; height: 65px; background: radial-gradient(#f1c40f 1.5px, transparent 1.5px), radial-gradient(#e74c3c 1.5px, #0b1913 1.5px); background-size: 12px 12px; background-position: 0 0, 6px 6px; opacity: 0.5; }
   .goal { position: relative; z-index: 2; width: 68%; height: 75px; border: 4px solid #fff; border-bottom: none; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.15) 0, rgba(255,255,255,0.15) 1px, transparent 1px, transparent 8px), repeating-linear-gradient(0deg, rgba(255,255,255,0.15) 0, rgba(255,255,255,0.15) 1px, transparent 1px, transparent 8px); margin-top: 10px; }
@@ -95,9 +90,6 @@ HTML = r"""<!DOCTYPE html>
   .penalty-box { position: absolute; top: 85px; width: 82%; height: 85px; border: 2px solid rgba(255,255,255,0.6); border-top: none; }
   .ball { z-index: 3; width: 42px; height: 42px; background: radial-gradient(circle at 30% 30%, #ffffff, #bdc3c7); border-radius: 50%; box-shadow: 0 6px 12px rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); margin-bottom: 10px; }
   .ball::after { content: ""; width: 12px; height: 12px; background: #111; border-radius: 50%; }
-  .ball:active { transform: scale(0.9); }
-
-  /* İstatistik Paneli */
   .stats-card { background: #10241c; border: 1px solid #1e4234; border-radius: 16px; padding: 14px; margin-top: 12px; }
   .stats-row { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin-bottom: 10px; }
   .streak { color: #f1c40f; }
@@ -107,9 +99,6 @@ HTML = r"""<!DOCTYPE html>
   .xp-text { text-align: center; font-size: 11px; color: #8fa89d; margin-bottom: 12px; }
   .boost-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn-boost { background: #163328; border: 1px solid #275744; color: #fff; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
-  .btn-boost:active { background: #1f4738; }
-
-  /* Diğer Sekmeler (Sohbet, Lig, Düello, Yardım) */
   .card { background: #10241c; border: 1px solid #1e4234; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
   .chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
   .msg { background: #152e24; padding: 8px 12px; border-radius: 10px; font-size: 13px; }
@@ -118,8 +107,6 @@ HTML = r"""<!DOCTYPE html>
   input { flex: 1; background: #0b1913; border: 1px solid #254d3c; color: #fff; padding: 10px 12px; border-radius: 10px; outline: none; }
   .btn-send { background: #2ecc71; color: #05140c; border: none; padding: 0 16px; border-radius: 10px; font-weight: 800; cursor: pointer; }
   .toast { position: fixed; top: 65px; left: 50%; transform: translateX(-50%); background: #2ecc71; color: #05140c; font-weight: 800; padding: 6px 16px; border-radius: 20px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99; }
-
-  /* Alt Menü */
   .nav { display: grid; grid-template-columns: repeat(5, 1fr); background: #0d1f18; border-top: 1px solid #1b3b2e; padding: 8px 0; }
   .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #7f9c8f; font-size: 11px; font-weight: 600; cursor: pointer; }
   .nav-item.active { color: #2ecc71; }
@@ -136,7 +123,6 @@ HTML = r"""<!DOCTYPE html>
   <div class="coins"><span id="pts-val">0</span> GFC</div>
 </div>
 
-<!-- OYNA SEKMESİ -->
 <div id="tab-play" class="content active">
   <div class="stadium" onclick="shoot()">
     <div class="crowd"></div>
@@ -162,7 +148,6 @@ HTML = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<!-- DÜELLO SEKMESİ -->
 <div id="tab-duel" class="content">
   <div class="card" style="text-align:center; padding: 25px 15px;">
     <h3 style="margin-bottom:8px;">⚔️ Penaltı Düellosu</h3>
@@ -172,13 +157,11 @@ HTML = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<!-- LİG SEKMESİ -->
 <div id="tab-lig" class="content">
   <h4 style="margin-bottom:10px; color:#2ecc71;">🏆 Liderlik Tablosu</h4>
   <div id="leaderboard">Yükleniyor...</div>
 </div>
 
-<!-- SOHBET SEKMESİ -->
 <div id="tab-chat" class="content">
   <div class="chat-box" id="chat-box"></div>
   <div class="input-row">
@@ -187,6 +170,11 @@ HTML = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<!-- YARDIM SEKMESİ -->
 <div id="tab-help" class="content">
   <div class="card">
+    <h4 style="margin-bottom:6px;">🤝 Nasıl Oynanır?</h4>
+    <p style="font-size:12px; color:#a3b8ae; line-height:1.5;">Topa veya sahaya dokunarak kaleciye şut çek. Her gol sana GFC puanı ve XP kazandırır. Seviye atladıkça rütben yükselir.</p>
+  </div>
+  <div class="card">
+    <h4 style="margin-bottom:8px;">❓ Soru Sor</h4>
+    <div class="input-row">
