@@ -8,44 +8,38 @@
 <script src="https://unpkg.com" async></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-body{margin:0;min-height:100vh;overflow-x:hidden;background:#07170b radial-gradient(circle at 50% 0,#133d1e,#07170b 80%);color:#fff;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;min-height:100vh;background:#07170b radial-gradient(circle at 50% 0,#133d1e,#07170b 80%);color:#fff;font-family:system-ui,-apple-system,sans-serif}
 .app{max-width:480px;margin:0 auto;padding:12px 14px 86px;display:flex;flex-direction:column;gap:12px}
 .top,.sh{display:flex;align-items:center;justify-content:space-between}
 .top{padding:4px 2px 10px;border-bottom:1px solid #1e4b2a}
 .sh{font-size:15px;font-weight:800}
 .pill{padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800;border:1px solid #1e4b2a;background:#14381e;color:#2ee56b}
 .gold{border-color:#f5c45180;background:#f5c45126;color:#f5c451}
-.ibtn{width:30px;height:30px;border-radius:50%;border:1px solid #1e4b2a;background:#0e2614;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .view{display:none;flex-direction:column;gap:12px}.view.on{display:flex}
 .card{background:linear-gradient(180deg,#14361d,#0b1f10);border:1px solid #1e4b2a;border-radius:18px;padding:15px}
-.eye{font-size:11px;font-weight:700;color:#8cb096;text-transform:uppercase}
 .bal{margin:6px 0 4px;font-size:38px;font-weight:900;color:#2ee56b;text-align:center}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #1e4b2a;text-align:center;font-size:14px}
 .stats span{display:block;font-size:10px;color:#8cb096}
 .pitch{position:relative;height:210px;border-radius:16px;border:1px solid #2b6339;background:linear-gradient(180deg,#0b2e14,#144d24);overflow:hidden;cursor:pointer;margin-top:10px}
-.keeper{position:absolute;top:34px;left:50%;transform:translateX(-50%);font-size:28px;transition:left .22s;pointer-events:none}
+.keeper{position:absolute;top:34px;left:50%;transform:translateX(-50%);font-size:28px;transition:left .2s;pointer-events:none}
 .ball{position:absolute;left:50%;bottom:28px;font-size:32px;transform:translate(-50%,0);transition:transform .25s;pointer-events:none}
 .pop{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:19px;text-shadow:0 2px 8px #000;pointer-events:none}
 .ebar{height:8px;border-radius:99px;background:#08180c;border:1px solid #1e4b2a;overflow:hidden;margin-top:5px}
 .efill{height:100%;width:100%;background:#2ee56b;transition:width .2s}
-.btn{border:0;border-radius:12px;padding:10px 13px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;background:#2ee56b;color:#051709;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.btn{border:0;border-radius:12px;padding:10px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;background:#2ee56b;color:#051709;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .btn:disabled{opacity:.4}
 .by{background:#f5c451;color:#1f1500}.bb{background:#38bdf8;color:#041824}.bd{background:#14361d;border:1px solid #1e4b2a;color:#fff}.bf{width:100%}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .item,.row{background:#0e2614;border:1px solid #1e4b2a;border-radius:16px;padding:12px}
 .item{display:flex;flex-direction:column;justify-content:space-between;gap:8px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.li{width:40px;height:40px;border-radius:12px;background:#14361d;border:1px solid #1e4b2a;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-.spks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;text-align:center;font-size:11px}
-.av{width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:#14361d;border:2px solid #1e4b2a;display:flex;align-items:center;justify-content:center;font-size:20px}
-.av.spk{border-color:#2ee56b;box-shadow:0 0 12px #2ee56b80}
-.cbox{background:#07140a;border:1px solid #1e4b2a;border-radius:12px;padding:10px;height:105px;overflow-y:auto;font-size:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:5px}
+.cbox{background:#07140a;border:1px solid #1e4b2a;border-radius:12px;padding:10px;height:100px;overflow-y:auto;font-size:12px;margin:8px 0;display:flex;flex-direction:column;gap:5px}
 .cinp{flex:1;background:#08180c;border:1px solid #1e4b2a;border-radius:10px;padding:9px;color:#fff;font:inherit;font-size:12px;user-select:text}
 .wbox{background:#08180c;border:1px dashed #2f6e40;border-radius:12px;padding:10px;font-family:monospace;font-size:11px;color:#2ee56b;word-break:break-all;text-align:center;margin:8px 0}
 .nav{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;background:#09190d;border-top:1px solid #1e4b2a;display:grid;grid-template-columns:repeat(6,1fr);padding:8px 2px 12px;z-index:99}
 .nb{background:none;border:0;color:#8cb096;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer}
 .nb span:first-child{font-size:18px}.nb.on{color:#2ee56b}
-.toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#13381d;border:1px solid #2ee56b;color:#fff;padding:8px 15px;border-radius:99px;font-size:12px;font-weight:800;display:none;z-index:100;white-space:nowrap}
+.toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#13381d;border:1px solid #2ee56b;color:#fff;padding:8px 15px;border-radius:99px;font-size:12px;font-weight:800;display:none;z-index:100}
 </style>
 </head>
 <body>
@@ -56,12 +50,11 @@ body{margin:0;min-height:100vh;overflow-x:hidden;background:#07170b radial-gradi
     <div style="display:flex;gap:6px;align-items:center">
       <span class="pill"><span id="tBal">250</span> GFC</span>
       <span class="pill gold">👑 <span id="tRank">Çaylak</span></span>
-      <button class="ibtn" onclick="tSnd()" id="sBtn">🔊</button>
     </div>
   </div>
   <div class="view on" id="v-pitch">
     <div class="card">
-      <div class="eye" style="text-align:center">GFC BAKİYESİ</div>
+      <div style="font-size:11px;color:#8cb096;text-align:center;font-weight:700">GFC BAKİYESİ</div>
       <div class="bal" id="mBal">250</div>
       <div class="stats">
         <div><strong id="sPow">+15</strong><span>Şut Gücü</span></div>
@@ -70,10 +63,7 @@ body{margin:0;min-height:100vh;overflow-x:hidden;background:#07170b radial-gradi
       </div>
     </div>
     <div class="card">
-      <div class="sh">
-        <span class="pill gold">👑 <span id="cRank">Çaylak</span></span>
-        <span class="pill" style="color:#38bdf8;border-color:#38bdf866">🔥 Seri: <span id="cmb">x1</span></span>
-      </div>
+      <div class="sh"><span class="pill gold">👑 <span id="cRank">Çaylak</span></span><span class="pill" style="color:#38bdf8;border-color:#38bdf866">🔥 Seri: <span id="cmb">x1</span></span></div>
       <div class="pitch" id="pitch" onclick="shoot()">
         <svg viewBox="0 0 360 210" preserveAspectRatio="none" style="width:100%;height:100%">
           <rect x="115" y="15" width="130" height="40" fill="#ffffff14" stroke="#fff" stroke-width="2.5"/>
@@ -92,8 +82,8 @@ body{margin:0;min-height:100vh;overflow-x:hidden;background:#07170b radial-gradi
       </div>
     </div>
   </div>
-  <div class="view" id="v-cards"><div class="sh"><span>🃏 Kartlar</span><span class="eye">Seviye Atlat</span></div><div class="g2" id="cList"></div></div>
-  <div class="view" id="v-tour"><div class="sh"><span>🏆 Turnuvalar</span><span class="eye">Maç Yap</span></div><div id="tList" style="display:flex;flex-direction:column;gap:9px"></div></div>
+  <div class="view" id="v-cards"><div class="sh"><span>🃏 Kartlar</span></div><div class="g2" id="cList"></div></div>
+  <div class="view" id="v-tour"><div class="sh"><span>🏆 Turnuvalar</span></div><div id="tList" style="display:flex;flex-direction:column;gap:9px"></div></div>
   <div class="view" id="v-rew">
     <div class="card">
       <div class="sh"><span>👥 Arkadaş Davet</span><span class="pill">Davet: <span id="refCnt">0</span></span></div>
@@ -104,18 +94,17 @@ body{margin:0;min-height:100vh;overflow-x:hidden;background:#07170b radial-gradi
       <div class="sh"><span>🎁 Günlük Ödül</span><span class="pill gold">Gün <span id="sDay">1</span></span></div>
       <button class="btn by bf" style="margin-top:10px" id="dBtn" onclick="clmD()">🎁 Ödülü Al (+500 GFC)</button>
     </div>
-    <div class="sh"><span>🎯 Görevler</span></div>
     <div id="qList" style="display:flex;flex-direction:column;gap:9px"></div>
   </div>
   <div class="view" id="v-rank">
-    <div class="card" style="text-align:center"><div class="eye">LİDERLİK TABLOSU</div><div style="font-size:19px;font-weight:900;margin:4px 0;color:#f5c451">🌍 Dünya Sıralaması</div><div style="font-size:12px;color:#8cb096">Sıran: <b style="color:#2ee56b" id="uRank">#142</b></div></div>
+    <div class="card" style="text-align:center"><b style="font-size:18px;color:#f5c451">🌍 Dünya Sıralaması</b><div style="font-size:12px;color:#8cb096;margin-top:4px">Sıran: <b style="color:#2ee56b" id="uRank">#142</b></div></div>
     <div id="lList" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
   <div class="view" id="v-soc">
     <div class="card">
-      <div class="sh"><span>🎙️ Ses Odası</span><span class="pill" style="color:#38bdf8;border-color:#38bdf8">● 128 Canlı</span></div>
-      <div class="spks"><div><div class="av spk">🧔🏻</div>Kaptan</div><div><div class="av">👩🏽</div>Queen</div><div><div class="av spk">🧑🏿</div>Striker</div><div><div class="av" id="myAv">🎧</div>Sen</div></div>
-      <button class="btn bb bf" id="micBtn" onclick="tMic()" style="margin-bottom:10px">🎙️ Mikrofonu Aç</button>
+      <div class="sh"><span>🎙️ Canlı Ses Odası</span><span class="pill" style="color:#38bdf8;border-color:#38bdf8">● 128 Canlı</span></div>
+      <div style="display:flex;justify-content:space-around;margin:10px 0;text-align:center;font-size:11px"><div><div style="font-size:22px">🧔🏻</div>Kaptan</div><div><div style="font-size:22px">👩🏽</div>Queen</div><div><div style="font-size:22px">🧑🏿</div>Striker</div><div><div style="font-size:22px" id="myAv">🎧</div>Sen</div></div>
+      <button class="btn bb bf" id="micBtn" onclick="tMic()">🎙️ Mikrofonu Aç</button>
       <div class="cbox" id="cBox"></div>
       <div style="display:flex;gap:6px"><input class="cinp" id="cInp" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter')sChat()"><button class="btn" onclick="sChat()">Gönder</button></div>
     </div>
@@ -123,3 +112,19 @@ body{margin:0;min-height:100vh;overflow-x:hidden;background:#07170b radial-gradi
       <div class="sh"><span>💎 TON Connect</span><span class="pill" id="wBadge">Bağlı Değil</span></div>
       <div id="ton-connect-btn" style="display:flex;justify-content:center;margin:8px 0"></div>
       <div class="wbox" id="wBox">Cüzdan bekleniyor...</div>
+      <button class="btn bd bf" id="wBtn" onclick="tWal()">⚡ Hızlı Cüzdan Bağla</button>
+    </div>
+  </div>
+</div>
+<div class="nav">
+  <button class="nb on" onclick="go('pitch',this)"><span>⚽</span><span>Saha</span></button>
+  <button class="nb" onclick="go('cards',this)"><span>🃏</span><span>Kartlar</span></button>
+  <button class="nb" onclick="go('tour',this)"><span>🏆</span><span>Turnuva</span></button>
+  <button class="nb" onclick="go('rew',this)"><span>🎁</span><span>Ödüller</span></button>
+  <button class="nb" onclick="go('rank',this)"><span>📊</span><span>Sıralama</span></button>
+  <button class="nb" onclick="go('soc',this)"><span>🎙️</span><span>Ses/Cüzdan</span></button>
+</div>
+<script>
+const tg=window.Telegram&&window.Telegram.WebApp;
+if(tg)try{tg.ready();tg.expand();tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch(e){}
+const u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{id:"u"+Date.now(),first_name:"Menajer"};
