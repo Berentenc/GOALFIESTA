@@ -3,86 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GOALFIESTA - Global Arena</title>
+<title>GOALFIESTA</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background-color: #091c0e; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-  input[name="tabs"] { display: none; }
-
-  /* Üst Bar */
-  .header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #0f2b16; border-bottom: 1px solid #1e4d2b; }
-  .logo { font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 5px; color: #4ade80; }
-  .badges { display: flex; gap: 6px; align-items: center; }
-  .badge-ton { background: #0284c7; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
-  .badge-gfc { background: #1e4d2b; color: #4ade80; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
-  .badge-rank { background: linear-gradient(45deg, #eab308, #b45309); color: #000; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; }
-
-  /* Ana İçerik */
-  .main { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; padding-bottom: 85px; }
-  .balance-card { background: linear-gradient(180deg, #13361c 0%, #0d2614 100%); border: 1px solid #22c55e; border-radius: 14px; padding: 12px; text-align: center; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.15); }
-  .balance-row { display: flex; justify-content: space-around; align-items: center; margin-bottom: 8px; }
-  .bal-box h2 { font-size: 26px; font-weight: 900; color: #4ade80; }
-  .bal-box.ton h2 { color: #38bdf8; }
-  .bal-box span { font-size: 10px; color: #9ca3af; letter-spacing: 1px; }
-  .stats-row { display: flex; justify-content: space-around; border-top: 1px solid #1f522c; padding-top: 8px; }
-  .stat-item h4 { font-size: 14px; color: #fff; }
-  .stat-item p { font-size: 10px; color: #9ca3af; }
-
-  /* Sekme Kontrolleri */
-  .tab-panel { display: none; flex-direction: column; gap: 10px; }
-  #r-saha:checked ~ .main #p-saha,
-  #r-duello:checked ~ .main #p-duello,
-  #r-market:checked ~ .main #p-market,
-  #r-lig:checked ~ .main #p-lig,
-  #r-odul:checked ~ .main #p-odul,
-  #r-admin:checked ~ .main #p-admin { display: flex; }
-
-  #r-saha:checked ~ .bottom-nav label[for="r-saha"],
-  #r-duello:checked ~ .bottom-nav label[for="r-duello"],
-  #r-market:checked ~ .bottom-nav label[for="r-market"],
-  #r-lig:checked ~ .bottom-nav label[for="r-lig"],
-  #r-odul:checked ~ .bottom-nav label[for="r-odul"],
-  #r-admin:checked ~ .bottom-nav label[for="r-admin"] { color: #4ade80; font-weight: bold; }
-
-  /* Saha ve LED Reklam Panoları */
-  .pitch-card { background: #13361c; border: 1px solid #1f522c; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-  .ad-board { background: linear-gradient(90deg, #dc2626, #f59e0b, #2563eb); color: #fff; font-size: 11px; font-weight: 900; padding: 5px; border-radius: 6px; text-align: center; letter-spacing: 0.5px; text-transform: uppercase; box-shadow: 0 0 10px rgba(245, 158, 11, 0.4); }
-  .pitch { position: relative; background: repeating-linear-gradient(0deg, #165928, #165928 20px, #134e23 20px, #134e23 40px); border: 2px solid rgba(255,255,255,0.7); border-radius: 8px; height: 175px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; overflow: hidden; }
-  .goal { width: 120px; height: 28px; border: 2px solid #fff; border-top: none; background: rgba(255,255,255,0.2); display: flex; justify-content: center; align-items: flex-end; }
-  .gloves { font-size: 26px; transition: 0.2s; }
-  .penalty-box { width: 190px; height: 65px; border: 2px solid rgba(255,255,255,0.5); border-top: none; position: absolute; top: 0; pointer-events: none; }
-  .ball { font-size: 46px; margin-bottom: 10px; cursor: pointer; transition: 0.15s; z-index: 5; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)); }
-
-  /* Enerji Barı */
-  .energy-header { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; font-weight: bold; }
-  .energy-bar-bg { background: #0a1f10; height: 8px; border-radius: 10px; overflow: hidden; }
-  .energy-bar-fill { background: linear-gradient(90deg, #22c55e, #86efac); height: 100%; width: 100%; transition: width 0.2s; }
-
-  /* Kartlar ve Butonlar */
-  .card-item { background: #13361c; border: 1px solid #1f522c; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .card-item.gold { border-color: #eab308; background: linear-gradient(90deg, #13361c, #2e260c); }
-  .btn-action { background: #22c55e; color: #052e16; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap; }
-  .btn-ton { background: #0284c7; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap; }
-  .btn-story { background: linear-gradient(45deg, #ec4899, #8b5cf6); color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
-  .btn-action:active, .btn-ton:active, .btn-story:active { transform: scale(0.95); }
-
-  /* Alt Menü */
-  .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; display: flex; justify-content: space-around; align-items: center; background: #07140a; border-top: 1px solid #1e4d2b; z-index: 9999; }
-  .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #9ca3af; font-size: 10px; cursor: pointer; flex: 1; height: 100%; }
-  .nav-icon { font-size: 19px; }
-  #msg { text-align: center; font-size: 12px; font-weight: bold; color: #facc15; min-height: 16px; }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:#091c0e;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  input[name="tabs"]{display:none}
+  .header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0f2b16;border-bottom:1px solid #1e4d2b}
+  .logo{font-weight:900;font-size:15px;color:#4ade80}
+  .badges{display:flex;gap:6px;align-items:center}
+  .badge-ton{background:#0284c7;color:#fff;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:bold}
+  .badge-gfc{background:#1e4d2b;color:#4ade80;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:bold}
+  .badge-rank{background:#eab308;color:#000;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800}
+  .main{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;padding-bottom:85px}
+  .balance-card{background:#13361c;border:1px solid #22c55e;border-radius:14px;padding:12px;text-align:center}
+  .balance-row{display:flex;justify-content:space-around;align-items:center;margin-bottom:8px}
+  .bal-box h2{font-size:26px;font-weight:900;color:#4ade80}
+  .bal-box.ton h2{color:#38bdf8}
+  .bal-box span{font-size:10px;color:#9ca3af}
+  .stats-row{display:flex;justify-content:space-around;border-top:1px solid #1f522c;padding-top:8px}
+  .stat-item h4{font-size:14px}
+  .stat-item p{font-size:10px;color:#9ca3af}
+  .tab-panel{display:none;flex-direction:column;gap:10px}
+  #r-saha:checked ~ .main #p-saha,#r-duello:checked ~ .main #p-duello,#r-market:checked ~ .main #p-market,#r-lig:checked ~ .main #p-lig,#r-odul:checked ~ .main #p-odul,#r-admin:checked ~ .main #p-admin{display:flex}
+  #r-saha:checked ~ .bottom-nav label[for="r-saha"],#r-duello:checked ~ .bottom-nav label[for="r-duello"],#r-market:checked ~ .bottom-nav label[for="r-market"],#r-lig:checked ~ .bottom-nav label[for="r-lig"],#r-odul:checked ~ .bottom-nav label[for="r-odul"],#r-admin:checked ~ .bottom-nav label[for="r-admin"]{color:#4ade80;font-weight:bold}
+  .pitch-card{background:#13361c;border:1px solid #1f522c;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .ad-board{background:linear-gradient(90deg,#dc2626,#f59e0b,#2563eb);color:#fff;font-size:11px;font-weight:900;padding:5px;border-radius:6px;text-align:center}
+  .pitch{position:relative;background:#165928;border:2px solid rgba(255,255,255,0.7);border-radius:8px;height:170px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow:hidden}
+  .goal{width:120px;height:28px;border:2px solid #fff;border-top:none;background:rgba(255,255,255,0.2);display:flex;justify-content:center;align-items:flex-end}
+  .gloves{font-size:26px;transition:0.2s}
+  .penalty-box{width:190px;height:65px;border:2px solid rgba(255,255,255,0.5);border-top:none;position:absolute;top:0;pointer-events:none}
+  .ball{font-size:46px;margin-bottom:10px;cursor:pointer;transition:0.15s;z-index:5}
+  .energy-header{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;font-weight:bold}
+  .energy-bar-bg{background:#0a1f10;height:8px;border-radius:10px;overflow:hidden}
+  .energy-bar-fill{background:#22c55e;height:100%;width:100%;transition:width 0.2s}
+  .card-item{background:#13361c;border:1px solid #1f522c;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .card-item.gold{border-color:#eab308;background:#1f2410}
+  .btn-action{background:#22c55e;color:#052e16;border:none;padding:8px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+  .btn-ton{background:#0284c7;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+  .btn-story{background:#9333ea;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+  .bottom-nav{position:fixed;bottom:0;left:0;width:100%;height:65px;display:flex;justify-content:space-around;align-items:center;background:#07140a;border-top:1px solid #1e4d2b;z-index:9999}
+  .nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#9ca3af;font-size:10px;cursor:pointer;flex:1;height:100%}
+  .nav-icon{font-size:19px}
+  #msg{text-align:center;font-size:12px;font-weight:bold;color:#facc15;min-height:16px}
 </style>
 </head>
 <body data-gfc="1500" data-ton="1.50" data-admin="0.15" data-power="80" data-passive="1080" data-goals="0" data-energy="100" data-sound="1">
-
   <input type="radio" name="tabs" id="r-saha" checked>
   <input type="radio" name="tabs" id="r-duello">
   <input type="radio" name="tabs" id="r-market">
   <input type="radio" name="tabs" id="r-lig">
   <input type="radio" name="tabs" id="r-odul">
   <input type="radio" name="tabs" id="r-admin">
-
-  <!-- Üst Bar -->
   <div class="header">
     <div class="logo">⚽ GOALFIESTA</div>
     <div class="badges">
@@ -91,9 +62,7 @@
       <div class="badge-rank">👑 EFSANE</div>
     </div>
   </div>
-
   <div class="main">
-    <!-- Bakiye ve İstatistik Kartı -->
     <div class="balance-card">
       <div class="balance-row">
         <div class="bal-box"><span>GFC BAKİYESİ</span><h2 id="m-gfc">1500</h2></div>
@@ -105,133 +74,70 @@
         <div class="stat-item"><h4 id="s-gol">0</h4><p>Toplam Gol</p></div>
       </div>
     </div>
-
     <div id="msg">🔊 Ses Açık! Şut çek, Düello yap veya Hikaye paylaş!</div>
-
-    <!-- 1. SAHA VE REKLAM PANOLARI -->
     <div id="p-saha" class="tab-panel">
       <div class="pitch-card">
         <div class="ad-board">📢 SPONSOR PANOSU: TON ARENA TURNUVASI BAŞLADI! ÖDÜL: 500 TON 💎</div>
         <div class="pitch">
           <div class="penalty-box"></div>
           <div class="goal"><div class="gloves" id="eldiven">🧤</div></div>
-          <div class="ball" onclick="
-            var b=document.body.dataset;
-            if(b.sound=='1'){try{var ctx=new(window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(520,ctx.currentTime+0.15);g.gain.setValueAtTime(0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.15);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.15);}catch(err){}}
-            var e=parseInt(b.energy);
-            if(e>=10){
-              e-=10;b.energy=e;
-              var gfc=parseInt(b.gfc)+parseInt(b.power);
-              var gol=parseInt(b.goals)+1;
-              b.gfc=gfc;b.goals=gol;
-              document.getElementById('u-gfc').innerText=gfc;
-              document.getElementById('m-gfc').innerText=gfc;
-              document.getElementById('s-gol').innerText=gol;
-              document.getElementById('e-txt').innerText=e;
-              document.getElementById('e-bar').style.width=e+'%';
-              document.getElementById('msg').innerText='⚽ GOOOL! +'+b.power+' GFC Kazandın!';
-              this.style.transform='translateY(-90px) scale(0.7)';
-              document.getElementById('eldiven').style.transform='translateX(35px)';
-              var self=this;setTimeout(function(){self.style.transform='none';document.getElementById('eldiven').style.transform='none';},250);
-            }else{document.getElementById('msg').innerText='⚡ Enerji bitti! Aşağıdan Enerji Doldur.';}
-          ">⚽</div>
+          <div class="ball" onclick="var b=document.body.dataset;if(b.sound=='1'){try{var ctx=new(window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(520,ctx.currentTime+0.15);g.gain.setValueAtTime(0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.15);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.15);}catch(err){}}var e=parseInt(b.energy);if(e>=10){e-=10;b.energy=e;var gfc=parseInt(b.gfc)+parseInt(b.power);var gol=parseInt(b.goals)+1;b.gfc=gfc;b.goals=gol;document.getElementById('u-gfc').innerText=gfc;document.getElementById('m-gfc').innerText=gfc;document.getElementById('s-gol').innerText=gol;document.getElementById('e-txt').innerText=e;document.getElementById('e-bar').style.width=e+'%';document.getElementById('msg').innerText='⚽ GOOOL! +'+b.power+' GFC Kazandın!';this.style.transform='translateY(-90px) scale(0.7)';document.getElementById('eldiven').style.transform='translateX(35px)';var self=this;setTimeout(function(){self.style.transform='none';document.getElementById('eldiven').style.transform='none';},250);}else{document.getElementById('msg').innerText='⚡ Enerji bitti!';}">⚽</div>
         </div>
         <div>
           <div class="energy-header"><span>⚡ Şut Enerjisi</span><span><span id="e-txt">100</span>/100</span></div>
           <div class="energy-bar-bg"><div class="energy-bar-fill" id="e-bar"></div></div>
-
-    <!-- 2. CANLI DÜELLOLAR & MEYDAN OKUMA -->
-    <div id="p-duello" class="tab-panel">
-      <div class="card-item gold">
-        <div><h4>⚔️ 1v1 Penaltı Düellosu (TON)</h4><p style="font-size:11px;color:#9ca3af;">Kazanana +0.90 TON (%10 Kurucu Havuzu)</p></div>
-        <button class="btn-ton" onclick="
-          var b=document.body.dataset;
-          var win=Math.random()>0.4;
-          if(win){
-            var net=0.90; var fee=0.10;
-            var t=(parseFloat(b.ton)+net).toFixed(2);
-            var adm=(parseFloat(b.admin)+fee).toFixed(2);
-            b.ton=t; b.admin=adm;
-            document.getElementById('u-ton').innerText=t;
-            document.getElementById('m-ton').innerText=t+' 💎';
-            document.getElementById('adm-bal').innerText=adm+' TON';
-            document.getElementById('msg').innerText='🏆 DÜELLO KAZANILDI! +0.90 TON (0.10 TON Kurucu Payı)';
-          }else{
-            document.getElementById('msg').innerText='❌ Rakip kurtardı! Tekrar meydan oku.';
-          }
-        ">Meydan Oku</button>
-      </div>
-      <div class="card-item">
-        <div><h4>🔥 Hızlı Gol Yarışı (GFC)</h4><p style="font-size:11px;color:#9ca3af;">Rakip: @carlos_br | Ödül: +1000 GFC</p></div>
-        <button class="btn-action" onclick="
-          var b=document.body.dataset;
-          var g=parseInt(b.gfc)+1000; b.gfc=g;
-          document.getElementById('u-gfc').innerText=g;
-          document.getElementById('m-gfc').innerText=g;
-          document.getElementById('msg').innerText='🔥 Yarışı Kazandın! +1000 GFC';
-        ">Yarış</button>
+          <button class="btn-action" style="width:100%;margin-top:8px;" onclick="document.body.dataset.energy=100;document.getElementById('e-txt').innerText='100';document.getElementById('e-bar').style.width='100%';document.getElementById('msg').innerText='⚡ Enerji doldu!';">⚡ Enerjiyi Ful Yap</button>
+        </div>
       </div>
     </div>
-
-    <!-- 3. MARKET & KARTLAR -->
+    <div id="p-duello" class="tab-panel">
+      <div class="card-item gold">
+        <div><h4>⚔️ 1v1 Penaltı Düellosu</h4><p style="font-size:11px;color:#9ca3af;">Kazanana +0.90 TON (%10 Kurucu Payı)</p></div>
+        <button class="btn-ton" onclick="var b=document.body.dataset;if(Math.random()>0.3){var t=(parseFloat(b.ton)+0.90).toFixed(2);var adm=(parseFloat(b.admin)+0.10).toFixed(2);b.ton=t;b.admin=adm;document.getElementById('u-ton').innerText=t;document.getElementById('m-ton').innerText=t+' 💎';document.getElementById('adm-bal').innerText=adm+' TON';document.getElementById('msg').innerText='🏆 DÜELLO KAZANILDI! +0.90 TON (0.10 Kurucu Payı)';}else{document.getElementById('msg').innerText='❌ Rakip kurtardı! Tekrar dene.';}">Meydan Oku</button>
+      </div>
+      <div class="card-item">
+        <div><h4>🔥 Hızlı Gol Yarışı</h4><p style="font-size:11px;color:#9ca3af;">Rakip: @carlos_br | Ödül: +1000 GFC</p></div>
+        <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc)+1000;b.gfc=g;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('msg').innerText='🔥 Yarışı Kazandın! +1000 GFC';">Yarış</button>
+      </div>
+    </div>
     <div id="p-market" class="tab-panel">
       <div class="card-item">
         <div><h4>👟 Elmas Krampon (+30 Şut)</h4><p style="font-size:11px;color:#9ca3af;">Her şutta +30 ekstra GFC</p></div>
         <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc);if(g>=300){g-=300;b.gfc=g;var p=parseInt(b.power)+30;b.power=p;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('s-pow').innerText=p;document.getElementById('msg').innerText='👟 Elmas Krampon Alındı!';}else{document.getElementById('msg').innerText='❌ Yetersiz GFC';}">300 GFC</button>
       </div>
       <div class="card-item">
-        <div><h4>🏟️ VIP Stadyum (+500/sa)</h4><p style="font-size:11px;color:#9ca3af;">Pasif geliri ve %10 havuzu büyütür</p></div>
+        <div><h4>🏟️ VIP Stadyum (+500/sa)</h4><p style="font-size:11px;color:#9ca3af;">Pasif geliri artırır</p></div>
         <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc);if(g>=500){g-=500;b.gfc=g;var pas=parseInt(b.passive)+500;b.passive=pas;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('s-pas').innerText=pas;document.getElementById('msg').innerText='🏟️ VIP Stadyum Kuruldu!';}else{document.getElementById('msg').innerText='❌ Yetersiz GFC';}">500 GFC</button>
       </div>
       <div class="card-item gold">
         <div><h4>📢 Kendi Reklamını Ver</h4><p style="font-size:11px;color:#9ca3af;">Saha panosunda kanalını tanıt</p></div>
-        <button class="btn-ton" onclick="document.getElementById('msg').innerText='📢 Reklam talebin onaylandı! Panoda yayında.';">1.0 TON</button>
+        <button class="btn-ton" onclick="document.getElementById('msg').innerText='📢 Reklam talebin yayında!';">1.0 TON</button>
       </div>
     </div>
-
-    <!-- 4. ULUSLARARASI LİGLER -->
     <div id="p-lig" class="tab-panel">
       <div class="card-item gold"><span>🇹🇷 1. Türkiye Süper Ligi (@aura)</span><strong>15.400 GFC</strong></div>
       <div class="card-item"><span>🇧🇷 2. Brezilya Serie A (@neymar_jr)</span><strong>12.850 GFC</strong></div>
       <div class="card-item"><span>🇪🇸 3. İspanya LaLiga (@matador)</span><strong>11.200 GFC</strong></div>
       <div class="card-item"><span>🇩🇪 4. Almanya Bundesliga (@panzer)</span><strong>9.600 GFC</strong></div>
     </div>
-
-    <!-- 5. STORY & GÖREV KAZANIMLARI -->
     <div id="p-odul" class="tab-panel">
       <div class="card-item gold">
-        <div><h4>📸 Telegram Story (Hikaye) Paylaş</h4><p style="font-size:11px;color:#9ca3af;">Arkadaşlarını davet et, anında ödül kap!</p></div>
-        <button class="btn-story" onclick="
-          var b=document.body.dataset;
-          var g=parseInt(b.gfc)+2000; b.gfc=g;
-          var t=(parseFloat(b.ton)+0.45).toFixed(2); b.ton=t;
-          var adm=(parseFloat(b.admin)+0.05).toFixed(2); b.admin=adm;
-          document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;
-          document.getElementById('u-ton').innerText=t;document.getElementById('m-ton').innerText=t+' 💎';
-          document.getElementById('adm-bal').innerText=adm+' TON';
-          this.innerText='Paylaşıldı ✅';
-          document.getElementById('msg').innerText='📸 Story Ödülü: +2000 GFC & +0.45 TON!';
-        ">Paylaş</button>
+        <div><h4>📸 Telegram Story Paylaş</h4><p style="font-size:11px;color:#9ca3af;">Paylaş, anında +0.45 TON & 2000 GFC kap!</p></div>
+        <button class="btn-story" onclick="var b=document.body.dataset;var g=parseInt(b.gfc)+2000;b.gfc=g;var t=(parseFloat(b.ton)+0.45).toFixed(2);b.ton=t;var adm=(parseFloat(b.admin)+0.05).toFixed(2);b.admin=adm;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('u-ton').innerText=t;document.getElementById('m-ton').innerText=t+' 💎';document.getElementById('adm-bal').innerText=adm+' TON';this.innerText='Paylaşıldı ✅';document.getElementById('msg').innerText='📸 Story Ödülü: +2000 GFC & +0.45 TON!';">Paylaş</button>
       </div>
       <div class="card-item">
         <div><h4>👥 3 Arkadaş Davet Et</h4><p style="font-size:11px;color:#9ca3af;">Her davette pasif gelir %10 artar</p></div>
-        <button class="btn-action" onclick="document.getElementById('msg').innerText='🔗 Davet linkin panoya kopyalandı!';">Link Al</button>
+        <button class="btn-action" onclick="document.getElementById('msg').innerText='🔗 Davet linkin kopyalandı!';">Link Al</button>
       </div>
     </div>
-
-    <!-- 6. SES & KURUCU (%10 GELİR HAVUZU) -->
     <div id="p-admin" class="tab-panel">
       <div class="card-item gold">
-        <div><h4>👑 Kurucu %10 Pasif Gelir Havuzu</h4><p style="font-size:11px;color:#9ca3af;">Tüm TON kazanımlarından kesilen %10 payın</p></div>
+        <div><h4>👑 Kurucu %10 Pasif Gelir Havuzu</h4><p style="font-size:11px;color:#9ca3af;">TON kazanımlarından kesilen %10 payın</p></div>
         <strong style="color:#38bdf8;font-size:15px;" id="adm-bal">0.15 TON</strong>
       </div>
       <div class="card-item">
         <div><h4>🔊 Oyun Ses Efektleri</h4><p style="font-size:11px;color:#9ca3af;">Şut ve gol seslerini aç/kapat</p></div>
-        <button class="btn-action" onclick="
-          var b=document.body.dataset;
-          if(b.sound=='1'){b.sound='0';this.innerText='Kapalı 🔇';document.getElementById('msg').innerText='🔇 Ses kapatıldı';}
-          else{b.sound='1';this.innerText='Açık 🔊';document.getElementById('msg').innerText='🔊 Ses açıldı';}
-        ">Açık 🔊</button>
+        <button class="btn-action" onclick="var b=document.body.dataset;if(b.sound=='1'){b.sound='0';this.innerText='Kapalı 🔇';document.getElementById('msg').innerText='🔇 Ses kapatıldı';}else{b.sound='1';this.innerText='Açık 🔊';document.getElementById('msg').innerText='🔊 Ses açıldı';}">Açık 🔊</button>
       </div>
       <div class="card-item">
         <div><h4>💳 Kurucu TON Cüzdanı (@aura)</h4><p style="font-size:11px;color:#9ca3af;">Biriken %10 komisyonları çek</p></div>
@@ -239,8 +145,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Alt Menü İkonları -->
   <div class="bottom-nav">
     <label for="r-saha" class="nav-item"><div class="nav-icon">⚽</div><div>Saha</div></label>
     <label for="r-duello" class="nav-item"><div class="nav-icon">⚔️</div><div>Düello</div></label>
