@@ -30,49 +30,125 @@
             overflow: hidden; 
         }
 
-        /* ÜST BAR */
         header { padding: 10px 15px; background: rgba(2, 8, 4, 0.95); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; z-index: 10;}
         .brand { display: flex; align-items: center; font-size: 14px; font-weight: 900; letter-spacing: 0.5px; }
         .brand span { color: var(--green-primary); margin-left: 4px; }
 
-        /* ANA İÇERİK */
         main { flex: 1; width: 100%; max-width: 600px; margin: 0 auto; position: relative; display: flex; flex-direction: column; overflow: hidden; }
         .tab-content { display: none; height: 100%; overflow-y: auto; padding: 12px; flex-direction: column; }
         .tab-content.active { display: flex; animation: fadeIn 0.3s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* --- OYNA SEKME --- */
+        /* OYNA SEKME */
         .balance-card { text-align: center; padding: 10px; border-radius: 16px; background: var(--panel-bg); border: 1px solid var(--border-color); margin-bottom: 8px; backdrop-filter: blur(10px); }
         .amount { color: var(--green-primary); font-size: 32px; font-weight: 900; margin: 0; text-shadow: 0 0 15px rgba(40, 232, 120, 0.4); }
         
         /* SAHA */
-        .arena { position: relative; flex: 1; min-height: 320px; border-radius: 16px; background: repeating-linear-gradient(0deg, #0d6b35 0px, #0d6b35 40px, #0a5228 40px, #0a5228 80px); border: 2px solid rgba(255,255,255,0.15); box-shadow: inset 0 0 60px rgba(0,0,0,0.6); margin-bottom: 8px; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 25px;}
+        .arena { 
+            position: relative; 
+            flex: 1; 
+            min-height: 320px; 
+            border-radius: 16px; 
+            background: repeating-linear-gradient(0deg, #0d6b35 0px, #0d6b35 40px, #0a5228 40px, #0a5228 80px); 
+            border: 2px solid rgba(255,255,255,0.15); 
+            box-shadow: inset 0 0 60px rgba(0,0,0,0.6); 
+            margin-bottom: 8px; 
+            overflow: hidden; 
+            display: flex; 
+            justify-content: center; 
+            align-items: flex-end; 
+            padding-bottom: 25px;
+            perspective: 800px;
+        }
         
         .center-line { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.2); }
         .center-circle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100px; height: 100px; border: 2px solid rgba(255,255,255,0.2); border-radius: 50%; }
         .penalty-area { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 70%; height: 80px; border: 2px solid rgba(255,255,255,0.3); border-top: none; }
-        .goal-post { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 45%; height: 40px; border: 3px solid #fff; border-top: none; background: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.3) 4px, rgba(255,255,255,0.3) 8px); box-shadow: inset 0 -10px 20px rgba(0,0,0,0.5); z-index: 2; }
         
+        /* GERÇEKÇİ 3D KALE VE FİLE */
+        .goal-container {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 50%; height: 50px;
+            z-index: 2; /* Kaleci ve topun arkasında kalması için */
+        }
+        
+        .goal-net {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px);
+            background-size: 12px 12px;
+            transform-origin: top;
+            transform: rotateX(15deg);
+            box-shadow: inset 0 -20px 30px rgba(0,0,0,0.8);
+        }
+
+        .goal-post-l { position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #fff; box-shadow: 2px 0 5px rgba(0,0,0,0.5); z-index: 3; border-radius: 2px;}
+        .goal-post-r { position: absolute; top: 0; right: 0; width: 4px; height: 100%; background: #fff; box-shadow: -2px 0 5px rgba(0,0,0,0.5); z-index: 3; border-radius: 2px;}
+        .goal-crossbar { position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.5); z-index: 3; border-radius: 2px;}
+
+        /* KALECİ TASARIMI */
+        .goalkeeper {
+            position: absolute;
+            bottom: 0px; /* Kale çizgisinde duruyor */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 4; /* Topun önünde */
+        }
+        .gk-head { width: 10px; height: 10px; background: #fcdbb3; border-radius: 50%; border: 1px solid #000; }
+        .gk-body { 
+            width: 16px; height: 16px; background: #f5c34d; border-radius: 4px; 
+            position: relative; border: 1px solid #000; margin-top: 1px;
+            display: flex; justify-content: center;
+        }
+        /* Kollar */
+        .gk-arm-l, .gk-arm-r { 
+            position: absolute; width: 6px; height: 12px; background: #f5c34d; 
+            top: 1px; border: 1px solid #000; border-radius: 4px; 
+        }
+        .gk-arm-l { left: -8px; transform: rotate(45deg); }
+        .gk-arm-r { right: -8px; transform: rotate(-45deg); }
+        /* Bacaklar */
+        .gk-legs { display: flex; gap: 3px; margin-top: 1px; }
+        .gk-leg { width: 5px; height: 10px; background: #000; border-radius: 0 0 2px 2px; }
+
         /* Top ve Aktif Oyuncu Bilgisi */
-        .active-player-badge { position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 10px; font-size: 12px; color: var(--gold); border: 1px solid var(--gold); white-space: nowrap; z-index: 4; }
-        .ball { position: relative; width: 50px; height: 50px; background: radial-gradient(circle at 35% 35%, #fff, #dcdcdc 50%, #666 100%); border-radius: 50%; box-shadow: 0 12px 15px rgba(0,0,0,0.5); transition: all 0.4s cubic-bezier(0.2, 1, 0.3, 1); cursor: pointer; display: flex; justify-content: center; align-items: center; z-index: 5; }
+        .active-player-badge { position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); padding: 4px 12px; border-radius: 10px; font-size: 12px; color: var(--gold); border: 1px solid var(--gold); white-space: nowrap; z-index: 6; backdrop-filter: blur(5px);}
+        
+        /* TOP */
+        .ball { 
+            position: relative; 
+            width: 50px; height: 50px; 
+            background: radial-gradient(circle at 35% 35%, #fff, #dcdcdc 50%, #555 100%); 
+            border-radius: 50%; 
+            box-shadow: 0 12px 15px rgba(0,0,0,0.6), inset -2px -2px 5px rgba(0,0,0,0.4); 
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1); 
+            cursor: pointer; 
+            display: flex; justify-content: center; align-items: center; 
+            z-index: 5;
+        }
         .ball::after { content: '⚽'; font-size: 32px; }
         .ball:active { transform: scale(0.85); }
 
-        /* Kontrol Paneli */
         .controls-card { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px; backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 6px; }
         .stats-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: bold; }
         .combo-badge { background: rgba(245, 195, 77, 0.15); color: var(--gold); padding: 2px 10px; border-radius: 12px; font-size: 11px; border: 1px solid var(--gold); }
         .tap-info { text-align: center; color: var(--text-muted); font-size: 12px; font-weight: bold; animation: pulse 2s infinite; }
         @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; color: var(--green-primary); } 100% { opacity: 0.6; } }
 
-        /* --- TRANSFER / TAKIM SEKME --- */
+        /* TRANSFER / TAKIM SEKME */
         .section-title { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 12px; text-align: center; }
         .player-card { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.1); position: relative; overflow: hidden; }
         .player-card.bronze { background: var(--card-bronze); }
         .player-card.gold { background: var(--card-gold); }
         .player-card.diamond { background: var(--card-diamond); }
-        .player-card.owned { opacity: 0.5; border: 2px solid var(--green-primary); }
+        .player-card.owned { opacity: 0.6; border: 2px solid var(--green-primary); }
         .player-card.active-card { border: 2px solid #fff; box-shadow: 0 0 15px rgba(255,255,255,0.4); opacity: 1; }
         
         .p-info { display: flex; flex-direction: column; gap: 4px; z-index: 2; }
@@ -82,25 +158,25 @@
         .btn-buy { background: rgba(0,0,0,0.6); color: var(--green-primary); border: 1px solid var(--green-primary); padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; }
         .btn-equip { background: var(--green-primary); color: #000; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; }
 
-        /* Diğer Sekmeler İçin Temel Stiller */
+        /* Diğer Sekmeler */
         .duel-box { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; text-align: center; }
         .btn-duel { width: 100%; background: var(--green-primary); color: #000; border: none; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: bold; margin-top: 15px; }
         
-        /* ALT MENÜ */
         .bottom-nav { display: flex; justify-content: space-between; padding: 8px 5px; background: rgba(2, 8, 4, 0.98); border-top: 1px solid var(--border-color); padding-bottom: env(safe-area-inset-bottom, 8px); }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text-muted); font-size: 10px; background: none; border: none; flex: 1; }
         .nav-item.active { color: var(--green-primary); }
         .nav-icon { font-size: 22px; }
 
-        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--green-primary); color: #000; padding: 10px 20px; border-radius: 20px; font-weight: bold; opacity: 0; transition: opacity 0.3s; z-index: 200; pointer-events: none; }
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--green-primary); color: #000; padding: 10px 20px; border-radius: 20px; font-weight: bold; opacity: 0; transition: opacity 0.3s; z-index: 200; pointer-events: none; text-align: center; }
         .toast.show { opacity: 1; }
     </style>
 </head>
 <body>
 
-    <!-- SESLER -->
-    <audio id="soundKick" src="https://assets.mixkit.co/active_storage/sfx/2049/2049-preview.mp3" preload="auto"></audio>
-    <audio id="soundCheer" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3" preload="auto"></audio>
+    <audio id="soundKick" src="https://actions.google.com/sounds/v1/sports/soccer_ball_kick.ogg" preload="auto"></audio>
+    <audio id="soundCheer" src="https://actions.google.com/sounds/v1/crowds/stadium_crowd_cheering.ogg" preload="auto"></audio>
+    <!-- Kaleci kurtarınca çalacak ses (Taraftar "Oooh" çeker) -->
+    <audio id="soundSave" src="https://actions.google.com/sounds/v1/crowds/crowd_boo.ogg" preload="auto"></audio>
 
     <header>
         <div class="brand">⚽ GOALFIESTA <span>HD</span></div>
@@ -120,7 +196,27 @@
                 <div class="center-line"></div>
                 <div class="center-circle"></div>
                 <div class="penalty-area"></div>
-                <div class="goal-post"></div>
+                
+                <!-- GERÇEKÇİ 3D KALE -->
+                <div class="goal-container">
+                    <div class="goal-net"></div>
+                    <div class="goal-post-l"></div>
+                    <div class="goal-post-r"></div>
+                    <div class="goal-crossbar"></div>
+                </div>
+
+                <!-- KALECİ -->
+                <div class="goalkeeper" id="goalkeeper">
+                    <div class="gk-head"></div>
+                    <div class="gk-body">
+                        <div class="gk-arm-l"></div>
+                        <div class="gk-arm-r"></div>
+                    </div>
+                    <div class="gk-legs">
+                        <div class="gk-leg"></div>
+                        <div class="gk-leg"></div>
+                    </div>
+                </div>
                 
                 <div class="active-player-badge" id="current-player-badge">Aktif: Amatör Oyuncu</div>
                 
@@ -140,10 +236,7 @@
         <!-- 2. TAKIM / TRANSFER SEKME -->
         <div id="tab-takim" class="tab-content">
             <div class="section-title">👥 Futbolcu Transfer Pazarı</div>
-            
-            <div id="transfer-list">
-                <!-- Oyuncular JavaScript ile buraya eklenecek -->
-            </div>
+            <div id="transfer-list"></div>
         </div>
 
         <!-- 3. ARENA SEKME -->
@@ -161,10 +254,6 @@
             <div style="background: var(--panel-bg); padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; margin-bottom: 8px; border: 1px solid var(--gold);">
                 <div style="font-weight: bold; color: var(--gold);">🥇 Berentenc</div>
                 <div style="color: var(--gold);">156.909 GFC</div>
-            </div>
-            <div style="background: var(--panel-bg); padding: 15px; border-radius: 12px; display: flex; justify-content: space-between;">
-                <div style="font-weight: bold;">🥈 Golcü_44</div>
-                <div>120.450 GFC</div>
             </div>
         </div>
 
@@ -192,21 +281,11 @@
         const tg = window.Telegram?.WebApp;
         if (tg) { tg.ready(); tg.expand(); }
 
-        // --- OYUN DURUMU (STATE) ---
-        let state = { 
-            gfc: 5000, // Test için başlangıç parası
-            goals: 0, 
-            energy: 100, 
-            maxEnergy: 100, 
-            combo: 1, 
-            ton: 0,
-            activePlayer: 'default' 
-        };
-
-        // --- FUTBOLCU VERİ TABANI ---
+        let state = { gfc: 5000, goals: 0, energy: 100, maxEnergy: 100, combo: 1, ton: 0, activePlayer: 'default' };
+        let ownedPlayerIds = ['default']; 
+        
         const allPlayers = [
             { id: 'default', name: 'Amatör Oyuncu', power: 10, cost: 0, rarity: 'bronze', icon: '👤' },
-            { id: 'rashford', name: 'M. Rashford', power: 25, cost: 1000, rarity: 'bronze', icon: '🏃‍♂️' },
             { id: 'griezmann', name: 'A. Griezmann', power: 50, cost: 5000, rarity: 'gold', icon: '🎯' },
             { id: 'vinicius', name: 'Vinicius Jr.', power: 90, cost: 25000, rarity: 'gold', icon: '⚡' },
             { id: 'mbappe', name: 'K. Mbappé', power: 150, cost: 100000, rarity: 'diamond', icon: '🐢' },
@@ -214,10 +293,6 @@
             { id: 'messi', name: 'L. Messi', power: 400, cost: 1000000, rarity: 'diamond', icon: '🐐' }
         ];
 
-        // Kullanıcının sahip olduğu oyuncular
-        let ownedPlayerIds = ['default']; 
-
-        // --- DOM ELEMENTLERİ ---
         const elGfc = document.getElementById('gfc-balance');
         const elHeaderGfc = document.getElementById('header-gfc');
         const elTon = document.getElementById('ton-balance');
@@ -228,9 +303,13 @@
         const elBall = document.getElementById('ball');
         const elTransferList = document.getElementById('transfer-list');
         const elCurrentPlayerBadge = document.getElementById('current-player-badge');
+        const elGoalkeeper = document.getElementById('goalkeeper');
+        
+        const soundKick = document.getElementById('soundKick');
+        const soundCheer = document.getElementById('soundCheer');
+        const soundSave = document.getElementById('soundSave');
         let isShooting = false;
 
-        // --- ARAYÜZ GÜNCELLEME ---
         function updateUI() {
             elGfc.textContent = state.gfc.toLocaleString('tr-TR');
             elHeaderGfc.textContent = state.gfc.toLocaleString('tr-TR') + ' GFC';
@@ -238,18 +317,13 @@
             elGoalCount.textContent = state.goals;
             elEnergy.textContent = state.energy;
             elCombo.textContent = `x${state.combo} KOMBO`;
-
-            // Aktif oyuncuyu bul ve rozeti güncelle
             const activeP = allPlayers.find(p => p.id === state.activePlayer);
             elCurrentPlayerBadge.textContent = `Aktif: ${activeP.name} (Güç: ${activeP.power})`;
-
             renderTransferList();
         }
 
-        // --- TRANSFER LİSTESİNİ ÇİZME ---
         function renderTransferList() {
             elTransferList.innerHTML = '';
-            
             allPlayers.forEach(player => {
                 const isOwned = ownedPlayerIds.includes(player.id);
                 const isActive = state.activePlayer === player.id;
@@ -258,31 +332,19 @@
                 if (isActive) cardClass += ' active-card';
                 else if (isOwned) cardClass += ' owned';
 
-                let actionBtn = '';
-                if (isActive) {
-                    actionBtn = `<div style="color:#fff; font-size:12px; font-weight:bold;">Sahada</div>`;
-                } else if (isOwned) {
-                    actionBtn = `<button class="btn-equip" onclick="equipPlayer('${player.id}')">İlk 11'e Al</button>`;
-                } else {
-                    actionBtn = `<button class="btn-buy" onclick="buyPlayer('${player.id}')">${player.cost.toLocaleString('tr-TR')} GFC</button>`;
-                }
+                let actionBtn = isActive ? `<div style="color:#fff; font-size:12px; font-weight:bold;">Sahada</div>` 
+                              : isOwned ? `<button class="btn-equip" onclick="equipPlayer('${player.id}')">İlk 11'e Al</button>` 
+                              : `<button class="btn-buy" onclick="buyPlayer('${player.id}')">${player.cost.toLocaleString('tr-TR')} GFC</button>`;
 
-                const html = `
+                elTransferList.innerHTML += `
                     <div class="${cardClass}">
-                        <div class="p-info">
-                            <div class="p-name">${player.icon} ${player.name}</div>
-                            <div class="p-power">Şut Gücü: +${player.power} GFC</div>
-                        </div>
-                        <div class="p-action">
-                            ${actionBtn}
-                        </div>
+                        <div class="p-info"><div class="p-name">${player.icon} ${player.name}</div><div class="p-power">Şut Gücü: +${player.power} GFC</div></div>
+                        <div class="p-action">${actionBtn}</div>
                     </div>
                 `;
-                elTransferList.innerHTML += html;
             });
         }
 
-        // --- TRANSFER MANTIĞI ---
         function buyPlayer(id) {
             const player = allPlayers.find(p => p.id === id);
             if (state.gfc >= player.cost) {
@@ -303,7 +365,7 @@
             updateUI();
         }
 
-        // --- ŞUT ÇEKME MANTIĞI ---
+        // --- ŞUT ÇEKME VE KALECİ MANTIĞI ---
         function shoot() {
             if (isShooting || state.energy < 1) {
                 if(state.energy < 1) showToast("Enerjin bitti! ⚡");
@@ -313,51 +375,75 @@
             isShooting = true;
             state.energy -= 1;
             
-            const soundKick = document.getElementById('soundKick');
-            soundKick.currentTime = 0; soundKick.volume = 0.5; soundKick.play().catch(e=>e);
+            soundKick.currentTime = 0; soundKick.volume = 0.6; soundKick.play().catch(e => console.log(e));
             if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
 
-            const isGoal = Math.random() < 0.85; 
-            const ballX = Math.random() * 100 - 50;
-            const ballY = -220 - Math.random() * 50;
+            // Kaleci rastgele bir yöne dalış yapsın (Sol, Orta, Sağ)
+            const diveDirections = [-35, 0, 35]; 
+            const dive = diveDirections[Math.floor(Math.random() * diveDirections.length)];
+            
+            // Kaleci animasyonu
+            elGoalkeeper.style.transform = `translateX(calc(-50% + ${dive}px)) rotate(${dive > 0 ? '-30deg' : dive < 0 ? '30deg' : '0'})`;
 
-            elBall.style.transform = `translate(${ballX}px, ${ballY}px) scale(0.4) rotate(720deg)`;
-            elBall.style.opacity = '0';
+            // Topun gideceği yön
+            const ballX = Math.random() * 80 - 40;
+            const ballY = -260;
 
-            setTimeout(() => {
-                if (isGoal) {
+            // Gol mü kurtarış mı?
+            // Eğer topun gittiği yön ile kalecinin daldığı yön çok yakınsa (%20 ihtimalle) kaleci kurtarır
+            const isSaved = Math.abs(dive - ballX) < 25 || Math.random() < 0.15; 
+
+            if (!isSaved) {
+                // GOL
+                elBall.style.transform = `translate(${ballX}px, ${ballY}px) scale(0.3) rotate(720deg)`;
+                elBall.style.opacity = '0.8';
+                
+                setTimeout(() => {
                     state.goals += 1;
                     state.combo += 1;
-                    
-                    // AKTİF OYUNCUNUN GÜCÜNÜ HESAPLA
                     const activeP = allPlayers.find(p => p.id === state.activePlayer);
                     const earned = activeP.power * state.combo; 
-                    
                     state.gfc += earned;
                     
-                    const soundCheer = document.getElementById('soundCheer');
-                    soundCheer.currentTime = 0; soundCheer.volume = 0.6; soundCheer.play().catch(e=>e);
-                    
+                    soundCheer.currentTime = 0; soundCheer.volume = 0.8; soundCheer.play().catch(e => console.log(e));
                     if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                    showToast(`GOL! +${earned} GFC 🎉 (${activeP.name})`);
-                } else {
+                    showToast(`GOL! +${earned} GFC 🎉`);
+                    
+                    resetRound();
+                }, 500);
+            } else {
+                // KURTARIŞ
+                elBall.style.transform = `translate(${ballX}px, ${ballY + 40}px) scale(0.4) rotate(360deg)`;
+                elBall.style.opacity = '0';
+                
+                setTimeout(() => {
                     state.combo = 1;
+                    soundSave.currentTime = 0; soundSave.volume = 0.5; soundSave.play().catch(e => console.log(e));
                     if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-                    showToast("Kaçırdın! 😅");
-                }
-                
-                elBall.style.transition = 'none';
-                elBall.style.transform = 'translate(0, 0) scale(1) rotate(0deg)';
-                elBall.style.opacity = '1';
-                void elBall.offsetWidth; 
-                elBall.style.transition = 'all 0.4s cubic-bezier(0.2, 1, 0.3, 1)';
-                
-                updateUI();
-                isShooting = false;
-            }, 400);
+                    showToast("Kaleci kurtardı! 🧤😲");
+                    
+                    resetRound();
+                }, 500);
+            }
         }
 
-        // --- CÜZDAN ---
+        function resetRound() {
+            elBall.style.transition = 'none';
+            elBall.style.transform = 'translate(0, 0) scale(1) rotate(0deg)';
+            elBall.style.opacity = '1';
+            
+            elGoalkeeper.style.transition = 'none';
+            elGoalkeeper.style.transform = 'translateX(-50%) rotate(0deg)';
+            
+            void elBall.offsetWidth; 
+            
+            elBall.style.transition = 'all 0.4s cubic-bezier(0.25, 1, 0.5, 1)';
+            elGoalkeeper.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+            
+            updateUI();
+            isShooting = false;
+        }
+
         function connectWallet() {
             showToast("Cüzdan bağlanıyor...");
             setTimeout(() => {
@@ -367,7 +453,6 @@
             }, 1500);
         }
 
-        // --- SEKME DEĞİŞTİRME ---
         function switchTab(btn, tabName) {
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             btn.classList.add('active');
@@ -381,15 +466,13 @@
             setTimeout(() => elToast.classList.remove('show'), 2000);
         }
 
-        // Enerji Yenileme
         setInterval(() => {
             if (state.energy < state.maxEnergy) {
                 state.energy += 1;
                 updateUI();
             }
-        }, 3000); // Her 3 saniyede 1 enerji
+        }, 3000); 
 
-        // Başlat
         updateUI();
     </script>
 </body>
