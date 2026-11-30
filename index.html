@@ -3,180 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GOALFIESTA</title>
+<title>GOALFIESTA PRO - HD Arena</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
-  body{background:#091c0e;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:radial-gradient(circle at top,#0f381c 0%,#051209 100%);color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
   input[name="tabs"]{display:none}
-  .header{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#0f2b16;border-bottom:1px solid #1e4d2b;gap:4px}
-  .logo{font-weight:900;font-size:13px;color:#4ade80;white-space:nowrap}
-  .badges{display:flex;gap:4px;align-items:center}
-  .lang-sel{background:#13361c;color:#fff;border:1px solid #22c55e;border-radius:14px;padding:3px 6px;font-size:10px;font-weight:bold;outline:none}
-  .badge-ton{background:#0284c7;color:#fff;padding:3px 7px;border-radius:20px;font-size:10px;font-weight:bold;white-space:nowrap}
-  .badge-gfc{background:#1e4d2b;color:#4ade80;padding:3px 7px;border-radius:20px;font-size:10px;font-weight:bold;white-space:nowrap}
-  .main{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;padding-bottom:80px}
-  .balance-card{background:#13361c;border:1px solid #22c55e;border-radius:12px;padding:10px;text-align:center}
-  .balance-row{display:flex;justify-content:space-around;align-items:center;margin-bottom:6px}
-  .bal-box h2{font-size:22px;font-weight:900;color:#4ade80}
-  .bal-box.ton h2{color:#38bdf8}
-  .bal-box span{font-size:9px;color:#9ca3af}
-  .stats-row{display:flex;justify-content:space-around;border-top:1px solid #1f522c;padding-top:6px}
-  .stat-item h4{font-size:13px}
-  .stat-item p{font-size:9px;color:#9ca3af}
+  .header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(10,30,16,0.85);backdrop-filter:blur(10px);border-bottom:1px solid rgba(74,222,128,0.25);z-index:10}
+  .logo{font-weight:900;font-size:14px;letter-spacing:1px;background:linear-gradient(90deg,#4ade80,#facc15);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .badges{display:flex;gap:5px;align-items:center}
+  .lang-sel{background:#0d2b16;color:#fff;border:1px solid #4ade80;border-radius:12px;padding:3px 6px;font-size:10px;font-weight:700;outline:none}
+  .b-ton{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;padding:3px 8px;border-radius:12px;font-size:10px;font-weight:800;box-shadow:0 0 10px rgba(56,189,248,0.3)}
+  .b-gfc{background:linear-gradient(135deg,#15803d,#22c55e);color:#fff;padding:3px 8px;border-radius:12px;font-size:10px;font-weight:800}
+  .main{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;padding-bottom:80px}
+  .vip-card{background:linear-gradient(145deg,rgba(22,68,36,0.9),rgba(10,32,17,0.95));border:1px solid rgba(250,204,21,0.4);border-radius:16px;padding:12px;box-shadow:0 8px 25px rgba(0,0,0,0.5)}
+  .bal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;margin-bottom:8px}
+  .bal-item{background:rgba(0,0,0,0.3);padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.08)}
+  .bal-item span{font-size:9px;color:#9ca3af;letter-spacing:1px;display:block}
+  .bal-item h2{font-size:20px;font-weight:900;color:#4ade80;margin-top:2px}
+  .bal-item.ton h2{color:#38bdf8}
+  .stats-bar{display:flex;justify-content:space-around;border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;text-align:center}
+  .st h4{font-size:13px;color:#facc15}
+  .st p{font-size:9px;color:#9ca3af}
   .tab-panel{display:none;flex-direction:column;gap:8px}
-  #r-saha:checked ~ .main #p-saha,#r-duello:checked ~ .main #p-duello,#r-chat:checked ~ .main #p-chat,#r-market:checked ~ .main #p-market,#r-lig:checked ~ .main #p-lig,#r-odul:checked ~ .main #p-odul,#r-admin:checked ~ .main #p-admin{display:flex}
-  #r-saha:checked ~ .bottom-nav label[for="r-saha"],#r-duello:checked ~ .bottom-nav label[for="r-duello"],#r-chat:checked ~ .bottom-nav label[for="r-chat"],#r-market:checked ~ .bottom-nav label[for="r-market"],#r-lig:checked ~ .bottom-nav label[for="r-lig"],#r-odul:checked ~ .bottom-nav label[for="r-odul"],#r-admin:checked ~ .bottom-nav label[for="r-admin"]{color:#4ade80;font-weight:bold}
-  .pitch-card{background:#13361c;border:1px solid #1f522c;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
-  .ad-board{background:linear-gradient(90deg,#dc2626,#f59e0b,#2563eb);color:#fff;font-size:10px;font-weight:900;padding:5px;border-radius:6px;text-align:center}
-  .pitch{position:relative;background:#165928;border:2px solid rgba(255,255,255,0.7);border-radius:8px;height:155px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow:hidden}
-  .goal{width:110px;height:26px;border:2px solid #fff;border-top:none;background:rgba(255,255,255,0.2);display:flex;justify-content:center;align-items:flex-end}
-  .gloves{font-size:24px;transition:0.2s}
-  .penalty-box{width:180px;height:60px;border:2px solid rgba(255,255,255,0.5);border-top:none;position:absolute;top:0;pointer-events:none}
-  .ball{font-size:44px;margin-bottom:8px;cursor:pointer;transition:0.15s;z-index:5}
-  .energy-header{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;font-weight:bold}
-  .energy-bar-bg{background:#0a1f10;height:7px;border-radius:10px;overflow:hidden}
-  .energy-bar-fill{background:#22c55e;height:100%;width:100%;transition:width 0.2s}
-  .card-item{background:#13361c;border:1px solid #1f522c;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .card-item.gold{border-color:#eab308;background:#1f2410}
-  .btn-action{background:#22c55e;color:#052e16;border:none;padding:7px 10px;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
-  .btn-ton{background:#0284c7;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
-  .btn-story{background:#9333ea;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
-  .chat-box{background:#0b2111;border:1px solid #1f522c;border-radius:10px;height:175px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:12px}
-  .chat-msg{background:#14381e;padding:6px 10px;border-radius:8px;line-height:1.3}
-  .chat-msg.me{background:#1e4d2b;border-left:3px solid #4ade80}
-  .chat-input-row{display:flex;gap:5px;margin-top:4px}
-  .chat-input{flex:1;background:#0a1f10;border:1px solid #22c55e;color:#fff;padding:8px;border-radius:8px;font-size:12px;outline:none}
-  .voice-bar{background:#1a2e22;border:1px solid #38bdf8;border-radius:10px;padding:8px;display:flex;justify-content:space-between;align-items:center}
-  .bottom-nav{position:fixed;bottom:0;left:0;width:100%;height:62px;display:flex;justify-content:space-around;align-items:center;background:#07140a;border-top:1px solid #1e4d2b;z-index:9999}
-  .nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9ca3af;font-size:9px;cursor:pointer;flex:1;height:100%}
-  .nav-icon{font-size:17px}
-  #msg{text-align:center;font-size:11px;font-weight:bold;color:#facc15;min-height:15px}
+  #r-1:checked ~ .main #p-1,#r-2:checked ~ .main #p-2,#r-3:checked ~ .main #p-3,#r-4:checked ~ .main #p-4,#r-5:checked ~ .main #p-5,#r-6:checked ~ .main #p-6,#r-7:checked ~ .main #p-7{display:flex}
+  #r-1:checked ~ .nav label[for="r-1"],#r-2:checked ~ .nav label[for="r-2"],#r-3:checked ~ .nav label[for="r-3"],#r-4:checked ~ .nav label[for="r-4"],#r-5:checked ~ .nav label[for="r-5"],#r-6:checked ~ .nav label[for="r-6"],#r-7:checked ~ .nav label[for="r-7"]{color:#4ade80;transform:translateY(-2px)}
+  .stadium-wrap{background:rgba(13,42,22,0.8);border:1px solid rgba(74,222,128,0.3);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .led-banner{background:linear-gradient(90deg,#b91c1c,#d97706,#1d4ed8);padding:6px;border-radius:8px;font-size:10px;font-weight:900;text-align:center;letter-spacing:0.5px;box-shadow:0 0 12px rgba(217,119,6,0.4)}
+  .hd-pitch{position:relative;height:185px;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at top,#22c55e 0%,#15803d 45%,#0f5126 100%);border:2px solid rgba(255,255,255,0.8);box-shadow:inset 0 0 30px rgba(0,0,0,0.6);display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+  .crowd{width:100%;height:26px;background:repeating-linear-gradient(90deg,#1e293b 0px,#1e293b 4px,#ef4444 4px,#ef4444 8px,#eab308 8px,#eab308 12px);opacity:0.85;border-bottom:2px solid #fff;display:flex;justify-content:center;align-items:center;font-size:9px;font-weight:900;text-shadow:0 1px 2px #000}
+  .hd-goal{width:130px;height:36px;border:3px solid #fff;border-top:none;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.25) 0,rgba(255,255,255,0.25) 3px,transparent 3px,transparent 6px);box-shadow:0 4px 10px rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:flex-end;z-index:2}
+  .keeper{font-size:28px;transition:0.2s;filter:drop-shadow(0 3px 3px rgba(0,0,0,0.6))}
+  .box-line{width:210px;height:75px;border:2px solid rgba(255,255,255,0.6);border-top:none;position:absolute;top:26px;pointer-events:none}
+  .hd-ball{font-size:46px;margin-bottom:10px;cursor:pointer;transition:0.18s;z-index:5;filter:drop-shadow(0 8px 6px rgba(0,0,0,0.7))}
+  .e-bar{background:#051209;height:8px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.1)}
+  .e-fill{background:linear-gradient(90deg,#22c55e,#facc15);height:100%;width:100%;transition:0.2s}
+  .pro-card{background:rgba(16,48,26,0.85);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .pro-card.vip{border:1px solid #facc15;background:linear-gradient(135deg,rgba(36,44,16,0.9),rgba(16,48,26,0.9))}
+  .btn{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;box-shadow:0 3px 8px rgba(22,163,74,0.4)}
+  .btn.ton{background:linear-gradient(135deg,#0284c7,#0369a1);box-shadow:0 3px 8px rgba(2,132,199,0.4)}
+  .btn.gold{background:linear-gradient(135deg,#eab308,#ca8a04);color:#000}
+  .tour-bracket{background:rgba(0,0,0,0.35);border:1px solid #38bdf8;border-radius:10px;padding:8px;font-size:11px}
+  .match-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08)}
+  .chat-area{background:rgba(5,18,9,0.8);border:1px solid rgba(74,222,128,0.2);border-radius:10px;height:160px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;font-size:11px}
+  .c-msg{background:rgba(255,255,255,0.06);padding:6px 8px;border-radius:8px}
+  .c-msg.me{background:rgba(34,197,94,0.2);border-left:3px solid #4ade80}
+  .nav{position:fixed;bottom:0;left:0;width:100%;height:62px;display:flex;justify-content:space-around;align-items:center;background:rgba(5,16,8,0.95);backdrop-filter:blur(10px);border-top:1px solid rgba(74,222,128,0.25);z-index:99}
+  .nav label{display:flex;flex-direction:column;align-items:center;gap:2px;color:#9ca3af;font-size:9px;font-weight:700;cursor:pointer;flex:1;transition:0.2s}
+  .nav span{font-size:17px}
+  #msg{text-align:center;font-size:11px;font-weight:800;color:#facc15;min-height:15px}
 </style>
 </head>
-<body data-gfc="1500" data-ton="1.50" data-admin="0.15" data-power="80" data-passive="1080" data-goals="0" data-energy="100" data-sound="1" data-mic="0">
-  <input type="radio" name="tabs" id="r-saha" checked>
-  <input type="radio" name="tabs" id="r-duello">
-  <input type="radio" name="tabs" id="r-chat">
-  <input type="radio" name="tabs" id="r-market">
-  <input type="radio" name="tabs" id="r-lig">
-  <input type="radio" name="tabs" id="r-odul">
-  <input type="radio" name="tabs" id="r-admin">
+<body data-gfc="2500" data-ton="2.50" data-adm="0.25" data-pow="100" data-pas="1500" data-gol="12" data-ene="100" data-snd="1" data-mic="0">
+  <input type="radio" name="tabs" id="r-1" checked><input type="radio" name="tabs" id="r-2"><input type="radio" name="tabs" id="r-3"><input type="radio" name="tabs" id="r-4"><input type="radio" name="tabs" id="r-5"><input type="radio" name="tabs" id="r-6"><input type="radio" name="tabs" id="r-7">
   <div class="header">
-    <div class="logo">⚽ GOALFIESTA</div>
-    <    <div class="badges">
-      <select class="lang-sel" onchange="var c=this.value,L={tr:['GFC BAKİYESİ','TON KAZANCI','Şut Gücü','Pasif Gelir','Toplam Gol','⚡ Şut Enerjisi','⚡ Enerjiyi Ful Yap','Saha','Düello','Chat','Market','Ligler','Ödül','Kurucu','Maça Gir','Gönder','Paylaş'],ku:['BALANSA GFC','QEZANCA TON','Hêza Şûtê','Dahata Pasîf','Hemû Gol','⚡ Enerjiya Şûtê','⚡ Enerjiyê Tije Bike','Qad','Duel','Çat','Market','Lîg','Xelat','Damezrîner','Bilîze','Bişîne','Parve Bike'],en:['GFC BALANCE','TON EARNED','Shot Power','Passive/h','Total Goals','⚡ Shot Energy','⚡ Refill Energy','Pitch','Duel','Chat','Market','Leagues','Rewards','Admin','Play 1v1','Send','Share'],es:['SALDO GFC','GANANCIA TON','Potencia','Pasivo/h','Goles','⚡ Energía','⚡ Recargar','Cancha','Duelo','Chat','Tienda','Ligas','Premios','Admin','Jugar','Enviar','Compartir'],pt:['SALDO GFC','GANHOS TON','Força','Passivo/h','Gols','⚡ Energia','⚡ Recarregar','Campo','Duelo','Chat','Loja','Ligas','Prêmios','Admin','Jogar','Enviar','Partilhar'],ru:['БАЛАНС GFC','ДОХОД TON','Сила удара','Пассив/ч','Голы','⚡ Энергия','⚡ Пополнить','Поле','Дуэль','Чат','Маркет','Лиги','Награды','Админ','Играть','Отправить','Поделиться'],ar:['رصيد GFC','أرباح TON','قوة التسديد','دخل سلبي','الأهداف','⚡ الطاقة','⚡ تعبئة','الملعب','مبارزة','دردشة','المتجر','الدوريات','الجوائز','المؤسس','العب','إرسال','مشاركة'],de:['GFC GUTHABEN','TON GEWINN','Schusskraft','Passiv/h','Tore','⚡ Energie','⚡ Auffüllen','Platz','Duell','Chat','Markt','Ligen','Preise','Admin','Spielen','Senden','Teilen'],fr:['SOLDE GFC','GAINS TON','Puissance','Passif/h','Buts','⚡ Énergie','⚡ Recharger','Terrain','Duel','Chat','Boutique','Ligues','Cadeaux','Admin','Jouer','Envoyer','Partager'],it:['SALDO GFC','GUADAGNO TON','Potenza','Passivo/h','Gol','⚡ Energia','⚡ Ricarica','Campo','Duello','Chat','Negozio','Leghe','Premi','Admin','Gioca','Invia','Condividi'],zh:['GFC 余额','TON 收益','射门力量','被动收益','总进球','⚡ 射门能量','⚡ 充满能量','球场','决斗','聊天','商店','联赛','奖励','创始人','开始对决','发送','分享'],ja:['GFC 残高','TON 獲得','シュート力','不労所得','総ゴール','⚡ エネルギー','⚡ 回復','ピッチ','決闘','チャット','ショップ','リーグ','報酬','管理者','対戦する','送信','シェア'],ko:['GFC 잔액','TON 수익','슛 파워','패시브','총 골','⚡ 에너지','⚡ 충전','경기장','결투','채팅','상점','리그','보상','관리자','대결하기','전송','공유'],hi:['GFC बैलेंस','TON कमाई','शॉट पावर','पैसिव आय','कुल गोल','⚡ ऊर्जा','⚡ ऊर्जा भरें','मैदान','द्वंद्व','चैट','बाज़ार','लीग','इनाम','एडमिन','खेलें','भेजें','शेयर'],id:['SALDO GFC','HASIL TON','Kekuatan','Pasif/jam','Total Gol','⚡ Energi','⚡ Isi Energi','Lapangan','Duel','Obrolan','Toko','Liga','Hadiah','Admin','Main','Kirim','Bagikan'],pl:['SALDO GFC','ZYSK TON','Siła strzału','Pasywny/h','Gole','⚡ Energia','⚡ Odnów','Boisko','Pojedynek','Czat','Sklep','Ligi','Nagrody','Admin','Graj','Wyślij','Udostępnij'],uk:['БАЛАНС GFC','ДОХІД TON','Сила удару','Пасив/год','Голи','⚡ Енергія','⚡ Поповнити','Поле','Дуель','Чат','Маркет','Ліги','Нагороди','Адмін','Грати','Надіслати','Поділитися'],nl:['GFC SALDO','TON WINST','Schotkracht','Passief/u','Doelpunten','⚡ Energie','⚡ Bijvullen','Veld','Duel','Chat','Winkel','Competities','Beloning','Admin','Spelen','Stuur','Delen'],fa:['موجودی GFC','درآمد TON','قدرت شوت','درآمد ساعتی','تعداد گل','⚡ انرژی','⚡ شارژ','زمین','دوئل','چت','فروشگاه','لیگ‌ها','جوایز','مدیر','مسابقه','ارسال','اشتراک'],vi:['SỐ DƯ GFC','THU NHẬP TON','Lực sút','Thụ động','Tổng bàn','⚡ Năng lượng','⚡ Hồi năng lượng','Sân bóng','Đấu 1v1','Trò chuyện','Cửa hàng','Giải đấu','Phần thưởng','Admin','Thi đấu','Gửi','Chia sẻ'],th:['ยอดเงิน GFC','รายได้ TON','พลังยิง','รายได้/ชม.','ประตูรวม','⚡ พลังงาน','⚡ เติมพลังงาน','สนาม','ดวล','แชท','ร้านค้า','ลีก','รางวัล','แอดมิน','แข่งเลย','ส่ง','แชร์'],az:['GFC BALANSI','TON QAZANCI','Zərbə Gücü','Passiv/saat','Ümumi Qol','⚡ Enerji','⚡ Doldur','Meydança','Duel','Çat','Market','Liqalar','Mükafat','Qurucu','Oyna','Göndər','Paylaş'],uz:['GFC BALANSI','TON DAROMADI','Zarba Kuchi','Passiv/soat','Jami Gol','⚡ Energiya','⚡ To\'ldirish','Maydon','Duel','Chat','Do\'kon','Ligalar','Mukofot','Admin','O\'ynash','Yuborish','Ulashish'],kk:['GFC БАЛАНСЫ','TON ТАБЫСЫ','Соққы Күші','Пассив/сағ','Жалпы Гол','⚡ Энергия','⚡ Толтыру','Алаң','Дуэль','Чат','Маркет','Лигалар','Сыйлық','Әкімші','Ойнау','Жіберу','Бөлісу'],ur:['GFC بیلنس','TON کمائی','شاٹ پاور','پیسو آمدنی','کل گول','⚡ توانائی','⚡ توانائی بھریں','میدان','مقابلہ','چیٹ','مارکیٹ','لیگز','انعامات','ایڈمن','کھیلیں','بھیجیں','شیئر'],ro:['SOLD GFC','CÂȘTIG TON','Putere șut','Pasiv/oră','Goluri','⚡ Energie','⚡ Reîncarcă','Teren','Duel','Chat','Magazin','Ligi','Premii','Admin','Joacă','Trimite','Distribuie'],sv:['GFC SALDO','TON VINST','Skottkraft','Passiv/t','Mål','⚡ Energi','⚡ Fyll på','Plan','Duell','Chatt','Butik','Ligor','Priser','Admin','Spela','Skicka','Dela'],no:['GFC SALDO','TON GEVINST','Skuddkraft','Passiv/t','Mål','⚡ Energi','⚡ Fyll på','Bane','Duell','Chat','Butikk','Ligaer','Premier','Admin','Spill','Send','Del'],da:['GFC SALDO','TON GEVINST','Skudkraft','Passiv/t','Mål','⚡ Energi','⚡ Genopfyld','Bane','Duel','Chat','Butik','Ligaer','Præmier','Admin','Spil','Send','Del'],fi:['GFC SALDO','TON VOITTO','Potkuvoima','Passiivi/t','Maalit','⚡ Energia','⚡ Täytä','Kenttä','Kaksintaistelu','Chat','Kauppa','Liigat','Palkinnot','Admin','Pelaa','Lähetä','Jaa'],el:['ΥΠΟΛΟΙΠΟ GFC','ΚΕΡΔΟΣ TON','Δύναμη','Παθητικό/ώ','Γκολ','⚡ Ενέργεια','⚡ Γέμισμα','Γήπεδο','Μονομαχία','Συνομιλία','Αγορά','Πρωταθλήματα','Βραβεία','Admin','Παίξε','Αποστολή','Κοινοποίηση'],cs:['ZŮSTATEK GFC','ZISK TON','Síla střely','Pasivní/h','Góly','⚡ Energie','⚡ Dobít','Hřiště','Duel','Chat','Obchod','Ligy','Odměny','Admin','Hrát','Odeslat','Sdílet'],hu:['GFC EGYENLEG','TON NYERESÉG','Lövőerő','Passzív/ó','Gólok','⚡ Energia','⚡ Feltöltés','Pálya','Párbaj','Chat','Bolt','Ligák','Díjak','Admin','Játék','Küldés','Megosztás'],bg:['БАЛАНС GFC','ПЕЧАЛБА TON','Сила на удар','Пасив/ч','Голове','⚡ Енергия','⚡ Зареди','Терен','Дуел','Чат','Магазин','Лиги','Награди','Админ','Играй','Изпрати','Сподели'],sr:['СТАЊЕ GFC','ЗАРАДА TON','Снага шута','Пасивно/ч','Голови','⚡ Енергија','⚡ Напуни','Терен','Дуел','Чет','Продавница','Лиге','Награде','Админ','Играј','Пошаљи','Подели'],hr:['STANJE GFC','ZARADA TON','Snaga šuta','Pasivno/h','Golovi','⚡ Energija','⚡ Napuni','Teren','Duel','Chat','Trgovina','Lige','Nagrade','Admin','Igraj','Pošalji','Podijeli'],ms:['BAKI GFC','HASIL TON','Kuasa','Pasif/jam','Jumlah Gol','⚡ Tenaga','⚡ Isi Tenaga','Padang','Duel','Sembang','Kedai','Liga','Ganjaran','Admin','Main','Hantar','Kongsi'],bn:['GFC ব্যালেন্স','TON আয়','শট পাওয়ার','প্যাসিভ/ঘণ্টা','মোট গোল','⚡ এনার্জি','⚡ রিফিল','মাঠ','ডুয়েল','চ্যাট','মার্কেট','লিগ','পুরস্কার','অ্যাডমিন','খেলুন','পাঠান','শেয়ার'],sw:['SALIO LA GFC','FAIDA YA TON','Nguvu','Mapato/saa','Magoli','⚡ Nishati','⚡ Jaza','Uwanja','Pambano','Gumzo','Duka','Ligi','Zawadi','Admin','Cheza','Tuma','Shiriki'],tl:['BALANSE GFC','KITA TON','Lakas','Pasibo/oras','Mga Goal','⚡ Enerhiya','⚡ Punuin','Laruan','Duwelo','Chat','Tindahan','Mga Liga','Premyo','Admin','Maglaro','Ipadala','Ibahagi']},d=L[c]||L.tr,ids=['t-gfc','t-ton','t-pow','t-pas','t-gol','t-ene','t-refill','n-1','n-2','n-3','n-4','n-5','n-6','n-7','t-dbtn','t-send','t-stbtn'];for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]);if(el)el.innerText=d[i];}">
-        <option value="tr">🇹🇷 Türkçe</option><option value="ku">☀️ Kurdî</option><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option><option value="pt">🇧🇷 Português</option>
-        <option value="ru">🇷🇺 Русский</option><option value="ar">🇸🇦 العربية</option><option value="de">🇩🇪 Deutsch</option><option value="fr">🇫🇷 Français</option><option value="it">🇮🇹 Italiano</option>
-        <option value="zh">🇨🇳 中文</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="hi">🇮🇳 हिन्दी</option><option value="id">🇮🇩 Indonesia</option>
-        <option value="pl">🇵🇱 Polski</option><option value="uk">🇺🇦 Українська</option><option value="nl">🇳🇱 Nederlands</option><option value="fa">🇮🇷 فارسی</option><option value="vi">🇻🇳 Tiếng Việt</option>
-        <option value="th">🇹🇭 ไทย</option><option value="az">🇦🇿 Azərbaycanca</option><option value="uz">🇺🇿 Oʻzbekcha</option><option value="kk">🇰🇿 Қазақша</option><option value="ur">🇵🇰 اردو</option>
-        <option value="ro">🇷🇴 Română</option><option value="sv">🇸🇪 Svenska</option><option value="no">🇳🇴 Norsk</option><option value="da">🇩🇰 Dansk</option><option value="fi">🇫🇮 Suomi</option>
-        <option value="el">🇬🇷 Ελληνικά</option><option value="cs">🇨🇿 Čeština</option><option value="hu">🇭🇺 Magyar</option><option value="bg">🇧🇬 Български</option><option value="sr">🇷🇸 Српски</option>
-        <option value="hr">🇭🇷 Hrvatski</option><option value="ms">🇲🇾 Melayu</option><option value="bn">🇧🇩 বাংলা</option><option value="sw">🇰🇪 Kiswahili</option><option value="tl">🇵🇭 Tagalog</option>
+    <div class="logo">⚽ GOALFIESTA PRO</div>
+    <div class="badges">
+      <select class="lang-sel" onchange="var c=this.value,L={tr:['GFC BAKİYE','TON KAZANÇ','Şut Gücü','Pasif/sa','Gol','⚡ Enerji','⚡ Doldur','Arena','Turnuva','Sıralama','Market','Tribün','Ödül','Kurucu'],ku:['BALANS GFC','QEZANC TON','Hêz','Pasîf/s','Gol','⚡ Enerjî','⚡ Tije Bike','Qad','Turnuva','Rêz','Market','Tribûn','Xelat','Damezrîner'],en:['GFC BALANCE','TON EARNED','Power','Passive/h','Goals','⚡ Energy','⚡ Refill','Arena','Tourney','Rank','Market','Lounge','Rewards','Admin'],ru:['БАЛАНС GFC','ДОХОД TON','Сила','Пассив/ч','Голы','⚡ Энергия','⚡ Пополнить','Арена','Турнир','Топ','Маркет','Чат','Награды','Админ'],es:['SALDO GFC','GANANCIA TON','Potencia','Pasivo/h','Goles','⚡ Energía','⚡ Recargar','Arena','Torneo','Ranking','Tienda','Chat','Premios','Admin'],ar:['رصيد GFC','أرباح TON','القوة','دخل سلبي','الأهداف','⚡ الطاقة','⚡ تعبئة','الملعب','بطولة','الترتيب','المتجر','دردشة','جوائز','المؤسس'],de:['GFC GUTHABEN','TON GEWINN','Kraft','Passiv/h','Tore','⚡ Energie','⚡ Laden','Arena','Turnier','Rang','Markt','Chat','Preise','Admin'],fr:['SOLDE GFC','GAINS TON','Puissance','Passif/h','Buts','⚡ Énergie','⚡ Charger','Arène','Tournoi','Classement','Boutique','Chat','Cadeaux','Admin']},d=L[c]||L.tr,ids=['t-g','t-t','t-p','t-pa','t-go','t-e','t-r','n-1','n-2','n-3','n-4','n-5','n-6','n-7'];for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]);if(el)el.innerText=d[i];}">
+        <option value="tr">🇹🇷 TR</option><option value="ku">☀️ KU</option><option value="en">🇺🇸 EN</option><option value="ru">🇷🇺 RU</option><option value="es">🇪🇸 ES</option><option value="ar">🇸🇦 AR</option><option value="de">🇩🇪 DE</option><option value="fr">🇫🇷 FR</option><option value="pt">🇧🇷 PT</option><option value="it">🇮🇹 IT</option><option value="zh">🇨🇳 ZH</option><option value="ja">🇯🇵 JA</option><option value="ko">🇰🇷 KO</option><option value="hi">🇮🇳 HI</option><option value="id">🇮🇩 ID</option><option value="pl">🇵🇱 PL</option><option value="uk">🇺🇦 UK</option><option value="nl">🇳🇱 NL</option><option value="fa">🇮🇷 FA</option><option value="vi">🇻🇳 VI</option><option value="th">🇹🇭 TH</option><option value="az">🇦🇿 AZ</option><option value="uz">🇺🇿 UZ</option><option value="kk">🇰🇿 KK</option><option value="ur">🇵🇰 UR</option><option value="ro">🇷🇴 RO</option><option value="sv">🇸🇪 SV</option><option value="no">🇳🇴 NO</option><option value="da">🇩🇰 DA</option><option value="fi">🇫🇮 FI</option><option value="el">🇬🇷 EL</option><option value="cs">🇨🇿 CS</option><option value="hu">🇭🇺 HU</option><option value="bg">🇧🇬 BG</option><option value="sr">🇷🇸 SR</option><option value="hr">🇭🇷 HR</option><option value="ms">🇲🇾 MS</option><option value="bn">🇧🇩 BN</option><option value="sw">🇰🇪 SW</option><option value="tl">🇵🇭 TL</option>
       </select>
-      <div class="badge-ton">💎 <span id="u-ton">1.50</span></div>
-      <div class="badge-gfc"><span id="u-gfc">1500</span></div>
-    </div>
-  </div>
-  <div class="main">
-    <div class="balance-card">
-      <div class="balance-row">
-        <div class="bal-box"><span id="t-gfc">GFC BAKİYESİ</span><h2 id="m-gfc">1500</h2></div>
-        <div class="bal-box ton"><span id="t-ton">TON KAZANCI</span><h2 id="m-ton">1.50 💎</h2></div>
-      </div>
-      <div class="stats-row">
-        <div class="stat-item"><h4>+<span id="s-pow">80</span></h4><p id="t-pow">Şut Gücü</p></div>
-        <div class="stat-item"><h4>+<span id="s-pas">1080</span>/sa</h4><p id="t-pas">Pasif Gelir</p></div>
-        <div class="stat-item"><h4 id="s-gol">0</h4><p id="t-gol">Toplam Gol</p></div>
-      </div>
-    </div>
-    <div id="msg">🔊 GOALFIESTA Global Arena!</div>
-    <div id="p-saha" class="tab-panel">
-      <div class="pitch-card">
-        <div class="ad-board">📢 SPONSOR PANOSU: TON ARENA TURNUVASI BAŞLADI! ÖDÜL: 500 TON 💎</div>
-        <div class="pitch">
-          <div class="penalty-box"></div>
-          <div class="goal"><div class="gloves" id="eldiven">🧤</div></div>
-          <div class="ball" onclick="var b=document.body.dataset;if(b.sound=='1'){try{var ctx=new(window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(520,ctx.currentTime+0.15);g.gain.setValueAtTime(0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.15);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.15);}catch(err){}}var e=parseInt(b.energy);if(e>=10){e-=10;b.energy=e;var gfc=parseInt(b.gfc)+parseInt(b.power);var gol=parseInt(b.goals)+1;b.gfc=gfc;b.goals=gol;document.getElementById('u-gfc').innerText=gfc;document.getElementById('m-gfc').innerText=gfc;document.getElementById('s-gol').innerText=gol;document.getElementById('e-txt').innerText=e;document.getElementById('e-bar').style.width=e+'%';document.getElementById('msg').innerText='⚽ GOOOL! +'+b.power+' GFC!';this.style.transform='translateY(-85px) scale(0.7)';document.getElementById('eldiven').style.transform='translateX(35px)';var self=this;setTimeout(function(){self.style.transform='none';document.getElementById('eldiven').style.transform='none';},250);}else{document.getElementById('msg').innerText='⚡ 0/100!';}">⚽</div>
-        </div>
-        <div>
-          <div class="energy-header"><span id="t-ene">⚡ Şut Enerjisi</span><span><span id="e-txt">100</span>/100</span></div>
-          <div class="energy-bar-bg"><div class="energy-bar-fill" id="e-bar"></div></div>
-          <button class="btn-action" id="t-refill" style="width:100%;margin-top:6px;" onclick="document.body.dataset.energy=100;document.getElementById('e-txt').innerText='100';document.getElementById('e-bar').style.width='100%';">⚡ Enerjiyi Ful Yap</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="p-duello" class="tab-panel">
-      <div class="card-item gold">
-        <div><h4>⚔️ 1v1 Penaltı Düellosu</h4><p style="font-size:10px;color:#9ca3af;" id="duel-st">+0.90 TON (%10 Admin)</p></div>
-        <button class="btn-ton" id="t-dbtn" onclick="var b=document.body.dataset;var rakipler=['@alex_br','@hans_de','@carlos_es','@ivan_ru','@kenji_jp'];var rakip=rakipler[Math.floor(Math.random()*rakipler.length)];document.getElementById('duel-st').innerText='VS '+rakip;if(Math.random()>0.35){var t=(parseFloat(b.ton)+0.90).toFixed(2);var adm=(parseFloat(b.admin)+0.10).toFixed(2);b.ton=t;b.admin=adm;document.getElementById('u-ton').innerText=t;document.getElementById('m-ton').innerText=t+' 💎';document.getElementById('adm-bal').innerText=adm+' TON';document.getElementById('msg').innerText='🏆 '+rakip+' +0.90 TON!';}else{document.getElementById('msg').innerText='❌ '+rakip+'!';}">Maça Gir</button>
-      </div>
-      <div class="card-item">
-        <div><h4>🎡 Günlük Şans Çarkı</h4><p style="font-size:10px;color:#9ca3af;">+1500 GFC</p></div>
-        <button class="btn-story" onclick="var b=document.body.dataset;var g=parseInt(b.gfc)+1500;b.gfc=g;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('msg').innerText='🎡 +1500 GFC!';">Spin</button>
-      </div>
-    </div>
-    <div id="p-chat" class="tab-panel">
-      <div class="voice-bar">
-        <div><h4 style="font-size:12px;color:#38bdf8;">🎙️ Canlı Sesli Tribün (142)</h4><p style="font-size:10px;color:#9ca3af;" id="mic-st">Mic: OFF</p></div>
-        <button class="btn-ton" onclick="var b=document.body.dataset;if(b.mic=='0'){b.mic='1';this.innerText='LIVE 🔴';document.getElementById('mic-st').innerText='Mic: ON 🎙️';if(navigator.mediaDevices){navigator.mediaDevices.getUserMedia({audio:true}).catch(function(){});}}else{b.mic='0';this.innerText='🎙️';document.getElementById('mic-st').innerText='Mic: OFF';}">🎙️</button>
-      </div>
-      <div class="chat-box" id="chat-list">
-        <div class="chat-msg"><strong>🇧🇷 @neymar_jr:</strong> 1v1 TON duel? ⚽</div>
-        <div class="chat-msg"><strong>🇹🇷 @kral_10:</strong> Türkiye #1! 🔥</div>
-        <div class="chat-msg"><strong>☀️ @rojhat_21:</strong> Silav ji hemû lîstikvanan re! ⚽</div>
-      </div>
-      <div class="chat-input-row">
-        <input type="text" id="chat-inp" class="chat-input" placeholder="...">
-        <button class="btn-action" id="t-send" onclick="var inp=document.getElementById('chat-inp');if(inp.value.trim()!=''){var box=document.getElementById('chat-list');var d=document.createElement('div');d.className='chat-msg me';d.innerHTML='<strong>👑 @aura:</strong> '+inp.value;box.appendChild(d);box.scrollTop=box.scrollHeight;inp.value='';}">Gönder</button>
-      </div>
-    </div>
-    <div id="p-market" class="tab-panel">
-      <div class="card-item gold">
-        <div><h4>🔥 Altın Top (2x)</h4><p style="font-size:10px;color:#9ca3af;">2x Power</p></div>
-        <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc);if(g>=1000){g-=1000;b.gfc=g;var p=parseInt(b.power)*2;b.power=p;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('s-pow').innerText=p;document.getElementById('msg').innerText='🔥 2x!';}">1000 GFC</button>
-      </div>
-      <div class="card-item">
-        <div><h4>🏟️ VIP Stadyum (+500/sa)</h4><p style="font-size:10px;color:#9ca3af;">+500/h</p></div>
-        <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc);if(g>=500){g-=500;b.gfc=g;var pas=parseInt(b.passive)+500;b.passive=pas;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('s-pas').innerText=pas;document.getElementById('msg').innerText='🏟️ +500/h!';}">500 GFC</button>
-      </div>
-    </div>
-    <div id="p-lig" class="tab-panel">
-      <div class="card-item gold"><span>🇹🇷 1. Türkiye (@aura)</span><strong>15.400 GFC</strong></div>
-      <div class="card-item"><span>🇧🇷 2. Brasil (@neymar_jr)</span><strong>12.850 GFC</strong></div>
-      <div class="card-item"><span>🇪🇸 3. España (@matador)</span><strong>11.200 GFC</strong></div>
-      <div class="card-item"><span>🇩🇪 4. Deutschland (@panzer)</span><strong>9.600 GFC</strong></div>
-    </div>
-    <div id="p-odul" class="tab-panel">
-      <div class="card-item gold">
-        <div><h4>📸 Telegram Story</h4><p style="font-size:10px;color:#9ca3af;">+0.45 TON & 2000 GFC</p></div>
-        <button class="btn-story" id="t-stbtn" onclick="var b=document.body.dataset;var g=parseInt(b.gfc)+2000;b.gfc=g;var t=(parseFloat(b.ton)+0.45).toFixed(2);b.ton=t;var adm=(parseFloat(b.admin)+0.05).toFixed(2);b.admin=adm;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('u-ton').innerText=t;document.getElementById('m-ton').innerText=t+' 💎';document.getElementById('adm-bal').innerText=adm+' TON';this.innerText='✅';">Paylaş</button>
-      </div>
-      <div class="card-item">
-        <div><h4>👥 Arkadaş Davet</h4><p style="font-size:10px;color:#9ca3af;">https://t.me</p></div>
-        <button class="btn-action" onclick="if(navigator.clipboard){navigator.clipboard.writeText('https://t.me');}document.getElementById('msg').innerText='🔗 Link Copied!';">Link</button>
-      </div>
-    </div>
-    <div id="p-admin" class="tab-panel">
-      <div class="card-item gold">
-        <div><h4>👑 Kurucu %10 Havuzu</h4><p style="font-size:10px;color:#9ca3af;">Admin 10% TON Pool</p></div>
-        <strong style="color:#38bdf8;font-size:14px;" id="adm-bal">0.15 TON</strong>
-      </div>
-      <div class="card-item">
-        <div><h4>🔊 Ses Efektleri</h4><p style="font-size:10px;color:#9ca3af;">Audio FX</p></div>
-        <button class="btn-action" onclick="var b=document.body.dataset;if(b.sound=='1'){b.sound='0';this.innerText='🔇';}else{b.sound='1';this.innerText='🔊';}">🔊</button>
-      </div>
-    </div>
-  </div>
-  <div class="bottom-nav">
-    <label for="r-saha" class="nav-item"><div class="nav-icon">⚽</div><div id="n-1">Saha</div></label>
-    <label for="r-duello" class="nav-item"><div class="nav-icon">⚔️</div><div id="n-2">Düello</div></label>
-    <label for="r-chat" class="nav-item"><div class="nav-icon">🎙️</div><div id="n-3">Chat</div></label>
-    <label for="r-market" class="nav-item"><div class="nav-icon">🛒</div><div id="n-4">Market</div></label>
-    <label for="r-lig" class="nav-item"><div class="nav-icon">🌍</div><div id="n-5">Ligler</div></label>
-    <label for="r-odul" class="nav-item"><div class="nav-icon">📸</div><div id="n-6">Ödül</div></label>
-    <label for="r-admin" class="nav-item"><div class="nav-icon">👑</div><div id="n-7">Kurucu</div></label>
-  </div>
-</body>
-</html>
