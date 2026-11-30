@@ -96,6 +96,16 @@
         <div class="ad-board">📢 SPONSOR PANOSU: TON ARENA TURNUVASI BAŞLADI! ÖDÜL: 500 TON 💎</div>
         <div class="pitch">
           <div class="penalty-box"></div>
+          <div class="goal"><div class="gloves" id="eldiven">🧤</div></div>
+          <div class="ball" onclick="var b=document.body.dataset;if(b.sound=='1'){try{var ctx=new(window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(520,ctx.currentTime+0.15);g.gain.setValueAtTime(0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.15);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.15);}catch(err){}}var e=parseInt(b.energy);if(e>=10){e-=10;b.energy=e;var gfc=parseInt(b.gfc)+parseInt(b.power);var gol=parseInt(b.goals)+1;b.gfc=gfc;b.goals=gol;document.getElementById('u-gfc').innerText=gfc;document.getElementById('m-gfc').innerText=gfc;document.getElementById('s-gol').innerText=gol;document.getElementById('e-txt').innerText=e;document.getElementById('e-bar').style.width=e+'%';document.getElementById('msg').innerText='⚽ GOOOL! +'+b.power+' GFC!';this.style.transform='translateY(-85px) scale(0.7)';document.getElementById('eldiven').style.transform='translateX(35px)';var self=this;setTimeout(function(){self.style.transform='none';document.getElementById('eldiven').style.transform='none';},250);}else{document.getElementById('msg').innerText='⚡ 0/100!';}">⚽</div>
+        </div>
+        <div>
+          <div class="energy-header"><span id="t-ene">⚡ Şut Enerjisi</span><span><span id="e-txt">100</span>/100</span></div>
+          <div class="energy-bar-bg"><div class="energy-bar-fill" id="e-bar"></div></div>
+          <button class="btn-action" id="t-refill" style="width:100%;margin-top:6px;" onclick="document.body.dataset.energy=100;document.getElementById('e-txt').innerText='100';document.getElementById('e-bar').style.width='100%';">⚡ Enerjiyi Ful Yap</button>
+        </div>
+      </div>
+    </div>
 
     <div id="p-duello" class="tab-panel">
       <div class="card-item gold">
