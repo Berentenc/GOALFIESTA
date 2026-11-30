@@ -16,7 +16,6 @@
             --text-main: #f4fff7;
             --text-muted: #a8cbb4;
             --border-color: #1b7040;
-            --danger: #e74c3c;
         }
 
         * {
@@ -33,7 +32,7 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            padding-bottom: 80px; /* Alt menü için boşluk */
+            padding-bottom: 80px;
             overflow-x: hidden;
         }
 
@@ -43,39 +42,42 @@
             top: 0;
             z-index: 10;
             padding: 15px 20px;
-            background: rgba(2, 0, 8, 0.9);
+            background: rgba(2, 0, 8, 0.95);
             backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-weight: 900;
+            white-space: nowrap;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 18px;
+            font-size: 16px;
+            font-weight: 900;
         }
 
-        .brand span { color: var(--green-primary); }
+        .brand span { 
+            color: var(--green-primary); 
+            margin-left: 5px;
+        }
 
         .header-right {
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
 
         .pill {
             background: #092617;
             color: var(--green-primary);
             border: 1px solid var(--border-color);
-            padding: 6px 12px;
+            padding: 6px 10px;
             border-radius: 20px;
-            font-size: 13px;
+            font-size: 12px;
             display: flex;
             align-items: center;
-            gap: 5px;
+            font-weight: bold;
         }
 
         .pill.gold {
@@ -83,7 +85,7 @@
             border-color: #7a5b1e;
         }
 
-        /* Ana İçerik */
+        /* Ana İçerik ve Sekmeler */
         main {
             max-width: 600px;
             margin: 0 auto;
@@ -92,6 +94,21 @@
             flex: 1;
         }
 
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Bakiye Kartı */
         .balance-card {
             text-align: center;
             padding: 22px;
@@ -159,12 +176,10 @@
             box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
         }
 
-        /* Saha çizgileri (CSS ile) */
         .field-lines {
             position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
+            top: 15px; left: 15px; right: 15px; bottom: 15px;
             border: 2px solid rgba(255,255,255,0.3);
-            margin: 15px;
             border-radius: 10px;
             pointer-events: none;
         }
@@ -173,7 +188,7 @@
             position: absolute;
             top: 0; left: 50%;
             transform: translateX(-50%);
-            width: 40%; height: 60px;
+            width: 50%; height: 70px;
             border: 2px solid rgba(255,255,255,0.4);
             border-top: none;
         }
@@ -182,7 +197,7 @@
             position: absolute;
             top: 0; left: 50%;
             transform: translateX(-50%);
-            width: 25%; height: 30px;
+            width: 30%; height: 35px;
             border: 2px solid #fff;
             background: repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(255,255,255,0.2) 5px, rgba(255,255,255,0.2) 10px);
             border-top: none;
@@ -212,9 +227,10 @@
             background: var(--gold);
             border-radius: 5px;
             transition: left 0.3s ease;
+            z-index: 4;
         }
 
-        /* Alt Kontrol Paneli */
+        /* Kontroller */
         .controls-card {
             background: var(--panel-bg);
             border: 1px solid var(--border-color);
@@ -228,6 +244,7 @@
             font-size: 14px;
             font-weight: bold;
             margin-bottom: 12px;
+            align-items: center;
         }
 
         .combo-badge {
@@ -261,13 +278,35 @@
             transition: transform 0.1s, opacity 0.2s;
         }
 
-        .btn-shoot:active {
-            transform: scale(0.98);
+        .btn-shoot:active { transform: scale(0.98); }
+        .btn-shoot:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Sekme İçerikleri (Diğer Sayfalar) */
+        .page-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--green-primary);
+            text-align: center;
+        }
+        
+        .placeholder-box {
+            background: var(--panel-bg);
+            border: 1px dashed var(--border-color);
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-muted);
         }
 
-        .btn-shoot:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: var(--panel-bg);
+            border-radius: 15px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
         }
 
         /* Alt Menü (Tab Bar) */
@@ -291,20 +330,16 @@
             color: var(--text-muted);
             font-size: 11px;
             cursor: pointer;
-            transition: color 0.2s;
             background: none;
             border: none;
             font-family: inherit;
+            transition: color 0.2s;
         }
 
-        .nav-item.active {
-            color: var(--green-primary);
-        }
+        .nav-item.active { color: var(--green-primary); }
+        .nav-icon { font-size: 22px; margin-bottom: 2px; }
 
-        .nav-icon {
-            font-size: 20px;
-        }
-
+        /* Bildirim (Toast) */
         .toast {
             position: fixed;
             top: 20px; left: 50%;
@@ -321,9 +356,7 @@
             box-shadow: 0 5px 15px rgba(0,0,0,0.3);
         }
 
-        .toast.show {
-            opacity: 1;
-        }
+        .toast.show { opacity: 1; }
     </style>
 </head>
 <body>
@@ -340,35 +373,89 @@
     </header>
 
     <main>
-        <!-- Bakiye Kartı -->
-        <div class="balance-card">
-            <div class="label">GFC BAKİYESİ ☁️</div>
-            <div class="amount" id="gfc-balance">0</div>
-            <div class="league-info" id="league-info">Lig: Amatör · 0/200 Gol</div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progress-fill"></div>
+        <!-- 1. SEKME: OYNA -->
+        <div id="tab-oyna" class="tab-content active">
+            <!-- Bakiye Kartı -->
+            <div class="balance-card">
+                <div class="label">GFC BAKİYESİ ☁️</div>
+                <div class="amount" id="gfc-balance">0</div>
+                <div class="league-info" id="league-info">Lig: Amatör · 0/200 Gol</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Futbol Sahası -->
+            <div class="arena" id="arena">
+                <div class="field-lines"></div>
+                <div class="penalty-box"></div>
+                <div class="goal"></div>
+                <div class="goalkeeper" id="goalkeeper" style="left: 50%;"></div>
+                <div class="ball" id="ball">⚽</div>
+            </div>
+
+            <!-- Kontroller -->
+            <div class="controls-card">
+                <div class="stats-row">
+                    <div>GOL: <span id="goal-count">0</span>/25</div>
+                    <div class="combo-badge" id="combo-text">x1 KOMBO</div>
+                    <div class="energy-text">⚡ <span id="energy-text">100</span>/100</div>
+                </div>
+                <button class="btn-shoot" id="shoot-btn" onclick="shoot()">
+                    ⚽ Şut çek (+10 GFC)
+                </button>
             </div>
         </div>
 
-        <!-- Futbol Sahası -->
-        <div class="arena" id="arena">
-            <div class="field-lines"></div>
-            <div class="penalty-box"></div>
-            <div class="goal"></div>
-            <div class="goalkeeper" id="goalkeeper" style="left: 50%;"></div>
-            <div class="ball" id="ball">⚽</div>
+        <!-- 2. SEKME: ARENA -->
+        <div id="tab-arena" class="tab-content">
+            <div class="page-title">⚔️ Arena</div>
+            <div class="placeholder-box">
+                <h3>Yakında Eklenecek!</h3>
+                <p style="margin-top: 10px; font-size: 14px;">Diğer oyuncularla karşılaşmak için Arena modu üzerinde çalışıyoruz. Buralar şimdilik boş.</p>
+            </div>
         </div>
 
-        <!-- Kontroller -->
-        <div class="controls-card">
-            <div class="stats-row">
-                <div>GOL: <span id="goal-count">0</span>/25</div>
-                <div class="combo-badge" id="combo-text">x1 KOMBO</div>
-                <div class="energy-text">⚡ <span id="energy-text">100</span>/100</div>
+        <!-- 3. SEKME: SIRALAMA -->
+        <div id="tab-siralama" class="tab-content">
+            <div class="page-title">🏆 Liderlik Tablosu</div>
+            <div class="leaderboard-item">
+                <span>🥇 Berentenc</span>
+                <span style="color: var(--gold);">156.909 GFC</span>
             </div>
-            <button class="btn-shoot" id="shoot-btn" onclick="shoot()">
-                ⚽ Şut çek (+10 GFC)
-            </button>
+            <div class="leaderboard-item">
+                <span>🥈 Golcü_44</span>
+                <span>120.450 GFC</span>
+            </div>
+            <div class="leaderboard-item">
+                <span>🥉 Kral_Kaleci</span>
+                <span>98.200 GFC</span>
+            </div>
+            <div class="leaderboard-item">
+                <span>4. Ahmet</span>
+                <span>76.000 GFC</span>
+            </div>
+        </div>
+
+        <!-- 4. SEKME: ÖDÜLLER -->
+        <div id="tab-oduller" class="tab-content">
+            <div class="page-title">🎁 Günlük Ödüller</div>
+            <div class="placeholder-box">
+                <p>Bugünkü giriş ödülünü almak için aşağıdaki butona tıkla.</p>
+                <button class="btn-shoot" style="margin-top: 20px;" onclick="claimReward()">+500 GFC Ödül Al</button>
+            </div>
+        </div>
+
+        <!-- 5. SEKME: CÜZDAN -->
+        <div id="tab-cuzdan" class="tab-content">
+            <div class="page-title">💎 Cüzdan</div>
+            <div class="balance-card">
+                <div class="label">Toplam Varlık</div>
+                <div class="amount" id="wallet-balance" style="font-size: 36px;">0 GFC</div>
+            </div>
+            <div class="placeholder-box">
+                <p>GFC yatırmak veya çekmek için buradayız. (Telegram Stars entegrasyonu)</p>
+            </div>
         </div>
     </main>
 
@@ -407,9 +494,7 @@
             goals: 0,
             energy: 100,
             maxEnergy: 100,
-            combo: 1,
-            league: 'Amatör',
-            goalsForLeague: 200
+            combo: 1
         };
 
         // Ligler
@@ -422,6 +507,7 @@
 
         // DOM Elementleri
         const elBalance = document.getElementById('gfc-balance');
+        const elWalletBalance = document.getElementById('wallet-balance');
         const elGoalCount = document.getElementById('goal-count');
         const elEnergy = document.getElementById('energy-text');
         const elBtnShoot = document.getElementById('shoot-btn');
@@ -459,6 +545,7 @@
         // Arayüzü Güncelle
         function updateUI() {
             elBalance.textContent = state.balance.toLocaleString('tr-TR');
+            elWalletBalance.textContent = state.balance.toLocaleString('tr-TR') + ' GFC';
             elGoalCount.textContent = state.goals;
             elEnergy.textContent = state.energy;
             elCombo.textContent = `x${state.combo} KOMBO`;
@@ -470,11 +557,10 @@
                     currentLeague = l;
                 }
             }
-            state.league = currentLeague.name;
             const nextLeague = leagues.find(l => l.minGoals > state.goals) || { minGoals: 200, name: 'Zirve' };
             const progressPercent = Math.min(100, (state.goals / nextLeague.minGoals) * 100);
             
-            elLeagueInfo.textContent = `Lig: ${state.league} · ${state.goals}/${nextLeague.minGoals} Gol`;
+            elLeagueInfo.textContent = `Lig: ${currentLeague.name} · ${state.goals}/${nextLeague.minGoals} Gol`;
             elProgress.style.width = `${progressPercent}%`;
 
             // Buton durumu
@@ -494,48 +580,35 @@
                 return;
             }
 
-            // Enerji düşür
             state.energy -= 1;
-
-            // Rastgele gol (şimdilik %70 gol şansı)
-            const isGoal = Math.random() < 0.7;
-            const ballX = Math.random() * 200 - 100; // -100px ile +100px arası
-            const ballY = -150 - Math.random() * 50; // Yukarı doğru
+            const isGoal = Math.random() < 0.7; // %70 gol şansı
+            const ballX = Math.random() * 200 - 100;
+            const ballY = -150 - Math.random() * 50;
 
             if (isGoal) {
-                // Animasyon: Top kaleye gidiyor
                 elBall.style.transform = `translate(${ballX}px, ${ballY}px) scale(0.5)`;
                 elBall.style.opacity = '0';
 
                 setTimeout(() => {
-                    // Gol oldu
                     state.goals += 1;
                     state.combo += 1;
                     const earnedGFC = 10 * state.combo;
                     state.balance += earnedGFC;
 
-                    if (tg?.HapticFeedback) {
-                        tg.HapticFeedback.notificationOccurred('success');
-                    }
+                    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
                     showToast(`GOL! +${earnedGFC} GFC 🎉`);
 
-                    // Topu ve kalecıyi sıfırla
                     resetBall();
                     updateUI();
                     saveState();
                 }, 600);
-
             } else {
-                // Animasyon: Top dışarı gidiyor
                 elBall.style.transform = `translate(${ballX}px, ${ballY - 50}px) scale(0.5)`;
                 elBall.style.opacity = '0';
 
                 setTimeout(() => {
-                    // Kaçırdı
                     state.combo = 1;
-                    if (tg?.HapticFeedback) {
-                        tg.HapticFeedback.notificationOccurred('error');
-                    }
+                    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
                     showToast("Kaçırdın! 😅 Kombo sıfırlandı.");
                     resetBall();
                     updateUI();
@@ -543,8 +616,7 @@
                 }, 600);
             }
 
-            // Kaleci rastgele hareket etsin
-            const randomKeeperPos = 30 + Math.random() * 40; // %30 ile %70 arası
+            const randomKeeperPos = 30 + Math.random() * 40;
             elGoalkeeper.style.left = `${randomKeeperPos}%`;
         }
 
@@ -552,7 +624,6 @@
             elBall.style.transition = 'none';
             elBall.style.transform = 'translate(0, 0) scale(1)';
             elBall.style.opacity = '1';
-            // Reflow tetikle
             void elBall.offsetWidth;
             elBall.style.transition = 'all 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
         }
@@ -563,12 +634,26 @@
             setTimeout(() => elToast.classList.remove('show'), 1500);
         }
 
-        // Sekme Değiştirme (Şimdilik sadece görsel)
-        function switchTab(btn, tab) {
+        // SEKME DEĞİŞTİRME MANTIĞI (İkonların çalışmasını sağlayan yer)
+        function switchTab(btn, tabName) {
+            // 1. Tüm menü ikonlarındaki yeşil rengi kaldır
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            // 2. Tıklanan ikonu yeşil yap
             btn.classList.add('active');
-            // Burada ilgili sekmeye göre içerik değiştirilebilir
-            // Şimdilik sadece Oyna sekmesi aktif.
+
+            // 3. Tüm sayfaları gizle
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // 4. Sadece tıklanan sayfayı göster
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        // Ödül Alma (Sahte buton)
+        function claimReward() {
+            state.balance += 500;
+            updateUI();
+            saveState();
+            if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            showToast("+500 GFC Hesabına Eklendi! 🎁");
         }
 
         // Enerji Yenileme (Her 10 saniyede 1 enerji)
