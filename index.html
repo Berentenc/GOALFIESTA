@@ -1,180 +1,28 @@
-import os
-import sys
-import subprocess
-
-# Eksik kütüphaneleri otomatik kurar (requirements.txt gerekmez)
-try:
-    import aiohttp
-    import aiogram
-except ImportError:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "aiogram>=3.0.0", "aiohttp>=3.9.0"])
-
-import asyncio
-import time
-import sqlite3
+import os, sys, subprocess
+try: import aiohttp, aiogram
+except ImportError: subprocess.check_call([sys.executable, "-m", "pip", "install", "aiogram>=3.0.0", "aiohttp>=3.9.0"])
+import asyncio, time, sqlite3
 from aiohttp import web
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 
-# ================= AYARLAR =================
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://example.com").rstrip("/")
 PORT = int(os.getenv("PORT", 8080))
 DB = "data.db"
-
 dp = Dispatcher()
 db_lock = asyncio.Lock()
 
-# ================= VERİTABANI =================
 def init_db():
     c = sqlite3.connect(DB)
-    c.executescript("""
-        CREATE TABLE IF NOT EXISTS users(
-            name TEXT PRIMARY KEY,
-            goals INT DEFAULT 0,
-            pts INT DEFAULT 0,
-            wins INT DEFAULT 0,
-            level INT DEFAULT 1,
-            xp INT DEFAULT 0,
-            energy INT DEFAULT 100,
-            ts INT DEFAULT 0
-        );
-        CREATE TABLE IF NOT EXISTS chat(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user TEXT,
-            text TEXT,
-            ts INT
-        );
-    """)
-    c.commit()
-    c.close()
+    c.executescript("CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, goals INT DEFAULT 0, pts INT DEFAULT 0, wins INT DEFAULT 0, level INT DEFAULT 1, xp INT DEFAULT 0, ts INT DEFAULT 0); CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY AUTOINCREMENT, user TEXT, text TEXT, ts INT);")
+    c.commit(); c.close()
 
 init_db()
 
 def db_exec(q, args=()):
-    c = sqlite3.connect(DB)
-    c.execute(q, args)
-    c.commit()
-    c.close()
+    c = sqlite3.connect(DB); c.execute(q, args); c.commit(); c.close()
 
 def db_fetch(q, args=()):
-    c = sqlite3.connect(DB)
-    r = c.execute(q, args).fetchall()
-    c.close()
-    return r
+    c = sqlite3.connect(DB); r = c.execute(q, args).fetchall(); c.close(); return r
 
-# ================= WEBAPP ARAYÜZÜ (HTML/CSS/JS) =================
-HTML = r"""<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GOALFESTA HD</title>
-<script src="https://telegram.org"></script>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
-  body { background: #091510; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-  .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; background: #0d1f18; border-bottom: 1px solid #1b3b2e; }
-  .logo { font-weight: 900; font-size: 16px; letter-spacing: 0.5px; }
-  .logo span { color: #2ecc71; }
-  .badge { background: #162e24; border: 1px solid #254d3c; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-  .coins { background: #26210f; border: 1px solid #f1c40f; color: #f1c40f; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-  .content { flex: 1; overflow-y: auto; padding: 12px; display: none; flex-direction: column; }
-  .content.active { display: flex; }
-  .stadium { position: relative; width: 100%; height: 280px; background: repeating-linear-gradient(0deg, #166e32 0px, #166e32 28px, #1b823c 28px, #1b823c 56px); border-radius: 16px; border: 2px solid #2ecc71; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 15px; box-shadow: inset 0 0 30px rgba(0,0,0,0.6); }
-  .crowd { position: absolute; top: 0; left: 0; right: 0; height: 65px; background: radial-gradient(#f1c40f 1.5px, transparent 1.5px), radial-gradient(#e74c3c 1.5px, #0b1913 1.5px); background-size: 12px 12px; background-position: 0 0, 6px 6px; opacity: 0.5; }
-  .goal { position: relative; z-index: 2; width: 68%; height: 75px; border: 4px solid #fff; border-bottom: none; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.15) 0, rgba(255,255,255,0.15) 1px, transparent 1px, transparent 8px), repeating-linear-gradient(0deg, rgba(255,255,255,0.15) 0, rgba(255,255,255,0.15) 1px, transparent 1px, transparent 8px); margin-top: 10px; }
-  .keeper { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 36px; background: #f39c12; border-radius: 6px 6px 0 0; border: 2px solid #fff; transition: left 0.25s ease; }
-  .keeper::before { content: ""; position: absolute; top: -11px; left: 5px; width: 14px; height: 14px; background: #fad7a0; border-radius: 50%; }
-  .banner { z-index: 2; background: rgba(0,0,0,0.75); color: #fff; font-size: 9px; letter-spacing: 2px; padding: 3px 12px; border-radius: 4px; border: 1px solid #2ecc71; }
-  .penalty-box { position: absolute; top: 85px; width: 82%; height: 85px; border: 2px solid rgba(255,255,255,0.6); border-top: none; }
-  .ball { z-index: 3; width: 42px; height: 42px; background: radial-gradient(circle at 30% 30%, #ffffff, #bdc3c7); border-radius: 50%; box-shadow: 0 6px 12px rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); margin-bottom: 10px; }
-  .ball::after { content: ""; width: 12px; height: 12px; background: #111; border-radius: 50%; }
-  .stats-card { background: #10241c; border: 1px solid #1e4234; border-radius: 16px; padding: 14px; margin-top: 12px; }
-  .stats-row { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin-bottom: 10px; }
-  .streak { color: #f1c40f; }
-  .bar-bg { width: 100%; height: 8px; background: #08120e; border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
-  .bar-energy { height: 100%; background: linear-gradient(90deg, #2ecc71, #a3e4d7); width: 100%; transition: width 0.3s; }
-  .bar-xp { height: 100%; background: #3498db; width: 0%; transition: width 0.3s; }
-  .xp-text { text-align: center; font-size: 11px; color: #8fa89d; margin-bottom: 12px; }
-  .boost-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .btn-boost { background: #163328; border: 1px solid #275744; color: #fff; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
-  .card { background: #10241c; border: 1px solid #1e4234; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-  .chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-  .msg { background: #152e24; padding: 8px 12px; border-radius: 10px; font-size: 13px; }
-  .msg b { color: #2ecc71; font-size: 11px; display: block; margin-bottom: 2px; }
-  .input-row { display: flex; gap: 8px; }
-  input { flex: 1; background: #0b1913; border: 1px solid #254d3c; color: #fff; padding: 10px 12px; border-radius: 10px; outline: none; }
-  .btn-send { background: #2ecc71; color: #05140c; border: none; padding: 0 16px; border-radius: 10px; font-weight: 800; cursor: pointer; }
-  .toast { position: fixed; top: 65px; left: 50%; transform: translateX(-50%); background: #2ecc71; color: #05140c; font-weight: 800; padding: 6px 16px; border-radius: 20px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99; }
-  .nav { display: grid; grid-template-columns: repeat(5, 1fr); background: #0d1f18; border-top: 1px solid #1b3b2e; padding: 8px 0; }
-  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #7f9c8f; font-size: 11px; font-weight: 600; cursor: pointer; }
-  .nav-item.active { color: #2ecc71; }
-  .nav-icon { font-size: 18px; }
-</style>
-</head>
-<body>
-
-<div id="toast" class="toast">GOOOOL! +1 GFC</div>
-
-<div class="header">
-  <div class="logo">⚽ GOALFESTA <span>HD</span></div>
-  <div class="badge" id="lvl-badge">Lv.1 Çaylak 🥚</div>
-  <div class="coins"><span id="pts-val">0</span> GFC</div>
-</div>
-
-<div id="tab-play" class="content active">
-  <div class="stadium" onclick="shoot()">
-    <div class="crowd"></div>
-    <div class="goal"><div class="keeper" id="keeper"></div></div>
-    <div class="banner">GOALFESTA ARENA • TON NETWORK</div>
-    <div class="penalty-box"></div>
-    <div class="ball" id="ball"></div>
-  </div>
-
-  <div class="stats-card">
-    <div class="stats-row">
-      <div>GOL: <span id="goals-val">0</span></div>
-      <div class="streak">x<span id="streak-val">1</span> SERİ</div>
-      <div>⚡ <span id="energy-val">100</span>/100</div>
-    </div>
-    <div class="bar-bg"><div class="bar-energy" id="energy-bar"></div></div>
-    <div class="bar-bg"><div class="bar-xp" id="xp-bar"></div></div>
-    <div class="xp-text">Lv.<span id="lvl-num">1</span> — <span id="xp-val">0</span>/100 XP</div>
-    <div class="boost-btns">
-      <button class="btn-boost" onclick="refillEnergy()">🔋 Full Enerji</button>
-      <button class="btn-boost" onclick="activateTurbo()">🚀 Turbo (x5)</button>
-    </div>
-  </div>
-</div>
-
-<div id="tab-duel" class="content">
-  <div class="card" style="text-align:center; padding: 25px 15px;">
-    <h3 style="margin-bottom:8px;">⚔️ Penaltı Düellosu</h3>
-    <p style="font-size:13px; color:#8fa89d; margin-bottom:15px;">Rakibe karşı şansını dene, kazanırsan +25 GFC kap!</p>
-    <button class="btn-send" style="padding:12px 24px; width:100%;" onclick="playDuel()">Hızlı Maç Yap (10 Enerji)</button>
-    <div id="duel-res" style="margin-top:15px; font-weight:700; color:#f1c40f;"></div>
-  </div>
-</div>
-
-<div id="tab-lig" class="content">
-  <h4 style="margin-bottom:10px; color:#2ecc71;">🏆 Liderlik Tablosu</h4>
-  <div id="leaderboard">Yükleniyor...</div>
-</div>
-
-<div id="tab-chat" class="content">
-  <div class="chat-box" id="chat-box"></div>
-  <div class="input-row">
-    <input type="text" id="chat-input" placeholder="Sohbet..." maxlength="250">
-    <button class="btn-send" onclick="sendChat()">➤</button>
-  </div>
-</div>
-
-<div id="tab-help" class="content">
-  <div class="card">
-    <h4 style="margin-bottom:6px;">🤝 Nasıl Oynanır?</h4>
-    <p style="font-size:12px; color:#a3b8ae; line-height:1.5;">Topa veya sahaya dokunarak kaleciye şut çek. Her gol sana GFC puanı ve XP kazandırır. Seviye atladıkça rütben yükselir.</p>
-  </div>
-  <div class="card">
-    <h4 style="margin-bottom:8px;">❓ Soru Sor</h4>
-    <div class="input-row">
