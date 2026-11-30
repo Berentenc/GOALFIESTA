@@ -6,22 +6,33 @@
 <title>GOALFIESTA HD</title>
 <script src="https://telegram.org"></script>
 </head>
-<body onload="if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand();}window.gf={gfc:56704,ton:12.5,gol:71,en:100,mult:1,sound:true,mic:false,busy:false};" style="margin:0;padding:0;background:#05110b;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;width:100vw;overflow-x:hidden;box-sizing:border-box;">
+<body onload="if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand();}window.gf={gfc:56764,ton:12.5,gol:75,en:100,mult:1,sound:true,mic:false,busy:false,tx:180,ty:32};" style="margin:0;padding:0;background:#05110b;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;width:100vw;overflow-x:hidden;box-sizing:border-box;">
 
-<div id="toast" style="position:fixed;top:54px;left:50%;transform:translateX(-50%);background:#4ade80;color:#04170c;font-weight:800;padding:6px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:opacity 0.2s;z-index:999;white-space:nowrap;">GOOOOL! +15 GFC ⚽</div>
+<div id="toast" style="position:fixed;top:98px;left:50%;transform:translateX(-50%);background:#4ade80;color:#04170c;font-weight:800;padding:6px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:opacity 0.2s;z-index:999;white-space:nowrap;">GOOOOL! +15 GFC ⚽</div>
 
 <!-- ÜST BAR -->
-<div style="position:sticky;top:0;height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 12px;background:#07170f;border-bottom:1px solid #133323;z-index:90;box-sizing:border-box;">
-  <div style="font-weight:900;font-size:14px;color:#ffffff;">⚽ GOALFIESTA</div>
-  <div style="display:flex;align-items:center;gap:6px;">
-    <div style="background:#0d291b;border:1px solid #1f5c3d;color:#4ade80;padding:4px 9px;border-radius:16px;font-size:11px;font-weight:800;"><span id="top-gfc">56.704</span> GFC</div>
-    <div style="background:#0c2233;border:1px solid #1d4ed8;color:#60a5fa;padding:4px 8px;border-radius:16px;font-size:11px;font-weight:800;"><span id="top-ton">12.5</span> TON</div>
-    <button id="btn-sound" onclick="var s=window.gf;s.sound=!s.sound;this.innerText=s.sound?'🔊':'🔇';" style="background:#133323;border:1px solid #22c55e;color:#fff;border-radius:50%;width:28px;height:28px;font-size:13px;cursor:pointer;padding:0;">🔊</button>
+<div style="position:sticky;top:0;background:#07170f;border-bottom:1px solid #133323;z-index:90;box-sizing:border-box;">
+  <div style="height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 12px;">
+    <div style="font-weight:900;font-size:14px;color:#ffffff;">⚽ GOALFIESTA</div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div style="background:#0d291b;border:1px solid #1f5c3d;color:#4ade80;padding:4px 9px;border-radius:16px;font-size:11px;font-weight:800;"><span id="top-gfc">56.764</span> GFC</div>
+      <div style="background:#0c2233;border:1px solid #1d4ed8;color:#60a5fa;padding:4px 8px;border-radius:16px;font-size:11px;font-weight:800;"><span id="top-ton">12.5</span> TON</div>
+      <button id="btn-sound" onclick="var s=window.gf;s.sound=!s.sound;this.innerText=s.sound?'🔊':'🔇';" style="background:#133323;border:1px solid #22c55e;color:#fff;border-radius:50%;width:28px;height:28px;font-size:13px;cursor:pointer;padding:0;">🔊</button>
+    </div>
+  </div>
+
+  <!-- 5 SEKMELİ MENÜ ÇUBUĞU -->
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);background:#0a2116;border-top:1px solid #133323;padding:6px 0;text-align:center;">
+    <div id="nav-play" onclick="document.getElementById('page-play').style.display='flex';document.getElementById('page-arena').style.display='none';document.getElementById('page-social').style.display='none';document.getElementById('page-market').style.display='none';document.getElementById('page-rewards').style.display='none';this.style.color='#4ade80';document.getElementById('nav-arena').style.color='#9ca3af';document.getElementById('nav-social').style.color='#9ca3af';document.getElementById('nav-market').style.color='#9ca3af';document.getElementById('nav-rewards').style.color='#9ca3af';" style="color:#4ade80;font-size:11px;font-weight:800;cursor:pointer;">⚽ Oyna</div>
+    <div id="nav-arena" onclick="document.getElementById('page-play').style.display='none';document.getElementById('page-arena').style.display='flex';document.getElementById('page-social').style.display='none';document.getElementById('page-market').style.display='none';document.getElementById('page-rewards').style.display='none';this.style.color='#4ade80';document.getElementById('nav-play').style.color='#9ca3af';document.getElementById('nav-social').style.color='#9ca3af';document.getElementById('nav-market').style.color='#9ca3af';document.getElementById('nav-rewards').style.color='#9ca3af';" style="color:#9ca3af;font-size:11px;font-weight:800;cursor:pointer;">🏁 Yarış</div>
+    <div id="nav-social" onclick="document.getElementById('page-play').style.display='none';document.getElementById('page-arena').style.display='none';document.getElementById('page-social').style.display='flex';document.getElementById('page-market').style.display='none';document.getElementById('page-rewards').style.display='none';this.style.color='#4ade80';document.getElementById('nav-play').style.color='#9ca3af';document.getElementById('nav-arena').style.color='#9ca3af';document.getElementById('nav-market').style.color='#9ca3af';document.getElementById('nav-rewards').style.color='#9ca3af';" style="color:#9ca3af;font-size:11px;font-weight:800;cursor:pointer;">🎙️ Sohbet</div>
+    <div id="nav-market" onclick="document.getElementById('page-play').style.display='none';document.getElementById('page-arena').style.display='none';document.getElementById('page-social').style.display='none';document.getElementById('page-market').style.display='flex';document.getElementById('page-rewards').style.display='none';this.style.color='#4ade80';document.getElementById('nav-play').style.color='#9ca3af';document.getElementById('nav-arena').style.color='#9ca3af';document.getElementById('nav-social').style.color='#9ca3af';document.getElementById('nav-rewards').style.color='#9ca3af';" style="color:#9ca3af;font-size:11px;font-weight:800;cursor:pointer;">🃏 Market</div>
+    <div id="nav-rewards" onclick="document.getElementById('page-play').style.display='none';document.getElementById('page-arena').style.display='none';document.getElementById('page-social').style.display='none';document.getElementById('page-market').style.display='none';document.getElementById('page-rewards').style.display='flex';this.style.color='#4ade80';document.getElementById('nav-play').style.color='#9ca3af';document.getElementById('nav-arena').style.color='#9ca3af';document.getElementById('nav-social').style.color='#9ca3af';document.getElementById('nav-market').style.color='#9ca3af';" style="color:#9ca3af;font-size:11px;font-weight:800;cursor:pointer;">🎁 Ödüller</div>
   </div>
 </div>
 
 <!-- ANA İÇERİK ALANI -->
-<div style="padding:10px 12px 75px 12px;box-sizing:border-box;">
+<div style="padding:10px 12px 24px 12px;box-sizing:border-box;">
 
   <!-- 1. OYNA SEKMESİ -->
   <div id="page-play" style="display:flex;flex-direction:column;gap:8px;">
@@ -32,11 +43,12 @@
 
     <div style="background:#0b2417;border:1px solid #16422b;border-radius:12px;padding:8px;text-align:center;">
       <div style="font-size:10px;color:#86efac;letter-spacing:1px;font-weight:700;">TOPLAM GFC BAKİYESİ</div>
-      <div id="main-gfc" style="font-size:26px;font-weight:900;color:#4ade80;line-height:1.1;">56.704</div>
+      <div id="main-gfc" style="font-size:28px;font-weight:900;color:#4ade80;line-height:1.1;">56.764</div>
     </div>
 
     <div style="background:#0a2417;border:1px solid #16422b;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;">
-      <div onclick="document.getElementById('btn-sut').click();" style="position:relative;width:100%;height:145px;overflow:hidden;border:1px solid #22c55e;border-radius:10px;background:#04120b;cursor:pointer;">
+      <!-- NİŞAN ALMA VE STADYUM ALANI -->
+      <div id="stadium-box" onpointermove="var r=this.getBoundingClientRect();var x=Math.max(105,Math.min(255,((event.clientX-r.left)/r.width)*360));var y=Math.max(18,Math.min(52,((event.clientY-r.top)/r.height)*200));window.gf.tx=x;window.gf.ty=y;var l=document.getElementById('aim-line');var c=document.getElementById('aim-target');var d=document.getElementById('aim-dot');l.setAttribute('x2',x);l.setAttribute('y2',y);c.setAttribute('cx',x);c.setAttribute('cy',y);d.setAttribute('cx',x);d.setAttribute('cy',y);" onpointerdown="var r=this.getBoundingClientRect();var x=Math.max(105,Math.min(255,((event.clientX-r.left)/r.width)*360));var y=Math.max(18,Math.min(52,((event.clientY-r.top)/r.height)*200));window.gf.tx=x;window.gf.ty=y;var l=document.getElementById('aim-line');var c=document.getElementById('aim-target');var d=document.getElementById('aim-dot');l.setAttribute('x2',x);l.setAttribute('y2',y);c.setAttribute('cx',x);c.setAttribute('cy',y);d.setAttribute('cx',x);d.setAttribute('cy',y);" onclick="document.getElementById('btn-sut').click();" style="position:relative;width:100%;height:165px;overflow:hidden;border:1px solid #22c55e;border-radius:10px;background:#04120b;cursor:crosshair;touch-action:none;">
         <div id="gf-flash" style="position:absolute;inset:0;background:rgba(74,222,128,0.35);opacity:0;pointer-events:none;transition:opacity 0.2s;z-index:6;"></div>
 
         <svg viewBox="0 0 360 200" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
@@ -59,40 +71,3 @@
           <path d="M 140 138 Q 180 164 220 138" fill="none" stroke="#ffffff" stroke-width="2"/>
           <circle cx="180" cy="112" r="2.5" fill="#ffffff"/>
           <polygon points="118,18 242,18 236,47 124,47" fill="rgba(255,255,255,0.15)"/>
-          <polyline points="118,47 118,16 242,16 242,47" fill="none" stroke="#ffffff" stroke-width="3.5"/>
-          <g id="gf-keeper" style="transition:transform 0.25s ease;">
-            <rect x="172" y="30" width="16" height="16" rx="4" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/>
-            <circle cx="180" cy="24" r="5.5" fill="#fde68a"/>
-            <path d="M 172 33 L 163 26 M 188 33 L 197 26" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="163" cy="26" r="2.5" fill="#ffffff"/>
-            <circle cx="197" cy="26" r="2.5" fill="#ffffff"/>
-          </g>
-        </svg>
-
-        <div id="gf-ball" style="position:absolute;left:50%;top:78%;width:30px;height:30px;transform:translate(-50%,-50%) scale(1);z-index:5;transition:transform 0.4s ease;pointer-events:none;">
-          <svg viewBox="0 0 64 64" width="30" height="30" style="display:block;">
-            <circle cx="32" cy="32" r="30" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
-            <polygon points="32,18 43,26 39,39 25,39 21,26" fill="#111827"/>
-            <polygon points="32,2 41,9 32,18 23,9" fill="#111827"/>
-            <polygon points="58,22 61,34 49,40 43,26 51,16" fill="#111827"/>
-            <polygon points="6,22 13,16 21,26 15,40 3,34" fill="#111827"/>
-            <polygon points="18,57 12,47 25,39 32,49 26,60" fill="#111827"/>
-            <polygon points="46,57 38,60 32,49 39,39 52,47" fill="#111827"/>
-          </svg>
-        </div>
-      </div>
-
-      <div style="width:100%;background:#092115;border:1px solid #18472f;border-radius:10px;padding:8px;margin-top:8px;text-align:center;box-sizing:border-box;">
-        <div style="font-size:10px;color:#9ca3af;font-weight:700;">GOL SAYISI: <span id="gol-val" style="color:#fff;font-size:13px;">71</span> / 25</div>
-        <button id="btn-sut" onclick="var s=window.gf;if(s.busy)return;if(s.en<2){s.en=100;document.getElementById('en-val').innerText=100;return;}s.busy=true;s.en-=2;document.getElementById('en-val').innerText=s.en;if(s.sound){try{var ac=new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator();var g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=160;g.gain.setValueAtTime(0.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ac.currentTime+0.12);o.start();o.stop(ac.currentTime+0.12);}catch(e){}}var d=[-44,0,44];var sx=d[Math.floor(Math.random()*3)];var kx=d[Math.floor(Math.random()*3)];var b=document.getElementById('gf-ball');var k=document.getElementById('gf-keeper');var t=document.getElementById('toast');var fl=document.getElementById('gf-flash');k.style.transform='translateX('+kx+'px)';b.style.transform='translate(calc(-50% + '+sx+'px),-82px) scale(0.52)';setTimeout(function(){if(sx!==kx){var gain=15*s.mult;s.gol+=1;s.gfc+=gain;var f=s.gfc.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');document.getElementById('gol-val').innerText=s.gol;document.getElementById('top-gfc').innerText=f;document.getElementById('main-gfc').innerText=f;fl.style.opacity=1;setTimeout(function(){fl.style.opacity=0;},250);t.innerText='GOOOOL! +'+gain+' GFC ⚽';t.style.background='#4ade80';if(s.sound){try{var ac2=new(window.AudioContext||window.webkitAudioContext)();var o2=ac2.createOscillator();var g2=ac2.createGain();o2.connect(g2);g2.connect(ac2.destination);o2.frequency.value=520;g2.gain.setValueAtTime(0.15,ac2.currentTime);g2.gain.exponentialRampToValueAtTime(0.01,ac2.currentTime+0.25);o2.start();o2.stop(ac2.currentTime+0.25);}catch(e){}}}else{t.innerText='Kaleci kurtardı! 🧤';t.style.background='#fbbf24';}t.style.opacity=1;setTimeout(function(){t.style.opacity=0;},1000);},300);setTimeout(function(){b.style.transform='translate(-50%,-50%) scale(1)';k.style.transform='translateX(0px)';s.busy=false;},600);" style="background:#4ade80;color:#04170c;border:none;padding:9px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;width:100%;margin-top:6px;">⚽ Şut çek</button>
-      </div>
-      <div style="font-size:10px;color:#9ca3af;margin-top:5px;font-weight:600;">Enerji <span id="en-val">100</span> / 100</div>
-    </div>
-  </div>
-
-  <!-- 2. YARIŞLAR & TRANSFERLER -->
-  <div id="page-arena" style="display:none;flex-direction:column;gap:10px;">
-    <div style="font-size:16px;font-weight:800;">🏁 Yarışlar & Transferler</div>
-    <div style="background:#092115;border:1px solid #18472f;border-radius:14px;padding:12px;">
-      <div style="font-weight:800;font-size:14px;color:#facc15;margin-bottom:4px;">🏆 Şampiyonlar Penaltı Yarışı</div>
-      <p style="font-size:12px;color:#9ca3af;margin-bottom:10px;">Günlük sıralama yarışına katıl, rakibi yen +250 GFC kap!</p>
