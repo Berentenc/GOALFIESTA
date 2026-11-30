@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Pixel Farm — Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -10,83 +10,123 @@
       color-scheme: dark;
       --bg: #10150f;
       --panel: #1b2419;
-      --panel-2: #263223;
       --green: #b9e875;
       --muted: #a9b39f;
       --gold: #f6ce67;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
       min-height: 100vh;
-      padding: 18px 16px 30px;
+      overflow-x: hidden;
+      overscroll-behavior: none;
       color: #f4f8ed;
       background:
         radial-gradient(ellipse at 50% -10%, #40582d 0, transparent 46%),
         var(--bg);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
-    .app { max-width: 480px; margin: 0 auto; }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    }
 
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .brand { font-weight: 900; font-size: 20px; letter-spacing: .4px; }
     .brand span { color: var(--green); }
-    .user { color: var(--muted); font-size: 13px; }
+    .user {
+      background: var(--panel);
+      border: 1px solid #35432e;
+      padding: 6px 12px;
+      border-radius: 99px;
+      color: #d9e7c8;
+      font-size: 13px;
+      font-weight: 600;
+    }
 
     .card {
       background: linear-gradient(145deg, #202b1d, #171f16);
       border: 1px solid #35432e;
       border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 12px 35px #0004;
+      padding: 16px;
+      box-shadow: 0 10px 30px #0004;
     }
 
     .balance-card { text-align: center; }
-    .eyebrow { color: var(--muted); font-size: 13px; }
-    .balance { margin: 7px 0 2px; font-size: 38px; font-weight: 900; }
-    .balance small { color: var(--green); font-size: 15px; }
-    .subtext { color: var(--muted); font-size: 13px; }
+    .eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .5px; }
+    .balance { margin: 6px 0 2px; font-size: 40px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .balance small { color: var(--green); font-size: 18px; }
+    .subtext { color: var(--muted); font-size: 12px; }
 
     .farm {
       position: relative;
       overflow: hidden;
-      min-height: 230px;
+      height: 220px;
       margin: 14px 0;
       display: grid;
       place-items: center;
       border: 1px solid #52663b;
       border-radius: 22px;
+      cursor: pointer;
+      user-select: none;
       background:
         linear-gradient(#18251dcc, #18251dcc),
         repeating-linear-gradient(0deg, #52683a 0 2px, transparent 2px 32px),
         repeating-linear-gradient(90deg, #52683a 0 2px, transparent 2px 32px);
+      transition: transform .08s ease;
     }
+
+    .farm:active { transform: scale(0.985); }
 
     .sun {
       position: absolute; top: 18px; right: 24px;
-      width: 36px; height: 36px; border-radius: 50%;
+      width: 34px; height: 34px; border-radius: 50%;
       background: var(--gold); box-shadow: 0 0 35px #f6ce6777;
     }
 
     .farm-art {
       z-index: 1;
-      font-size: 88px;
-      filter: drop-shadow(0 9px 3px #0005);
-      user-select: none;
+      font-size: 86px;
+      filter: drop-shadow(0 9px 4px #0006);
+      transition: transform .1s ease;
     }
 
+    .farm:active .farm-art { transform: scale(1.12); }
+
     .tap-hint {
-      position: absolute; bottom: 13px;
-      color: #d9e7c8; font-size: 12px;
+      position: absolute; bottom: 12px;
+      color: #d9e7c8; font-size: 12px; opacity: .85;
+    }
+
+    .floating-point {
+      position: absolute;
+      z-index: 5;
+      color: var(--green);
+      font-weight: 900;
+      font-size: 20px;
+      pointer-events: none;
+      text-shadow: 0 2px 6px #000;
+      animation: floatUp .75s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -55px) scale(1.2); }
     }
 
     .stats {
@@ -96,8 +136,8 @@
       margin: 12px 0;
     }
 
-    .stat { padding: 13px; }
-    .stat strong { display: block; margin-top: 4px; font-size: 18px; }
+    .stat { padding: 12px 14px; }
+    .stat strong { display: block; margin-top: 4px; font-size: 17px; }
 
     button {
       width: 100%;
@@ -109,16 +149,16 @@
       font: inherit;
       font-weight: 900;
       cursor: pointer;
-      transition: transform .12s, filter .12s;
+      transition: transform .1s, filter .1s;
     }
 
-    button:active { transform: scale(.98); filter: brightness(.9); }
-    button:disabled { cursor: not-allowed; opacity: .55; }
+    button:active:not(:disabled) { transform: scale(.98); filter: brightness(.92); }
+    button:disabled { cursor: not-allowed; opacity: .45; }
 
     .section-title {
-      margin: 22px 2px 10px;
-      font-size: 17px;
-      font-weight: 850;
+      margin: 20px 2px 10px;
+      font-size: 16px;
+      font-weight: 800;
     }
 
     .upgrade {
@@ -127,22 +167,23 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 9px;
+      padding: 14px;
     }
 
-    .upgrade-info strong { display: block; font-size: 14px; }
+    .upgrade-info strong { display: block; font-size: 14px; margin-bottom: 2px; }
     .upgrade-info span { color: var(--muted); font-size: 12px; }
 
     .buy {
       width: auto;
-      min-width: 105px;
-      padding: 10px 12px;
-      border-radius: 11px;
+      min-width: 100px;
+      padding: 10px 14px;
+      border-radius: 12px;
       font-size: 13px;
       white-space: nowrap;
     }
 
     .notice {
-      margin-top: 14px;
+      margin-top: 16px;
       color: var(--muted);
       font-size: 11px;
       line-height: 1.5;
@@ -152,11 +193,14 @@
     .toast {
       position: fixed;
       left: 50%; bottom: 25px;
+      z-index: 20;
       transform: translate(-50%, 20px);
-      padding: 11px 16px;
+      padding: 10px 16px;
       border: 1px solid #586d43;
       border-radius: 12px;
       background: #202b1d;
+      font-size: 13px;
+      font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transition: .2s;
@@ -226,7 +270,7 @@
 
     <p class="notice">
       Demo oyun prototipidir. Gerçek kripto para, token, cüzdan veya ödeme içermez.
-      İlerleme bu cihazın tarayıcısında saklanır.
+      İlerleme bu cihazda saklanır.
     </p>
   </main>
 
@@ -234,8 +278,14 @@
 
   <script>
     const tg = window.Telegram?.WebApp;
-    tg?.ready();
-    tg?.expand();
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+      if (tg.setHeaderColor) tg.setHeaderColor("#10150f");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#10150f");
+    }
 
     const defaultState = {
       balance: 0,
@@ -249,7 +299,8 @@
 
     let state;
     try {
-      state = { ...defaultState, ...JSON.parse(localStorage.getItem("pixelFarmSave")) };
+      const raw = localStorage.getItem("pixelFarmSave");
+      state = raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
     } catch {
       state = { ...defaultState };
     }
@@ -258,17 +309,19 @@
     let toastTimer;
 
     function save() {
-      state.lastSaved = Date.now();
-      localStorage.setItem("pixelFarmSave", JSON.stringify(state));
+      try {
+        state.lastSaved = Date.now();
+        localStorage.setItem("pixelFarmSave", JSON.stringify(state));
+      } catch {}
     }
 
     function render() {
       $("balance").textContent = Math.floor(state.balance).toLocaleString("tr-TR");
       $("rate").textContent = state.rate;
       $("tapPower").textContent = state.tapPower;
-      $("waterCost").textContent = state.waterCost;
-      $("basketCost").textContent = state.basketCost;
-      $("seedCost").textContent = state.seedCost;
+      $("waterCost").textContent = state.waterCost.toLocaleString("tr-TR");
+      $("basketCost").textContent = state.basketCost.toLocaleString("tr-TR");
+      $("seedCost").textContent = state.seedCost.toLocaleString("tr-TR");
       $("farmArt").textContent = state.rate >= 15 ? "🌻" : state.rate >= 5 ? "🌿" : "🌱";
 
       $("buyWater").disabled = state.balance < state.waterCost;
@@ -281,7 +334,19 @@
       el.textContent = message;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 1700);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function spawnFloatingText(x, y, text) {
+      const farm = $("farm");
+      const rect = farm.getBoundingClientRect();
+      const el = document.createElement("div");
+      el.className = "floating-point";
+      el.textContent = text;
+      el.style.left = (x - rect.left) + "px";
+      el.style.top = (y - rect.top) + "px";
+      farm.appendChild(el);
+      setTimeout(() => el.remove(), 750);
     }
 
     function addPoints(amount) {
@@ -290,66 +355,3 @@
       save();
     }
 
-    function buy(costKey, effect) {
-      const cost = state[costKey];
-      if (state.balance < cost) return notify("Yeterli puanın yok!");
-      state.balance -= cost;
-      effect();
-      render();
-      save();
-      tg?.HapticFeedback?.impactOccurred("light");
-      notify("Geliştirme satın alındı!");
-    }
-
-    function harvest() {
-      addPoints(state.tapPower);
-      tg?.HapticFeedback?.impactOccurred("medium");
-    }
-
-    $("harvest").addEventListener("click", harvest);
-    $("farm").addEventListener("click", harvest);
-
-    $("buyWater").addEventListener("click", () =>
-      buy("waterCost", () => {
-        state.rate += 1;
-        state.waterCost = Math.ceil(state.waterCost * 1.55);
-      })
-    );
-
-    $("buyBasket").addEventListener("click", () =>
-      buy("basketCost", () => {
-        state.tapPower += 5;
-        state.basketCost = Math.ceil(state.basketCost * 1.6);
-      })
-    );
-
-    $("buySeed").addEventListener("click", () =>
-      buy("seedCost", () => {
-        state.rate += 5;
-        state.seedCost = Math.ceil(state.seedCost * 1.75);
-      })
-    );
-
-    // Uygulama kapalıyken en fazla 8 saatlik demo üretim ver.
-    const elapsedSeconds = Math.min(
-      8 * 60 * 60,
-      Math.max(0, (Date.now() - (state.lastSaved || Date.now())) / 1000)
-    );
-    state.balance += Math.floor(elapsedSeconds * state.rate);
-
-    const user = tg?.initDataUnsafe?.user;
-    if (user) {
-      $("username").textContent = user.first_name || "Çiftçi";
-    }
-
-    render();
-    save();
-
-    setInterval(() => {
-      state.balance += state.rate;
-      render();
-      save();
-    }, 1000);
-  </script>
-</body>
-</html>
