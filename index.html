@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GOALFIESTA - Hamster Kombat Edition</title>
+    <title>GOALFIESTA - Futbol Evreni</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- GERÇEK TON CONNECT KÜTÜPHANESİ -->
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
     <style>
         :root {
             --bg-main: #02120a;
@@ -77,7 +79,7 @@
         .boost-btn { flex: 1; background: rgba(255,255,255,0.1); border: 1px solid var(--border-color); color: white; padding: 8px; border-radius: 10px; font-size: 11px; font-weight: bold; display: flex; flex-direction: column; align-items: center; cursor: pointer;}
         .boost-btn:active { background: rgba(255,255,255,0.2); }
 
-        /* HAMSTER KOMBAT KARTLARI (YÜKSELTMELER) */
+        /* YÜKSELTMELER */
         .section-title { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 12px; text-align: center; }
         .upgrade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 20px;}
         .upg-card { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; overflow: hidden;}
@@ -123,7 +125,7 @@
         .duel-box { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; text-align: center; }
         .btn-ton { background: #0098EA; color: white; border: none; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: bold; width: 100%; margin-top: 15px; cursor: pointer; }
 
-        /* MODAL (VS ve GÜNÜN KOMBOSU) */
+        /* MODAL */
         .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); z-index: 1000; display: none; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(10px); padding: 20px;}
         .modal.active { display: flex; }
         .vs-container { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 400px; margin-bottom: 30px; }
@@ -194,15 +196,13 @@
             </div>
         </div>
 
-        <!-- YÜKSELTMELER (KOMBAT KARTLARI) -->
+        <!-- YÜKSELTMELER -->
         <div id="tab-yukselt" class="tab-content">
             <div class="section-title">🃏 Kart Yükseltmeleri</div>
-            <div class="upgrade-grid" id="upgrade-grid">
-                <!-- JavaScript ile doldurulacak -->
-            </div>
+            <div class="upgrade-grid" id="upgrade-grid"></div>
         </div>
 
-        <!-- TAKIM -->
+        <!-- TAKIM (TRANSFER) -->
         <div id="tab-takim" class="tab-content">
             <div class="section-title">👥 Transfer Pazarı</div>
             <div id="transfer-list"></div>
@@ -224,15 +224,20 @@
             <div id="leaderboard-list"></div>
         </div>
 
-        <!-- CÜZDAN -->
+        <!-- CÜZDAN (GERÇEK TON CONNECT) -->
         <div id="tab-cuzdan" class="tab-content">
             <div class="wallet-card">
                 <div style="font-size: 14px; opacity: 0.8;">TON Cüzdan Bakiyesi</div>
                 <div style="font-size: 36px; font-weight: 900; margin: 10px 0;" id="ton-balance">0.00 TON</div>
-                <button class="btn-duel" style="background: rgba(255,255,255,0.2); color: white;" onclick="fakeTopUp()">Test İçin 10 TON Yükle</button>
+                <div style="font-size: 13px; opacity: 0.9;" id="wallet-status">Cüzdan bağlı değil</div>
+                
+                <!-- TON CONNECT BUTONU -->
+                <div id="ton-connect-button" style="margin-top: 15px; display: flex; justify-content: center;"></div>
+                
+                <button class="btn-duel" style="background: rgba(255,255,255,0.2); color: white; margin-top: 15px; font-size: 12px;" onclick="fakeTopUp()">Test İçin 10 TON Yükle</button>
             </div>
             <div class="creator-pool-box">
-                <div style="font-size: 12px; color: var(--text-muted);">Kurucu Havuzu</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Kurucu Havuzu (Sistem Geliri)</div>
                 <div style="font-size: 28px; font-weight: 900; color: var(--gold); margin: 5px 0;" id="creator-pool">0.00 TON</div>
             </div>
         </div>
@@ -247,7 +252,6 @@
         <button class="nav-item" onclick="switchTab(this, 'cuzdan')"><span class="nav-icon">💎</span>Cüzdan</button>
     </nav>
 
-    <!-- MODALLAR -->
     <div class="modal" id="vsModal">
         <div class="vs-container">
             <div class="vs-player"><h3 id="vs-my-name">Sen</h3><p id="vs-my-power">Güç: 10</p></div>
@@ -263,58 +267,82 @@
         const tg = window.Telegram?.WebApp;
         if (tg) { tg.ready(); tg.expand(); }
 
-        // --- HAMSTER KOMBAT KART SİSTEMİ ---
+        // --- GERÇEK TON CONNECT BAŞLATMA ---
+        // ÖNEMLİ: Manifest URL'sini kendi GitHub Pages linkinle değiştirmelisin!
+        const manifestUrl = 'https://berentenc.github.io/GOALFIESTA/tonconnect-manifest.json'; 
+        let tonConnectUI = null;
+        
+        try {
+            tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+                manifestUrl: manifestUrl,
+                buttonRootId: 'ton-connect-button'
+            });
+
+            tonConnectUI.onStatusChange(wallet => {
+                const elStatus = document.getElementById('wallet-status');
+                if (wallet) {
+                    const address = wallet.account.address;
+                    elStatus.textContent = "Bağlı: " + address.slice(0, 4) + "..." + address.slice(-4);
+                    elStatus.style.color = "var(--green-primary)";
+                    showToast("Cüzdan Başarıyla Bağlandı! ✅");
+                } else {
+                    elStatus.textContent = "Cüzdan bağlı değil";
+                    elStatus.style.color = "white";
+                }
+            });
+        } catch(e) { console.log("TonConnect yüklenemedi", e); }
+
+        // --- KART YÜKSELTMELERİ ---
         const upgradesData = [
-            { id: 'stadium', name: 'Stadyum', icon: '🏟️', baseProfit: 50, baseCost: 1000, type: 'passive', desc: 'Pasif GFC kazancı' },
-            { id: 'sponsor', name: 'Sponsorluk', icon: '🤝', baseProfit: 100, baseCost: 5000, type: 'passive', desc: 'Pasif GFC kazancı' },
-            { id: 'academy', name: 'Altyapı Tesisi', icon: '🏫', baseProfit: 250, baseCost: 25000, type: 'passive', desc: 'Pasif GFC kazancı' },
-            { id: 'training', name: 'Antrenman', icon: '🏋️', baseProfit: 5, baseCost: 2000, type: 'tap', desc: 'Şut başına ekstra GFC' },
-            { id: 'energy', name: 'Enerji Kapasitesi', icon: '🔋', baseProfit: 10, baseCost: 3000, type: 'energy', desc: 'Maksimum enerji' }
+            { id: 'stadium', name: 'Stadyum', icon: '🏟️', baseProfit: 50, baseCost: 1000, type: 'passive' },
+            { id: 'sponsor', name: 'Sponsorluk', icon: '🤝', baseProfit: 100, baseCost: 5000, type: 'passive' },
+            { id: 'academy', name: 'Altyapı', icon: '🏫', baseProfit: 250, baseCost: 25000, type: 'passive' },
+            { id: 'training', name: 'Antrenman', icon: '🏋️', baseProfit: 5, baseCost: 2000, type: 'tap' },
+            { id: 'energy', name: 'Enerji Kapasitesi', icon: '🔋', baseProfit: 10, baseCost: 3000, type: 'energy' }
         ];
 
-        // --- OYUN DURUMU (LOCAL STORAGE İLE KAYIT) ---
-        let state = { 
-            gfc: 0, goals: 0, energy: 100, maxEnergy: 100, combo: 1, ton: 10, activePlayer: 'default',
-            creatorPool: 0, lastSaveTime: Date.now(), turboUntil: 0, upgrades: {},
-            ownedPlayerIds: ['default']
-        };
+        // --- OYUN DURUMU VE HAFIZA ---
+        let state = { gfc: 0, goals: 0, energy: 100, maxEnergy: 100, combo: 1, ton: 10, activePlayer: 'default', creatorPool: 0, lastSaveTime: Date.now(), turboUntil: 0, upgrades: {}, ownedPlayerIds: ['default'] };
 
-        // LocalStorage'dan yükle
         const savedState = localStorage.getItem('goalFiestaState');
         if (savedState) {
             let parsed = JSON.parse(savedState);
             state = { ...state, ...parsed };
-            
-            // Pasif kazancı hesapla (Offline Earnings)
-            const now = Date.now();
-            const diffSeconds = (now - state.lastSaveTime) / 1000;
+            const diffSeconds = (Date.now() - state.lastSaveTime) / 1000;
             if (diffSeconds > 10) {
-                const currentProfit = getPassiveProfit();
-                const offlineEarn = (currentProfit / 3600) * diffSeconds;
+                const offlineEarn = (getPassiveProfit() / 3600) * diffSeconds;
                 state.gfc += offlineEarn;
                 setTimeout(() => showToast(`Yokluğunda ${Math.floor(offlineEarn).toLocaleString()} GFC kazandın! 💤`), 1000);
             }
         }
         state.lastSaveTime = Date.now();
 
-        // Yükseltmeleri başlat
-        upgradesData.forEach(u => {
-            if(!state.upgrades[u.id]) state.upgrades[u.id] = 1; // Seviye 1'den başlar
-        });
+        upgradesData.forEach(u => { if(!state.upgrades[u.id]) state.upgrades[u.id] = 1; });
 
-        // --- 40 LİDERLİK TABLOSU (İSİMLER DEĞİŞTİRİLDİ) ---
+        // --- 100 FUTBOLCU LİSTESİ ---
+        const allPlayers = [
+            { id: 'default', name: 'Amatör Oyuncu', power: 10, cost: 0, rarity: 'bronze', icon: '👤', age: 20, value: '0M €', pos: 'OS' },
+            { id: 'messi', name: 'L. Messi', power: 400, cost: 1000000, rarity: 'diamond', icon: '🐐', age: 36, value: '30M €', pos: 'FV' },
+            { id: 'ronaldo', name: 'C. Ronaldo', power: 390, cost: 900000, rarity: 'diamond', icon: '🇵🇹', age: 39, value: '15M €', pos: 'FV' },
+            { id: 'mbappe', name: 'K. Mbappé', power: 350, cost: 800000, rarity: 'diamond', icon: '🐢', age: 25, value: '180M €', pos: 'FV' },
+            { id: 'haaland', name: 'E. Haaland', power: 340, cost: 750000, rarity: 'diamond', icon: '🤖', age: 23, value: '180M €', pos: 'FV' },
+            { id: 'vinicius', name: 'Vinicius Jr.', power: 320, cost: 700000, rarity: 'diamond', icon: '⚡', age: 23, value: '150M €', pos: 'FV' },
+            { id: 'bellingham', name: 'J. Bellingham', power: 310, cost: 650000, rarity: 'diamond', icon: '🏴', age: 20, value: '180M €', pos: 'OS' },
+            { id: 'debruyne', name: 'K. De Bruyne', power: 300, cost: 600000, rarity: 'diamond', icon: '🎯', age: 32, value: '70M €', pos: 'OS' }
+        ];
+        const firstNames = ['A.', 'B.', 'C.', 'D.', 'E.', 'F.', 'G.', 'H.', 'M.', 'S.', 'L.', 'R.', 'J.', 'T.'];
+        const lastNames = ['Silva', 'Gomez', 'Martinez', 'Muller', 'Schmidt', 'Rossi', 'Fernandez', 'Costa', 'Ramos', 'Torres', 'Vidal', 'Perez'];
+        const positions = ['KL', 'DF', 'OS', 'FV'];
+        for(let i=0; i<92; i++) {
+            let pPower = Math.floor(Math.random() * 120) + 50;
+            allPlayers.push({ id: 'rand_' + i, name: firstNames[Math.floor(Math.random()*firstNames.length)] + ' ' + lastNames[Math.floor(Math.random()*lastNames.length)], power: pPower, cost: pPower * 500, rarity: pPower > 130 ? 'gold' : (pPower > 90 ? 'silver' : 'bronze'), icon: '⚽', age: Math.floor(Math.random() * 15) + 18, value: (pPower * 0.3).toFixed(0) + 'M €', pos: positions[Math.floor(Math.random()*positions.length)] });
+        }
+
+        // --- 40 BOT LİDERLİK TABLOSU ---
         let leaderboardBots = [];
         const botNamesList = [
-            "Guardiola_King", "Mourinho_Special", "Klopp_HeavyMetal", "Zidane_Maestro", "Ancelotti_Don",
-            "Messi_GOAT", "Ronaldo_CR7", "Neymar_Jr", "Mbappe_Turtle", "Haaland_Cyborg",
-            "R9_Brazil", "Ronaldinho_Magic", "Maradona_10", "Pele_King", "Beckenbauer",
-            "Cantona_King", "Ibrahimovic_God", "Buffon_Wall", "Casillas_Saint", "Ramos_Warrior",
-            "Totti_Roma", "Gerrard_Slip", "Lampard_Goals", "Scholes_Pass", "Pirlo_Architect",
-            "Kaka_Gold", "Shevchenko_Arrow", "Henry_French", "Bergkamp_Ice", "Vieira_Boss",
-            "Keane_Anger", "Cantona_Collar", "Giggs_Welsh", "Bale_Golf", "Rooney_Shrek",
-            "Suarez_Bite", "Aguero_93:20", "Drogba_Chelsea", "Etoo_African", "Salah_Egypt"
+            "Guardiola_King", "Mourinho_Special", "Klopp_HeavyMetal", "Zidane_Maestro", "Ancelotti_Don", "Messi_GOAT", "Ronaldo_CR7", "Neymar_Jr", "Mbappe_Turtle", "Haaland_Cyborg", "R9_Brazil", "Ronaldinho_Magic", "Maradona_10", "Pele_King", "Beckenbauer", "Cantona_King", "Ibrahimovic_God", "Buffon_Wall", "Casillas_Saint", "Ramos_Warrior", "Totti_Roma", "Gerrard_Slip", "Lampard_Goals", "Scholes_Pass", "Pirlo_Architect", "Kaka_Gold", "Shevchenko_Arrow", "Henry_French", "Bergkamp_Ice", "Vieira_Boss", "Keane_Anger", "Cantona_Collar", "Giggs_Welsh", "Bale_Golf", "Rooney_Shrek", "Suarez_Bite", "Aguero_93:20", "Drogba_Chelsea", "Etoo_African", "Salah_Egypt"
         ];
-        
         for(let i=0; i<40; i++) {
             let botGfc = Math.floor(Math.random() * 5000000) + 10000;
             if(i === 0) botGfc = 25000000; 
@@ -345,7 +373,6 @@
         let isShooting = false;
         let audioCtx;
 
-        // Rütbe Sistemi
         function getRank(gfc) {
             if(gfc >= 5000000) return { name: 'Lider', icon: '🌍', color: '#ff4d4d' };
             if(gfc >= 1000000) return { name: 'Efsane', icon: '👑', color: '#f5c34d' };
@@ -356,17 +383,14 @@
             return { name: 'Çaylak', icon: '🥚', color: '#a8cbb4' };
         }
 
-        // Pasif Kazanç Hesaplama
         function getPassiveProfit() {
             let profit = 0;
-            upgradesData.forEach(u => {
-                if(u.type === 'passive') profit += (u.baseProfit * state.upgrades[u.id]);
-            });
+            upgradesData.forEach(u => { if(u.type === 'passive') profit += (u.baseProfit * state.upgrades[u.id]); });
             return profit;
         }
 
         function getTapPower() {
-            let base = 10; // Amatör
+            let base = 10; 
             const playerPower = allPlayers.find(p => p.id === state.activePlayer).power;
             let upgBonus = upgradesData.find(u => u.id === 'training').baseProfit * state.upgrades['training'];
             return playerPower + upgBonus;
@@ -394,26 +418,22 @@
             elHeaderRank.style.borderColor = rank.color;
 
             const activeP = allPlayers.find(p => p.id === state.activePlayer);
-            elCurrentPlayerBadge.textContent = `Aktif: ${activeP.name} (Güç: ${activeP.power})`;
+            elCurrentPlayerBadge.textContent = `Aktif: ${activeP.name}`;
             
             renderUpgrades();
             renderTransferList();
             renderLeaderboard();
         }
 
-        // --- YÜKSELTMELERİ ÇİZME (HAMSTER KARTLARI) ---
         function renderUpgrades() {
             elUpgradeGrid.innerHTML = '';
             upgradesData.forEach(u => {
                 const level = state.upgrades[u.id];
-                const cost = Math.floor(u.baseCost * Math.pow(1.5, level - 1)); // Her seviye %50 daha pahalı
+                const cost = Math.floor(u.baseCost * Math.pow(1.5, level - 1)); 
                 let profitText = '';
-                
                 if(u.type === 'passive') profitText = `+${u.baseProfit * level} / sa`;
                 else if(u.type === 'tap') profitText = `+${u.baseProfit * level} / şut`;
                 else if(u.type === 'energy') profitText = `+${u.baseProfit * level} enerji`;
-
-                const canAfford = state.gfc >= cost;
 
                 elUpgradeGrid.innerHTML += `
                     <div class="upg-card">
@@ -421,7 +441,7 @@
                         <div class="upg-icon">${u.icon}</div>
                         <div class="upg-name">${u.name}</div>
                         <div class="upg-profit">${profitText}</div>
-                        <button class="upg-btn" style="opacity: ${canAfford ? 1 : 0.5};" onclick="buyUpgrade('${u.id}', ${cost}, '${u.type}')">
+                        <button class="upg-btn" style="opacity: ${state.gfc >= cost ? 1 : 0.5};" onclick="buyUpgrade('${u.id}', ${cost}, '${u.type}')">
                             ${cost.toLocaleString('tr-TR')} GFC
                         </button>
                     </div>
@@ -433,12 +453,10 @@
             if (state.gfc >= cost) {
                 state.gfc -= cost;
                 state.upgrades[id] += 1;
-                
                 if (type === 'energy') {
                     state.maxEnergy += upgradesData.find(u => u.id === id).baseProfit;
-                    state.energy = state.maxEnergy; // Fullenir
+                    state.energy = state.maxEnergy; 
                 }
-                
                 showToast(`${id.toUpperCase()} yükseltildi! Seviye ${state.upgrades[id]}`);
                 playAudio(soundCheer, 0.5);
                 updateUI();
@@ -448,29 +466,83 @@
             }
         }
 
-        // --- BOOSTLAR ---
-        function useFullEnergy() {
-            state.energy = state.maxEnergy;
-            showToast("Enerji dolduruldu! ⚡");
+        // --- TRANSFER LİSTESİ (AKTİF EDİLDİ) ---
+        function renderTransferList() {
+            elTransferList.innerHTML = '';
+            allPlayers.sort((a, b) => b.power - a.power); 
+            allPlayers.forEach(player => {
+                const isOwned = state.ownedPlayerIds.includes(player.id);
+                const isActive = state.activePlayer === player.id;
+                let cardClass = `player-card ${player.rarity}`;
+                if (isActive) cardClass += ' active-card'; else if (isOwned) cardClass += ' owned';
+
+                let actionBtn = isActive ? `<div style="color:#fff; font-size:11px; font-weight:bold;">Sahada</div>` 
+                              : isOwned ? `<button class="btn-equip" onclick="equipPlayer('${player.id}')">İlk 11</button>` 
+                              : `<button class="btn-buy" onclick="buyPlayer('${player.id}')">${player.cost.toLocaleString('tr-TR')}</button>`;
+
+                elTransferList.innerHTML += `
+                    <div class="${cardClass}">
+                        <div class="p-info"><div class="p-name">${player.icon} ${player.name}</div>
+                        <div class="p-details"><span>${player.pos}</span> | <span>${player.age} Yaş</span> | <span style="color:var(--gold);">${player.value}</span></div>
+                        <div class="p-power">Güç: +${player.power} GFC</div></div>
+                        <div class="p-action">${actionBtn}</div>
+                    </div>`;
+            });
+        }
+
+        function buyPlayer(id) {
+            const player = allPlayers.find(p => p.id === id);
+            if (state.gfc >= player.cost) {
+                state.gfc -= player.cost;
+                state.ownedPlayerIds.push(player.id);
+                showToast(`${player.name} transfer edildi! 🎉`);
+                updateUI(); saveGame();
+            } else { showToast("Yetersiz GFC bakiyesi! 😔"); }
+        }
+
+        function equipPlayer(id) {
+            state.activePlayer = id;
+            showToast("Futbolcu ilk 11'e alındı! ⚽");
             updateUI(); saveGame();
         }
 
-        function useTurbo() {
-            state.turboUntil = Date.now() + 10000; // 10 saniye
-            showToast("🚀 TURBO AKTİF! (10 sn boyunca x5)");
-            updateUI(); saveGame();
+        // --- LİDERLİK TABLOSU (AKTİF EDİLDİ) ---
+        function renderLeaderboard() {
+            elLeaderboardList.innerHTML = '';
+            let fullList = [...leaderboardBots, { name: 'Sen (Oyuncu)', gfc: state.gfc, isUser: true }];
+            fullList.sort((a, b) => b.gfc - a.gfc);
+            const top40 = fullList.slice(0, 40);
+
+            top40.forEach((user, index) => {
+                const rankInfo = getRank(user.gfc);
+                const isMe = user.isUser ? 'lb-user' : '';
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : (index + 1) + '.';
+
+                elLeaderboardList.innerHTML += `
+                    <div class="lb-item ${isMe}">
+                        <div class="lb-left">
+                            <div class="lb-rank-num">${medal}</div>
+                            <div>
+                                <div class="lb-name">${user.name} <span class="lb-badge" style="color:${rankInfo.color}; border:1px solid ${rankInfo.color};">${rankInfo.icon} ${rankInfo.name}</span></div>
+                            </div>
+                        </div>
+                        <div class="lb-right">
+                            <div class="lb-gfc">${Math.floor(user.gfc).toLocaleString('tr-TR')}</div>
+                        </div>
+                    </div>
+                `;
+            });
         }
 
-        // --- ŞUT ÇEKME ---
+        // --- BOOSTLAR VE ŞUT ---
+        function useFullEnergy() { state.energy = state.maxEnergy; showToast("Enerji dolduruldu! ⚡"); updateUI(); saveGame(); }
+        function useTurbo() { state.turboUntil = Date.now() + 10000; showToast("🚀 TURBO AKTİF! (10 sn boyunca x5)"); updateUI(); saveGame(); }
+
         function shoot() {
-            if (isShooting || state.energy < 1) {
-                if(state.energy < 1) showToast("Enerjin bitti!");
-                return;
-            }
+            if (isShooting || state.energy < 1) { if(state.energy < 1) showToast("Enerjin bitti!"); return; }
             isShooting = true;
             state.energy -= 1;
             
-            // Vuruş Sesi
             try {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -504,7 +576,6 @@
                     state.gfc += earned;
                     playAudio(soundCheer, 1.0); 
                     showToast(`GOL! +${earned} GFC ${isTurbo ? '🚀' : ''}`);
-                    
                     resetRound();
                 }, 500);
             } else {
@@ -528,12 +599,11 @@
             void elBall.offsetWidth; 
             elBall.style.transition = 'all 0.4s cubic-bezier(0.25, 1, 0.5, 1)';
             elGoalkeeper.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
-            updateUI();
-            saveGame();
+            updateUI(); saveGame();
             isShooting = false;
         }
 
-        // --- DÜELLO ---
+        // --- ARENA (DÜELLO) ---
         function startDuel(betAmount) {
             if (state.ton < betAmount) return showToast(`Yetersiz TON!`);
             const myActiveP = allPlayers.find(p => p.id === state.activePlayer);
@@ -572,10 +642,6 @@
 
         function fakeTopUp() { state.ton += 10; showToast("+10 TON"); updateUI(); saveGame();}
 
-        // --- DİĞER FONKSİYONLAR ---
-        function renderTransferList() { /* (Aynı transfer kodu) */ }
-        function renderLeaderboard() { /* (Aynı sıralama kodu) */ }
-
         function showToast(msg) {
             elToast.textContent = msg;
             elToast.classList.add('show');
@@ -590,22 +656,9 @@
             if(tabName === 'siralama') renderLeaderboard();
         }
 
-        // Enerji Yenileme Döngüsü
-        setInterval(() => {
-            if (state.energy < state.maxEnergy) { 
-                state.energy += 1; 
-                updateUI(); 
-            }
-        }, 3000); 
-
-        // Oyun Döngüsü
-        setInterval(() => {
-            const profitPerSec = getPassiveProfit() / 3600;
-            state.gfc += profitPerSec;
-            updateUI();
-        }, 1000);
-
-        // Otomatik Kayıt
+        // Döngüler
+        setInterval(() => { if (state.energy < state.maxEnergy) { state.energy += 1; updateUI(); } }, 3000); 
+        setInterval(() => { state.gfc += getPassiveProfit() / 3600; updateUI(); }, 1000);
         setInterval(saveGame, 5000);
 
         updateUI();
