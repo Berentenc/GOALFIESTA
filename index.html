@@ -48,7 +48,6 @@
       gap: 12px;
     }
 
-    /* Üst Bar */
     .topbar {
       display: flex;
       align-items: center;
@@ -104,11 +103,9 @@
       cursor: pointer;
     }
 
-    /* Sekme Görünümleri */
     .view { display: none; flex-direction: column; gap: 12px; }
     .view.active { display: flex; }
 
-    /* Ortak Kart */
     .card {
       background: linear-gradient(180deg, rgba(20, 54, 29, 0.78) 0%, rgba(11, 31, 16, 0.95) 100%);
       border: 1px solid var(--border);
@@ -133,7 +130,6 @@
       text-transform: uppercase;
     }
 
-    /* Bakiye Kartı */
     .balance-card { text-align: center; padding: 16px; }
     .balance-value {
       margin: 6px 0 4px;
@@ -156,7 +152,6 @@
     .mini-stat strong { display: block; font-size: 14px; color: #fff; }
     .mini-stat span { font-size: 10px; color: var(--muted); }
 
-    /* Saha Kartı */
     .pitch-card {
       display: flex;
       flex-direction: column;
@@ -205,7 +200,6 @@
 
     .pitch-svg { width: 100%; height: 100%; display: block; }
 
-    /* Kaleci */
     .keeper {
       position: absolute;
       top: 34px;
@@ -217,7 +211,6 @@
       filter: drop-shadow(0 4px 4px rgba(0,0,0,0.6));
     }
 
-    /* Top */
     .ball {
       position: absolute;
       left: 50%;
@@ -258,7 +251,6 @@
       100% { opacity: 0; transform: translate(-50%, -105%) scale(1.15); }
     }
 
-    /* Enerji Çubuğu */
     .energy-wrap {
       width: 100%;
       display: flex;
@@ -290,7 +282,6 @@
       transition: width 0.2s;
     }
 
-    /* Butonlar */
     .btn {
       border: 0;
       border-radius: 12px;
@@ -314,7 +305,6 @@
     .btn-dark { background: var(--bg-card-2); border: 1px solid var(--border); color: #fff; }
     .btn-full { width: 100%; }
 
-    /* Kartlar Grid */
     .cards-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -351,7 +341,6 @@
     .item-title { font-size: 13px; font-weight: 800; }
     .item-desc { font-size: 11px; color: var(--muted); line-height: 1.35; }
 
-    /* Turnuva & Liste Öğeleri */
     .list-item {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -384,7 +373,6 @@
     .list-info strong { display: block; font-size: 14px; margin-bottom: 2px; }
     .list-info span { display: block; font-size: 11px; color: var(--muted); }
 
-    /* Sesli Sohbet */
     .voice-room {
       border: 1px solid rgba(56, 189, 248, 0.35);
       background: linear-gradient(180deg, rgba(16, 48, 64, 0.5) 0%, rgba(11, 31, 16, 0.9) 100%);
@@ -402,3 +390,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 4px;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--bg-card-2);
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
