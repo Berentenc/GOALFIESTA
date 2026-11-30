@@ -7,17 +7,12 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background-color: #0d2614; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-  
   input[name="tabs"] { display: none; }
-
-  /* Üst Bar */
   .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #113019; border-bottom: 1px solid #1e4d2b; }
   .logo { font-weight: 900; font-size: 16px; display: flex; align-items: center; gap: 6px; }
   .badges { display: flex; gap: 8px; align-items: center; }
   .badge-gfc { background: #1e4d2b; color: #4ade80; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
   .badge-rank { background: #423315; color: #facc15; border: 1px solid #856829; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-
-  /* Ana İçerik */
   .main { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 95px; }
   .balance-card { background: #13361c; border: 1px solid #1f522c; border-radius: 14px; padding: 14px; text-align: center; }
   .balance-title { font-size: 11px; color: #86efac; letter-spacing: 1px; margin-bottom: 4px; }
@@ -25,28 +20,19 @@
   .stats-row { display: flex; justify-content: space-around; border-top: 1px solid #1f522c; padding-top: 8px; }
   .stat-item h4 { font-size: 15px; color: #fff; }
   .stat-item p { font-size: 11px; color: #9ca3af; }
-
-  /* Sekme İçerikleri */
   .tab-panel { display: none; flex-direction: column; gap: 12px; }
-
   #r-saha:checked ~ .main #p-saha { display: flex; }
   #r-kartlar:checked ~ .main #p-kartlar { display: flex; }
   #r-turnuva:checked ~ .main #p-turnuva { display: flex; }
   #r-oduller:checked ~ .main #p-oduller { display: flex; }
   #r-siralama:checked ~ .main #p-siralama { display: flex; }
   #r-cuzdan:checked ~ .main #p-cuzdan { display: flex; }
-
   #r-saha:checked ~ .bottom-nav label[for="r-saha"],
   #r-kartlar:checked ~ .bottom-nav label[for="r-kartlar"],
   #r-turnuva:checked ~ .bottom-nav label[for="r-turnuva"],
   #r-oduller:checked ~ .bottom-nav label[for="r-oduller"],
   #r-siralama:checked ~ .bottom-nav label[for="r-siralama"],
-  #r-cuzdan:checked ~ .bottom-nav label[for="r-cuzdan"] {
-    color: #4ade80;
-    font-weight: bold;
-  }
-
-  /* Saha Tasarımı */
+  #r-cuzdan:checked ~ .bottom-nav label[for="r-cuzdan"] { color: #4ade80; font-weight: bold; }
   .pitch-card { background: #13361c; border: 1px solid #1f522c; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   .pitch-top { display: flex; justify-content: space-between; }
   .streak-badge { background: #1e4d2b; color: #38bdf8; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
@@ -55,34 +41,25 @@
   .gloves { font-size: 26px; transition: 0.2s; }
   .penalty-box { width: 200px; height: 70px; border: 2px solid rgba(255,255,255,0.5); border-top: none; position: absolute; top: 0; pointer-events: none; }
   .ball { font-size: 46px; margin-bottom: 10px; cursor: pointer; transition: 0.15s; z-index: 5; }
-
-  /* Enerji Barı */
   .energy-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; font-weight: bold; }
   .energy-bar-bg { background: #0a1f10; height: 8px; border-radius: 10px; overflow: hidden; }
   .energy-bar-fill { background: #22c55e; height: 100%; width: 100%; transition: width 0.2s; }
-
-  /* Kartlar */
   .card-item { background: #13361c; border: 1px solid #1f522c; border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; }
   .btn-action { background: #22c55e; color: #052e16; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
   .btn-action:active { transform: scale(0.95); }
-
-  /* Alt Menü (Sabit ve Görünür) */
   .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; display: flex; justify-content: space-around; align-items: center; background: #0a1f10; border-top: 1px solid #1e4d2b; z-index: 9999; }
   .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #9ca3af; font-size: 11px; cursor: pointer; flex: 1; height: 100%; }
   .nav-icon { font-size: 20px; }
-
   #msg { text-align: center; font-size: 13px; font-weight: bold; color: #facc15; min-height: 18px; }
 </style>
 </head>
 <body data-gfc="1050" data-power="50" data-passive="360" data-goals="0" data-energy="100">
-
   <input type="radio" name="tabs" id="r-saha" checked>
   <input type="radio" name="tabs" id="r-kartlar">
   <input type="radio" name="tabs" id="r-turnuva">
   <input type="radio" name="tabs" id="r-oduller">
   <input type="radio" name="tabs" id="r-siralama">
   <input type="radio" name="tabs" id="r-cuzdan">
-
   <div class="header">
     <div class="logo">⚽ GOALFIESTA</div>
     <div class="badges">
@@ -90,7 +67,6 @@
       <div class="badge-rank">👑 Prof</div>
     </div>
   </div>
-
   <div class="main">
     <div class="balance-card">
       <div class="balance-title">GFC BAKİYESİ</div>
@@ -101,80 +77,67 @@
         <div class="stat-item"><h4 id="s-gol">0</h4><p>Toplam Gol</p></div>
       </div>
     </div>
-
     <div id="msg">Şut çekmek için topa dokun! ⚽</div>
-
     <div id="p-saha" class="tab-panel">
       <div class="pitch-card">
-        <div class="pitch-top">
-          <div class="badge-rank">👑 Prof</div>
-          <div class="streak-badge">🔥 Seri: x1</div>
-        </div>
+        <div class="pitch-top"><div class="badge-rank">👑 Prof</div><div class="streak-badge">🔥 Seri: x1</div></div>
         <div class="pitch">
           <div class="penalty-box"></div>
           <div class="goal"><div class="gloves" id="eldiven">🧤</div></div>
-          <div class="ball" onclick="
-            var b = document.body.dataset;
-            var e = parseInt(b.energy);
-            if(e >= 10) {
-              e -= 10; b.energy = e;
-              var g = parseInt(b.gfc) + parseInt(b.power);
-              var gol = parseInt(b.goals) + 1;
-              b.gfc = g; b.goals = gol;
-              document.getElementById('u-gfc').innerText = g;
-              document.getElementById('m-gfc').innerText = g;
-              document.getElementById('r-gfc').innerText = g + ' GFC';
-              document.getElementById('s-gol').innerText = gol;
-              document.getElementById('e-txt').innerText = e;
-              document.getElementById('e-bar').style.width = e + '%';
-              document.getElementById('msg').innerText = '⚽ GOOOL! +' + b.power + ' GFC Kazandın!';
-              this.style.transform = 'translateY(-95px) scale(0.7)';
-              document.getElementById('eldiven').style.transform = 'translateX(30px)';
-              var self = this;
-              setTimeout(function(){ self.style.transform = 'none'; document.getElementById('eldiven').style.transform = 'none'; }, 250);
-            } else {
-              document.getElementById('msg').innerText = '⚡ Enerji bitti! Aşağıdan Enerji Doldur.';
-            }
-          ">⚽</div>
+          <div class="ball" onclick="var b=document.body.dataset;var e=parseInt(b.energy);if(e>=10){e-=10;b.energy=e;var g=parseInt(b.gfc)+parseInt(b.power);var gol=parseInt(b.goals)+1;b.gfc=g;b.goals=gol;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('r-gfc').innerText=g+' GFC';document.getElementById('s-gol').innerText=gol;document.getElementById('e-txt').innerText=e;document.getElementById('e-bar').style.width=e+'%';document.getElementById('msg').innerText='⚽ GOOOL! +'+b.power+' GFC Kazandın!';this.style.transform='translateY(-95px) scale(0.7)';document.getElementById('eldiven').style.transform='translateX(30px)';var self=this;setTimeout(function(){self.style.transform='none';document.getElementById('eldiven').style.transform='none';},250);}else{document.getElementById('msg').innerText='⚡ Enerji bitti! Aşağıdan Enerji Doldur.';}">⚽</div>
         </div>
         <div>
           <div class="energy-header"><span>⚡ Şut Enerjisi</span><span><span id="e-txt">100</span>/100</span></div>
           <div class="energy-bar-bg"><div class="energy-bar-fill" id="e-bar"></div></div>
-          <button class="btn-action" style="width:100%; margin-top:8px;" onclick="
-            document.body.dataset.energy = 100;
-            document.getElementById('e-txt').innerText = '100';
-            document.getElementById('e-bar').style.width = '100%';
-            document.getElementById('msg').innerText = '⚡ Enerji tamamen doldu!';
-          ">⚡ Enerjiyi Ful Yap (Ücretsiz)</button>
+          <button class="btn-action" style="width:100%;margin-top:8px;" onclick="document.body.dataset.energy=100;document.getElementById('e-txt').innerText='100';document.getElementById('e-bar').style.width='100%';document.getElementById('msg').innerText='⚡ Enerji tamamen doldu!';">⚡ Enerjiyi Ful Yap (Ücretsiz)</button>
         </div>
       </div>
     </div>
-
     <div id="p-kartlar" class="tab-panel">
       <div class="card-item">
-        <div><h4>👑 Prof Seviyesi</h4><p style="font-size:12px; color:#9ca3af;">Aktif Lig Seviyesi</p></div>
-        <button class="btn-action" style="background:#374151; color:#fff;">Aktif</button>
+        <div><h4>👑 Prof Seviyesi</h4><p style="font-size:12px;color:#9ca3af;">Aktif Lig Seviyesi</p></div>
+        <button class="btn-action" style="background:#374151;color:#fff;">Aktif</button>
       </div>
       <div class="card-item">
-        <div><h4>👟 Altın Krampon</h4><p style="font-size:12px; color:#9ca3af;">Şut Gücü +15 Artırır</p></div>
-        <button class="btn-action" onclick="
-          var b = document.body.dataset;
-          var g = parseInt(b.gfc);
-          if(g >= 150) {
-            g -= 150; b.gfc = g;
-            var p = parseInt(b.power) + 15; b.power = p;
-            document.getElementById('u-gfc').innerText = g;
-            document.getElementById('m-gfc').innerText = g;
-            document.getElementById('s-pow').innerText = p;
-            document.getElementById('msg').innerText = '👟 Şut Gücü +15 Arttı!';
-          } else { document.getElementById('msg').innerText = '❌ Yetersiz GFC'; }
-        ">150 GFC</button>
+        <div><h4>👟 Altın Krampon</h4><p style="font-size:12px;color:#9ca3af;">Şut Gücü +15 Artırır</p></div>
+        <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc);if(g>=150){g-=150;b.gfc=g;var p=parseInt(b.power)+15;b.power=p;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('s-pow').innerText=p;document.getElementById('msg').innerText='👟 Şut Gücü +15 Arttı!';}else{document.getElementById('msg').innerText='❌ Yetersiz GFC';}">150 GFC</button>
       </div>
       <div class="card-item">
-        <div><h4>🏟️ Stadyum Geliri</h4><p style="font-size:12px; color:#9ca3af;">Pasif Gelir +360/sa</p></div>
-        <button class="btn-action" onclick="
-          var b = document.body.dataset;
-          var g = parseInt(b.gfc);
-          if(g >= 200) {
-            g -= 200; b.gfc = g;
-            var pas = parseInt(b.passive) + 360; b.passive = pas;
+        <div><h4>🏟️ Stadyum Geliri</h4><p style="font-size:12px;color:#9ca3af;">Pasif Gelir +360/sa</p></div>
+        <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc);if(g>=200){g-=200;b.gfc=g;var pas=parseInt(b.passive)+360;b.passive=pas;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('s-pas').innerText=pas;document.getElementById('msg').innerText='🏟️ Pasif Gelir +360/sa Arttı!';}else{document.getElementById('msg').innerText='❌ Yetersiz GFC';}">200 GFC</button>
+      </div>
+    </div>
+    <div id="p-turnuva" class="tab-panel">
+      <div class="card-item">
+        <div><h4>🏆 Prof Şampiyonlar Ligi</h4><p style="font-size:12px;color:#9ca3af;">Katılım Hakkı Açık</p></div>
+        <button class="btn-action" onclick="this.innerText='Katıldın ✅';document.getElementById('msg').innerText='🏆 Prof Turnuvasına Katıldın!';">Katıl</button>
+      </div>
+    </div>
+    <div id="p-oduller" class="tab-panel">
+      <div class="card-item">
+        <div><h4>🎁 Günlük Bonus</h4><p style="font-size:12px;color:#9ca3af;">+500 GFC Ödül</p></div>
+        <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc)+500;b.gfc=g;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('r-gfc').innerText=g+' GFC';this.innerText='Alındı ✅';document.getElementById('msg').innerText='🎁 +500 GFC Eklendi!';">Al (+500)</button>
+      </div>
+    </div>
+    <div id="p-siralama" class="tab-panel">
+      <div class="card-item"><span>1. @aura (Prof)</span><strong id="r-gfc">1050 GFC</strong></div>
+      <div class="card-item"><span>2. @pro_golcu</span><strong>480 GFC</strong></div>
+      <div class="card-item"><span>3. @kral_10</span><strong>320 GFC</strong></div>
+    </div>
+    <div id="p-cuzdan" class="tab-panel">
+      <div class="card-item">
+        <div><h4>💳 TON Cüzdan</h4><p style="font-size:12px;color:#9ca3af;" id="w-st">Durum: Bağlı Değil</p></div>
+        <button class="btn-action" onclick="document.getElementById('w-st').innerText='Durum: Bağlandı ✅';this.innerText='Bağlı';document.getElementById('msg').innerText='💳 Cüzdan Bağlandı!';">Bağla</button>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <label for="r-saha" class="nav-item"><div class="nav-icon">⚽</div><div>Saha</div></label>
+    <label for="r-kartlar" class="nav-item"><div class="nav-icon">🃏</div><div>Kartlar</div></label>
+    <label for="r-turnuva" class="nav-item"><div class="nav-icon">🏆</div><div>Turnuva</div></label>
+    <label for="r-oduller" class="nav-item"><div class="nav-icon">🎁</div><div>Ödüller</div></label>
+    <label for="r-siralama" class="nav-item"><div class="nav-icon">📊</div><div>Sıralama</div></label>
+    <label for="r-cuzdan" class="nav-item"><div class="nav-icon">🎙️</div><div>Ses/Cüzdan</div></label>
+  </div>
+</body>
+</html>
