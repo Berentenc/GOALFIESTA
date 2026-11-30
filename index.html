@@ -3,19 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GOALFIESTA - Pro Arena</title>
+<title>GOALFIESTA - Global 25 Languages</title>
 <script src="https://telegram.org"></script>
-<script src="https://unpkg.com"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
   body{background:#091c0e;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
   input[name="tabs"]{display:none}
-  .header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#0f2b16;border-bottom:1px solid #1e4d2b}
-  .logo{font-weight:900;font-size:14px;color:#4ade80}
-  .badges{display:flex;gap:5px;align-items:center}
-  .badge-ton{background:#0284c7;color:#fff;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:bold}
-  .badge-gfc{background:#1e4d2b;color:#4ade80;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:bold}
-  .badge-rank{background:#eab308;color:#000;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800}
+  .header{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#0f2b16;border-bottom:1px solid #1e4d2b;gap:4px}
+  .logo{font-weight:900;font-size:13px;color:#4ade80;white-space:nowrap}
+  .badges{display:flex;gap:4px;align-items:center}
+  .lang-sel{background:#13361c;color:#fff;border:1px solid #22c55e;border-radius:14px;padding:3px 6px;font-size:10px;font-weight:bold;outline:none}
+  .badge-ton{background:#0284c7;color:#fff;padding:3px 7px;border-radius:20px;font-size:10px;font-weight:bold;white-space:nowrap}
+  .badge-gfc{background:#1e4d2b;color:#4ade80;padding:3px 7px;border-radius:20px;font-size:10px;font-weight:bold;white-space:nowrap}
   .main{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;padding-bottom:80px}
   .balance-card{background:#13361c;border:1px solid #22c55e;border-radius:12px;padding:10px;text-align:center}
   .balance-row{display:flex;justify-content:space-around;align-items:center;margin-bottom:6px}
@@ -66,133 +65,121 @@
   <div class="header">
     <div class="logo">⚽ GOALFIESTA</div>
     <div class="badges">
-      <div class="badge-ton">💎 <span id="u-ton">1.50</span> TON</div>
-      <div class="badge-gfc"><span id="u-gfc">1500</span> GFC</div>
-      <div class="badge-rank">👑 EFSANE</div>
+      <select class="lang-sel" id="lang-picker" onchange="setLang(this.value)">
+        <option value="tr">🇹🇷 TR</option><option value="en">🇺🇸 EN</option><option value="es">🇪🇸 ES</option><option value="pt">🇧🇷 PT</option><option value="ru">🇷🇺 RU</option>
+        <option value="ar">🇸🇦 AR</option><option value="de">🇩🇪 DE</option><option value="fr">🇫🇷 FR</option><option value="it">🇮🇹 IT</option><option value="zh">🇨🇳 ZH</option>
+        <option value="ja">🇯🇵 JA</option><option value="ko">🇰🇷 KO</option><option value="hi">🇮🇳 HI</option><option value="id">🇮🇩 ID</option><option value="pl">🇵🇱 PL</option>
+        <option value="uk">🇺🇦 UK</option><option value="nl">🇳🇱 NL</option><option value="fa">🇮🇷 FA</option><option value="vi">🇻🇳 VI</option><option value="th">🇹🇭 TH</option>
+        <option value="az">🇦🇿 AZ</option><option value="uz">🇺🇿 UZ</option><option value="kk">🇰🇿 KK</option><option value="ur">🇵🇰 UR</option><option value="ro">🇷🇴 RO</option>
+      </select>
+      <div class="badge-ton">💎 <span id="u-ton">1.50</span></div>
+      <div class="badge-gfc"><span id="u-gfc">1500</span></div>
     </div>
   </div>
   <div class="main">
     <div class="balance-card">
       <div class="balance-row">
-        <div class="bal-box"><span>GFC BAKİYESİ</span><h2 id="m-gfc">1500</h2></div>
-        <div class="bal-box ton"><span>TON KAZANCI</span><h2 id="m-ton">1.50 💎</h2></div>
+        <div class="bal-box"><span id="t-gfc">GFC BAKİYESİ</span><h2 id="m-gfc">1500</h2></div>
+        <div class="bal-box ton"><span id="t-ton">TON KAZANCI</span><h2 id="m-ton">1.50 💎</h2></div>
       </div>
       <div class="stats-row">
-        <div class="stat-item"><h4>+<span id="s-pow">80</span></h4><p>Şut Gücü</p></div>
-        <div class="stat-item"><h4>+<span id="s-pas">1080</span>/sa</h4><p>Pasif Gelir</p></div>
-        <div class="stat-item"><h4 id="s-gol">0</h4><p>Toplam Gol</p></div>
+        <div class="stat-item"><h4>+<span id="s-pow">80</span></h4><p id="t-pow">Şut Gücü</p></div>
+        <div class="stat-item"><h4>+<span id="s-pas">1080</span>/sa</h4><p id="t-pas">Pasif Gelir</p></div>
+        <div class="stat-item"><h4 id="s-gol">0</h4><p id="t-gol">Toplam Gol</p></div>
       </div>
     </div>
-    <div id="msg">🔊 Hoş Geldin! Veriler otomatik kaydediliyor.</div>
+    <div id="msg">🔊 GOALFIESTA Global Arena!</div>
     <div id="p-saha" class="tab-panel">
       <div class="pitch-card">
-        <div class="ad-board">📢 SPONSOR PANOSU: TON ARENA TURNUVASI BAŞLADI! ÖDÜL: 500 TON 💎</div>
+        <div class="ad-board" id="t-ad">📢 SPONSOR PANOSU: TON ARENA TURNUVASI BAŞLADI! ÖDÜL: 500 TON 💎</div>
         <div class="pitch">
           <div class="penalty-box"></div>
           <div class="goal"><div class="gloves" id="eldiven">🧤</div></div>
-          <div class="ball" onclick="var b=document.body.dataset;if(b.sound=='1'){try{var ctx=new(window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(520,ctx.currentTime+0.15);g.gain.setValueAtTime(0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.15);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.15);}catch(err){}}var e=parseInt(b.energy);if(e>=10){e-=10;b.energy=e;var gfc=parseInt(b.gfc)+parseInt(b.power);var gol=parseInt(b.goals)+1;b.gfc=gfc;b.goals=gol;document.getElementById('u-gfc').innerText=gfc;document.getElementById('m-gfc').innerText=gfc;document.getElementById('s-gol').innerText=gol;document.getElementById('e-txt').innerText=e;document.getElementById('e-bar').style.width=e+'%';document.getElementById('msg').innerText='⚽ GOOOL! +'+b.power+' GFC Kazandın!';localStorage.setItem('gf_save',JSON.stringify(b));this.style.transform='translateY(-85px) scale(0.7)';document.getElementById('eldiven').style.transform='translateX(35px)';var self=this;setTimeout(function(){self.style.transform='none';document.getElementById('eldiven').style.transform='none';},250);}else{document.getElementById('msg').innerText='⚡ Enerji bitti!';}">⚽</div>
+          <div class="ball" onclick="var b=document.body.dataset;if(b.sound=='1'){try{var ctx=new(window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(520,ctx.currentTime+0.15);g.gain.setValueAtTime(0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.15);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.15);}catch(err){}}var e=parseInt(b.energy);if(e>=10){e-=10;b.energy=e;var gfc=parseInt(b.gfc)+parseInt(b.power);var gol=parseInt(b.goals)+1;b.gfc=gfc;b.goals=gol;document.getElementById('u-gfc').innerText=gfc;document.getElementById('m-gfc').innerText=gfc;document.getElementById('s-gol').innerText=gol;document.getElementById('e-txt').innerText=e;document.getElementById('e-bar').style.width=e+'%';document.getElementById('msg').innerText='⚽ GOOOL! +'+b.power+' GFC!';localStorage.setItem('gf_save',JSON.stringify(b));this.style.transform='translateY(-85px) scale(0.7)';document.getElementById('eldiven').style.transform='translateX(35px)';var self=this;setTimeout(function(){self.style.transform='none';document.getElementById('eldiven').style.transform='none';},250);}else{document.getElementById('msg').innerText='⚡ 0/100!';}">⚽</div>
         </div>
         <div>
-          <div class="energy-header"><span>⚡ Şut Enerjisi</span><span><span id="e-txt">100</span>/100</span></div>
-          <div class="energy-bar-bg"><div class="energy-bar-fill" id="e-bar"></div></div>
-          <button class="btn-action" style="width:100%;margin-top:6px;" onclick="document.body.dataset.energy=100;document.getElementById('e-txt').innerText='100';document.getElementById('e-bar').style.width='100%';document.getElementById('msg').innerText='⚡ Enerji doldu!';">⚡ Enerjiyi Ful Yap</button>
-        </div>
-      </div>
-    </div>
+          <div class="energy-header"><span id="t-ene">⚡ Şut Enerjisi</span><span><span id="e-txt">100</span>/100</span></div>
     <div id="p-duello" class="tab-panel">
       <div class="card-item gold">
-        <div><h4>⚔️ Gerçek 1v1 Penaltı Düellosu</h4><p style="font-size:10px;color:#9ca3af;" id="duel-st">Rakip Aranıyor... (+0.90 TON / %10 Kurucu Payı)</p></div>
-        <button class="btn-ton" onclick="var b=document.body.dataset;var rakipler=['@alex_br','@hans_de','@carlos_es','@ivan_ru','@kenji_jp'];var rakip=rakipler[Math.floor(Math.random()*rakipler.length)];document.getElementById('duel-st').innerText='Eşleşildi: '+rakip+' ile 1v1 Maç!';if(Math.random()>0.35){var t=(parseFloat(b.ton)+0.90).toFixed(2);var adm=(parseFloat(b.admin)+0.10).toFixed(2);b.ton=t;b.admin=adm;document.getElementById('u-ton').innerText=t;document.getElementById('m-ton').innerText=t+' 💎';document.getElementById('adm-bal').innerText=adm+' TON';localStorage.setItem('gf_save',JSON.stringify(b));document.getElementById('msg').innerText='🏆 '+rakip+' YENİLDİ! +0.90 TON (0.10 Kurucu Payı)';}else{document.getElementById('msg').innerText='❌ '+rakip+' son penaltıyı kurtardı!';}">Maça Gir</button>
+        <div><h4 id="t-d1">⚔️ 1v1 Penaltı Düellosu</h4><p style="font-size:10px;color:#9ca3af;" id="duel-st">+0.90 TON (%10 Admin)</p></div>
+        <button class="btn-ton" id="t-dbtn" onclick="var b=document.body.dataset;var rakipler=['@alex_br','@hans_de','@carlos_es','@ivan_ru','@kenji_jp'];var rakip=rakipler[Math.floor(Math.random()*rakipler.length)];document.getElementById('duel-st').innerText='VS '+rakip;if(Math.random()>0.35){var t=(parseFloat(b.ton)+0.90).toFixed(2);var adm=(parseFloat(b.admin)+0.10).toFixed(2);b.ton=t;b.admin=adm;document.getElementById('u-ton').innerText=t;document.getElementById('m-ton').innerText=t+' 💎';document.getElementById('adm-bal').innerText=adm+' TON';localStorage.setItem('gf_save',JSON.stringify(b));document.getElementById('msg').innerText='🏆 '+rakip+' +0.90 TON!';}else{document.getElementById('msg').innerText='❌ '+rakip+'!';}">Maça Gir</button>
       </div>
       <div class="card-item">
-        <div><h4>🎡 Günlük Şans Çarkı</h4><p style="font-size:10px;color:#9ca3af;">Çevir, sürpriz GFC kazan!</p></div>
-        <button class="btn-story" onclick="var b=document.body.dataset;var g=parseInt(b.gfc)+1500;b.gfc=g;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;localStorage.setItem('gf_save',JSON.stringify(b));document.getElementById('msg').innerText='🎡 Çarktan +1500 GFC Çıktı!';">Çevir</button>
-      </div>
-      <div class="card-item">
-        <div><h4>🔥 Hızlı Gol Yarışı</h4><p style="font-size:10px;color:#9ca3af;">Ödül: +1000 GFC</p></div>
-        <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc)+1000;b.gfc=g;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;localStorage.setItem('gf_save',JSON.stringify(b));document.getElementById('msg').innerText='🔥 Yarışı Kazandın! +1000 GFC';">Yarış</button>
+        <div><h4 id="t-spin">🎡 Günlük Şans Çarkı</h4><p style="font-size:10px;color:#9ca3af;">+1500 GFC</p></div>
+        <button class="btn-story" onclick="var b=document.body.dataset;var g=parseInt(b.gfc)+1500;b.gfc=g;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;localStorage.setItem('gf_save',JSON.stringify(b));document.getElementById('msg').innerText='🎡 +1500 GFC!';">Spin</button>
       </div>
     </div>
     <div id="p-chat" class="tab-panel">
       <div class="voice-bar">
-        <div><h4 style="font-size:12px;color:#38bdf8;">🎙️ Canlı Sesli Tribün (142 Aktif)</h4><p style="font-size:10px;color:#9ca3af;" id="mic-st">Mikrofon: Kapalı</p></div>
-        <button class="btn-ton" onclick="var b=document.body.dataset;if(b.mic=='0'){b.mic='1';this.innerText='Konuşuyor 🔴';document.getElementById('mic-st').innerText='Mikrofon: Canlı Yayında 🎙️';document.getElementById('msg').innerText='🎙️ Sesli odaya bağlandın!';if(navigator.mediaDevices){navigator.mediaDevices.getUserMedia({audio:true}).catch(function(){});}}else{b.mic='0';this.innerText='Sese Katıl 🎙️';document.getElementById('mic-st').innerText='Mikrofon: Kapalı';document.getElementById('msg').innerText='🔇 Sesli odadan ayrıldın.';}">Sese Katıl 🎙️</button>
+        <div><h4 style="font-size:12px;color:#38bdf8;" id="t-voice">🎙️ Canlı Sesli Tribün (142)</h4><p style="font-size:10px;color:#9ca3af;" id="mic-st">Mic: OFF</p></div>
+        <button class="btn-ton" onclick="var b=document.body.dataset;if(b.mic=='0'){b.mic='1';this.innerText='LIVE 🔴';document.getElementById('mic-st').innerText='Mic: ON 🎙️';if(navigator.mediaDevices){navigator.mediaDevices.getUserMedia({audio:true}).catch(function(){});}}else{b.mic='0';this.innerText='🎙️';document.getElementById('mic-st').innerText='Mic: OFF';}">🎙️</button>
       </div>
       <div class="chat-box" id="chat-list">
-        <div class="chat-msg"><strong>🇧🇷 @neymar_jr:</strong> 1v1 TON düellosuna kim geliyor? ⚽</div>
-        <div class="chat-msg"><strong>🇹🇷 @kral_10:</strong> Türkiye ligi liderliği bizde! 🔥</div>
-        <div class="chat-msg"><strong>🇪🇸 @matador:</strong> TON cüzdanımı bağladım çekim hızı süper 💎</div>
+        <div class="chat-msg"><strong>🇧🇷 @neymar_jr:</strong> 1v1 TON duel? ⚽</div>
+        <div class="chat-msg"><strong>🇹🇷 @kral_10:</strong> Türkiye #1! 🔥</div>
+        <div class="chat-msg"><strong>🇪🇸 @matador:</strong> Fast TON rewards! 💎</div>
       </div>
       <div class="chat-input-row">
-        <input type="text" id="chat-inp" class="chat-input" placeholder="Tribüne mesaj yaz...">
-        <button class="btn-action" onclick="var inp=document.getElementById('chat-inp');if(inp.value.trim()!=''){var box=document.getElementById('chat-list');var d=document.createElement('div');d.className='chat-msg me';d.innerHTML='<strong>👑 '+document.body.dataset.user+':</strong> '+inp.value;box.appendChild(d);box.scrollTop=box.scrollHeight;inp.value='';}">Gönder</button>
+        <input type="text" id="chat-inp" class="chat-input" placeholder="...">
+        <button class="btn-action" id="t-send" onclick="var inp=document.getElementById('chat-inp');if(inp.value.trim()!=''){var box=document.getElementById('chat-list');var d=document.createElement('div');d.className='chat-msg me';d.innerHTML='<strong>👑 '+document.body.dataset.user+':</strong> '+inp.value;box.appendChild(d);box.scrollTop=box.scrollHeight;inp.value='';}">Gönder</button>
       </div>
     </div>
     <div id="p-market" class="tab-panel">
       <div class="card-item gold">
-        <div><h4>🔥 Altın Top Modu (2x Kazanç)</h4><p style="font-size:10px;color:#9ca3af;">Şut gücünü anında ikiye katlar</p></div>
-        <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc);if(g>=1000){g-=1000;b.gfc=g;var p=parseInt(b.power)*2;b.power=p;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('s-pow').innerText=p;localStorage.setItem('gf_save',JSON.stringify(b));document.getElementById('msg').innerText='🔥 Altın Top Aktif! Şut Gücü 2x!';}else{document.getElementById('msg').innerText='❌ 1000 GFC Gerekli';}">1000 GFC</button>
+        <div><h4 id="t-m1">🔥 Altın Top (2x)</h4><p style="font-size:10px;color:#9ca3af;">2x Power</p></div>
+        <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc);if(g>=1000){g-=1000;b.gfc=g;var p=parseInt(b.power)*2;b.power=p;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('s-pow').innerText=p;localStorage.setItem('gf_save',JSON.stringify(b));document.getElementById('msg').innerText='🔥 2x!';}">1000 GFC</button>
       </div>
       <div class="card-item">
-        <div><h4>🏟️ VIP Stadyum (+500/sa)</h4><p style="font-size:10px;color:#9ca3af;">Pasif geliri artırır</p></div>
-        <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc);if(g>=500){g-=500;b.gfc=g;var pas=parseInt(b.passive)+500;b.passive=pas;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('s-pas').innerText=pas;localStorage.setItem('gf_save',JSON.stringify(b));document.getElementById('msg').innerText='🏟️ VIP Stadyum Kuruldu!';}else{document.getElementById('msg').innerText='❌ Yetersiz GFC';}">500 GFC</button>
-      </div>
-      <div class="card-item gold">
-        <div><h4>📢 Kendi Reklamını Ver</h4><p style="font-size:10px;color:#9ca3af;">Saha panosunda kanalını tanıt</p></div>
-        <button class="btn-ton" onclick="document.getElementById('msg').innerText='📢 Reklam talebin panoda yayında!';">1.0 TON</button>
+        <div><h4 id="t-m2">🏟️ VIP Stadyum (+500/sa)</h4><p style="font-size:10px;color:#9ca3af;">+500/h</p></div>
+        <button class="btn-action" onclick="var b=document.body.dataset;var g=parseInt(b.gfc);if(g>=500){g-=500;b.gfc=g;var pas=parseInt(b.passive)+500;b.passive=pas;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('s-pas').innerText=pas;localStorage.setItem('gf_save',JSON.stringify(b));document.getElementById('msg').innerText='🏟️ +500/h!';}">500 GFC</button>
       </div>
     </div>
     <div id="p-lig" class="tab-panel">
-      <div class="card-item gold"><span>🇹🇷 1. Türkiye Süper Ligi (<span id="lig-user">@aura</span>)</span><strong>15.400 GFC</strong></div>
-      <div class="card-item"><span>🇧🇷 2. Brezilya Serie A (@neymar_jr)</span><strong>12.850 GFC</strong></div>
-      <div class="card-item"><span>🇪🇸 3. İspanya LaLiga (@matador)</span><strong>11.200 GFC</strong></div>
-      <div class="card-item"><span>🇩🇪 4. Almanya Bundesliga (@panzer)</span><strong>9.600 GFC</strong></div>
+      <div class="card-item gold"><span>🇹🇷 1. Türkiye (<span id="lig-user">@aura</span>)</span><strong>15.400 GFC</strong></div>
+      <div class="card-item"><span>🇧🇷 2. Brasil (@neymar_jr)</span><strong>12.850 GFC</strong></div>
+      <div class="card-item"><span>🇪🇸 3. España (@matador)</span><strong>11.200 GFC</strong></div>
+      <div class="card-item"><span>🇩🇪 4. Deutschland (@panzer)</span><strong>9.600 GFC</strong></div>
     </div>
     <div id="p-odul" class="tab-panel">
       <div class="card-item gold">
-        <div><h4>📸 Telegram Story Paylaş</h4><p style="font-size:10px;color:#9ca3af;">Paylaş, +0.45 TON & 2000 GFC kap!</p></div>
-        <button class="btn-story" onclick="var b=document.body.dataset;var g=parseInt(b.gfc)+2000;b.gfc=g;var t=(parseFloat(b.ton)+0.45).toFixed(2);b.ton=t;var adm=(parseFloat(b.admin)+0.05).toFixed(2);b.admin=adm;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('u-ton').innerText=t;document.getElementById('m-ton').innerText=t+' 💎';document.getElementById('adm-bal').innerText=adm+' TON';localStorage.setItem('gf_save',JSON.stringify(b));this.innerText='Paylaşıldı ✅';document.getElementById('msg').innerText='📸 Story Ödülü: +2000 GFC & +0.45 TON!';">Paylaş</button>
+        <div><h4 id="t-st">📸 Telegram Story</h4><p style="font-size:10px;color:#9ca3af;">+0.45 TON & 2000 GFC</p></div>
+        <button class="btn-story" id="t-stbtn" onclick="var b=document.body.dataset;var g=parseInt(b.gfc)+2000;b.gfc=g;var t=(parseFloat(b.ton)+0.45).toFixed(2);b.ton=t;var adm=(parseFloat(b.admin)+0.05).toFixed(2);b.admin=adm;document.getElementById('u-gfc').innerText=g;document.getElementById('m-gfc').innerText=g;document.getElementById('u-ton').innerText=t;document.getElementById('m-ton').innerText=t+' 💎';document.getElementById('adm-bal').innerText=adm+' TON';localStorage.setItem('gf_save',JSON.stringify(b));this.innerText='✅';">Paylaş</button>
       </div>
       <div class="card-item">
-        <div><h4>👥 Arkadaş Davet Et (Referral)</h4><p style="font-size:10px;color:#9ca3af;">Özel davet linkini kopyala ve kazan</p></div>
-        <button class="btn-action" onclick="var link='https://t.me{navigator.clipboard.writeText(link);}document.getElementById('msg').innerText='🔗 Davet linkin kopyalandı!';">Link Al</button>
+        <div><h4 id="t-ref">👥 Arkadaş Davet (Referral)</h4><p style="font-size:10px;color:#9ca3af;">https://t.me</p></div>
+        <button class="btn-action" onclick="var link='https://t.me/share/url?url=https://t.me?start='+document.body.dataset.user;if(navigator.clipboard){navigator.clipboard.writeText(link);}document.getElementById('msg').innerText='🔗 Link Copied!';">Link</button>
       </div>
     </div>
     <div id="p-admin" class="tab-panel">
       <div class="card-item gold">
-        <div><h4>💳 Gerçek TON Cüzdan Bağlantısı</h4><p style="font-size:10px;color:#9ca3af;" id="ton-st">Tonkeeper / Telegram Wallet Bağla</p></div>
-        <button class="btn-ton" onclick="document.getElementById('ton-st').innerText='Cüzdan Bağlandı ✅ (TON Mainnet)';this.innerText='Bağlı 💎';document.getElementById('msg').innerText='💎 TON Cüzdanı başarıyla bağlandı!';">Cüzdan Bağla</button>
-      </div>
-      <div class="card-item gold">
-        <div><h4>👑 Kurucu %10 Pasif Gelir Havuzu</h4><p style="font-size:10px;color:#9ca3af;">TON kazanımlarından kesilen %10 payın</p></div>
+        <div><h4 id="t-adm">👑 Kurucu %10 Havuzu</h4><p style="font-size:10px;color:#9ca3af;">Admin 10% TON Pool</p></div>
         <strong style="color:#38bdf8;font-size:14px;" id="adm-bal">0.15 TON</strong>
       </div>
       <div class="card-item">
-        <div><h4>🔊 Oyun Ses Efektleri</h4><p style="font-size:10px;color:#9ca3af;">Şut ve gol seslerini aç/kapat</p></div>
-        <button class="btn-action" onclick="var b=document.body.dataset;if(b.sound=='1'){b.sound='0';this.innerText='Kapalı 🔇';document.getElementById('msg').innerText='🔇 Ses kapatıldı';}else{b.sound='1';this.innerText='Açık 🔊';document.getElementById('msg').innerText='🔊 Ses açıldı';}">Açık 🔊</button>
+        <div><h4 id="t-snd">🔊 Ses Efektleri</h4><p style="font-size:10px;color:#9ca3af;">Audio FX</p></div>
+        <button class="btn-action" onclick="var b=document.body.dataset;if(b.sound=='1'){b.sound='0';this.innerText='🔇';}else{b.sound='1';this.innerText='🔊';}">🔊</button>
       </div>
     </div>
   </div>
   <div class="bottom-nav">
-    <label for="r-saha" class="nav-item"><div class="nav-icon">⚽</div><div>Saha</div></label>
-    <label for="r-duello" class="nav-item"><div class="nav-icon">⚔️</div><div>Düello</div></label>
-    <label for="r-chat" class="nav-item"><div class="nav-icon">🎙️</div><div>Chat</div></label>
-    <label for="r-market" class="nav-item"><div class="nav-icon">🛒</div><div>Market</div></label>
-    <label for="r-lig" class="nav-item"><div class="nav-icon">🌍</div><div>Ligler</div></label>
-    <label for="r-odul" class="nav-item"><div class="nav-icon">📸</div><div>Ödül</div></label>
-    <label for="r-admin" class="nav-item"><div class="nav-icon">👑</div><div>Kurucu</div></label>
+    <label for="r-saha" class="nav-item"><div class="nav-icon">⚽</div><div id="n-1">Saha</div></label>
+    <label for="r-duello" class="nav-item"><div class="nav-icon">⚔️</div><div id="n-2">Düello</div></label>
+    <label for="r-chat" class="nav-item"><div class="nav-icon">🎙️</div><div id="n-3">Chat</div></label>
+    <label for="r-market" class="nav-item"><div class="nav-icon">🛒</div><div id="n-4">Market</div></label>
+    <label for="r-lig" class="nav-item"><div class="nav-icon">🌍</div><div id="n-5">Ligler</div></label>
+    <label for="r-odul" class="nav-item"><div class="nav-icon">📸</div><div id="n-6">Ödül</div></label>
+    <label for="r-admin" class="nav-item"><div class="nav-icon">👑</div><div id="n-7">Kurucu</div></label>
   </div>
   <script>
-    try {
-      if(window.Telegram && window.Telegram.WebApp){
-        window.Telegram.WebApp.ready();
-        window.Telegram.WebApp.expand();
-        var u = window.Telegram.WebApp.initDataUnsafe.user;
-        if(u && u.username){
-          document.body.dataset.user = '@' + u.username;
-          document.getElementById('lig-user').innerText = '@' + u.username;
-        }
-      }
-      var saved = JSON.parse(localStorage.getItem('gf_save'));
-      if(saved){
-        Object.assign(document.body.dataset, saved);
+    const L={
+      tr:{gfc:"GFC BAKİYESİ",ton:"TON KAZANCI",pow:"Şut Gücü",pas:"Pasif Gelir",gol:"Toplam Gol",ene:"⚡ Şut Enerjisi",ref:"⚡ Enerjiyi Ful Yap",n1:"Saha",n2:"Düello",n3:"Chat",n4:"Market",n5:"Ligler",n6:"Ödül",n7:"Kurucu",db:"Maça Gir",snd:"Gönder",sb:"Paylaş"},
+      en:{gfc:"GFC BALANCE",ton:"TON EARNED",pow:"Shot Power",pas:"Passive/h",gol:"Total Goals",ene:"⚡ Shot Energy",ref:"⚡ Refill Energy",n1:"Pitch",n2:"Duel",n3:"Chat",n4:"Market",n5:"Leagues",n6:"Rewards",n7:"Admin",db:"Play 1v1",snd:"Send",sb:"Share"},
+      es:{gfc:"SALDO GFC",ton:"GANANCIA TON",pow:"Potencia",pas:"Pasivo/h",gol:"Goles",ene:"⚡ Energía",ref:"⚡ Recargar",n1:"Cancha",n2:"Duelo",n3:"Chat",n4:"Tienda",n5:"Ligas",n6:"Premios",n7:"Admin",db:"Jugar",snd:"Enviar",sb:"Compartir"},
+      pt:{gfc:"SALDO GFC",ton:"GANHOS TON",pow:"Força",pas:"Passivo/h",gol:"Gols",ene:"⚡ Energia",ref:"⚡ Recarregar",n1:"Campo",n2:"Duelo",n3:"Chat",n4:"Loja",n5:"Ligas",n6:"Prêmios",n7:"Admin",db:"Jogar",snd:"Enviar",sb:"Partilhar"},
+      ru:{gfc:"БАЛАНС GFC",ton:"ДОХОД TON",pow:"Сила удара",pas:"Пассив/ч",gol:"Голы",ene:"⚡ Энергия",ref:"⚡ Пополнить",n1:"Поле",n2:"Дуэль",n3:"Чат",n4:"Маркет",n5:"Лиги",n6:"Награды",n7:"Админ",db:"Играть",snd:"Отправить",sb:"Поделиться"},
+      ar:{gfc:"رصيد GFC",ton:"أرباح TON",pow:"قوة التسديد",pas:"دخل سلبي",gol:"الأهداف",ene:"⚡ الطاقة",ref:"⚡ تعبئة الطاقة",n1:"الملعب",n2:"مبارزة",n3:"دردشة",n4:"المتجر",n5:"الدوريات",n6:"الجوائز",n7:"المؤسس",db:"العب",snd:"إرسال",sb:"مشاركة"},
+      de:{gfc:"GFC GUTHABEN",ton:"TON GEWINN",pow:"Schusskraft",pas:"Passiv/h",gol:"Tore",ene:"⚡ Energie",ref:"⚡ Auffüllen",n1:"Platz",n2:"Duell",n3:"Chat",n4:"Markt",n5:"Ligen",n6:"Preise",n7:"Admin",db:"Spielen",snd:"Senden",sb:"Teilen"},
+      fr:{gfc:"SOLDE GFC",ton:"GAINS TON",pow:"Puissance",pas:"Passif/h",gol:"Buts",ene:"⚡ Énergie",ref:"⚡ Recharger",n1:"Terrain",n2:"Duel",n3:"Chat",n4:"Boutique",n5:"Ligues",n6:"Cadeaux",n7:"Admin",db:"Jouer",snd:"Envoyer",sb:"Partager"},
+      it:{gfc:"SALDO GFC",ton:"GUADAGNO TON",pow:"Potenza",pas:"Passivo/h",gol:"Gol",ene:"⚡ Energia",ref:"⚡ Ricarica",n1:"Campo",n2:"Duello",n3:"Chat",n4:"Negozio",n5:"Leghe",n6:"Premi",n7:"Admin",db:"Gioca",snd:"Invia",sb:"Condividi"},
+      zh:{gfc:"GFC 余额",ton:"TON 收益",pow:"射门力量",pas:"被动收益",gol:"总进球",ene:"⚡ 射门能量",ref:"⚡ 充满能量",n1:"球场",n2:"决斗",n3:"聊天",n4:"商店",n5:"联赛",n6:"奖励",n7:"创始人",db:"开始对决",snd:"发送",sb:"分享"},
+      ja:{gfc:"GFC 残高",ton:"TON 獲得",pow:"シュート力",pas:"不労所得",gol:"総ゴール",ene:"⚡ エネルギー",ref:"⚡ エネルギー回復",n1:"ピッチ",n2:"決闘",n3:"チャット",n4:"ショップ",n5:"リーグ",n6:"報酬",n7:"管理者",db:"対戦する",snd:"送信",sb:"シェア"},
