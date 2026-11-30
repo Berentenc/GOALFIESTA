@@ -1,607 +1,355 @@
-#!/usr/bin/env bash
-set -e
-
-mkdir -p futbol-dunyasi/public
-cd futbol-dunyasi
-
-cat > package.json <<'EOF'
-{
-  "name": "futbol-dunyasi",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
-  },
-  "engines": { "node": ">=20" }
-}
-EOF
-
-cat > server.js <<'EOF'
-import express from "express";
-import http from "node:http";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import Database from "better-sqlite3";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import helmet from "helmet";
-import rateLimit from "express-rate-limit";
-import { Server } from "socket.io";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PORT = Number(process.env.PORT || 3000);
-const JWT_SECRET = process.env.JWT_SECRET;
-
-if (!JWT_SECRET || JWT_SECRET.length < 32) {
-  throw new Error("JWT_SECRET en az 32 karakter olmalıdır.");
-}
-
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server);
-const db = new Database("football-world.sqlite");
-
-db.pragma("journal_mode = WAL");
-db.pragma("foreign_keys = ON");
-
-db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-    password_hash TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  );
-
-  CREATE TABLE IF NOT EXISTS teams (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
-    name TEXT NOT NULL,
-    wins INTEGER NOT NULL DEFAULT 0,
-    draws INTEGER NOT NULL DEFAULT 0,
-    losses INTEGER NOT NULL DEFAULT 0,
-    coins INTEGER NOT NULL DEFAULT 1000
-  );
-
-  CREATE TABLE IF NOT EXISTS players (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
-    name TEXT NOT NULL,
-    position TEXT NOT NULL,
-    rating INTEGER NOT NULL CHECK (rating BETWEEN 50 AND 99)
-  );
-
-  CREATE TABLE IF NOT EXISTS clubs (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL UNIQUE COLLATE NOCASE,
-    owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE
-  );
-
-  CREATE TABLE IF NOT EXISTS club_members (
-    club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    role TEXT NOT NULL DEFAULT 'member',
-    PRIMARY KEY (club_id, user_id)
-  );
-
-  CREATE TABLE IF NOT EXISTS friendships (
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    friend_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (user_id, friend_id),
-    CHECK (user_id <> friend_id)
-  );
-
-  CREATE TABLE IF NOT EXISTS messages (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    room TEXT NOT NULL,
-    body TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  );
-
-  CREATE TABLE IF NOT EXISTS matches (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    home_team_id INTEGER NOT NULL REFERENCES teams(id),
-    away_team_id INTEGER NOT NULL REFERENCES teams(id),
-    home_score INTEGER NOT NULL,
-    away_score INTEGER NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  );
-`);
-
-app.use(helmet({ contentSecurityPolicy: false }));
-app.use(express.json({ limit: "20kb" }));
-app.use(express.static(path.join(__dirname, "public")));
-
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  standardHeaders: true,
-  legacyHeaders: false
-});
-
-function auth(req, res, next) {
-  try {
-    const token = req.headers.authorization?.replace(/^Bearer\s+/i, "");
-    req.user = jwt.verify(token, JWT_SECRET);
-    next();
-  } catch {
-    res.status(401).json({ error: "Giriş yapmanız gerekiyor." });
-  }
-}
-
-function teamForUser(userId) {
-  return db.prepare("SELECT * FROM teams WHERE user_id = ?").get(userId);
-}
-
-function createPlayers(teamId, teamName) {
-  const roster = [
-    ["GK", 69], ["DEF", 66], ["DEF", 67], ["DEF", 65], ["DEF", 68],
-    ["MID", 70], ["MID", 67], ["MID", 66], ["FWD", 71], ["FWD", 68], ["FWD", 66]
-  ];
-  const insert = db.prepare(
-    "INSERT INTO players (team_id, name, position, rating) VALUES (?, ?, ?, ?)"
-  );
-  roster.forEach(([position, rating], i) =>
-    insert.run(teamId, `${teamName} ${position} ${i + 1}`, position, rating)
-  );
-}
-
-function roomFrom(input) {
-  if (input === "global") return "global";
-  const match = /^club:(\d+)$/.exec(String(input));
-  return match ? `club:${Number(match[1])}` : null;
-}
-
-function memberOf(clubId, userId) {
-  return Boolean(db.prepare(
-    "SELECT 1 FROM club_members WHERE club_id = ? AND user_id = ?"
-  ).get(clubId, userId));
-}
-
-function canAccessRoom(userId, room) {
-  return room === "global" ||
-    (room?.startsWith("club:") &&
-      memberOf(Number(room.slice(5)), userId));
-}
-
-app.post("/api/register", authLimiter, async (req, res) => {
-  const username = String(req.body.username || "").trim();
-  const password = String(req.body.password || "");
-  const teamName = String(req.body.teamName || `${username} FC`).trim().slice(0, 30);
-
-  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-    return res.status(400).json({ error: "Kullanıcı adı 3–20 karakter olmalı." });
-  }
-  if (password.length < 10 || password.length > 100) {
-    return res.status(400).json({ error: "Şifre 10–100 karakter olmalı." });
-  }
-  if (teamName.length < 2) {
-    return res.status(400).json({ error: "Takım adı en az 2 karakter olmalı." });
-  }
-
-  try {
-    const hash = await bcrypt.hash(password, 12);
-    const create = db.transaction(() => {
-      const user = db.prepare(
-        "INSERT INTO users (username, password_hash) VALUES (?, ?)"
-      ).run(username, hash);
-      const team = db.prepare(
-        "INSERT INTO teams (user_id, name) VALUES (?, ?)"
-      ).run(user.lastInsertRowid, teamName);
-      createPlayers(Number(team.lastInsertRowid), teamName);
-      return Number(user.lastInsertRowid);
-    });
-
-    const id = create();
-    const token = jwt.sign({ id, username }, JWT_SECRET, { expiresIn: "7d" });
-    res.status(201).json({ token, user: { id, username } });
-  } catch (error) {
-    if (String(error).includes("UNIQUE")) {
-      return res.status(409).json({ error: "Kullanıcı adı zaten alınmış." });
-    }
-    console.error(error);
-    res.status(500).json({ error: "Hesap oluşturulamadı." });
-  }
-});
-
-app.post("/api/login", authLimiter, async (req, res) => {
-  const username = String(req.body.username || "").trim();
-  const password = String(req.body.password || "");
-  const user = db.prepare("SELECT * FROM users WHERE username = ?").get(username);
-
-  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-    return res.status(401).json({ error: "Kullanıcı adı veya şifre hatalı." });
-  }
-
-  const token = jwt.sign(
-    { id: user.id, username: user.username },
-    JWT_SECRET,
-    { expiresIn: "7d" }
-  );
-  res.json({ token, user: { id: user.id, username: user.username } });
-});
-
-app.get("/api/me", auth, (req, res) => {
-  const user = db.prepare("SELECT id, username FROM users WHERE id = ?").get(req.user.id);
-  res.json({ user, team: teamForUser(req.user.id) });
-});
-
-app.get("/api/teams/me", auth, (req, res) => {
-  const team = teamForUser(req.user.id);
-  if (!team) return res.status(404).json({ error: "Takım bulunamadı." });
-
-  const players = db.prepare(
-    "SELECT id, name, position, rating FROM players WHERE team_id = ? ORDER BY position, rating DESC"
-  ).all(team.id);
-
-  res.json({ ...team, players });
-});
-
-app.get("/api/leaderboard", (_req, res) => {
-  res.json(db.prepare(`
-    SELECT teams.name, users.username, teams.wins, teams.draws, teams.losses,
-           teams.wins * 3 + teams.draws AS points
-    FROM teams JOIN users ON users.id = teams.user_id
-    ORDER BY points DESC, wins DESC, teams.name COLLATE NOCASE
-    LIMIT 50
-  `).all());
-});
-
-app.post("/api/matches/play", auth, (req, res) => {
-  const own = teamForUser(req.user.id);
-  const opponent = db.prepare(
-    "SELECT * FROM teams WHERE user_id <> ? ORDER BY RANDOM() LIMIT 1"
-  ).get(req.user.id);
-
-  if (!opponent) {
-    return res.status(400).json({ error: "Maç için başka bir oyuncu daha gerekli." });
-  }
-
-  const strength = (id) => {
-    const rows = db.prepare("SELECT rating FROM players WHERE team_id = ?").all(id);
-    return rows.reduce((sum, row) => sum + row.rating, 0) / (rows.length || 1);
-  };
-
-  const score = (id) => Math.max(
-    0, Math.min(6, Math.floor(Math.random() * 4 + (strength(id) - 65) / 18))
-  );
-  const homeScore = score(own.id);
-  const awayScore = score(opponent.id);
-
-  db.transaction(() => {
-    db.prepare(`
-      INSERT INTO matches (home_team_id, away_team_id, home_score, away_score)
-      VALUES (?, ?, ?, ?)
-    `).run(own.id, opponent.id, homeScore, awayScore);
-
-    if (homeScore > awayScore) {
-      db.prepare("UPDATE teams SET wins = wins + 1, coins = coins + 100 WHERE id = ?").run(own.id);
-      db.prepare("UPDATE teams SET losses = losses + 1 WHERE id = ?").run(opponent.id);
-    } else if (homeScore < awayScore) {
-      db.prepare("UPDATE teams SET losses = losses + 1 WHERE id = ?").run(own.id);
-      db.prepare("UPDATE teams SET wins = wins + 1, coins = coins + 100 WHERE id = ?").run(opponent.id);
-    } else {
-      db.prepare("UPDATE teams SET draws = draws + 1, coins = coins + 50 WHERE id IN (?, ?)")
-        .run(own.id, opponent.id);
-    }
-  })();
-
-  res.json({ homeTeam: own.name, awayTeam: opponent.name, homeScore, awayScore });
-});
-
-app.get("/api/clubs", auth, (_req, res) => {
-  res.json(db.prepare(`
-    SELECT clubs.id, clubs.name, users.username AS owner,
-           COUNT(club_members.user_id) AS members
-    FROM clubs JOIN users ON users.id = clubs.owner_id
-    LEFT JOIN club_members ON club_members.club_id = clubs.id
-    GROUP BY clubs.id ORDER BY clubs.name COLLATE NOCASE
-  `).all());
-});
-
-app.post("/api/clubs", auth, (req, res) => {
-  const name = String(req.body.name || "").trim().slice(0, 30);
-  if (name.length < 3) return res.status(400).json({ error: "Kulüp adı en az 3 karakter olmalı." });
-
-  try {
-    const result = db.prepare("INSERT INTO clubs (name, owner_id) VALUES (?, ?)")
-      .run(name, req.user.id);
-    const id = Number(result.lastInsertRowid);
-    db.prepare("INSERT INTO club_members (club_id, user_id, role) VALUES (?, ?, 'owner')")
-      .run(id, req.user.id);
-    res.status(201).json({ id, name });
-  } catch {
-    res.status(409).json({ error: "Bu kulüp adı kullanılıyor." });
-  }
-});
-
-app.post("/api/clubs/:id/join", auth, (req, res) => {
-  const id = Number(req.params.id);
-  if (!db.prepare("SELECT id FROM clubs WHERE id = ?").get(id)) {
-    return res.status(404).json({ error: "Kulüp bulunamadı." });
-  }
-  db.prepare("INSERT OR IGNORE INTO club_members (club_id, user_id) VALUES (?, ?)")
-    .run(id, req.user.id);
-  res.json({ success: true });
-});
-
-app.get("/api/friends", auth, (req, res) => {
-  res.json(db.prepare(`
-    SELECT users.id, users.username
-    FROM friendships JOIN users ON users.id = friendships.friend_id
-    WHERE friendships.user_id = ?
-    ORDER BY users.username COLLATE NOCASE
-  `).all(req.user.id));
-});
-
-app.post("/api/friends/:username", auth, (req, res) => {
-  const friend = db.prepare("SELECT id FROM users WHERE username = ?")
-    .get(String(req.params.username).trim());
-
-  if (!friend) return res.status(404).json({ error: "Oyuncu bulunamadı." });
-  if (friend.id === req.user.id) return res.status(400).json({ error: "Kendinizi ekleyemezsiniz." });
-
-  db.transaction(() => {
-    db.prepare("INSERT OR IGNORE INTO friendships (user_id, friend_id) VALUES (?, ?)")
-      .run(req.user.id, friend.id);
-    db.prepare("INSERT OR IGNORE INTO friendships (user_id, friend_id) VALUES (?, ?)")
-      .run(friend.id, req.user.id);
-  })();
-
-  res.json({ success: true });
-});
-
-app.get("/api/chat/history", auth, (req, res) => {
-  const room = roomFrom(req.query.room || "global");
-  if (!room) return res.status(400).json({ error: "Sohbet odası geçersiz." });
-  if (!canAccessRoom(req.user.id, room)) {
-    return res.status(403).json({ error: "Kulüp sohbetine erişiminiz yok." });
-  }
-
-  res.json(db.prepare(`
-    SELECT messages.id, users.username, messages.body, messages.created_at
-    FROM messages JOIN users ON users.id = messages.user_id
-    WHERE messages.room = ?
-    ORDER BY messages.id DESC LIMIT 50
-  `).all(room).reverse());
-});
-
-io.use((socket, next) => {
-  try {
-    socket.user = jwt.verify(socket.handshake.auth?.token, JWT_SECRET);
-    next();
-  } catch {
-    next(new Error("Giriş yapmanız gerekiyor."));
-  }
-});
-
-io.on("connection", (socket) => {
-  socket.join("global");
-
-  socket.on("join-room", (input, callback = () => {}) => {
-    const room = roomFrom(input);
-    if (!room || !canAccessRoom(socket.user.id, room)) {
-      callback({ error: "Bu sohbet odasına erişiminiz yok." });
-      return;
-    }
-
-    for (const joined of socket.rooms) {
-      if (joined === "global" || joined.startsWith("club:")) socket.leave(joined);
-    }
-    socket.join(room);
-    callback({ success: true });
-  });
-
-  socket.on("chat-message", (input, callback = () => {}) => {
-    const room = roomFrom(input?.room);
-    const body = String(input?.body || "").trim();
-
-    if (!room || !socket.rooms.has(room) || !canAccessRoom(socket.user.id, room)) {
-      callback({ error: "Sohbet odasına erişiminiz yok." });
-      return;
-    }
-    if (!body || body.length > 500) {
-      callback({ error: "Mesaj 1–500 karakter olmalı." });
-      return;
-    }
-
-    const result = db.prepare(
-      "INSERT INTO messages (user_id, room, body) VALUES (?, ?, ?)"
-    ).run(socket.user.id, room, body);
-
-    const message = db.prepare(`
-      SELECT messages.id, users.username, messages.body, messages.created_at
-      FROM messages JOIN users ON users.id = messages.user_id
-      WHERE messages.id = ?
-    `).get(result.lastInsertRowid);
-
-    io.to(room).emit("chat-message", message);
-    callback({ success: true });
-  });
-});
-
-server.listen(PORT, () => console.log(`Oyun hazır: http://localhost:${PORT}`));
-EOF
-
-cat > public/index.html <<'EOF'
 <!doctype html>
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Futbol Dünyası</title>
-  <link rel="stylesheet" href="/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Pixel Farm — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10150f;
+      --panel: #1b2419;
+      --panel-2: #263223;
+      --green: #b9e875;
+      --muted: #a9b39f;
+      --gold: #f6ce67;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px 16px 30px;
+      color: #f4f8ed;
+      background:
+        radial-gradient(ellipse at 50% -10%, #40582d 0, transparent 46%),
+        var(--bg);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .app { max-width: 480px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .brand { font-weight: 900; font-size: 20px; letter-spacing: .4px; }
+    .brand span { color: var(--green); }
+    .user { color: var(--muted); font-size: 13px; }
+
+    .card {
+      background: linear-gradient(145deg, #202b1d, #171f16);
+      border: 1px solid #35432e;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 35px #0004;
+    }
+
+    .balance-card { text-align: center; }
+    .eyebrow { color: var(--muted); font-size: 13px; }
+    .balance { margin: 7px 0 2px; font-size: 38px; font-weight: 900; }
+    .balance small { color: var(--green); font-size: 15px; }
+    .subtext { color: var(--muted); font-size: 13px; }
+
+    .farm {
+      position: relative;
+      overflow: hidden;
+      min-height: 230px;
+      margin: 14px 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid #52663b;
+      border-radius: 22px;
+      background:
+        linear-gradient(#18251dcc, #18251dcc),
+        repeating-linear-gradient(0deg, #52683a 0 2px, transparent 2px 32px),
+        repeating-linear-gradient(90deg, #52683a 0 2px, transparent 2px 32px);
+    }
+
+    .sun {
+      position: absolute; top: 18px; right: 24px;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 0 35px #f6ce6777;
+    }
+
+    .farm-art {
+      z-index: 1;
+      font-size: 88px;
+      filter: drop-shadow(0 9px 3px #0005);
+      user-select: none;
+    }
+
+    .tap-hint {
+      position: absolute; bottom: 13px;
+      color: #d9e7c8; font-size: 12px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .stat { padding: 13px; }
+    .stat strong { display: block; margin-top: 4px; font-size: 18px; }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 15px;
+      color: #182012;
+      background: var(--green);
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .12s, filter .12s;
+    }
+
+    button:active { transform: scale(.98); filter: brightness(.9); }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+
+    .section-title {
+      margin: 22px 2px 10px;
+      font-size: 17px;
+      font-weight: 850;
+    }
+
+    .upgrade {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 9px;
+    }
+
+    .upgrade-info strong { display: block; font-size: 14px; }
+    .upgrade-info span { color: var(--muted); font-size: 12px; }
+
+    .buy {
+      width: auto;
+      min-width: 105px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .notice {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%; bottom: 25px;
+      transform: translate(-50%, 20px);
+      padding: 11px 16px;
+      border: 1px solid #586d43;
+      border-radius: 12px;
+      background: #202b1d;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#">⚽ Futbol Dünyası</a>
-    <span id="user-label"></span>
-    <button id="logout-button" class="secondary hidden">Çıkış</button>
-  </header>
+  <main class="app">
+    <header>
+      <div class="brand">🌱 PIXEL <span>FARM</span></div>
+      <div class="user" id="username">Çiftçi</div>
+    </header>
 
-  <main>
-    <section id="auth-view" class="panel auth-panel">
-      <h1>Yeni bir futbol dünyasına katıl</h1>
-      <p>Takımını kur, maç yap, arkadaş edin ve kulübünle sohbet et.</p>
-      <div class="auth-grid">
-        <form id="register-form">
-          <h2>Hesap oluştur</h2>
-          <label>Kullanıcı adı<input name="username" minlength="3" maxlength="20" required></label>
-          <label>Takım adı<input name="teamName" minlength="2" maxlength="30" required></label>
-          <label>Şifre<input name="password" type="password" minlength="10" required></label>
-          <button>Oyuna katıl</button>
-        </form>
-        <form id="login-form">
-          <h2>Giriş yap</h2>
-          <label>Kullanıcı adı<input name="username" required></label>
-          <label>Şifre<input name="password" type="password" required></label>
-          <button class="secondary">Giriş yap</button>
-        </form>
-      </div>
-      <p id="auth-error" class="error"></p>
+    <section class="card balance-card">
+      <div class="eyebrow">TOPLAM DEMO PUANIN</div>
+      <div class="balance"><span id="balance">0</span> <small>🌾</small></div>
+      <div class="subtext">Bu puanlar yalnızca oyun içindir</div>
     </section>
 
-    <section id="game-view" class="hidden">
-      <div class="hero panel">
-        <div>
-          <p class="eyebrow">KULÜBÜN SENİ BEKLİYOR</p>
-          <h1 id="team-title">Takımım</h1>
-          <p>Arkadaşlarınla tanış, takımını geliştir ve sahaya çık.</p>
-        </div>
-        <button id="play-button">⚽ Rastgele rakiple oyna</button>
-      </div>
+    <section class="farm" id="farm" aria-label="Çiftlik">
+      <div class="sun"></div>
+      <div class="farm-art" id="farmArt">🌱</div>
+      <div class="tap-hint">Hasat etmek için dokun</div>
+    </section>
 
-      <p id="game-notice" class="notice"></p>
-
-      <div class="columns">
-        <section class="panel">
-          <h2>Takımım</h2>
-          <div id="team-summary"></div>
-          <div id="players" class="player-list"></div>
-        </section>
-        <section class="panel">
-          <h2>Lig sıralaması</h2>
-          <ol id="leaderboard"></ol>
-        </section>
-      </div>
-
-      <div class="columns">
-        <section class="panel">
-          <h2>🌍 Sohbet</h2>
-          <select id="chat-room" aria-label="Sohbet odası">
-            <option value="global">Genel sohbet</option>
-          </select>
-          <div id="messages" class="messages"></div>
-          <form id="chat-form" class="chat-form">
-            <input id="chat-input" maxlength="500" placeholder="Mesajını yaz..." required>
-            <button>Gönder</button>
-          </form>
-          <p id="chat-error" class="error"></p>
-        </section>
-        <section class="panel">
-          <h2>🏰 Kulüpler</h2>
-          <form id="club-form" class="inline-form">
-            <input name="name" minlength="3" maxlength="30" placeholder="Yeni kulüp adı" required>
-            <button>Kur</button>
-          </form>
-          <div id="clubs" class="club-list"></div>
-        </section>
-      </div>
-
-      <section class="panel">
-        <h2>🤝 Arkadaşlar</h2>
-        <form id="friend-form" class="inline-form">
-          <input name="username" placeholder="Oyuncu adı" required>
-          <button>Arkadaş ekle</button>
-        </form>
-        <ul id="friends"></ul>
+    <div class="stats">
+      <section class="card stat">
+        <div class="eyebrow">⏱ PASİF ÜRETİM</div>
+        <strong>+<span id="rate">1</span> / sn</strong>
       </section>
+      <section class="card stat">
+        <div class="eyebrow">🌾 HASAT GÜCÜ</div>
+        <strong>+<span id="tapPower">5</span> / dokunuş</strong>
+      </section>
+    </div>
+
+    <button id="harvest">🌾 Hasat et</button>
+
+    <div class="section-title">🛠 Çiftliğini geliştir</div>
+
+    <section class="card upgrade">
+      <div class="upgrade-info">
+        <strong>💧 Otomatik sulama</strong>
+        <span>Pasif üretimi +1 artırır</span>
+      </div>
+      <button class="buy" id="buyWater">🪙 <span id="waterCost">50</span></button>
     </section>
+
+    <section class="card upgrade">
+      <div class="upgrade-info">
+        <strong>🧺 Büyük sepet</strong>
+        <span>Dokunuş başına +5 kazandırır</span>
+      </div>
+      <button class="buy" id="buyBasket">🪙 <span id="basketCost">40</span></button>
+    </section>
+
+    <section class="card upgrade">
+      <div class="upgrade-info">
+        <strong>🌻 Altın tohum</strong>
+        <span>Pasif üretimi +5 artırır</span>
+      </div>
+      <button class="buy" id="buySeed">🪙 <span id="seedCost">180</span></button>
+    </section>
+
+    <p class="notice">
+      Demo oyun prototipidir. Gerçek kripto para, token, cüzdan veya ödeme içermez.
+      İlerleme bu cihazın tarayıcısında saklanır.
+    </p>
   </main>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js"></script>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    tg?.ready();
+    tg?.expand();
+
+    const defaultState = {
+      balance: 0,
+      rate: 1,
+      tapPower: 5,
+      waterCost: 50,
+      basketCost: 40,
+      seedCost: 180,
+      lastSaved: Date.now()
+    };
+
+    let state;
+    try {
+      state = { ...defaultState, ...JSON.parse(localStorage.getItem("pixelFarmSave")) };
+    } catch {
+      state = { ...defaultState };
+    }
+
+    const $ = id => document.getElementById(id);
+    let toastTimer;
+
+    function save() {
+      state.lastSaved = Date.now();
+      localStorage.setItem("pixelFarmSave", JSON.stringify(state));
+    }
+
+    function render() {
+      $("balance").textContent = Math.floor(state.balance).toLocaleString("tr-TR");
+      $("rate").textContent = state.rate;
+      $("tapPower").textContent = state.tapPower;
+      $("waterCost").textContent = state.waterCost;
+      $("basketCost").textContent = state.basketCost;
+      $("seedCost").textContent = state.seedCost;
+      $("farmArt").textContent = state.rate >= 15 ? "🌻" : state.rate >= 5 ? "🌿" : "🌱";
+
+      $("buyWater").disabled = state.balance < state.waterCost;
+      $("buyBasket").disabled = state.balance < state.basketCost;
+      $("buySeed").disabled = state.balance < state.seedCost;
+    }
+
+    function notify(message) {
+      const el = $("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1700);
+    }
+
+    function addPoints(amount) {
+      state.balance += amount;
+      render();
+      save();
+    }
+
+    function buy(costKey, effect) {
+      const cost = state[costKey];
+      if (state.balance < cost) return notify("Yeterli puanın yok!");
+      state.balance -= cost;
+      effect();
+      render();
+      save();
+      tg?.HapticFeedback?.impactOccurred("light");
+      notify("Geliştirme satın alındı!");
+    }
+
+    function harvest() {
+      addPoints(state.tapPower);
+      tg?.HapticFeedback?.impactOccurred("medium");
+    }
+
+    $("harvest").addEventListener("click", harvest);
+    $("farm").addEventListener("click", harvest);
+
+    $("buyWater").addEventListener("click", () =>
+      buy("waterCost", () => {
+        state.rate += 1;
+        state.waterCost = Math.ceil(state.waterCost * 1.55);
+      })
+    );
+
+    $("buyBasket").addEventListener("click", () =>
+      buy("basketCost", () => {
+        state.tapPower += 5;
+        state.basketCost = Math.ceil(state.basketCost * 1.6);
+      })
+    );
+
+    $("buySeed").addEventListener("click", () =>
+      buy("seedCost", () => {
+        state.rate += 5;
+        state.seedCost = Math.ceil(state.seedCost * 1.75);
+      })
+    );
+
+    // Uygulama kapalıyken en fazla 8 saatlik demo üretim ver.
+    const elapsedSeconds = Math.min(
+      8 * 60 * 60,
+      Math.max(0, (Date.now() - (state.lastSaved || Date.now())) / 1000)
+    );
+    state.balance += Math.floor(elapsedSeconds * state.rate);
+
+    const user = tg?.initDataUnsafe?.user;
+    if (user) {
+      $("username").textContent = user.first_name || "Çiftçi";
+    }
+
+    render();
+    save();
+
+    setInterval(() => {
+      state.balance += state.rate;
+      render();
+      save();
+    }, 1000);
+  </script>
 </body>
 </html>
-EOF
-
-cat > public/style.css <<'EOF'
-:root {
-  color-scheme: dark;
-  --bg: #09120f;
-  --panel: #111e18;
-  --light: #17281f;
-  --text: #eef8f0;
-  --muted: #a4b5a8;
-  --green: #72e29b;
-  --border: #294235;
-  --red: #ff9696;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  color: var(--text);
-  background: radial-gradient(ellipse at 10% 0%, #16472d 0, transparent 35%), var(--bg);
-  font: 16px/1.5 system-ui, sans-serif;
-}
-.topbar {
-  min-height: 64px;
-  padding: 12px max(20px, calc((100% - 1100px)/2));
-  display: flex; align-items: center; gap: 18px;
-  border-bottom: 1px solid var(--border);
-  background: #09120fd9; position: sticky; top: 0; z-index: 2;
-}
-.brand { color: var(--green); font-weight: 800; text-decoration: none; margin-right: auto; }
-main { width: min(1100px, calc(100% - 32px)); margin: 36px auto 70px; }
-h1, h2, p { margin-top: 0; }
-h1 { line-height: 1.15; }
-.panel {
-  padding: 22px; border: 1px solid var(--border); border-radius: 18px;
-  background: linear-gradient(145deg, var(--panel), #101a15);
-  box-shadow: 0 12px 35px #0003;
-}
-.auth-panel { max-width: 850px; margin: 8vh auto; }
-.auth-grid, .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.auth-grid form { padding: 18px; background: var(--light); border-radius: 14px; }
-label { display: grid; gap: 6px; margin: 12px 0; color: var(--muted); }
-input, select {
-  width: 100%; min-height: 42px; padding: 10px 12px; color: var(--text);
-  background: #0b1510; border: 1px solid var(--border); border-radius: 9px;
-}
-button {
-  min-height: 42px; padding: 9px 15px; border: 0; border-radius: 9px;
-  background: var(--green); color: #092014; font-weight: 750; cursor: pointer;
-}
-button:hover { filter: brightness(1.08); }
-button.secondary { background: #294235; color: var(--text); }
-.hero {
-  display: flex; align-items: center; justify-content: space-between; gap: 20px;
-  padding: 30px; margin-bottom: 15px; background: linear-gradient(115deg, #173d28, #111e18 70%);
-}
-.hero h1 { margin-bottom: 8px; font-size: clamp(1.8rem, 5vw, 3rem); }
-.hero p { color: var(--muted); margin-bottom: 0; }
-.eyebrow { color: var(--green) !important; font-size: .76rem; letter-spacing: .16em; }
-.columns { margin: 18px 0; }
-.player-list, .club-list { display: grid; gap: 8px; }
-.player, .club { padding: 10px 12px; background: var(--light); border: 1px solid var(--border); border-radius: 10px; }
-.player { display: flex; justify-content: space-between; }
-.messages {
-  height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
-  margin: 12px 0; padding: 12px; background: #0b1510;
-  border: 1px solid var(--border); border-radius: 10px;
-}
-.message { overflow-wrap: anywhere; }
-.message strong { color: var(--green); }
-.message time { color: var(--muted); font-size: .75rem; margin-left: 6px; }
-.chat-form, .inline-form { display: flex; gap: 8px; }
-.chat-form input, .inline-form input { flex: 1; min-width: 0; }
-.club { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.error { color: var(--red); min-height: 1.2em; }
-.notice, .muted, #user-label { color: var(--muted); }
-.hidden { display: none !important; }
-@media (max-width: 700px) {
-  .columns, .auth-grid { grid-template-columns: 1fr; }
-  .hero { align-items: flex-start; flex-direction: column
