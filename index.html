@@ -3,21 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Pixel Farm — Mini App</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>GoalFiesta — Altın Gol Sahası</title>
+  <script src="https://telegram.org"></script>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #10150f;
-      --panel: #1b2419;
-      --green: #b9e875;
-      --muted: #a9b39f;
-      --gold: #f6ce67;
+      --bg-dark: #091c0e;
+      --bg-card: #102a17;
+      --border-green: #1e4628;
+      --neon-green: #2ee56b;
+      --gold: #e5b84b;
+      --gold-bg: rgba(229, 184, 75, 0.14);
+      --text-main: #ffffff;
+      --text-muted: #8eb097;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     html, body {
@@ -27,331 +31,327 @@
       min-height: 100vh;
       overflow-x: hidden;
       overscroll-behavior: none;
-      color: #f4f8ed;
-      background:
-        radial-gradient(ellipse at 50% -10%, #40582d 0, transparent 46%),
-        var(--bg);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #143d1f 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     .app {
       max-width: 480px;
       margin: 0 auto;
-      padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    header {
+    /* Üst Bar */
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-green);
     }
 
-    .brand { font-weight: 900; font-size: 20px; letter-spacing: .4px; }
-    .brand span { color: var(--green); }
-    .user {
-      background: var(--panel);
-      border: 1px solid #35432e;
-      padding: 6px 12px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 5px 11px;
       border-radius: 99px;
-      color: #d9e7c8;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-green);
+      background: rgba(20, 56, 30, 0.7);
+      color: var(--neon-green);
     }
 
-    .card {
-      background: linear-gradient(145deg, #202b1d, #171f16);
-      border: 1px solid #35432e;
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: 0 10px 30px #0004;
+    .pill.rank {
+      border-color: rgba(229, 184, 75, 0.45);
+      background: var(--gold-bg);
+      color: var(--gold);
     }
 
-    .balance-card { text-align: center; }
-    .eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .5px; }
-    .balance { margin: 6px 0 2px; font-size: 40px; font-weight: 900; font-variant-numeric: tabular-nums; }
-    .balance small { color: var(--green); font-size: 18px; }
-    .subtext { color: var(--muted); font-size: 12px; }
-
-    .farm {
-      position: relative;
-      overflow: hidden;
-      height: 220px;
-      margin: 14px 0;
-      display: grid;
-      place-items: center;
-      border: 1px solid #52663b;
-      border-radius: 22px;
-      cursor: pointer;
-      user-select: none;
-      background:
-        linear-gradient(#18251dcc, #18251dcc),
-        repeating-linear-gradient(0deg, #52683a 0 2px, transparent 2px 32px),
-        repeating-linear-gradient(90deg, #52683a 0 2px, transparent 2px 32px);
-      transition: transform .08s ease;
-    }
-
-    .farm:active { transform: scale(0.985); }
-
-    .sun {
-      position: absolute; top: 18px; right: 24px;
-      width: 34px; height: 34px; border-radius: 50%;
-      background: var(--gold); box-shadow: 0 0 35px #f6ce6777;
-    }
-
-    .farm-art {
-      z-index: 1;
-      font-size: 86px;
-      filter: drop-shadow(0 9px 4px #0006);
-      transition: transform .1s ease;
-    }
-
-    .farm:active .farm-art { transform: scale(1.12); }
-
-    .tap-hint {
-      position: absolute; bottom: 12px;
-      color: #d9e7c8; font-size: 12px; opacity: .85;
-    }
-
-    .floating-point {
-      position: absolute;
-      z-index: 5;
-      color: var(--green);
-      font-weight: 900;
-      font-size: 20px;
-      pointer-events: none;
-      text-shadow: 0 2px 6px #000;
-      animation: floatUp .75s ease-out forwards;
-    }
-
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -55px) scale(1.2); }
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 12px 0;
-    }
-
-    .stat { padding: 12px 14px; }
-    .stat strong { display: block; margin-top: 4px; font-size: 17px; }
-
-    button {
-      width: 100%;
-      border: 0;
-      border-radius: 14px;
-      padding: 15px;
-      color: #182012;
-      background: var(--green);
-      font: inherit;
-      font-weight: 900;
-      cursor: pointer;
-      transition: transform .1s, filter .1s;
-    }
-
-    button:active:not(:disabled) { transform: scale(.98); filter: brightness(.92); }
-    button:disabled { cursor: not-allowed; opacity: .45; }
-
-    .section-title {
-      margin: 20px 2px 10px;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .upgrade {
+    /* Başlık */
+    .page-title {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 9px;
-      padding: 14px;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      margin: 2px 0;
     }
 
-    .upgrade-info strong { display: block; font-size: 14px; margin-bottom: 2px; }
-    .upgrade-info span { color: var(--muted); font-size: 12px; }
-
-    .buy {
-      width: auto;
-      min-width: 100px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      white-space: nowrap;
+    /* Kartlar */
+    .card {
+      background: linear-gradient(180deg, rgba(22, 58, 32, 0.75) 0%, rgba(12, 34, 18, 0.9) 100%);
+      border: 1px solid var(--border-green);
+      border-radius: 20px;
+      padding: 20px 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
-    .notice {
-      margin-top: 16px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.5;
+    /* Bakiye Kartı */
+    .balance-card {
       text-align: center;
     }
 
-    .toast {
-      position: fixed;
-      left: 50%; bottom: 25px;
-      z-index: 20;
-      transform: translate(-50%, 20px);
-      padding: 10px 16px;
-      border: 1px solid #586d43;
-      border-radius: 12px;
-      background: #202b1d;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: .2s;
-      white-space: nowrap;
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      text-transform: uppercase;
     }
 
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .balance-value {
+      margin: 8px 0 6px;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--neon-green);
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 25px rgba(46, 229, 107, 0.25);
+    }
+
+    .subtext {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Saha Kartı */
+    .pitch-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding-bottom: 18px;
+    }
+
+    .rank-banner {
+      padding: 6px 18px;
+      border-radius: 99px;
+      border: 1px solid rgba(229, 184, 75, 0.5);
+      background: var(--gold-bg);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* İnteraktif Futbol Sahası */
+    .pitch-area {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      border-radius: 16px;
+      border: 1px solid #2b6339;
+      background: linear-gradient(180deg, #0d3317 0%, #154d24 100%);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .pitch-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Hareketli Futbol Topu */
+    .ball {
+      position: absolute;
+      left: 50%;
+      bottom: 34px;
+      width: 34px;
+      height: 34px;
+      transform: translate(-50%, 0);
+      font-size: 30px;
+      line-height: 34px;
+      text-align: center;
+      filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.65));
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      pointer-events: none;
+    }
+
+    .ball.shoot {
+      animation: kickBall 0.42s ease-out;
+    }
+
+    @keyframes kickBall {
+      0% { transform: translate(-50%, 0) scale(1); }
+      50% { transform: translate(var(--tx, -50%), -125px) scale(0.58) rotate(180deg); }
+      100% { transform: translate(-50%, 0) scale(1) rotate(360deg); }
+    }
+
+    /* Gol Yazısı Animasyonu */
+    .goal-pop {
+      position: absolute;
+      top: 38%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--neon-green);
+      font-weight: 900;
+      font-size: 22px;
+      text-shadow: 0 2px 10px #000;
+      pointer-events: none;
+      animation: popUp 0.65s ease-out forwards;
+    }
+
+    @keyframes popUp {
+      0% { opacity: 1; transform: translate(-50%, -40%) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -110%) scale(1.2); }
+    }
+
+    .tap-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: -6px;
+    }
+
+    /* Geliştirme Butonu */
+    .upgrade-btn {
+      width: 100%;
+      border: 1px solid #2f7a44;
+      border-radius: 14px;
+      padding: 14px;
+      background: linear-gradient(180deg, #25b856 0%, #198c3f 100%);
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 6px 18px rgba(25, 140, 63, 0.3);
+    }
+
+    .upgrade-btn:active:not(:disabled) { transform: scale(0.985); }
+    .upgrade-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <main class="app">
-    <header>
-      <div class="brand">🌱 PIXEL <span>FARM</span></div>
-      <div class="user" id="username">Çiftçi</div>
+    <!-- Üst Bilgi Çubuğu -->
+    <header class="topbar">
+      <div class="brand">⚽ GOALFIESTA</div>
+      <div class="badges">
+        <div class="pill"><span id="topBalance">0</span> GFC</div>
+        <div class="pill rank">👑 <span id="topRank">Çaylak</span></div>
+      </div>
     </header>
 
+    <div class="page-title">⚽ Altın Gol Sahası</div>
+
+    <!-- GFC Bakiyesi Kartı -->
     <section class="card balance-card">
-      <div class="eyebrow">TOPLAM DEMO PUANIN</div>
-      <div class="balance"><span id="balance">0</span> <small>🌾</small></div>
-      <div class="subtext">Bu puanlar yalnızca oyun içindir</div>
+      <div class="eyebrow">GFC BAKİYESİ</div>
+      <div class="balance-value" id="mainBalance">0</div>
+      <div class="subtext">Gol attıkça ödül kazan!</div>
     </section>
 
-    <section class="farm" id="farm" aria-label="Çiftlik">
-      <div class="sun"></div>
-      <div class="farm-art" id="farmArt">🌱</div>
-      <div class="tap-hint">Hasat etmek için dokun</div>
-    </section>
+    <!-- Saha & Rütbe Kartı -->
+    <section class="card pitch-card">
+      <div class="rank-banner">👑 <span id="cardRank">Çaylak</span></div>
 
-    <div class="stats">
-      <section class="card stat">
-        <div class="eyebrow">⏱ PASİF ÜRETİM</div>
-        <strong>+<span id="rate">1</span> / sn</strong>
-      </section>
-      <section class="card stat">
-        <div class="eyebrow">🌾 HASAT GÜCÜ</div>
-        <strong>+<span id="tapPower">5</span> / dokunuş</strong>
-      </section>
-    </div>
+      <div class="pitch-area" id="pitch">
+        <!-- Perspektif Kale & Saha Çizgileri -->
+        <svg class="pitch-svg" viewBox="0 0 360 220" preserveAspectRatio="none">
+          <!-- Kale Filesi ve Direkler -->
+          <rect x="115" y="18" width="130" height="42" fill="rgba(255,255,255,0.08)" stroke="#ffffff" stroke-width="2.5"/>
+          <path d="M115 28 H245 M115 38 H245 M115 48 H245 M135 18 V60 M155 18 V60 M175 18 V60 M195 18 V60 M215 18 V60 M235 18 V60" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+          <!-- Büyük Ceza Sahası (Perspektif) -->
+          <polygon points="65,60 295,60 335,175 25,175" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+          <!-- Altıpas -->
+          <polygon points="105,60 255,60 272,108 88,108" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+          <!-- Penaltı Noktası -->
+          <circle cx="180" cy="136" r="3" fill="#ffffff"/>
+          <!-- Ceza Sahası Yayı -->
+          <path d="M 122 175 A 62 32 0 0 1 238 175" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+          <path d="M 122 175 A 62 32 0 0 0 238 175" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+        </svg>
 
-    <button id="harvest">🌾 Hasat et</button>
-
-    <div class="section-title">🛠 Çiftliğini geliştir</div>
-
-    <section class="card upgrade">
-      <div class="upgrade-info">
-        <strong>💧 Otomatik sulama</strong>
-        <span>Pasif üretimi +1 artırır</span>
+        <div class="ball" id="ball">⚽</div>
       </div>
-      <button class="buy" id="buyWater">🪙 <span id="waterCost">50</span></button>
+
+      <div class="tap-hint">Şut çekmek için sahaya dokun (+<span id="shotPowerText">15</span> GFC)</div>
     </section>
 
-    <section class="card upgrade">
-      <div class="upgrade-info">
-        <strong>🧺 Büyük sepet</strong>
-        <span>Dokunuş başına +5 kazandırır</span>
-      </div>
-      <button class="buy" id="buyBasket">🪙 <span id="basketCost">40</span></button>
-    </section>
-
-    <section class="card upgrade">
-      <div class="upgrade-info">
-        <strong>🌻 Altın tohum</strong>
-        <span>Pasif üretimi +5 artırır</span>
-      </div>
-      <button class="buy" id="buySeed">🪙 <span id="seedCost">180</span></button>
-    </section>
-
-    <p class="notice">
-      Demo oyun prototipidir. Gerçek kripto para, token, cüzdan veya ödeme içermez.
-      İlerleme bu cihazda saklanır.
-    </p>
+    <!-- Şut Gücü Geliştirme -->
+    <button class="upgrade-btn" id="upgradeBtn">
+      <span>⚡ Altın Krampon (+10 Şut Gücü)</span>
+      <span><span id="upgradeCost">150</span> GFC</span>
+    </button>
   </main>
-
-  <div class="toast" id="toast"></div>
 
   <script>
     const tg = window.Telegram?.WebApp;
-
     if (tg) {
       tg.ready();
       tg.expand();
       if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-      if (tg.setHeaderColor) tg.setHeaderColor("#10150f");
-      if (tg.setBackgroundColor) tg.setBackgroundColor("#10150f");
+      if (tg.setHeaderColor) tg.setHeaderColor("#091c0e");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#091c0e");
     }
 
     const defaultState = {
-      balance: 0,
-      rate: 1,
-      tapPower: 5,
-      waterCost: 50,
-      basketCost: 40,
-      seedCost: 180,
-      lastSaved: Date.now()
+      gfc: 0,
+      power: 15,
+      upgradeCost: 150
     };
 
     let state;
     try {
-      const raw = localStorage.getItem("pixelFarmSave");
-      state = raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      const saved = localStorage.getItem("goalFiestaSave");
+      state = saved ? { ...defaultState, ...JSON.parse(saved) } : { ...defaultState };
     } catch {
       state = { ...defaultState };
     }
 
     const $ = id => document.getElementById(id);
-    let toastTimer;
+
+    function getRank(points) {
+      if (points >= 50000) return "Efsane";
+      if (points >= 15000) return "Yıldız";
+      if (points >= 3000) return "Profesyonel";
+      if (points >= 500) return "Amatör";
+      return "Çaylak";
+    }
+
+    function formatNumber(num) {
+      return Math.floor(num).toLocaleString("tr-TR");
+    }
 
     function save() {
       try {
-        state.lastSaved = Date.now();
-        localStorage.setItem("pixelFarmSave", JSON.stringify(state));
+        localStorage.setItem("goalFiestaSave", JSON.stringify(state));
       } catch {}
     }
 
     function render() {
-      $("balance").textContent = Math.floor(state.balance).toLocaleString("tr-TR");
-      $("rate").textContent = state.rate;
-      $("tapPower").textContent = state.tapPower;
-      $("waterCost").textContent = state.waterCost.toLocaleString("tr-TR");
-      $("basketCost").textContent = state.basketCost.toLocaleString("tr-TR");
-      $("seedCost").textContent = state.seedCost.toLocaleString("tr-TR");
-      $("farmArt").textContent = state.rate >= 15 ? "🌻" : state.rate >= 5 ? "🌿" : "🌱";
-
-      $("buyWater").disabled = state.balance < state.waterCost;
-      $("buyBasket").disabled = state.balance < state.basketCost;
-      $("buySeed").disabled = state.balance < state.seedCost;
+      const rank = getRank(state.gfc);
+      $("topBalance").textContent = formatNumber(state.gfc);
+      $("mainBalance").textContent = formatNumber(state.gfc);
+      $("topRank").textContent = rank;
+      $("cardRank").textContent = rank;
+      $("shotPowerText").textContent = state.power;
+      $("upgradeCost").textContent = formatNumber(state.upgradeCost);
+      $("upgradeBtn").disabled = state.gfc < state.upgradeCost;
     }
 
-    function notify(message) {
-      const el = $("toast");
-      el.textContent = message;
-      el.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
-    }
-
-    function spawnFloatingText(x, y, text) {
-      const farm = $("farm");
-      const rect = farm.getBoundingClientRect();
-      const el = document.createElement("div");
-      el.className = "floating-point";
-      el.textContent = text;
-      el.style.left = (x - rect.left) + "px";
-      el.style.top = (y - rect.top) + "px";
-      farm.appendChild(el);
-      setTimeout(() => el.remove(), 750);
-    }
-
-    function addPoints(amount) {
-      state.balance += amount;
+    function shoot() {
+      state.gfc += state.power;
       render();
-      save();
-    }
-
