@@ -136,3 +136,90 @@ html,body{margin:0;padding:0;width:100%;min-height:100vh;overflow-x:hidden;backg
         <div><b style="color:#f5c451">GoalQueen:</b> 50.000 GFC geçtim, Efsane ligindeyim! 👑</div>
       </div>
       <div style="display:flex;gap:6px">
+                <input class="cinp" id="cInp" placeholder="Taraftar sohbetine yaz..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn" onclick="sendChat()">Gönder</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sh"><span>👛 Web3 / TON Cüzdanı</span><span class="pill" id="wBadge">Bağlı Değil</span></div>
+      <div class="wbox" id="wBox">Henüz TON cüzdanı bağlanmadı</div>
+      <button class="btn by bf" id="wBtn" onclick="toggleWallet()">🔗 TON Cüzdanı Bağla</button>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nbtn on" onclick="go('pitch',this)"><span>⚽</span><span>Saha</span></button>
+  <button class="nbtn" onclick="go('cards',this)"><span>🃏</span><span>Kartlar</span></button>
+  <button class="nbtn" onclick="go('tour',this)"><span>🏆</span><span>Turnuva</span></button>
+  <button class="nbtn" onclick="go('rew',this)"><span>🎁</span><span>Ödüller</span></button>
+  <button class="nbtn" onclick="go('rank',this)"><span>📊</span><span>Sıralama</span></button>
+  <button class="nbtn" onclick="go('soc',this)"><span>🎙️</span><span>Ses/Cüzdan</span></button>
+</div>
+
+<script>
+const tg=window.Telegram&&window.Telegram.WebApp;
+if(tg){try{tg.ready();tg.expand();if(tg.disableVerticalSwipes)tg.disableVerticalSwipes()}catch(e){}}
+let snd=true,ctx=null;
+function tone(f,t,d){if(!snd)return;try{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(C)ctx=new C()}if(!ctx)return;if(ctx.state==="suspended")ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
+let st={gfc:250,power:15,hourly:0,goals:0,combo:1,energy:100,wallet:"",daily:"",streak:1,cards:{boots:{l:1,c:150,p:10,h:0},stadium:{l:0,c:300,p:0,h:120},coach:{l:0,c:600,p:25,h:250},sponsor:{l:0,c:1200,p:0,h:600}},q:{}};
+try{const s=JSON.parse(localStorage.getItem("gf_v7"));if(s&&s.cards)st={...st,...s,cards:{...st.cards,...s.cards},q:s.q||{}}}catch(e){}
+const $=id=>document.getElementById(id),fmt=n=>Math.floor(Number(n)||0).toLocaleString("tr-TR");
+const rk=p=>p>=50000?"Efsane":p>=15000?"Yıldız":p>=3000?"Profesyonel":p>=500?"Amatör":"Çaylak";
+let tt;function msg(m){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",1600)}
+function save(){try{localStorage.setItem("gf_v7",JSON.stringify(st))}catch(e){}}
+
+function go(tab,el){
+  document.querySelectorAll(".nbtn").forEach(b=>b.classList.remove("on"));
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+  el.classList.add("on");$("v-"+tab).classList.add("on");render();
+}
+
+function shoot(){
+  if(st.energy<2){msg("⚡ Enerjin bitti! Bekle.");return}
+  st.energy=Math.max(0,st.energy-2);
+  const sd=Math.floor(Math.random()*3),kd=Math.floor(Math.random()*3);
+  const b=$("ball"),k=$("keeper");
+  b.style.transform=`translate(calc(-50% + ${["-55px","0px","55px"][sd]}), -125px) scale(0.6)`;
+  k.style.left=["34%","50%","66%"][kd];
+  setTimeout(()=>{b.style.transform="translate(-50%,0) scale(1)";k.style.left="50%"},260);
+  const sv=(sd===kd)&&(Math.random()<.3),p=document.createElement("div");p.className="pop";
+  if(sv){st.combo=1;p.style.color="#f87171";p.textContent="🧤 KURTARDI!";tone(160,"sawtooth",.18)}
+  else{const e=Math.floor(st.power*(1+(st.combo-1)*.1));st.gfc+=e;st.goals++;st.combo=Math.min(5,st.combo+1);p.style.color="#2ee56b";p.textContent="⚽ GOL! +"+fmt(e);tone(440+st.combo*50,"triangle",.14)}
+  $("pitch").appendChild(p);setTimeout(()=>p.remove(),600);
+  save();render();
+}
+
+const cMeta=[{k:"boots",i:"👟",t:"Altın Krampon",d:"+10 Şut Gücü"},{k:"stadium",i:"🏟️",t:"Büyük Stadyum",d:"+120 GFC/saat"},{k:"coach",i:"📋",t:"Teknik Direktör",d:"+25 Şut & +250/sa"},{k:"sponsor",i:"💎",t:"Küresel Sponsor",d:"+600 GFC/saat"}];
+const tours=[{i:"🌏",n:"Asya Kupası",p:15,e:100,r:350},{i:"🌎",n:"Copa América",p:35,e:400,r:1400},{i:"🇪🇺",n:"Şampiyonlar Ligi",p:75,e:1500,r:5500},{i:"🌍",n:"Dünya Kupası",p:150,e:5000,r:20000}];
+const qMeta=[{id:"q1",i:"⚽",t:"10 Gol At",ok:()=>st.goals>=10,r:300},{id:"q2",i:"🔥",t:"50 Gol Barajı",ok:()=>st.goals>=50,r:1500},{id:"q3",i:"👛",t:"TON Cüzdanı Bağla",ok:()=>!!st.wallet,r:1000},{id:"q4",i:"👑",t:"5.000 GFC Yap",ok:()=>st.gfc>=5000,r:2500}];
+
+function buyCard(k){const c=st.cards[k];if(st.gfc<c.c)return;st.gfc-=c.c;c.l++;st.power+=c.p;st.hourly+=c.h;c.c=Math.ceil(c.c*1.65);tone(580,"triangle",.15);msg("Kart yükseltildi!");save();render()}
+function playTour(idx){const t=tours[idx];if(st.power<t.p||st.gfc<t.e)return;st.gfc-=t.e;if(Math.random()<.65){st.gfc+=t.r;st.goals+=3;tone(720,"sine",.25);msg("🏆 ŞAMPİYON! +"+fmt(t.r))}else{tone(180,"sawtooth",.25);msg("😔 Penaltılarla kaybettin!")}save();render()}
+function claimQ(idx){const q=qMeta[idx];if(!q.ok()||st.q[q.id])return;st.q[q.id]=1;st.gfc+=q.r;tone(660,"triangle",.2);msg("🎉 +"+fmt(q.r)+" GFC!");save();render()}
+function claimDaily(){const td=new Date().toDateString();if(st.daily===td)return;const b=500*st.streak;st.gfc+=b;st.daily=td;st.streak++;tone(640,"sine",.25);msg("🎁 +"+fmt(b)+" GFC!");save();render()}
+function toggleWallet(){if(st.wallet){st.wallet="";msg("Cüzdan ayrıldı")}else{st.wallet="UQ"+Math.random().toString(36).substring(2,15).toUpperCase()+Math.random().toString(36).substring(2,15).toUpperCase();tone(520,"sine",.2);msg("✅ TON Cüzdanı bağlandı!")}save();render()}
+function toggleSnd(){snd=!snd;$("sBtn").textContent=snd?"🔊":"🔇";msg(snd?"Ses açıldı":"Ses kapatıldı")}
+let mic=false;function toggleMic(){mic=!mic;$("myAv").classList.toggle("spk",mic);$("micBtn").textContent=mic?"🔴 Mikrofon Açık (Kapat)":"🎙️ Mikrofonu Aç & Konuş";msg(mic?"Mikrofon açıldı":"Mikrofon kapatıldı")}
+function sendChat(){const i=$("cInp"),t=i.value.trim();if(!t)return;const d=document.createElement("div");d.innerHTML=`<b style="color:#f5c451">Sen:</b> ${t.replace(/</g,"&lt;")}`;$("cBox").appendChild(d);$("cBox").scrollTop=9999;i.value=""}
+
+function render(){
+  const r=rk(st.gfc);$("tBal").textContent=fmt(st.gfc);$("mBal").textContent=fmt(st.gfc);$("tRank").textContent=r;$("cRank").textContent=r;
+  $("sPow").textContent="+"+st.power;$("sHr").textContent="+"+fmt(st.hourly)+"/sa";$("sGol").textContent=fmt(st.goals);$("cmb").textContent="x"+st.combo;
+  $("eVal").textContent=Math.floor(st.energy);$("eFill").style.width=st.energy+"%";
+  $("cList").innerHTML=cMeta.map(m=>{const c=st.cards[m.k];return `<div class="item"><div><div style="display:flex;justify-content:space-between"><span style="font-size:24px">${m.i}</span><span class="pill">Sv.${c.l}</span></div><div style="font-weight:800;font-size:13px;margin-top:5px">${m.t}</div><div style="font-size:11px;color:#8cb096">${m.d}</div></div><button class="btn bf" ${st.gfc>=c.c?"":"disabled"} onclick="buyCard('${m.k}')">🪙 ${fmt(c.c)}</button></div>`}).join("");
+  $("tList").innerHTML=tours.map((t,i)=>{const u=st.power>=t.p;return `<div class="row"><div style="display:flex;align-items:center;gap:10px"><div class="licon">${t.i}</div><div><strong style="font-size:13px">${t.n}</strong><div style="font-size:11px;color:#8cb096">Ödül: +${fmt(t.r)} • Güç: ${t.p}</div></div></div><button class="btn ${u?"by":"bd"}" ${u&&st.gfc>=t.e?"":"disabled"} onclick="playTour(${i})">${u?"Maç ("+fmt(t.e)+")":"🔒 "+t.p}</button></div>`}).join("");
+  const td=new Date().toDateString(),clm=st.daily===td;$("sDay").textContent=st.streak;$("dBtn").textContent=clm?"✅ Bugünkü Ödül Alındı":"🎁 Günlük Ödülü Al (+"+fmt(500*st.streak)+" GFC)";$("dBtn").disabled=clm;
+  $("qList").innerHTML=qMeta.map((q,i)=>{const dn=q.ok(),ic=!!st.q[q.id];return `<div class="row"><div style="display:flex;align-items:center;gap:10px"><div class="licon">${q.i}</div><div><strong style="font-size:13px">${q.t}</strong><div style="font-size:11px;color:#8cb096">+${fmt(q.r)} GFC</div></div></div><button class="btn ${ic?"bd":dn?"":"bd"}" ${dn&&!ic?"":"disabled"} onclick="claimQ(${i})">${ic?"Alındı":dn?"Al":"Sürüyor"}</button></div>`}).join("");
+  const rv=[{n:"🇧🇷 Ronaldinho_Pro",p:185400},{n:"🇦🇷 MessiGoal10",p:142900},{n:"🇹🇷 ArdaGuler_FC",p:98200},{n:"⭐ Sen",p:Math.floor(st.gfc),me:1}].sort((a,b)=>b.p-a.p);
+  $("uRank").textContent=st.gfc>50000?"#"+(rv.findIndex(x=>x.me)+1):"#"+Math.max(5,150-Math.floor(st.gfc/350));
+  $("lList").innerHTML=rv.map((x,i)=>`<div class="row" style="${x.me?"border-color:#2ee56b":""}"><div style="display:flex;align-items:center;gap:10px"><div class="licon" style="font-size:14px;font-weight:900">${i===0?"🥇":i===1?"🥈":i===2?"🥉":"#"+(i+1)}</div><div><strong style="font-size:13px">${x.n}</strong><div style="font-size:11px;color:#8cb096">${rk(x.p)} Ligi</div></div></div><b style="color:#2ee56b;font-size:12px">${fmt(x.p)} GFC</b></div>`).join("");
+  $("wBadge").textContent=st.wallet?"Bağlı ●":"Bağlı Değil";$("wBox").textContent=st.wallet||"Henüz TON cüzdanı bağlanmadı";$("wBtn").textContent=st.wallet?"❌ Cüzdanı Ayır":"🔗 TON Cüzdanı Bağla";
+}
+
+setInterval(()=>{if(st.energy<100)st.energy=Math.min(100,st.energy+1.5);if(st.hourly>0)st.gfc+=st.hourly/3600;$("tBal").textContent=fmt(st.gfc);$("mBal").textContent=fmt(st.gfc);$("eVal").textContent=Math.floor(st.energy);$("eFill").style.width=st.energy+"%"},1000);
+render();
+</script>
+</body>
+</html>
+
