@@ -28,16 +28,6 @@
             display: flex; 
             flex-direction: column; 
             overflow: hidden; 
-            transition: transform 0.1s; /* Ekran sarsıntısı için */
-        }
-
-        /* Ekran Sarsıntısı (Gol olunca) */
-        .screen-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
-        @keyframes shake {
-            10%, 90% { transform: translate3d(-2px, 0, 0); }
-            20%, 80% { transform: translate3d(4px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
-            40%, 60% { transform: translate3d(6px, 0, 0); }
         }
 
         header { padding: 10px 15px; background: rgba(2, 8, 4, 0.95); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; z-index: 10;}
@@ -75,26 +65,13 @@
         .center-circle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100px; height: 100px; border: 2px solid rgba(255,255,255,0.2); border-radius: 50%; }
         .penalty-area { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 70%; height: 80px; border: 2px solid rgba(255,255,255,0.3); border-top: none; }
         
-        /* GERÇEKÇİ 3D KALE VE FİLE */
+        /* SABİT KALE VE FİLE (Sarsıntı Yok) */
         .goal-container {
             position: absolute; top: 0; left: 50%; transform: translateX(-50%);
             width: 50%; height: 50px;
             z-index: 2; 
-            transform-origin: top center;
-            transition: transform 0.1s ease-out; /* File esnemesi için */
         }
         
-        /* File Esneme Animasyonu */
-        .goal-container.net-shake {
-            animation: netShake 0.4s ease-out;
-        }
-        @keyframes netShake {
-            0% { transform: translateX(-50%) scale(1, 1); }
-            30% { transform: translateX(-50%) scale(1.05, 1.2) translateY(2px); }
-            60% { transform: translateX(-50%) scale(0.98, 0.95); }
-            100% { transform: translateX(-50%) scale(1, 1); }
-        }
-
         .goal-net {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             background-image: 
@@ -125,7 +102,6 @@
             z-index: 4;
         }
         
-        /* Kaleci Vücut Parçaları */
         .gk-head { 
             width: 12px; height: 12px; background: #fcdbb3; border-radius: 50%; 
             border: 1px solid #333; z-index: 2;
@@ -135,22 +111,17 @@
             position: relative; border: 1px solid #333; margin-top: -2px;
             display: flex; justify-content: center; z-index: 1;
         }
-        /* Kollar (Eldivenli) */
         .gk-arm { 
             position: absolute; width: 8px; height: 16px; background: #f5c34d; 
             top: 2px; border: 1px solid #333; border-radius: 3px; 
         }
         .gk-arm-l { left: -10px; transform: rotate(45deg); transform-origin: bottom right; }
         .gk-arm-r { right: -10px; transform: rotate(-45deg); transform-origin: bottom left; }
-        
-        /* Eldivenler */
         .gk-glove { position: absolute; bottom: -6px; left: 0; width: 10px; height: 10px; background: #333; border-radius: 3px; }
-        
-        /* Bacaklar */
         .gk-legs { display: flex; gap: 3px; margin-top: 1px; }
         .gk-leg { width: 7px; height: 12px; background: #222; border-radius: 0 0 3px 3px; }
 
-        /* Dalış (Dive) Animasyonları */
+        /* Dalış Animasyonu */
         .dive-left .gk-arm-l { transform: rotate(90deg) translateY(-10px); }
         .dive-right .gk-arm-r { transform: rotate(-90deg) translateY(-10px); }
 
@@ -233,15 +204,15 @@
                 <div class="center-circle"></div>
                 <div class="penalty-area"></div>
                 
-                <!-- KALE VE FİLE -->
-                <div class="goal-container" id="goal-container">
+                <!-- SABİT KALE VE FİLE -->
+                <div class="goal-container">
                     <div class="goal-net"></div>
                     <div class="goal-post-l"></div>
                     <div class="goal-post-r"></div>
                     <div class="goal-crossbar"></div>
                 </div>
 
-                <!-- GERÇEKÇİ KALECİ (Kalenin İçinde) -->
+                <!-- GERÇEKÇİ KALECİ -->
                 <div class="goalkeeper" id="goalkeeper">
                     <div class="gk-head"></div>
                     <div class="gk-body">
@@ -340,7 +311,6 @@
         const elTransferList = document.getElementById('transfer-list');
         const elCurrentPlayerBadge = document.getElementById('current-player-badge');
         const elGoalkeeper = document.getElementById('goalkeeper');
-        const elGoalContainer = document.getElementById('goal-container');
         
         const soundCheer = document.getElementById('soundCheer');
         const soundSave = document.getElementById('soundSave');
@@ -433,7 +403,7 @@
             updateUI();
         }
 
-        // --- ŞUT ÇEKME MANTIĞI ---
+        // --- ŞUT ÇEKME MANTIĞI (Kale Sarsılmıyor) ---
         function shoot() {
             if (isShooting || state.energy < 1) {
                 if(state.energy < 1) showToast("Enerjin bitti! ⚡");
@@ -446,28 +416,20 @@
             playKickSound();
             if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
 
-            // Kaleci rastgele yön seçer (-1, 0, 1)
             const diveRand = Math.floor(Math.random() * 3); 
             const dive = (diveRand - 1) * 35; 
             
-            // Kaleci dalış animasyonu
             elGoalkeeper.style.transform = `translateX(calc(-50% + ${dive}px)) rotate(${dive > 0 ? '-20deg' : dive < 0 ? '20deg' : '0'})`;
 
-            // Topun koordinatları
-            const ballX = Math.random() * 80 - 40; // -40 ile 40 arası
-            const ballY = -260; // Kalenin içi
+            const ballX = Math.random() * 80 - 40; 
+            const ballY = -260; 
 
-            // Kurtarış kontrolü
             const isSaved = Math.abs(dive - ballX) < 25 || Math.random() < 0.15; 
 
             if (!isSaved) {
-                // GOL ANİMASYONU (Top kaleye giriyor ve yavaşlıyor)
+                // GOL ANİMASYONU (Top fileye giriyor, kale yerinde duruyor)
                 elBall.style.transform = `translate(${ballX}px, ${ballY}px) scale(0.25) rotate(720deg)`;
                 elBall.style.opacity = '0.9';
-                
-                // File esneme efekti ve Ekran sarsıntısı
-                elGoalContainer.classList.add('net-shake');
-                document.body.classList.add('screen-shake');
                 
                 setTimeout(() => {
                     state.goals += 1;
@@ -476,15 +438,10 @@
                     const earned = activeP.power * state.combo; 
                     state.gfc += earned;
                     
-                    // Yüksek sesli PES/FIFA tezahüratı
                     playAudio(soundCheer, 1.0); 
                     
                     if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
                     showToast(`GOL! +${earned} GFC 🎉`);
-                    
-                    // Efektleri temizle
-                    elGoalContainer.classList.remove('net-shake');
-                    document.body.classList.remove('screen-shake');
                     
                     resetRound();
                 }, 500);
