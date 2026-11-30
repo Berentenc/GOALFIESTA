@@ -102,68 +102,6 @@ html,body{margin:0;padding:0;width:100%;min-height:100vh;overflow-x:hidden;backg
     <div class="sh"><span>🏆 Uluslararası Turnuvalar</span><span class="eye">Maç Yap</span></div>
     <div id="tList" style="display:flex;flex-direction:column;gap:9px"></div>
   </div>
-
-    <div class="view" id="v-rew">
-    <div class="card">
-      <div class="sh"><span>👥 Arkadaş Davet Et</span><span class="pill">Davet: <span id="refCnt">0</span></span></div>
-      <p style="font-size:12px;color:#8cb096;margin:8px 0">Davet ettiğin her arkadaşın için <b>+2.500 GFC</b> kazan!</p>
-      <div style="display:flex;gap:6px">
-        <button class="btn bf" onclick="inviteFriend()">📤 Arkadaş Davet Et (+2.500)</button>
-        <button class="btn bd" onclick="copyRef()">📋</button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="sh"><span>🎁 Günlük Ödül</span><span class="pill gold">Gün <span id="sDay">1</span></span></div>
-      <button class="btn by bf" style="margin-top:10px" id="dBtn" onclick="claimDaily()">🎁 Günlük Ödülü Al (+500 GFC)</button>
-    </div>
-    <div class="sh"><span>🎯 Görevler</span></div>
-    <div id="qList" style="display:flex;flex-direction:column;gap:9px"></div>
-  </div>
-
-  <div class="view" id="v-rank">
-    <div class="card" style="text-align:center">
-      <div class="eye">CANLI BULUT LİDERLİK</div>
-      <div style="font-size:19px;font-weight:900;margin:4px 0;color:#f5c451">🌍 Dünya Sıralaması</div>
-      <div style="font-size:12px;color:#8cb096">Sıralaman: <strong style="color:#2ee56b" id="uRank">#142</strong></div>
-    </div>
-    <div id="lList" style="display:flex;flex-direction:column;gap:8px"></div>
-  </div>
-
-  <div class="view" id="v-soc">
-    <div class="card">
-      <div class="sh"><span>🎙️ Canlı Ses Odası</span><span class="pill" style="color:#38bdf8;border-color:#38bdf8">● 128 Canlı</span></div>
-      <div class="spks">
-        <div><div class="av spk">🧔🏻</div>Kaptan_TR</div>
-        <div><div class="av">👩🏽</div>GoalQueen</div>
-        <div><div class="av spk">🧑🏿</div>Striker9</div>
-        <div><div class="av" id="myAv">🎧</div>Sen</div>
-      </div>
-      <button class="btn bb bf" id="micBtn" onclick="toggleMic()" style="margin-bottom:10px">🎙️ Mikrofonu Aç & Konuş</button>
-      <div class="cbox" id="cBox"></div>
-      <div style="display:flex;gap:6px">
-        <input class="cinp" id="cInp" placeholder="Sohbete yaz..." onkeydown="if(event.key==='Enter')sendChat()">
-        <button class="btn" onclick="sendChat()">Gönder</button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="sh"><span>💎 TON Connect Cüzdan</span><span class="pill" id="wBadge">Bağlı Değil</span></div>
-      <div id="ton-connect-btn" style="display:flex;justify-content:center;margin:8px 0"></div>
-      <div class="wbox" id="wBox">Cüzdan bekleniyor...</div>
-      <button class="btn bd bf" id="wBtn" onclick="toggleFallbackWallet()">⚡ Hızlı Cüzdan Bağla</button>
-    </div>
-  </div>
-</div>
-
-<div class="nav">
-  <button class="nbtn on" onclick="go('pitch',this)"><span>⚽</span><span>Saha</span></button>
-  <button class="nbtn" onclick="go('cards',this)"><span>🃏</span><span>Kartlar</span></button>
-  <button class="nbtn" onclick="go('tour',this)"><span>🏆</span><span>Turnuva</span></button>
-  <button class="nbtn" onclick="go('rew',this)"><span>🎁</span><span>Ödüller</span></button>
-  <button class="nbtn" onclick="go('rank',this)"><span>📊</span><span>Sıralama</span></button>
-  <button class="nbtn" onclick="go('soc',this)"><span>🎙️</span><span>Ses/Cüzdan</span></button>
-</div>
-
-<script>
   <div class="view" id="v-rew">
     <div class="card">
       <div class="sh"><span>👥 Arkadaş Davet Et</span><span class="pill">Davet: <span id="refCnt">0</span></span></div>
