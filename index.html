@@ -3,73 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GOALFIESTA - 40 Languages</title>
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
-  body{background:#091c0e;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
-  input[name="tabs"]{display:none}
-  .header{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#0f2b16;border-bottom:1px solid #1e4d2b;gap:4px}
-  .logo{font-weight:900;font-size:13px;color:#4ade80;white-space:nowrap}
-  .badges{display:flex;gap:4px;align-items:center}
-  .lang-sel{background:#13361c;color:#fff;border:1px solid #22c55e;border-radius:14px;padding:3px 6px;font-size:10px;font-weight:bold;outline:none}
-  .badge-ton{background:#0284c7;color:#fff;padding:3px 7px;border-radius:20px;font-size:10px;font-weight:bold;white-space:nowrap}
-  .badge-gfc{background:#1e4d2b;color:#4ade80;padding:3px 7px;border-radius:20px;font-size:10px;font-weight:bold;white-space:nowrap}
-  .main{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;padding-bottom:80px}
-  .balance-card{background:#13361c;border:1px solid #22c55e;border-radius:12px;padding:10px;text-align:center}
-  .balance-row{display:flex;justify-content:space-around;align-items:center;margin-bottom:6px}
-  .bal-box h2{font-size:22px;font-weight:900;color:#4ade80}
-  .bal-box.ton h2{color:#38bdf8}
-  .bal-box span{font-size:9px;color:#9ca3af}
-  .stats-row{display:flex;justify-content:space-around;border-top:1px solid #1f522c;padding-top:6px}
-  .stat-item h4{font-size:13px}
-  .stat-item p{font-size:9px;color:#9ca3af}
-  .tab-panel{display:none;flex-direction:column;gap:8px}
-  #r-saha:checked ~ .main #p-saha,#r-duello:checked ~ .main #p-duello,#r-chat:checked ~ .main #p-chat,#r-market:checked ~ .main #p-market,#r-lig:checked ~ .main #p-lig,#r-odul:checked ~ .main #p-odul,#r-admin:checked ~ .main #p-admin{display:flex}
-  #r-saha:checked ~ .bottom-nav label[for="r-saha"],#r-duello:checked ~ .bottom-nav label[for="r-duello"],#r-chat:checked ~ .bottom-nav label[for="r-chat"],#r-market:checked ~ .bottom-nav label[for="r-market"],#r-lig:checked ~ .bottom-nav label[for="r-lig"],#r-odul:checked ~ .bottom-nav label[for="r-odul"],#r-admin:checked ~ .bottom-nav label[for="r-admin"]{color:#4ade80;font-weight:bold}
-  .pitch-card{background:#13361c;border:1px solid #1f522c;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
-  .ad-board{background:linear-gradient(90deg,#dc2626,#f59e0b,#2563eb);color:#fff;font-size:10px;font-weight:900;padding:5px;border-radius:6px;text-align:center}
-  .pitch{position:relative;background:#165928;border:2px solid rgba(255,255,255,0.7);border-radius:8px;height:155px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow:hidden}
-  .goal{width:110px;height:26px;border:2px solid #fff;border-top:none;background:rgba(255,255,255,0.2);display:flex;justify-content:center;align-items:flex-end}
-  .gloves{font-size:24px;transition:0.2s}
-  .penalty-box{width:180px;height:60px;border:2px solid rgba(255,255,255,0.5);border-top:none;position:absolute;top:0;pointer-events:none}
-  .ball{font-size:44px;margin-bottom:8px;cursor:pointer;transition:0.15s;z-index:5}
-  .energy-header{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;font-weight:bold}
-  .energy-bar-bg{background:#0a1f10;height:7px;border-radius:10px;overflow:hidden}
-  .energy-bar-fill{background:#22c55e;height:100%;width:100%;transition:width 0.2s}
-  .card-item{background:#13361c;border:1px solid #1f522c;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .card-item.gold{border-color:#eab308;background:#1f2410}
-  .btn-action{background:#22c55e;color:#052e16;border:none;padding:7px 10px;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
-  .btn-ton{background:#0284c7;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
-  .btn-story{background:#9333ea;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
-  .chat-box{background:#0b2111;border:1px solid #1f522c;border-radius:10px;height:175px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:12px}
-  .chat-msg{background:#14381e;padding:6px 10px;border-radius:8px;line-height:1.3}
-  .chat-msg.me{background:#1e4d2b;border-left:3px solid #4ade80}
-  .chat-input-row{display:flex;gap:5px;margin-top:4px}
-  .chat-input{flex:1;background:#0a1f10;border:1px solid #22c55e;color:#fff;padding:8px;border-radius:8px;font-size:12px;outline:none}
-  .voice-bar{background:#1a2e22;border:1px solid #38bdf8;border-radius:10px;padding:8px;display:flex;justify-content:space-between;align-items:center}
-  .bottom-nav{position:fixed;bottom:0;left:0;width:100%;height:62px;display:flex;justify-content:space-around;align-items:center;background:#07140a;border-top:1px solid #1e4d2b;z-index:9999}
-  .nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9ca3af;font-size:9px;cursor:pointer;flex:1;height:100%}
-  .nav-icon{font-size:17px}
-  #msg{text-align:center;font-size:11px;font-weight:bold;color:#facc15;min-height:15px}
-</style>
-</head>
-<body data-gfc="1500" data-ton="1.50" data-admin="0.15" data-power="80" data-passive="1080" data-goals="0" data-energy="100" data-sound="1" data-mic="0" data-user="@aura">
-  <input type="radio" name="tabs" id="r-saha" checked>
-  <input type="radio" name="tabs" id="r-duello">
-  <input type="radio" name="tabs" id="r-chat">
-  <input type="radio" name="tabs" id="r-market">
-  <input type="radio" name="tabs" id="r-lig">
-  <input type="radio" name="tabs" id="r-odul">
-  <input type="radio" name="tabs" id="r-admin">
-  <div class="header">
-    <div class="logo">⚽ GOALFIESTA</div>
-    <div class="badges">
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GOALFIESTA - 40 Languages</title>
+<title>GOALFIESTA</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
   body{background:#091c0e;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
