@@ -7,11 +7,9 @@
 <script src="https://telegram.org" async></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{margin:0;padding:0;width:100%;min-height:100vh;overflow-x:hidden;background:#07170b radial-gradient(circle at 50% 0%,#133d1e 0%,#07170b 80%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.app{max-width:480px;margin:0 auto;padding:12px 14px 92px;display:flex;flex-direction:column;gap:12px}
+html,body{margin:0;padding:0;width:100%;min-height:100vh;overflow-x:hidden;background:#07170b radial-gradient(circle at 50% 0,#133d1e,#07170b 80%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.app{max-width:480px;margin:0 auto;padding:12px 14px 88px;display:flex;flex-direction:column;gap:12px}
 .top{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 10px;border-bottom:1px solid #1e4b2a}
-.brand{font-weight:900;font-size:15px}
-.acts{display:flex;align-items:center;gap:6px}
 .pill{padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800;border:1px solid #1e4b2a;background:#14381e;color:#2ee56b}
 .gold{border-color:#f5c45180;background:#f5c45126;color:#f5c451}
 .ibtn{width:30px;height:30px;border-radius:50%;border:1px solid #1e4b2a;background:#0e2614;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -20,46 +18,42 @@ html,body{margin:0;padding:0;width:100%;min-height:100vh;overflow-x:hidden;backg
 .sh{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800}
 .eye{font-size:11px;font-weight:700;letter-spacing:.8px;color:#8cb096;text-transform:uppercase}
 .bal{margin:6px 0 4px;font-size:38px;font-weight:900;color:#2ee56b;text-align:center}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #1e4b2a;text-align:center}
-.stats strong{display:block;font-size:14px}.stats span{font-size:10px;color:#8cb096}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #1e4b2a;text-align:center;font-size:14px}
+.stats span{display:block;font-size:10px;color:#8cb096}
 .pitch{position:relative;width:100%;height:210px;border-radius:16px;border:1px solid #2b6339;background:linear-gradient(180deg,#0b2e14,#144d24);overflow:hidden;cursor:pointer;margin-top:10px}
-.keeper{position:absolute;top:34px;left:50%;transform:translateX(-50%);font-size:28px;transition:left .25s ease-out;pointer-events:none}
-.ball{position:absolute;left:50%;bottom:28px;font-size:30px;transform:translate(-50%,0);pointer-events:none}
-.ball.kick{animation:kick .4s ease-out}
-@keyframes kick{0%{transform:translate(-50%,0) scale(1)}55%{transform:translate(var(--tx,-50%),-125px) scale(.55) rotate(200deg)}100%{transform:translate(-50%,0) scale(1) rotate(360deg)}}
-.pop{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:19px;text-shadow:0 2px 8px #000;pointer-events:none;animation:pop .65s ease-out forwards;white-space:nowrap}
-@keyframes pop{0%{opacity:1;transform:translate(-50%,-30%) scale(.9)}100%{opacity:0;transform:translate(-50%,-105%) scale(1.15)}}
+.keeper{position:absolute;top:34px;left:50%;transform:translateX(-50%);font-size:28px;transition:left .22s ease-out;pointer-events:none}
+.ball{position:absolute;left:50%;bottom:28px;font-size:32px;transform:translate(-50%,0);transition:transform .25s ease-out;pointer-events:none}
+.pop{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:19px;text-shadow:0 2px 8px #000;pointer-events:none;white-space:nowrap}
 .ebar{width:100%;height:8px;border-radius:99px;background:#08180c;border:1px solid #1e4b2a;overflow:hidden;margin-top:5px}
 .efill{height:100%;width:100%;background:linear-gradient(90deg,#16a34a,#2ee56b);transition:width .2s}
-.btn{border:0;border-radius:12px;padding:11px 13px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.bg{background:#2ee56b;color:#051709}.by{background:#f5c451;color:#1f1500}.bb{background:#38bdf8;color:#041824}.bd{background:#14361d;border:1px solid #1e4b2a;color:#fff}.bf{width:100%}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.icard{background:#0e2614;border:1px solid #1e4b2a;border-radius:16px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
-.litem{background:#0e2614;border:1px solid #1e4b2a;border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{border:0;border-radius:12px;padding:10px 13px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;background:#2ee56b;color:#051709;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.by{background:#f5c451;color:#1f1500}.bb{background:#38bdf8;color:#041824}.bd{background:#14361d;border:1px solid #1e4b2a;color:#fff}.bf{width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.item{background:#0e2614;border:1px solid #1e4b2a;border-radius:16px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.row{background:#0e2614;border:1px solid #1e4b2a;border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .licon{width:40px;height:40px;border-radius:12px;background:#14361d;border:1px solid #1e4b2a;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-.spks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;text-align:center}
-.av{width:46px;height:46px;margin:0 auto 4px;border-radius:50%;background:#14361d;border:2px solid #1e4b2a;display:flex;align-items:center;justify-content:center;font-size:21px}
+.spks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;text-align:center;font-size:11px}
+.av{width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:#14361d;border:2px solid #1e4b2a;display:flex;align-items:center;justify-content:center;font-size:20px}
 .av.spk{border-color:#2ee56b;box-shadow:0 0 12px #2ee56b80}
-.cbox{background:#07140a;border:1px solid #1e4b2a;border-radius:12px;padding:10px;height:115px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:12px;margin-bottom:8px}
+.cbox{background:#07140a;border:1px solid #1e4b2a;border-radius:12px;padding:10px;height:110px;overflow-y:auto;font-size:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:5px}
 .cinp{flex:1;background:#08180c;border:1px solid #1e4b2a;border-radius:10px;padding:9px;color:#fff;font:inherit;font-size:12px;user-select:text}
 .wbox{background:#08180c;border:1px dashed #2f6e40;border-radius:12px;padding:10px;font-family:monospace;font-size:11px;color:#2ee56b;word-break:break-all;text-align:center;margin:8px 0}
 .nav{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:480px;background:#09190d;border-top:1px solid #1e4b2a;display:grid;grid-template-columns:repeat(6,1fr);padding:8px 2px 12px;z-index:99}
-.nbtn{background:none;border:0;color:#8cb096;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;cursor:pointer}
+.nbtn{background:none;border:0;color:#8cb096;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer}
 .nbtn span:first-child{font-size:18px}.nbtn.on{color:#2ee56b}
-.toast{position:fixed;top:56px;left:50%;transform:translate(-50%,-15px);background:#13381d;border:1px solid #2ee56b;color:#fff;padding:8px 15px;border-radius:99px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:100;white-space:nowrap}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#13381d;border:1px solid #2ee56b;color:#fff;padding:8px 15px;border-radius:99px;font-size:12px;font-weight:800;display:none;z-index:100;white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="toast" id="toast"></div>
 <div class="app">
   <div class="top">
-    <div class="brand">⚽ GOALFIESTA</div>
-    <div class="acts">
+    <div style="font-weight:900;font-size:15px">⚽ GOALFIESTA</div>
+    <div style="display:flex;gap:6px;align-items:center">
       <div class="pill"><span id="tBal">250</span> GFC</div>
       <div class="pill gold">👑 <span id="tRank">Çaylak</span></div>
-      <button class="ibtn" id="sndBtn">🔊</button>
+      <button class="ibtn" onclick="toggleSnd()" id="sBtn">🔊</button>
     </div>
   </div>
 
@@ -79,7 +73,7 @@ html,body{margin:0;padding:0;width:100%;min-height:100vh;overflow-x:hidden;backg
         <span class="pill gold">👑 <span id="cRank">Çaylak</span></span>
         <span class="pill" style="color:#38bdf8;border-color:#38bdf866">🔥 Seri: <span id="cmb">x1</span></span>
       </div>
-      <div class="pitch" id="pitch">
+      <div class="pitch" id="pitch" onclick="shoot()">
         <svg viewBox="0 0 360 210" preserveAspectRatio="none" style="width:100%;height:100%;display:block">
           <rect x="115" y="15" width="130" height="40" fill="#ffffff14" stroke="#fff" stroke-width="2.5"/>
           <path d="M115 25H245M115 35H245M115 45H245M135 15V55M155 15V55M175 15V55M195 15V55M215 15V55M235 15V55" stroke="#ffffff38" stroke-width="1"/>
@@ -99,30 +93,30 @@ html,body{margin:0;padding:0;width:100%;min-height:100vh;overflow-x:hidden;backg
   </div>
 
   <div class="view" id="v-cards">
-    <div class="sh"><span>🃏 Oyuncu & Ekipman Kartları</span><span class="eye">Geliştir</span></div>
+    <div class="sh"><span>🃏 Oyuncu & Ekipman Kartları</span><span class="eye">Seviye Atlat</span></div>
     <div class="grid2" id="cList"></div>
   </div>
 
   <div class="view" id="v-tour">
     <div class="sh"><span>🏆 Uluslararası Turnuvalar</span><span class="eye">Maç Yap</span></div>
-    <div id="tList" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div id="tList" style="display:flex;flex-direction:column;gap:9px"></div>
   </div>
 
   <div class="view" id="v-rew">
     <div class="card">
       <div class="sh"><span>🎁 Günlük Giriş Ödülü</span><span class="pill gold">Gün <span id="sDay">1</span></span></div>
-      <p style="font-size:12px;color:#8cb096;margin:8px 0 10px">Her gün giriş yaparak artan GFC bonusunu al.</p>
-      <button class="btn by bf" id="dBtn">🎁 Günlük Ödülü Al (+500 GFC)</button>
+      <p style="font-size:12px;color:#8cb096;margin:8px 0 10px">Her gün giriş yaparak artan GFC bonusunu talep et.</p>
+      <button class="btn by bf" id="dBtn" onclick="claimDaily()">🎁 Günlük Ödülü Al (+500 GFC)</button>
     </div>
-    <div class="sh"><span>🎯 Görevler</span></div>
-    <div id="qList" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="sh"><span>🎯 Görevler & Başarımlar</span></div>
+    <div id="qList" style="display:flex;flex-direction:column;gap:9px"></div>
   </div>
 
   <div class="view" id="v-rank">
     <div class="card" style="text-align:center">
-      <div class="eye">KÜRESEL LİDERLİK</div>
+      <div class="eye">KÜRESEL LİDERLİK TABLOSU</div>
       <div style="font-size:19px;font-weight:900;margin:4px 0;color:#f5c451">🌍 Dünya Sıralaması</div>
-      <div style="font-size:12px;color:#8cb096">Sıralaman: <strong style="color:#2ee56b" id="uRank">#142</strong></div>
+      <div style="font-size:12px;color:#8cb096">Senin Sıralaman: <strong style="color:#2ee56b" id="uRank">#142</strong></div>
     </div>
     <div id="lList" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
@@ -131,6 +125,14 @@ html,body{margin:0;padding:0;width:100%;min-height:100vh;overflow-x:hidden;backg
     <div class="card">
       <div class="sh"><span>🎙️ Canlı Taraftar Ses Odası</span><span class="pill" style="color:#38bdf8;border-color:#38bdf8">● 128 Canlı</span></div>
       <div class="spks">
-        <div><div class="av spk">🧔🏻</div><span style="font-size:11px">Kaptan_TR</span></div>
-        <div><div class="av">👩🏽</div><span style="font-size:11px">GoalQueen</span></div>
-        <div><div class="av spk">🧑🏿</div><span style="font-size:11px">Striker9</span></div>
+        <div><div class="av spk">🧔🏻</div>Kaptan_TR</div>
+        <div><div class="av">👩🏽</div>GoalQueen</div>
+        <div><div class="av spk">🧑🏿</div>Striker9</div>
+        <div><div class="av" id="myAv">🎧</div>Sen</div>
+      </div>
+      <button class="btn bb bf" id="micBtn" onclick="toggleMic()" style="margin-bottom:10px">🎙️ Mikrofonu Aç & Konuş</button>
+      <div class="cbox" id="cBox">
+        <div><b style="color:#f5c451">Kaptan_TR:</b> Dünya Kupası finali harika geçiyor! ⚽🔥</div>
+        <div><b style="color:#f5c451">GoalQueen:</b> 50.000 GFC geçtim, Efsane ligindeyim! 👑</div>
+      </div>
+      <div style="display:flex;gap:6px">
