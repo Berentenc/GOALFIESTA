@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GOALFIESTA - Tam İşlevsel</title>
+<title>GOALFIESTA - Tam Sürüm</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background-color: #0d2614; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
@@ -18,11 +18,11 @@
   .badge-rank { background: #423315; color: #facc15; border: 1px solid #856829; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
 
   /* Ana İçerik */
-  .main { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 85px; }
-  .balance-card { background: #13361c; border: 1px solid #1f522c; border-radius: 14px; padding: 16px; text-align: center; }
+  .main { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 95px; }
+  .balance-card { background: #13361c; border: 1px solid #1f522c; border-radius: 14px; padding: 14px; text-align: center; }
   .balance-title { font-size: 11px; color: #86efac; letter-spacing: 1px; margin-bottom: 4px; }
-  .balance-amount { font-size: 38px; font-weight: 800; color: #4ade80; margin-bottom: 12px; }
-  .stats-row { display: flex; justify-content: space-around; border-top: 1px solid #1f522c; padding-top: 10px; }
+  .balance-amount { font-size: 36px; font-weight: 800; color: #4ade80; margin-bottom: 10px; }
+  .stats-row { display: flex; justify-content: space-around; border-top: 1px solid #1f522c; padding-top: 8px; }
   .stat-item h4 { font-size: 15px; color: #fff; }
   .stat-item p { font-size: 11px; color: #9ca3af; }
 
@@ -50,11 +50,11 @@
   .pitch-card { background: #13361c; border: 1px solid #1f522c; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   .pitch-top { display: flex; justify-content: space-between; }
   .streak-badge { background: #1e4d2b; color: #38bdf8; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-  .pitch { position: relative; background: #165928; border: 2px solid rgba(255,255,255,0.6); border-radius: 8px; height: 210px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; overflow: hidden; }
-  .goal { width: 120px; height: 32px; border: 2px solid #fff; border-top: none; background: rgba(255,255,255,0.15); display: flex; justify-content: center; align-items: flex-end; }
-  .gloves { font-size: 28px; transition: 0.2s; }
-  .penalty-box { width: 200px; height: 80px; border: 2px solid rgba(255,255,255,0.5); border-top: none; position: absolute; top: 0; pointer-events: none; }
-  .ball { font-size: 48px; margin-bottom: 14px; cursor: pointer; transition: 0.15s; z-index: 5; }
+  .pitch { position: relative; background: #165928; border: 2px solid rgba(255,255,255,0.6); border-radius: 8px; height: 185px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; overflow: hidden; }
+  .goal { width: 120px; height: 30px; border: 2px solid #fff; border-top: none; background: rgba(255,255,255,0.15); display: flex; justify-content: center; align-items: flex-end; }
+  .gloves { font-size: 26px; transition: 0.2s; }
+  .penalty-box { width: 200px; height: 70px; border: 2px solid rgba(255,255,255,0.5); border-top: none; position: absolute; top: 0; pointer-events: none; }
+  .ball { font-size: 46px; margin-bottom: 10px; cursor: pointer; transition: 0.15s; z-index: 5; }
 
   /* Enerji Barı */
   .energy-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; font-weight: bold; }
@@ -66,18 +66,16 @@
   .btn-action { background: #22c55e; color: #052e16; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
   .btn-action:active { transform: scale(0.95); }
 
-  /* Alt Menü */
-  .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-around; background: #0a1f10; border-top: 1px solid #1e4d2b; padding: 10px 0; z-index: 9999; }
-  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #9ca3af; font-size: 11px; cursor: pointer; flex: 1; text-align: center; }
+  /* Alt Menü (Sabit ve Görünür) */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; display: flex; justify-content: space-around; align-items: center; background: #0a1f10; border-top: 1px solid #1e4d2b; z-index: 9999; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #9ca3af; font-size: 11px; cursor: pointer; flex: 1; height: 100%; }
   .nav-icon { font-size: 20px; }
 
-  /* Durum Mesajı */
   #msg { text-align: center; font-size: 13px; font-weight: bold; color: #facc15; min-height: 18px; }
 </style>
 </head>
-<body data-gfc="550" data-power="50" data-passive="360" data-goals="0" data-energy="100">
+<body data-gfc="1050" data-power="50" data-passive="360" data-goals="0" data-energy="100">
 
-  <!-- Sekme Kontrolcüleri -->
   <input type="radio" name="tabs" id="r-saha" checked>
   <input type="radio" name="tabs" id="r-kartlar">
   <input type="radio" name="tabs" id="r-turnuva">
@@ -85,20 +83,18 @@
   <input type="radio" name="tabs" id="r-siralama">
   <input type="radio" name="tabs" id="r-cuzdan">
 
-  <!-- Üst Bar -->
   <div class="header">
     <div class="logo">⚽ GOALFIESTA</div>
     <div class="badges">
-      <div class="badge-gfc"><span id="u-gfc">550</span> GFC</div>
+      <div class="badge-gfc"><span id="u-gfc">1050</span> GFC</div>
       <div class="badge-rank">👑 Prof</div>
     </div>
   </div>
 
-  <!-- Ana İçerik -->
   <div class="main">
     <div class="balance-card">
       <div class="balance-title">GFC BAKİYESİ</div>
-      <div class="balance-amount" id="m-gfc">550</div>
+      <div class="balance-amount" id="m-gfc">1050</div>
       <div class="stats-row">
         <div class="stat-item"><h4>+<span id="s-pow">50</span></h4><p>Şut Gücü</p></div>
         <div class="stat-item"><h4>+<span id="s-pas">360</span>/sa</h4><p>Pasif Gelir</p></div>
@@ -108,7 +104,6 @@
 
     <div id="msg">Şut çekmek için topa dokun! ⚽</div>
 
-    <!-- 1. SAHA -->
     <div id="p-saha" class="tab-panel">
       <div class="pitch-card">
         <div class="pitch-top">
@@ -133,7 +128,7 @@
               document.getElementById('e-txt').innerText = e;
               document.getElementById('e-bar').style.width = e + '%';
               document.getElementById('msg').innerText = '⚽ GOOOL! +' + b.power + ' GFC Kazandın!';
-              this.style.transform = 'translateY(-110px) scale(0.7)';
+              this.style.transform = 'translateY(-95px) scale(0.7)';
               document.getElementById('eldiven').style.transform = 'translateX(30px)';
               var self = this;
               setTimeout(function(){ self.style.transform = 'none'; document.getElementById('eldiven').style.transform = 'none'; }, 250);
@@ -145,7 +140,7 @@
         <div>
           <div class="energy-header"><span>⚡ Şut Enerjisi</span><span><span id="e-txt">100</span>/100</span></div>
           <div class="energy-bar-bg"><div class="energy-bar-fill" id="e-bar"></div></div>
-          <button class="btn-action" style="width:100%; margin-top:10px;" onclick="
+          <button class="btn-action" style="width:100%; margin-top:8px;" onclick="
             document.body.dataset.energy = 100;
             document.getElementById('e-txt').innerText = '100';
             document.getElementById('e-bar').style.width = '100%';
@@ -155,7 +150,6 @@
       </div>
     </div>
 
-    <!-- 2. KARTLAR -->
     <div id="p-kartlar" class="tab-panel">
       <div class="card-item">
         <div><h4>👑 Prof Seviyesi</h4><p style="font-size:12px; color:#9ca3af;">Aktif Lig Seviyesi</p></div>
@@ -173,7 +167,7 @@
             document.getElementById('m-gfc').innerText = g;
             document.getElementById('s-pow').innerText = p;
             document.getElementById('msg').innerText = '👟 Şut Gücü +15 Arttı!';
-          } else { document.getElementById('msg').innerText = '❌ Yetersiz GFC (150 GFC lazım)'; }
+          } else { document.getElementById('msg').innerText = '❌ Yetersiz GFC'; }
         ">150 GFC</button>
       </div>
       <div class="card-item">
@@ -183,3 +177,4 @@
           var g = parseInt(b.gfc);
           if(g >= 200) {
             g -= 200; b.gfc = g;
+            var pas = parseInt(b.passive) + 360; b.passive = pas;
