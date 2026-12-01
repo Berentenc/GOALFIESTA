@@ -5,107 +5,161 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>101 Okey World Pro • HD</title>
 <script src="https://telegram.org"></script>
-<script src="https://tailwindcss.com"></script>
 <style>
-  body { user-select: none; -webkit-user-select: none; background: #022c22; }
-  .tile-shadow { box-shadow: 0 4px 0 #d97706, 0 6px 10px rgba(0,0,0,0.45); }
-  .wood-rack { background: linear-gradient(180deg, #78350f 0%, #451a03 100%); box-shadow: inset 0 2px 6px rgba(0,0,0,0.7); }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+  body { background: #041f18; color: #fff; height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; overflow: hidden; }
+  
+  /* ÜST BAR */
+  .header { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.65); border: 1px solid rgba(245,158,11,0.4); border-radius: 14px; padding: 8px 12px; }
+  .profile { display: flex; align-items: center; gap: 8px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fde047); color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .uname { font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 4px; }
+  .vip { background: #10b981; color: #000; font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 900; }
+  .wallet { font-size: 12px; color: #fbbf24; font-weight: 700; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+  .btn-add { background: #f59e0b; color: #000; border: none; border-radius: 4px; padding: 1px 6px; font-weight: 900; font-size: 10px; cursor: pointer; }
+  
+  .pool-box { text-align: right; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); padding: 4px 10px; border-radius: 10px; }
+  .pool-title { font-size: 9px; color: #fde68a; font-weight: 700; display: block; }
+  .pool-val { font-size: 15px; font-weight: 900; color: #fbbf24; }
+  .vault-info { font-size: 9px; color: #9ca3af; display: block; }
+
+  /* BİLDİRİM */
+  .banner-wrap { text-align: center; margin: 4px 0; }
+  .banner { display: inline-block; background: rgba(0,0,0,0.75); color: #fcd34d; font-size: 11px; padding: 4px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.12); font-weight: 600; }
+
+  /* HD YEŞİL ÇUHA MASA */
+  .table { flex: 1; background: radial-gradient(circle at center, #059669 0%, #064e3b 65%, #022c22 100%); border: 6px solid #78350f; border-radius: 22px; box-shadow: inset 0 0 30px rgba(0,0,0,0.7), 0 10px 20px rgba(0,0,0,0.6); padding: 10px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+  
+  /* RAKİP OYUNCULAR */
+  .opponents { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+  .opp-badge { background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.15); padding: 4px 8px; border-radius: 10px; text-align: center; }
+  .opp-badge span { display: block; color: #fbbf24; font-weight: 800; font-size: 10px; }
+
+  /* MASA ORTASI TAŞLAR */
+  .center-area { display: flex; justify-content: center; align-items: center; gap: 18px; margin: auto 0; }
+  .slot-label { font-size: 9px; color: #a7f3d0; font-weight: 800; text-align: center; margin-bottom: 3px; letter-spacing: 0.5px; }
+  
+  .tile-card { width: 42px; height: 58px; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); border-radius: 7px; border-bottom: 4px solid #d97706; box-shadow: 0 5px 10px rgba(0,0,0,0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; position: relative; }
+  .tile-dot { width: 5px; height: 5px; border-radius: 50%; background: #f59e0b; margin-top: 2px; }
+  
+  .deck-btn { width: 52px; height: 62px; background: linear-gradient(135deg, #d97706, #92400e); border: 2px solid #fcd34d; border-radius: 8px; color: #fff; font-weight: 900; font-size: 11px; box-shadow: 0 6px 12px rgba(0,0,0,0.5); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .deck-btn:active { transform: scale(0.94); }
+
+  /* AKSİYON BUTONLARI */
+  .actions { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; }
+  .btn-open { background: linear-gradient(180deg, #34d399, #059669); color: #000; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 900; font-size: 12px; box-shadow: 0 3px 0 #064e3b; cursor: pointer; }
+  .btn-discard { background: linear-gradient(180deg, #fb7185, #e11d48); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 900; font-size: 12px; box-shadow: 0 3px 0 #881337; cursor: pointer; }
+  .btn-sort { background: linear-gradient(180deg, #fbbf24, #d97706); color: #000; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 900; font-size: 12px; box-shadow: 0 3px 0 #78350f; cursor: pointer; }
+
+  /* HD AHŞAP ISTAKA */
+  .rack { background: linear-gradient(180deg, #92400e 0%, #451a03 100%); border-top: 4px solid #b45309; border-radius: 14px; padding: 8px 6px; box-shadow: inset 0 3px 8px rgba(0,0,0,0.8), 0 6px 12px rgba(0,0,0,0.6); }
+  .rack-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
+  .rack-tile { height: 48px; background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%); border: none; border-bottom: 3px solid #d97706; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; cursor: pointer; transition: transform 0.12s; box-shadow: 0 2px 4px rgba(0,0,0,0.4); padding: 0; }
+  .rack-tile.selected { transform: translateY(-7px); outline: 2px solid #34d399; background: #ecfdf5; }
+
+  /* RENKLER */
+  .c-red { color: #dc2626; }
+  .c-blue { color: #2563eb; }
+  .c-black { color: #18181b; }
+  .c-yellow { color: #d97706; }
+
+  /* ALT PANEL: SESLİ & YAZILI SOHBET */
+  .footer { background: rgba(0,0,0,0.75); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 8px; margin-top: 6px; }
+  .chat-box { height: 44px; overflow-y: auto; font-size: 11px; margin-bottom: 6px; padding: 0 4px; line-height: 1.4; }
+  .chat-controls { display: flex; gap: 6px; }
+  .btn-mic { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; border-radius: 10px; padding: 8px 10px; font-weight: 800; font-size: 11px; cursor: pointer; }
+  .btn-mic.active { background: #e11d48; color: #fff; border-color: #fda4af; }
+  .chat-input { flex: 1; background: #18181b; border: 1px solid #3f3f46; border-radius: 10px; padding: 8px 10px; color: #fff; font-size: 12px; outline: none; }
+  .btn-send { background: #f59e0b; color: #000; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 900; font-size: 12px; cursor: pointer; }
 </style>
 </head>
-<body class="text-white min-h-screen flex flex-col justify-between p-3">
+<body>
 
-  <!-- ÜST PANEL: PROFİL, CÜZDAN VE %10 HAVUZ SİSTEMİ -->
-  <header class="flex items-center justify-between bg-black/50 backdrop-blur-md px-3 py-2.5 rounded-2xl border border-amber-500/30">
-    <div class="flex items-center gap-2.5">
-      <div id="avatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 text-black font-black flex items-center justify-center">Ş</div>
+  <!-- ÜST PANEL -->
+  <div class="header">
+    <div class="profile">
+      <div id="avatar" class="avatar">Ş</div>
       <div>
-        <div class="font-bold text-sm flex items-center gap-1">
-          <span id="username">Şampiyon</span>
-          <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 rounded">VIP</span>
-        </div>
-        <div class="flex items-center gap-2 text-xs text-amber-400 font-bold">
-          <span>💰 <span id="balance">1000</span> Coin</span>
-          <button onclick="depositCoins()" class="bg-amber-500 text-black px-1.5 rounded text-[10px] font-black">+500</button>
+        <div class="uname"><span id="username">Şampiyon</span> <span class="vip">PRO</span></div>
+        <div class="wallet">
+          <span>💰 <span id="balance">900</span> Coin</span>
+          <button class="btn-add" onclick="depositCoins()">+500</button>
         </div>
       </div>
     </div>
-
-    <div class="text-right bg-amber-500/10 px-3 py-1 rounded-xl border border-amber-400/30">
-      <span class="text-[10px] text-amber-200 block">🏆 NET ÖDÜL (%90)</span>
-      <span class="text-base font-black text-amber-400"><span id="netPrize">360</span> COIN</span>
-      <span class="text-[9px] text-zinc-400 block">Kasa Kesintisi: %10 (<span id="vaultAmount">0</span>)</span>
+    <div class="pool-box">
+      <span class="pool-title">🏆 NET ÖDÜL (%90)</span>
+      <span class="pool-val"><span id="netPrize">360</span> COIN</span>
+      <span class="vault-info">Kasa (%10): <span id="vaultAmount">0</span> Coin</span>
     </div>
-  </header>
-
-  <!-- BİLDİRİM ÇUBUĞU -->
-  <div class="text-center my-1">
-    <span id="banner" class="inline-block bg-black/60 text-amber-300 text-xs px-4 py-1 rounded-full border border-white/10">
-      Masaya hoş geldin! Taş çekerek oyuna başla.
-    </span>
   </div>
 
-  <!-- HD 101 OKEY MASASI -->
-  <main class="flex-1 bg-[radial-gradient(ellipse_at_center,_#047857_0%,_#022c22_100%)] rounded-3xl border-[6px] border-amber-900 shadow-2xl p-3 flex flex-col justify-between">
-    
-    <!-- ORTA ALAN: OKEY TAŞI, DESTE VE YANDAN ÇEKME -->
-    <div class="flex items-center justify-center gap-5 my-auto">
-      <div class="text-center">
-        <span class="text-[10px] text-emerald-200 block mb-1 font-bold">OKEY</span>
-        <div id="okeyDisplay" class="w-11 h-16 bg-amber-50 rounded-lg tile-shadow flex flex-col items-center justify-center text-red-600 font-black text-xl">7</div>
+  <!-- BİLDİRİM -->
+  <div class="banner-wrap">
+    <span id="banner" class="banner">Masa hazır! Taş seçip 101 açabilir veya taş çekebilirsin.</span>
+  </div>
+
+  <!-- HD OYUN MASASI -->
+  <div class="table">
+    <!-- RAKİPLER -->
+    <div class="opponents">
+      <div class="opp-badge">🤖 Ahmet_TR <span>21 Taş</span></div>
+      <div class="opp-badge">🤖 Elena_VIP <span>21 Taş</span></div>
+      <div class="opp-badge">🤖 Murat_34 <span>21 Taş</span></div>
+    </div>
+
+    <!-- ORTA ALAN -->
+    <div class="center-area">
+      <div>
+        <div class="slot-label">OKEY</div>
+        <div id="okeyCard" class="tile-card c-red">7<span class="tile-dot"></span></div>
       </div>
 
-      <button onclick="drawTile()" class="w-14 h-16 bg-gradient-to-br from-amber-500 to-amber-700 rounded-lg tile-shadow border-2 border-amber-300 flex flex-col items-center justify-center active:scale-95 transition">
-        <span class="text-xs font-black text-white">TAŞ ÇEK</span>
-        <span id="deckCount" class="text-[10px] text-amber-200">64</span>
+      <button class="deck-btn" onclick="drawTile()">
+        <span>TAŞ ÇEK</span>
+        <span id="deckCount" style="font-size:10px; color:#fde68a; margin-top:2px;">64</span>
       </button>
 
-      <div class="text-center">
-        <span class="text-[10px] text-emerald-200 block mb-1 font-bold">SON ATILAN</span>
-        <div id="discardDisplay" class="w-11 h-16 bg-amber-50/90 rounded-lg tile-shadow flex items-center justify-center text-zinc-400 text-xs font-bold">BOŞ</div>
+      <div>
+        <div class="slot-label">ATILAN</div>
+        <div id="discardCard" class="tile-card" style="color:#9ca3af; font-size:11px;">BOŞ</div>
       </div>
     </div>
 
-    <!-- OYUNCU AKSİYON BUTONLARI -->
-    <div class="flex justify-center gap-2 my-2">
-      <button onclick="openHand101()" class="bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs px-4 py-2.5 rounded-xl shadow-lg active:scale-95">
-        ✨ 101 El Aç (<span id="selectedPoints">0</span> Puan)
-      </button>
-      <button onclick="discardSelected()" class="bg-rose-600 hover:bg-rose-500 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-lg active:scale-95">
-        🗑️ Taş At
-      </button>
+    <!-- AKSİYONLAR -->
+    <div class="actions">
+      <button class="btn-sort" onclick="sortRack()">🔢 Seri Diz</button>
+      <button class="btn-open" onclick="openHand101()">✨ 101 Aç (<span id="selPts">0</span>)</button>
+      <button class="btn-discard" onclick="discardSelected()">🗑️ Taş At</button>
     </div>
 
-    <!-- HD AHŞAP ISTAKA -->
-    <div class="wood-rack p-2.5 rounded-2xl border-t-4 border-amber-700">
-      <div id="rack" class="grid grid-cols-11 gap-1"></div>
+    <!-- AHŞAP ISTAKA -->
+    <div class="rack">
+      <div id="rackGrid" class="rack-grid"></div>
     </div>
-  </main>
+  </div>
 
-  <!-- SESLİ VE YAZILI SOHBET ODASI -->
-  <footer class="mt-2 bg-black/60 p-2.5 rounded-2xl border border-white/10">
-    <div id="chatBox" class="h-14 overflow-y-auto text-xs space-y-1 mb-2 px-1">
-      <div><span class="text-amber-400 font-bold">Sistem:</span> Oda sohbeti ve ses kanalı aktif.</div>
+  <!-- ALT PANEL: SESLİ & YAZILI SOHBET -->
+  <div class="footer">
+    <div id="chatBox" class="chat-box">
+      <div><b style="color:#fbbf24;">Sistem:</b> 101 Okey World Pro masasına hoş geldiniz!</div>
     </div>
-    <div class="flex items-center gap-2">
-      <button id="micBtn" onclick="toggleMic()" class="px-3 py-2.5 rounded-xl font-bold text-xs bg-zinc-800 text-zinc-300">
-        🔇 Ses
-      </button>
-      <input id="chatInput" type="text" placeholder="Masaya mesaj yaz..." class="flex-1 bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none" />
-      <button onclick="sendChat()" class="bg-amber-500 text-black font-black text-xs px-4 py-2.5 rounded-xl">Gönder</button>
+    <div class="chat-controls">
+      <button id="micBtn" class="btn-mic" onclick="toggleMic()">🔇 Ses</button>
+      <input id="chatInput" class="chat-input" type="text" placeholder="Masaya mesaj yaz..." />
+      <button class="btn-send" onclick="sendChat()">Gönder</button>
     </div>
-  </footer>
+  </div>
 
 <script>
-/* TELEGRAM WEBAPP ENTEGRASYONU */
-const tg = window.Telegram?.WebApp;
+const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
-const tgUser = tg?.initDataUnsafe?.user;
-if (tgUser) {
-  document.getElementById("username").innerText = tgUser.first_name;
-  document.getElementById("avatar").innerText = tgUser.first_name;
+if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+  const u = tg.initDataUnsafe.user;
+  document.getElementById("username").innerText = u.first_name;
+  document.getElementById("avatar").innerText = u.first_name.charAt(0).toUpperCase();
 }
 
-/* CÜZDAN VE %10 HAVUZ KASA DURUMU */
 let state = {
   balance: 900,
   poolTotal: 400,
@@ -114,116 +168,4 @@ let state = {
   hand: [],
   selectedIds: [],
   micOn: false,
-  mediaStream: null
-};
-
-const COLORS = { red: "text-red-600", blue: "text-blue-600", black: "text-zinc-900", yellow: "text-amber-500" };
-
-function initGame() {
-  const colorKeys = ["red", "blue", "black", "yellow"];
-  let id = 1;
-  state.deck = [];
-  for (let d = 0; d < 2; d++) {
-    for (let c of colorKeys) {
-      for (let n = 1; n <= 13; n++) {
-        state.deck.push({ id: id++, color: c, number: n });
-      }
-    }
-  }
-  state.deck.sort(() => Math.random() - 0.5);
-  state.hand = state.deck.splice(0, 21);
-  renderRack();
-}
-
-function renderRack() {
-  const rack = document.getElementById("rack");
-  rack.innerHTML = "";
-  let pts = 0;
-  state.hand.forEach(tile => {
-    const isSel = state.selectedIds.includes(tile.id);
-    if (isSel) pts += tile.number;
-    const btn = document.createElement("button");
-    btn.className = `h-14 bg-amber-50 rounded-md tile-shadow flex flex-col items-center justify-center transition-transform ${isSel ? "-translate-y-2 ring-2 ring-amber-400" : ""}`;
-    btn.innerHTML = `<span class="text-base font-black leading-none ${COLORS[tile.color]}">${tile.number}</span><span class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1"></span>`;
-    btn.onclick = () => {
-      state.selectedIds = isSel ? state.selectedIds.filter(x => x !== tile.id) : [...state.selectedIds, tile.id];
-      renderRack();
-    };
-    rack.appendChild(btn);
-  });
-  document.getElementById("selectedPoints").innerText = pts;
-  document.getElementById("deckCount").innerText = state.deck.length;
-}
-
-function drawTile() {
-  if (state.hand.length >= 22) return setBanner("⚠️ Önce elinden bir taş atmalısın!");
-  if (state.deck.length === 0) return;
-  state.hand.push(state.deck.pop());
-  setBanner("Yeni taş çekildi.");
-  renderRack();
-}
-
-function discardSelected() {
-  if (state.selectedIds.length !== 1) return setBanner("⚠️ Atmak için tek bir taş seç!");
-  const id = state.selectedIds;
-  const tile = state.hand.find(t => t.id === id);
-  state.hand = state.hand.filter(t => t.id !== id);
-  state.selectedIds = [];
-  const disc = document.getElementById("discardDisplay");
-  disc.className = `w-11 h-16 bg-amber-50 rounded-lg tile-shadow flex items-center justify-center font-black text-xl ${COLORS[tile.color]}`;
-  disc.innerText = tile.number;
-  renderRack();
-
-  if (state.hand.length === 0) {
-    const commission = Math.floor(state.poolTotal * 0.10);
-    const prize = state.poolTotal - commission;
-    state.vaultTotal += commission;
-    state.balance += prize;
-    document.getElementById("balance").innerText = state.balance;
-    document.getElementById("vaultAmount").innerText = state.vaultTotal;
-    setBanner(`🏆 TEBRİKLER! +${prize} Coin kazandın! (%10 Kasa: ${commission} Coin)`);
-  }
-}
-
-function openHand101() {
-  const pts = Number(document.getElementById("selectedPoints").innerText);
-  if (pts < 101) return setBanner(`⚠️ Yetersiz puan (${pts}/101)! En az 101 puan seçmelisin.`);
-  state.hand = state.hand.filter(t => !state.selectedIds.includes(t.id));
-  state.selectedIds = [];
-  setBanner(`🔥 HARİKA! ${pts} puan ile 101 el açtın!`);
-  renderRack();
-}
-
-function depositCoins() {
-  state.balance += 500;
-  document.getElementById("balance").innerText = state.balance;
-  setBanner("💰 Cüzdana +500 Coin eklendi!");
-}
-
-async function toggleMic() {
-  const btn = document.getElementById("micBtn");
-  if (!state.micOn) {
-    try {
-      state.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      state.micOn = true;
-      btn.className = "px-3 py-2.5 rounded-xl font-bold text-xs bg-rose-600 text-white animate-pulse";
-      btn.innerText = "🎙️ Açık";
-    } catch { setBanner("⚠️ Mikrofon izni reddedildi."); }
-  } else {
-    state.mediaStream?.getTracks().forEach(t => t.stop());
-    state.micOn = false;
-    btn.className = "px-3 py-2.5 rounded-xl font-bold text-xs bg-zinc-800 text-zinc-300";
-    btn.innerText = "🔇 Ses";
-  }
-}
-
-function sendChat() {
-  const inp = document.getElementById("chatInput");
-  if (!inp.value.trim()) return;
-  const box = document.getElementById("chatBox");
-  const name = document.getElementById("username").innerText;
-  box.innerHTML += `<div><span class="text-amber-400 font-bold">${name}:</span> ${inp.value}</div>`;
-  box.scrollTop = box.scrollHeight;
-  inp.value = "";
-}
-
+  stream: null
