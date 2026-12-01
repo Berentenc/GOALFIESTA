@@ -25,7 +25,7 @@
           <div style="font-size:15px;font-weight:900;color:#fde047;">Bebek Sahil Masası</div>
           <div style="font-size:11px;color:#a7f3d0;margin-top:3px;">Giriş: 100 Coin • Ödül: 360 Coin</div>
         </div>
-        <button class="btn-enter" data-fee="100" style="background:#10b981;color:#000;border:none;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;">OYNA</button>
+        <button type="button" onclick="enterRoom(100)" style="background:#10b981;color:#000;border:none;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;">OYNA</button>
       </div>
 
       <div style="background:rgba(0,0,0,0.65);border:1.5px solid #fbbf24;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
@@ -33,7 +33,7 @@
           <div style="font-size:15px;font-weight:900;color:#fde047;">Kız Kulesi VIP Salonu</div>
           <div style="font-size:11px;color:#a7f3d0;margin-top:3px;">Giriş: 250 Coin • Ödül: 900 Coin</div>
         </div>
-        <button class="btn-enter" data-fee="250" style="background:#10b981;color:#000;border:none;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;">OYNA</button>
+        <button type="button" onclick="enterRoom(250)" style="background:#10b981;color:#000;border:none;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;">OYNA</button>
       </div>
 
       <div style="background:rgba(0,0,0,0.65);border:1.5px solid #fbbf24;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
@@ -41,14 +41,14 @@
           <div style="font-size:15px;font-weight:900;color:#fde047;">Boğaz Şampiyonlar Ligi</div>
           <div style="font-size:11px;color:#a7f3d0;margin-top:3px;">Giriş: 500 Coin • Ödül: 1.800 Coin</div>
         </div>
-        <button class="btn-enter" data-fee="500" style="background:#10b981;color:#000;border:none;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;">OYNA</button>
+        <button type="button" onclick="enterRoom(500)" style="background:#10b981;color:#000;border:none;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;">OYNA</button>
       </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div style="background:rgba(0,0,0,0.65);border:1px solid rgba(255,255,255,0.25);border-radius:14px;padding:10px;text-align:center;">
         <div style="font-size:11px;color:#fbbf24;font-weight:800;margin-bottom:6px;">Şans Çarkı</div>
-        <button id="btnWheel" style="background:#ec4899;color:#fff;border:none;border-radius:8px;padding:8px;font-weight:900;font-size:11px;width:100%;">ÇARK (+300)</button>
+        <button id="btnWheel" type="button" onclick="spinWheel()" style="background:#ec4899;color:#fff;border:none;border-radius:8px;padding:8px;font-weight:900;font-size:11px;width:100%;">ÇARK (+300)</button>
       </div>
       <div style="background:rgba(0,0,0,0.65);border:1px solid rgba(255,255,255,0.25);border-radius:14px;padding:10px;text-align:center;">
         <div style="font-size:11px;color:#fbbf24;font-weight:800;margin-bottom:4px;">Liderlik</div>
@@ -66,7 +66,7 @@
           <div style="font-weight:800;font-size:12px;">Şampiyon</div>
           <div style="font-size:11px;color:#fbbf24;font-weight:800;">
             <span id="balance">1000</span> Coin
-            <button id="btnAdd" style="background:#f59e0b;color:#000;border:none;border-radius:4px;padding:2px 6px;font-weight:900;font-size:10px;margin-left:4px;">+500</button>
+            <button type="button" onclick="addCoins()" style="background:#f59e0b;color:#000;border:none;border-radius:4px;padding:2px 6px;font-weight:900;font-size:10px;margin-left:4px;">+500</button>
           </div>
         </div>
       </div>
@@ -98,23 +98,22 @@
           <div style="width:42px;height:56px;background:#fffbeb;border-radius:6px;border-bottom:4px solid #d97706;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#dc2626;">7</div>
         </div>
 
-        <button id="btnDeck" style="width:54px;height:60px;background:#b45309;border:2px solid #fcd34d;border-radius:8px;color:#fff;font-weight:900;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <button type="button" onclick="drawFromDeck()" style="width:54px;height:60px;background:#b45309;border:2px solid #fcd34d;border-radius:8px;color:#fff;font-weight:900;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
           <span>TAŞ ÇEK</span>
           <span id="deckCount" style="font-size:9px;color:#fde68a;margin-top:2px;">64</span>
         </button>
 
         <div>
           <div style="font-size:9px;color:#a7f3d0;font-weight:800;text-align:center;margin-bottom:2px;">ATILAN</div>
-          <div id="discardCard" style="width:42px;height:56px;background:#fffbeb;border-radius:6px;border-bottom:4px solid #d97706;display:flex;align-items:center;justify-content:center;font-weight:900;color:#9ca3af;font-size:10px;">BOŞ</div>
+          <div id="discardCard" onclick="takeDiscard()" style="width:42px;height:56px;background:#fffbeb;border-radius:6px;border-bottom:4px solid #d97706;display:flex;align-items:center;justify-content:center;font-weight:900;color:#9ca3af;font-size:10px;">BOŞ</div>
         </div>
       </div>
 
       <div style="display:flex;justify-content:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;">
-        <button id="btnLobby" style="background:#334155;color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Lobi</button>
-        <button id="btnSort" style="background:#fbbf24;color:#000;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Seri Diz</button>
-        <button id="btnSwap" style="background:#0284c7;color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Yer Değiştir</button>
-        <button id="btnOpen" style="background:#10b981;color:#000;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">101 Aç (<span id="selPts">0</span>)</button>
-        <button id="btnDiscard" style="background:#e11d48;color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Taş At</button>
+        <button type="button" onclick="goLobby()" style="background:#334155;color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Lobi</button>
+        <button type="button" onclick="sortTiles()" style="background:#fbbf24;color:#000;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Seri Diz</button>
+        <button type="button" onclick="swapTiles()" style="background:#0284c7;color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Yer Değiştir</button>
+        <button type="button" onclick="open101()" style="background:#10b981;color:#000;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">101 Aç (<span id="selPts">0</span>)</button>
+        <button type="button" onclick="discardTile()" style="background:#e11d48;color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Taş At</button>
       </div>
 
-      <div style="background:#78350f;border-top:4px solid #b45309;border-radius:12px;padding:6px 4px;">
