@@ -1,18 +1,262 @@
-goalfiesta/
-├── src/
-│   ├── pages/
-│   │   ├── GameScreen.tsx      ← Ana oyun (eldiven + gol mekaniği)
-│   │   ├── TransferScreen.tsx  ← Transfer pazarı
-│   │   ├── LeagueScreen.tsx    ← Ligler
-│   │   ├── CardsScreen.tsx     ← Kart koleksiyonu
-│   │   └── WalletScreen.tsx    ← Gerçek TON cüzdan
-│   ├── components/
-│   │   └── BottomNav.tsx
-│   ├── App.tsx
-│   └── main.tsx
-├── package.json
-├── vite.config.ts
-└── README.md
-cd goalfiesta
-npm install
-npm run dev
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GOALFIESTA HD</title>
+    
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- TON Connect (Cüzdan Bağlantısı) -->
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    <!-- Tailwind CSS (Tasarım için) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: radial-gradient(circle at center, #0a2e12 0%, #000000 100%);
+            color: white;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+        }
+        .neon-text-green {
+            color: #00ff41;
+            text-shadow: 0 0 5px #00ff41, 0 0 10px #00ff41;
+        }
+        .neon-text-blue {
+            color: #00d4ff;
+            text-shadow: 0 0 5px #00d4ff, 0 0 10px #00d4ff;
+        }
+        .neon-box {
+            border: 1px solid #00ff41;
+            box-shadow: inset 0 0 15px rgba(0, 255, 65, 0.2), 0 0 15px rgba(0, 255, 65, 0.2);
+            background: rgba(0, 20, 0, 0.6);
+        }
+        .field-zone {
+            border: 2px dashed rgba(0, 255, 65, 0.4);
+            transition: all 0.1s;
+        }
+        .field-zone:active {
+            background: rgba(0, 255, 65, 0.1);
+            transform: scale(0.98);
+        }
+        .ball-btn {
+            filter: drop-shadow(0 0 15px rgba(255,255,255,0.3));
+            transition: transform 0.05s;
+        }
+        .ball-btn:active {
+            transform: scale(0.85) translateY(10px);
+        }
+        /* Tıklama efekti için */
+        .floating-text {
+            position: absolute;
+            color: #00ff41;
+            font-weight: bold;
+            font-size: 24px;
+            pointer-events: none;
+            animation: floatUp 0.6s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col items-center justify-between pb-4">
+
+    <!-- ÜST KISIM -->
+    <div class="w-full px-4 pt-4">
+        <!-- Logo ve Cüzdan -->
+        <div class="flex justify-between items-center mb-4">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl neon-text-green font-black tracking-widest">GOALFIESTA</span>
+            </div>
+            <!-- TON Connect Butonu Buraya Gelecek -->
+            <div id="ton-connect-wrapper"></div>
+        </div>
+
+        <!-- İstatistik Paneli -->
+        <div class="neon-box rounded-xl p-3 w-full flex flex-col gap-2">
+            <div class="flex justify-between items-center text-center">
+                <div class="flex-1">
+                    <div class="text-xs text-gray-400">GFC BAKİYE</div>
+                    <div class="text-2xl neon-text-green font-bold" id="gfc-balance">19.880</div>
+                </div>
+                <div class="w-px h-8 bg-green-900"></div>
+                <div class="flex-1">
+                    <div class="text-xs text-gray-400">TON KAZANÇ</div>
+                    <div class="text-2xl neon-text-blue font-bold flex justify-center items-center gap-1">
+                        <span id="ton-balance">3.50</span> 💎
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-between text-xs mt-1 text-center border-t border-green-900 pt-2">
+                <div><span class="text-yellow-400 font-bold" id="stat-power">+150</span><br><span class="text-gray-500 text-[10px]">GÜÇ</span></div>
+                <div><span class="text-yellow-400 font-bold">+2400/sa</span><br><span class="text-gray-500 text-[10px]">PASİF</span></div>
+                <div><span class="text-yellow-400 font-bold" id="stat-goals">24</span><br><span class="text-gray-500 text-[10px]">GOL</span></div>
+                <div><span class="text-yellow-400 font-bold">👑 PRO</span><br><span class="text-gray-500 text-[10px]">LİG</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORTA KISIM (OYUN ALANI) -->
+    <div class="flex-1 w-full max-w-md px-4 flex flex-col justify-center relative mt-4">
+        <!-- Saha Çizgileri ve Alanlar -->
+        <div class="w-full h-48 border-l-4 border-r-4 border-white/20 relative flex justify-around items-center px-2">
+            <div class="field-zone w-1/4 h-full rounded flex items-center justify-center cursor-pointer" onclick="triggerZone('SOL')">
+                <span class="text-yellow-400 font-bold opacity-70">SOL</span>
+            </div>
+            <div class="field-zone w-1/4 h-full rounded flex items-center justify-center cursor-pointer" onclick="triggerZone('ORTA')">
+                <span class="text-yellow-400 font-bold opacity-70">ORTA</span>
+            </div>
+            <div class="field-zone w-1/4 h-full rounded flex items-center justify-center cursor-pointer" onclick="triggerZone('SAĞ')">
+                <span class="text-yellow-400 font-bold opacity-70">SAĞ</span>
+            </div>
+        </div>
+
+        <!-- Top ve Eldiven (Tıklama Alanı) -->
+        <div class="w-full flex justify-center mt-12 relative" id="tap-area">
+            <div class="ball-btn text-8xl cursor-pointer" id="football">⚽</div>
+            <div class="absolute -bottom-8 text-5xl">🧤</div>
+        </div>
+    </div>
+
+    <!-- ALT KISIM (Enerji ve Menü) -->
+    <div class="w-full max-w-md px-4">
+        <!-- Enerji Barı -->
+        <div class="flex items-center gap-2 mb-3">
+            <span class="text-yellow-400 text-lg">⚡</span>
+            <span class="font-bold text-sm">Enerji</span>
+            <div class="flex-1 bg-gray-800 rounded-full h-4 border border-green-900 overflow-hidden relative">
+                <div id="energy-bar" class="bg-yellow-400 h-full rounded-full transition-all duration-300" style="width: 100%;"></div>
+            </div>
+            <span class="text-sm font-bold text-gray-300"><span id="energy-text">5</span>/100</span>
+        </div>
+
+        <!-- Alt Menü -->
+        <div class="flex justify-between items-center bg-black/50 py-2 px-6 rounded-2xl border border-green-900/50">
+            <div class="flex flex-col items-center text-green-500">
+                <span class="text-xl">⚽</span><span class="text-[10px] font-bold">Arena</span>
+            </div>
+            <div class="flex flex-col items-center text-gray-500">
+                <span class="text-xl">🏪</span><span class="text-[10px]">Transfer</span>
+            </div>
+            <div class="flex flex-col items-center text-gray-500">
+                <span class="text-xl">🃏</span><span class="text-[10px]">Kartlar</span>
+            </div>
+            <div class="flex flex-col items-center text-gray-500">
+                <span class="text-xl">🏆</span><span class="text-[10px]">Yarışlar</span>
+            </div>
+            <div class="flex flex-col items-center text-gray-500">
+                <span class="text-xl">💬</span><span class="text-[10px]">Chat</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT (OYUN MANTIĞI VE CÜZDAN) -->
+    <script>
+        // --- TELEGRAM WEB APP BAŞLATMA ---
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor('#000000');
+        tg.setBackgroundColor('#000000');
+
+        // --- TON CONNECT (CÜZDAN BAĞLANTISI) ---
+        // NOT: Gerçek yayında 'manifestUrl' kendi domaininde bir JSON dosyası olmalıdır.
+        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: 'https://ton-connect.github.io/demo-dapp-with-react-ui/tonconnect-manifest.json',
+            buttonRootId: 'ton-connect-wrapper'
+        });
+
+        // --- OYUN DEĞİŞKENLERİ (Local Storage ile kaydedilir) ---
+        let gameState = {
+            balance: parseInt(localStorage.getItem('gfc_balance')) || 19880,
+            energy: parseInt(localStorage.getItem('gfc_energy')) || 100,
+            maxEnergy: 100,
+            power: 1,
+            goals: parseInt(localStorage.getItem('gfc_goals')) || 24
+        };
+
+        // Ekranı Güncelle
+        function updateUI() {
+            document.getElementById('gfc-balance').innerText = gameState.balance.toLocaleString('tr-TR');
+            document.getElementById('energy-text').innerText = Math.floor(gameState.energy);
+            document.getElementById('energy-bar').style.width = `${(gameState.energy / gameState.maxEnergy) * 100}%`;
+            document.getElementById('stat-goals').innerText = gameState.goals;
+            
+            // Kaydet
+            localStorage.setItem('gfc_balance', gameState.balance);
+            localStorage.setItem('gfc_energy', gameState.energy);
+            localStorage.setItem('gfc_goals', gameState.goals);
+        }
+
+        // --- TIKLAMA MANTIĞI ---
+        const tapArea = document.getElementById('tap-area');
+        const football = document.getElementById('football');
+
+        function handleTap(event) {
+            if (gameState.energy <= 0) {
+                tg.showAlert("Enerjiniz bitti! Yenilenmesini bekleyin.");
+                return;
+            }
+
+            // Değerleri düşür/artır
+            gameState.balance += gameState.power;
+            gameState.energy -= 1;
+            gameState.goals += 1;
+
+            // Telegram Titreşim (Haptic Feedback)
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+
+            // Animasyon Efekti (Floating Text)
+            const rect = football.getBoundingClientRect();
+            const floatText = document.createElement('div');
+            floatText.className = 'floating-text';
+            floatText.innerText = `+${gameState.power}`;
+            floatText.style.left = `${event.clientX - 15}px`;
+            floatText.style.top = `${event.clientY - 20}px`;
+            document.body.appendChild(floatText);
+            
+            // Animasyon bitince DOM'dan sil
+            setTimeout(() => { floatText.remove(); }, 600);
+
+            updateUI();
+        }
+
+        // Sadece Topa tıklayınca çalışsın
+        football.addEventListener('click', handleTap);
+
+        // Saha bölgelerine tıklama efekti (Görsel amaçlı)
+        function triggerZone(zone) {
+            if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+            console.log(zone + " bölgesine tıklandı. (İleride özel yetenekler buraya atanabilir)");
+        }
+
+        // --- ENERJİ YENİLENME SİSTEMİ (Her 3 saniyede 1 enerji) ---
+        setInterval(() => {
+            if (gameState.energy < gameState.maxEnergy) {
+                gameState.energy += 1;
+                updateUI();
+            }
+        }, 3000); // Hızı buradan değiştirebilirsin
+
+        // --- PASİF KAZANÇ SİMÜLASYONU (Her 10 saniyede bir +10 GFC) ---
+        setInterval(() => {
+            gameState.balance += 10;
+            updateUI();
+        }, 10000);
+
+        // Başlangıçta UI'ı çiz
+        updateUI();
+
+    </script>
+</body>
+</html>
