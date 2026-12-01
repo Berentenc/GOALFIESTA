@@ -89,11 +89,6 @@ th{color:var(--mut);font-size:10px;letter-spacing:1px}
 <div id="modal"><div class="m" id="mBody"></div></div>
 
 <script>
-/* ============================================================
-   GOALFIESTA 2.0 — tek dosya prototip
-   BÖLÜMLER: STATE · ENGINE · ANTICHEAT · WALLET · ARENA ·
-   MATCH/ELO · LİG+SIRALAMA · SOHBET · MAĞAZA · EKİPMAN · UI
-   ============================================================ */
 const $=q=>document.querySelector(q), $$=q=>document.querySelectorAll(q);
 const fmt=n=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(n);
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -118,7 +113,7 @@ cek:'WDR',shoot:'SHOOT',find:'🌍 FIND MATCH',buy:'BUY',equip:'EQUIP',on:'EQUIP
 bal2:'Low balance',energy:'No energy!',welcome:'WELCOME!'}};
 const T=k=>L[S.lang][k]||k;
 
-/* ---------- ENGINE (saf, sunucuya taşınmaya hazır) ---------- */
+/* ---------- ENGINE ---------- */
 const ENGINE={
   tap(s,now,ts){ if(s.energy<1)return{s,ok:false,why:'energy'};
     const recent=ts.filter(t=>now-t<1000); if(recent.length>=20)return{s,ok:false,why:'rate'};
@@ -133,14 +128,15 @@ const ENGINE={
     const g=Math.min(h,8)*s.pass; s.gfc+=g; return g}
 };
 
-/* ---------- ANTICHEAT (demo; production'da sunucuya taşınır) ---------- */
+/* ---------- ANTICHEAT ---------- */
 const AC={ts:[],
   flag(){document.body.style.outline='2px solid #ef4444';toast('🛡️ Anomali işaretlendi (demo)')},
   guard(fn){return e=>{const now=Date.now();AC.ts.push(now);
-    if(AC.ts.filter(t=>now-t<500).length>15){AC.flag();return} fn(e)}}
+    if(AC.ts.filter(t=>now-t<500).length>15){AC.flag();return} fn(e)}},
+  clean(){AC.ts=AC.ts.filter(t=>Date.now()-t<5000)} // ✅ DÜZELTİLDİ: Her 5 saniyede temizle
 };
 
-/* ---------- WALLET (TON Connect) ---------- */
+/* ---------- WALLET ---------- */
 let tc=null;
 try{ if(window.TON_CONNECT_UI){ tc=new TON_CONNECT_UI.TonConnectUI({
     manifestUrl:'./tonconnect-manifest.json', dappMetadata:{name:'GOALFIESTA'}});
@@ -153,12 +149,12 @@ async function withdraw(){ if(!S.wallet)return toast('Önce cüzdan bağla 🔗'
   const amt=Math.floor(S.ton*1e9); if(amt<1e8)return toast('Min. 0.1 TON');
   try{ await tc.sendTransaction({validUntil:Math.floor(Date.now()/1000)+600,
     network:'TESTNET', messages:[{address:'EŞLEŞTİRİLMIŞ_ESCROW_ADRESI',amount:String(amt)}]});
-    S.ton=+(S.ton-Math.floor(S.ton)).toFixed(2);save();render();toast('✅ Çekim imzalandı!')}
+    S.ton=0; // ✅ DÜZELTİLDİ: Tüm TON çekilir, bakiye sıfırlanır
+    save();render();toast('✅ Çekim imzalandı!')}
   catch(e){toast('İşlem iptal edildi')} }
 
 /* ---------- ARENA ---------- */
 const BALL=`<svg id="ball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0b1f14" stroke="#e7f5ec" stroke-width="4"/><path d="M50 28l14 10-5 17H41l-5-17z" fill="#e7f5ec"/><path d="M50 4v24M14 34l22 12M86 34l-22 12M26 88l14-22M74 88l-14-22" stroke="#e7f5ec" stroke-width="4"/></svg>`;
-let tsArr=[];
 function arenaHTML(){return `
 <div class="card" style="position:relative">
  <div class="grid2">
@@ -170,7 +166,7 @@ function arenaHTML(){return `
   <div><div class="v">+${S.tap}</div><div class="k">${T('tap')}</div></div>
   <div><div class="v">+${fmt(S.pass)}/sa</div><div class="k">${T('pass')}</div></div>
   <div><div class="v">${S.goals}</div><div class="k">${T('goal')}</div></div>
-  <div><div class="v">👑 ${T('league')!=='Lig'?ENGINE.league(S.elo):'👑 '+ENGINE.league(S.elo)}</div><div class="k">${T('lig')}</div></div>
+  <div><div class="v">👑 ${ENGINE.league(S.elo)}</div><div class="k">${T('lig')}</div></div>
  </div></div>
 <div class="goal">
   <div class="zone" style="left:0"  onclick="doShot('SOL')">SOL</div>
@@ -180,7 +176,7 @@ function arenaHTML(){return `
 </div>
 <button class="btn p" onclick="doTap(event)">⚽ ${T('tap')} +${S.tap}</button>
 <button class="btn o" onclick="findMatch()">${T('find')} · ELO ${S.elo}</button>`}
-function doTap(e){const now=Date.now();const r=ENGINE.tap(S,now,AC.ts);AC.ts.push(now);
+function doTap(e){const now=Date.now();const r=ENGINE.tap(S,now,AC.ts);AC.ts.push(now);AC.clean();
  if(!r.ok){toast(r.why==='rate'?'🛡️ Çok hızlı!':T('energy'));return}
  const b=$('#ball');if(b){b.style.transform='translate(-50%,-50%) scale(.85)';setTimeout(()=>b.style.transform='translate(-50%,-50%) scale(1)',90)}
  save();renderStats()}
@@ -205,7 +201,7 @@ function findMatch(){const o=pick(OPP);let me=0,them=0,round=1;
      S.hist.unshift({o:o[0],c:o[1],r:`${me}-${them}`,w:win,d});S.hist=S.hist.slice(0,10);
      save();setTimeout(()=>{close();toast(win?`🏆 Galibiyet! ELO ${d>0?'+':''}${d}`:`😔 Mağlubiyet ELO ${d>0?'+':''}${d}`);render()},900)} } }
 
-/* ---------- LİG + ULUSLARARASI SIRALAMA ---------- */
+/* ---------- LİG + SIRALAMA ---------- */
 const CTRY={TR:84200,BR:91500,FR:88700,ES:86900,AR:87300,DE:85100,IT:83400,RU:80500,NG:79800,JP:76200,PT:78900,NL:77400,GB:74100,US:71200,IN:69800,ID:66400,EG:63200,MX:61800,MA:60500,PL:59700};
 function leagueHTML(){const flag=c=>String.fromCharCode(...[...c].map(ch=>ch.charCodeAt()+127397));
  const rows=Object.entries(CTRY).map(([c,p])=>[c,p+(c===S.country?S.elo*2+S.goals*10:0)]).sort((a,b)=>b[1]-a[1]);
@@ -255,7 +251,7 @@ function friendsHTML(){return `<div class="card"><div class="lbl">👥 DAVET ET<
 window.invite=()=>{const l=`https://t.me/GOALFIESTA_BOT/goalfiesta?startapp=ref_${S.name}`;
  navigator.clipboard?.writeText(l);toast('📋 Kopyalandı!')};
 
-/* ---------- UI / RENDER ---------- */
+/* ---------- UI ---------- */
 const TABS=[['arena','⚽'],['shop','🛒'],['gear','🎒'],['league','🏆'],['friends','👥']];
 let tab='arena';
 window.goTab=t=>{tab=t;render()};
@@ -271,10 +267,11 @@ function close(){$('#modal').style.display='none'}
 $('#modal').onclick=e=>{if(e.target.id==='modal')close()};
 $('#langBtn').onclick=()=>{S.lang=S.lang==='tr'?'en':'tr';$('#langBtn').textContent='🌐 '+S.lang.toUpperCase();save();render()};
 
-/* ---------- TICK (pasif + enerji) ---------- */
+/* ---------- TICK ---------- */
 setInterval(()=>{S.gfc+=ENGINE.passivePerSec(S)*2;
  if(S.energy<S.eMax)S.energy=Math.min(S.eMax,S.energy+1);
- if(tab==='arena')renderStats();save()},2000);
+ renderStats(); // ✅ DÜZELTİLDİ: Her sekmede güncelle
+ save()},2000);
 
 /* ---------- BOOT ---------- */
 const tg=window.Telegram.WebApp; if(tg){tg.ready();tg.expand();
