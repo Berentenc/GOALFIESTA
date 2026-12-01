@@ -3,236 +3,267 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GOALFIESTA PRO</title>
+    <title>GOALFIESTA HD PRO</title>
     
-    <!-- Dış Kütüphaneler -->
+    <!-- Telegram ve TON Kütüphaneleri -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    
+    <!-- Tasarım ve İkon Kütüphaneleri -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Profesyonel İkonlar (FontAwesome) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');
-        
         body {
             font-family: 'Montserrat', sans-serif;
-            /* Gerçekçi Çim Saha Arka Planı */
-            background: linear-gradient(rgba(0, 20, 0, 0.8), rgba(0, 30, 0, 0.9)), url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?q=80&w=1000&auto=format&fit=crop');
+            /* HD Stadyum Arka Planı */
+            background: linear-gradient(to bottom, rgba(0,15,5,0.7), rgba(0,20,10,0.9)), url('https://images.unsplash.com/photo-1518605368461-1e1e38ce81bc?q=80&w=1000&auto=format&fit=crop');
             background-size: cover;
             background-position: center;
             color: white;
             user-select: none;
+            -webkit-user-select: none;
             overflow: hidden;
             height: 100vh;
+            margin: 0;
+            padding: 0;
+            touch-action: manipulation; /* Mobilde gecikmeyi önler */
         }
 
-        /* Cam Efekti (Glassmorphism) */
+        /* Cam Efekti */
         .glass-panel {
-            background: rgba(10, 30, 15, 0.7);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(0, 255, 65, 0.3);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            background: rgba(10, 30, 15, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 65, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
         }
 
-        /* Kale Görseli */
-        .goal-frame {
-            width: 90%;
-            height: 120px;
-            border: 6px solid rgba(255, 255, 255, 0.9);
-            border-bottom: none;
-            border-radius: 5px 5px 0 0;
-            box-shadow: inset 0 0 20px rgba(255,255,255,0.2), 0 0 15px rgba(255,255,255,0.5);
-            position: relative;
-            margin: 0 auto;
-            /* Kale Ağları */
-            background-image: 
-                linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1)), 
-                linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1));
-            background-size: 20px 20px;
-            background-position: 0 0, 10px 10px;
-        }
-
-        /* Gerçek Futbol Topu */
+        /* HD Futbol Topu */
         .football-hd {
-            width: 90px;
-            height: 90px;
-            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Soccerball.svg/1024px-Soccerball.svg.png');
-            background-size: cover;
-            filter: drop-shadow(0 15px 15px rgba(0,0,0,0.7));
+            width: 100px;
+            height: 100px;
+            /* Gerçekçi top görseli (Şeffaf PNG) */
+            background-image: url('https://pngimg.com/uploads/football/football_PNG52792.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: drop-shadow(0 20px 15px rgba(0,0,0,0.8));
             cursor: pointer;
             transition: transform 0.1s;
             z-index: 50;
+            -webkit-tap-highlight-color: transparent;
         }
+
+        /* Tıklayınca Topun Ezilmesi */
         .football-hd:active { transform: scale(0.9); }
 
-        /* Gol Animasyonu */
-        .shoot-anim { animation: shoot 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        /* Profesyonel Şut Animasyonu (Dönerek ve Zıplayarak) */
+        .shoot-anim { 
+            animation: shoot 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards; 
+        }
         @keyframes shoot {
             0% { transform: translateY(0) scale(1) rotate(0deg); }
-            50% { transform: translateY(-150px) scale(0.5) rotate(360deg); } /* Kaleye uçar */
-            100% { transform: translateY(0) scale(1) rotate(720deg); } /* Geri döner */
+            40% { transform: translateY(-120px) scale(0.6) rotate(360deg); opacity: 1; } /* Havaya uçar */
+            70% { transform: translateY(-50px) scale(0.8) rotate(540deg); opacity: 0.8; } /* Geri düşer */
+            100% { transform: translateY(0) scale(1) rotate(720deg); opacity: 1; }
         }
 
-        /* Kaleci Eldivenleri (HD Görsel) */
+        /* HD Kale Çerçevesi */
+        .goal-frame {
+            width: 90%;
+            height: 130px;
+            border: 8px solid rgba(255, 255, 255, 0.95);
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            box-shadow: inset 0 0 30px rgba(255,255,255,0.3), 0 0 20px rgba(255,255,255,0.5);
+            position: relative;
+            margin: 0 auto;
+            /* Kale File Dokusu */
+            background-image: 
+                linear-gradient(45deg, rgba(255,255,255,0.15) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.15) 75%, rgba(255,255,255,0.15)), 
+                linear-gradient(45deg, rgba(255,255,255,0.15) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.15) 75%, rgba(255,255,255,0.15));
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+
+        /* HD Kaleci Eldiveni */
         .goalkeeper {
             width: 80px;
             height: 80px;
-            background-image: url('https://cdn-icons-png.flaticon.com/512/53/53283.png'); /* Eldiven ikonu */
+            background-image: url('https://cdn-icons-png.flaticon.com/512/53/53283.png');
             background-size: contain;
             background-repeat: no-repeat;
             background-position: center;
             position: absolute;
-            bottom: -20px;
+            bottom: -10px;
             left: 50%;
             transform: translateX(-50%);
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            filter: drop-shadow(0 0 10px rgba(0,0,0,0.8)) invert(1);
+            transition: transform 0.25s ease-out;
+            filter: drop-shadow(0 0 15px rgba(0,255,255,0.8)) drop-shadow(0 0 30px rgba(0,255,255,0.4));
         }
 
-        /* Tıklama Efekti */
-        .floating-text {
-            position: absolute; color: #00ff41; font-weight: 900; font-size: 28px;
-            pointer-events: none; animation: floatUp 0.8s ease-out forwards;
-            text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41; z-index: 100;
-        }
-        @keyframes floatUp {
-            0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(-80px) scale(1.5); opacity: 0; }
-        }
-
-        /* GOL Yazısı */
+        /* GOL Yazısı (Neon & Ateşli) */
         #goal-text {
-            position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%) scale(0);
-            font-size: 90px; font-weight: 900; color: #fff;
-            text-shadow: 0 0 20px #00ff41, 0 0 50px #00ff41; opacity: 0;
-            pointer-events: none; z-index: 100; font-style: italic;
+            position: fixed; top: 35%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            font-size: 110px; font-weight: 900; color: #fff; font-style: italic;
+            text-shadow: 0 0 20px #00ff41, 0 0 50px #00ff41, 0 0 80px #00ff41;
+            opacity: 0; pointer-events: none; z-index: 999; letter-spacing: -2px;
         }
-        .goal-active { animation: goalPop 1.2s ease-out forwards; }
+        .goal-active { animation: goalPop 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
         @keyframes goalPop {
-            0% { transform: translate(-50%, -50%) scale(0) rotate(-20deg); opacity: 0; }
-            20% { transform: translate(-50%, -50%) scale(1.2) rotate(10deg); opacity: 1; }
-            80% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+            0% { transform: translate(-50%, -50%) scale(0) rotate(-15deg); opacity: 0; }
+            30% { transform: translate(-50%, -50%) scale(1.1) rotate(5deg); opacity: 1; }
+            70% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
             100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
         }
 
-        /* Modal (Açılır Pencere) */
+        /* Uçan Puan Yazısı */
+        .floating-text {
+            position: absolute; color: #00ff41; font-weight: 900; font-size: 36px; font-style: italic;
+            pointer-events: none; animation: floatUp 0.7s ease-out forwards;
+            text-shadow: 2px 2px 0px #000, 0 0 20px #00ff41; z-index: 100;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            20% { opacity: 1; transform: translateY(-20px) scale(1.2); }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+
+        /* Parçacık (Particle) Efekti */
+        .particle {
+            position: absolute; width: 8px; height: 8px; background: #00ff41; border-radius: 50%;
+            pointer-events: none; z-index: 100; box-shadow: 0 0 10px #00ff41;
+            animation: pop 0.5s ease-out forwards;
+        }
+        @keyframes pop {
+            0% { transform: scale(1) translate(0, 0); opacity: 1; }
+            100% { transform: scale(0) translate(var(--x), var(--y)); opacity: 0; }
+        }
+
+        /* Modallar (Açılır Pencereler) */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);
-            display: flex; justify-content: center; align-items: flex-end; /* Alttan açılır */
-            z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+            display: flex; justify-content: center; align-items: flex-end;
+            z-index: 9999; opacity: 0; visibility: hidden; transition: all 0.3s ease;
         }
-        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
         .modal-content {
-            background: #05210b; border-top: 2px solid #00ff41; border-radius: 20px 20px 0 0;
-            padding: 25px; width: 100%; max-width: 500px; height: 60vh; overflow-y: auto;
-            box-shadow: 0 -10px 30px rgba(0, 255, 65, 0.2);
+            background: #06210b; border-top: 2px solid #00ff41; border-radius: 30px 30px 0 0;
+            padding: 25px; width: 100%; max-width: 480px; max-height: 75vh; overflow-y: auto;
+            box-shadow: 0 -10px 40px rgba(0, 255, 65, 0.2);
             transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
         }
         .modal-overlay.active .modal-content { transform: translateY(0); }
         
-        /* Özel Scrollbar */
-        ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-track { background: #000; }
-        ::-webkit-scrollbar-thumb { background: #00ff41; border-radius: 10px; }
+        /* Alt Menü Tıklama Alanları */
+        .menu-btn {
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 10px 0; cursor: pointer; transition: all 0.2s; position: relative; z-index: 100;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .menu-btn:active { transform: scale(0.9); }
+        .menu-btn.active { color: #00ff41; text-shadow: 0 0 10px rgba(0,255,65,0.5); }
     </style>
 </head>
-<body class="flex flex-col items-center justify-between pb-4">
+<body class="flex flex-col items-center justify-between pb-2">
 
-    <div id="goal-text">GOL!</div>
+    <!-- GOL YAZISI -->
+    <div id="goal-text">GOOOL!</div>
 
-    <!-- ÜST PANEL -->
-    <div class="w-full px-4 pt-4 max-w-md z-50">
+    <!-- ÜST PANEL (İstatistikler) -->
+    <div class="w-full px-3 pt-4 max-w-md z-50">
         <div class="flex justify-between items-center mb-3">
-            <h1 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-green-600 drop-shadow-[0_0_10px_rgba(0,255,65,0.8)]">GOALFIESTA</h1>
+            <h1 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-green-600 drop-shadow-[0_0_15px_rgba(0,255,65,0.8)]">GOALFIESTA</h1>
             
-            <!-- Cüzdan UI -->
+            <!-- Cüzdan Bağlantısı -->
             <div id="custom-wallet-ui"></div>
             <div id="ton-connect-wrapper" style="display: none;"></div>
         </div>
 
-        <!-- İstatistik Kartı -->
-        <div class="glass-panel p-4 rounded-2xl w-full flex flex-col gap-3">
+        <div class="glass-panel p-3 rounded-2xl w-full flex flex-col gap-2 cursor-pointer" onclick="openModal('upgrade')">
             <div class="flex justify-between items-center text-center">
-                <div class="flex-1 cursor-pointer hover:bg-white/5 rounded-lg py-1 transition" onclick="openModal('upgrade')">
+                <div class="flex-1">
                     <div class="text-[10px] text-gray-400 font-bold tracking-widest">GFC BAKİYE</div>
-                    <div class="text-3xl text-green-400 font-black mt-1 drop-shadow-[0_0_5px_#00ff41]" id="gfc-balance">0</div>
+                    <div class="text-4xl text-green-400 font-black mt-1 drop-shadow-[0_0_8px_#00ff41]" id="gfc-balance">0</div>
                 </div>
-                <div class="w-px h-10 bg-green-900/50"></div>
-                <div class="flex-1 relative cursor-pointer" onclick="openModal('withdraw')">
+                <div class="w-px h-12 bg-green-900/50"></div>
+                <div class="flex-1 relative" onclick="event.stopPropagation(); openModal('withdraw')">
                     <div class="text-[10px] text-gray-400 font-bold tracking-widest">TON KAZANÇ</div>
-                    <div class="text-3xl text-blue-400 font-black mt-1 flex justify-center items-center gap-1 drop-shadow-[0_0_5px_#00d4ff]">
-                        <span id="ton-balance">3.50</span> <i class="fa-solid fa-gem text-xl"></i>
+                    <div class="text-4xl text-blue-400 font-black mt-1 flex justify-center items-center gap-1 drop-shadow-[0_0_8px_#00d4ff]">
+                        <span id="ton-balance">3.50</span> <i class="fa-solid fa-gem text-2xl"></i>
                     </div>
+                    <div class="absolute -right-2 -bottom-3 bg-blue-600 text-white text-[9px] font-bold px-2 py-1 rounded-full border border-blue-400 active:scale-95 shadow-[0_0_10px_#2563eb]">ÇEK</div>
                 </div>
             </div>
             
-            <div class="flex justify-between text-xs mt-1 text-center border-t border-green-900/50 pt-3">
-                <div><span class="text-yellow-400 font-bold" id="stat-power">+1</span><br><span class="text-gray-500 text-[9px] font-bold">TIK GÜCÜ</span></div>
-                <div><span class="text-yellow-400 font-bold">+2400/sa</span><br><span class="text-gray-500 text-[9px] font-bold">PASİF</span></div>
-                <div><span class="text-yellow-400 font-bold" id="stat-goals">0</span><br><span class="text-gray-500 text-[9px] font-bold">GOL</span></div>
-                <div><span class="text-yellow-400 font-bold"><i class="fa-solid fa-crown text-[10px]"></i> PRO</span><br><span class="text-gray-500 text-[9px] font-bold">LİG</span></div>
+            <div class="flex justify-between text-xs mt-2 text-center border-t border-green-900/50 pt-2">
+                <div><span class="text-yellow-400 font-bold text-sm" id="stat-power">+1</span><br><span class="text-gray-500 text-[9px] font-bold">TIK GÜCÜ</span></div>
+                <div><span class="text-yellow-400 font-bold text-sm">+2400/sa</span><br><span class="text-gray-500 text-[9px] font-bold">PASİF</span></div>
+                <div><span class="text-yellow-400 font-bold text-sm" id="stat-goals">0</span><br><span class="text-gray-500 text-[9px] font-bold">GOL</span></div>
+                <div><span class="text-yellow-400 font-bold text-sm"><i class="fa-solid fa-crown text-[10px]"></i> PRO</span><br><span class="text-gray-500 text-[9px] font-bold">LİG</span></div>
             </div>
         </div>
     </div>
 
-    <!-- ORTA ALAN (OYUN SAHASI) -->
-    <div class="flex-1 w-full max-w-md px-4 flex flex-col justify-end relative pb-8">
+    <!-- ORTA ALAN (Saha ve Kale) -->
+    <div class="flex-1 w-full max-w-md px-2 flex flex-col justify-end relative pb-4">
         
-        <!-- Saha Çizgileri -->
-        <div class="absolute inset-0 border-l-2 border-r-2 border-white/10 flex justify-around items-center px-2 pointer-events-none">
-            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black">SOL</span></div>
-            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black">ORTA</span></div>
-            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black">SAĞ</span></div>
+        <!-- Saha Çizgileri (Görsel) -->
+        <div class="absolute inset-0 border-l-2 border-r-2 border-white/10 flex justify-around items-center px-1 pointer-events-none">
+            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black text-xs">SOL</span></div>
+            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black text-xs">ORTA</span></div>
+            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black text-xs">SAĞ</span></div>
         </div>
 
-        <!-- GERÇEK KALE VE KALECİ -->
-        <div class="relative w-full flex flex-col items-center mb-16 z-10">
+        <!-- GERÇEK KALE -->
+        <div class="relative w-full flex flex-col items-center mb-12 z-10 pointer-events-none">
             <div class="goal-frame">
-                <!-- Kaleci (Eldivenler) -->
+                <!-- Kaleci -->
                 <div id="goalkeeper" class="goalkeeper"></div>
             </div>
         </div>
 
-        <!-- HD FUTBOL TOPU -->
-        <div class="w-full flex justify-center relative z-20">
+        <!-- TIKLAMA ALANI (TOP) -->
+        <div class="w-full flex justify-center relative z-20 pb-4">
             <div class="football-hd" id="football"></div>
         </div>
     </div>
 
-    <!-- ALT PANEL (MENÜ) -->
-    <div class="w-full max-w-md px-4 z-30">
+    <!-- ALT PANEL (Enerji ve Menü) -->
+    <div class="w-full max-w-md px-3 z-50 mb-2">
         <!-- Enerji Barı -->
-        <div class="flex items-center gap-3 mb-4 glass-panel p-2 rounded-full px-4">
-            <i class="fa-solid fa-bolt text-yellow-400 text-lg drop-shadow-[0_0_5px_#facc15]"></i>
-            <div class="flex-1 bg-black/50 rounded-full h-4 border border-yellow-900/50 overflow-hidden relative">
-                <div id="energy-bar" class="bg-gradient-to-r from-yellow-600 to-yellow-400 h-full rounded-full transition-all duration-300" style="width: 100%;"></div>
+        <div class="flex items-center gap-3 mb-3 glass-panel p-2 rounded-full px-4">
+            <i class="fa-solid fa-bolt text-yellow-400 text-lg drop-shadow-[0_0_5px_#facc15] animate-pulse"></i>
+            <div class="flex-1 bg-black/60 rounded-full h-4 border border-yellow-900/50 overflow-hidden relative">
+                <div id="energy-bar" class="bg-gradient-to-r from-yellow-600 via-yellow-400 to-yellow-300 h-full rounded-full transition-all duration-300 shadow-[0_0_10px_#facc15]" style="width: 100%;"></div>
             </div>
-            <span class="text-xs font-bold text-gray-300"><span id="energy-text">100</span>/100</span>
+            <span class="text-xs font-black text-gray-300"><span id="energy-text">100</span>/100</span>
         </div>
 
-        <!-- Profesyonel Menü -->
-        <div class="glass-panel flex justify-between items-center py-2 px-4 rounded-3xl">
-            <div onclick="openModal('arena')" class="flex flex-col items-center text-green-400 cursor-pointer transition transform active:scale-90">
-                <div class="bg-green-900/50 p-2 rounded-full mb-1 shadow-[0_0_10px_rgba(0,255,65,0.3)]"><i class="fa-solid fa-futbol text-xl"></i></div>
+        <!-- Menü (Tıklanabilir) -->
+        <div class="glass-panel flex justify-between items-center py-1 px-1 rounded-3xl">
+            <div class="menu-btn text-green-400" onclick="openModal('arena')">
+                <i class="fa-solid fa-futbol text-xl mb-1"></i>
                 <span class="text-[9px] font-bold">Arena</span>
             </div>
-            <div onclick="openModal('shop')" class="flex flex-col items-center text-gray-400 cursor-pointer hover:text-white transition transform active:scale-90">
-                <div class="p-2 rounded-full mb-1"><i class="fa-solid fa-shop text-xl"></i></div>
+            <div class="menu-btn text-gray-400" onclick="openModal('shop')">
+                <i class="fa-solid fa-shop text-xl mb-1"></i>
                 <span class="text-[9px] font-bold">Mağaza</span>
             </div>
-            <div onclick="openModal('cards')" class="flex flex-col items-center text-gray-400 cursor-pointer hover:text-white transition transform active:scale-90">
-                <div class="p-2 rounded-full mb-1"><i class="fa-solid fa-layer-group text-xl"></i></div>
+            <div class="menu-btn text-gray-400" onclick="openModal('cards')">
+                <i class="fa-solid fa-layer-group text-xl mb-1"></i>
                 <span class="text-[9px] font-bold">Ekipman</span>
             </div>
-            <div onclick="openModal('league')" class="flex flex-col items-center text-gray-400 cursor-pointer hover:text-white transition transform active:scale-90">
-                <div class="p-2 rounded-full mb-1"><i class="fa-solid fa-trophy text-xl"></i></div>
+            <div class="menu-btn text-gray-400" onclick="openModal('league')">
+                <i class="fa-solid fa-trophy text-xl mb-1"></i>
                 <span class="text-[9px] font-bold">Lig</span>
             </div>
-            <div onclick="openModal('friends')" class="flex flex-col items-center text-gray-400 cursor-pointer hover:text-white transition transform active:scale-90">
-                <div class="p-2 rounded-full mb-1"><i class="fa-solid fa-user-group text-xl"></i></div>
+            <div class="menu-btn text-gray-400" onclick="openModal('friends')">
+                <i class="fa-solid fa-user-group text-xl mb-1"></i>
                 <span class="text-[9px] font-bold">Arkadaş</span>
             </div>
         </div>
@@ -241,25 +272,23 @@
     <!-- MODAL (PROFESYONEL AÇILIR PENCERE) -->
     <div id="modal-overlay" class="modal-overlay" onclick="closeModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-center mb-6">
-                <h2 id="modal-title" class="text-2xl text-green-400 font-black drop-shadow-[0_0_5px_#00ff41]">BAŞLIK</h2>
-                <button onclick="closeModal()" class="text-gray-400 hover:text-white bg-white/10 rounded-full w-8 h-8 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex justify-between items-center mb-4 border-b border-green-900/50 pb-2">
+                <h2 id="modal-title" class="text-xl text-green-400 font-black"><i class="fa-solid fa-star mr-2"></i>BAŞLIK</h2>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white bg-white/10 rounded-full w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div id="modal-content-body" class="text-sm text-gray-300 space-y-4">
-                <!-- İçerik dinamik gelecek -->
+                <!-- JS ile doldurulacak -->
             </div>
         </div>
     </div>
 
     <script>
-        // --- TELEGRAM WEB APP ---
+        // --- TELEGRAM & CÜZDAN AYARLARI ---
         const tg = window.Telegram.WebApp;
         tg.ready();
         tg.expand();
         tg.setHeaderColor('#000000');
 
-        // --- TON CÜZDAN ENTEGRASYONU (Profesyonel) ---
-        // Not: Manifest dosyasını kendi GitHub/Netlify linkinize yükleyip değiştirmelisiniz.
         const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
             manifestUrl: 'https://ton-connect.github.io/demo-dapp-with-react-ui/tonconnect-manifest.json',
             buttonRootId: 'ton-connect-wrapper'
@@ -270,17 +299,15 @@
         tonConnectUI.onStatusChange(wallet => {
             if (wallet) {
                 const address = wallet.account.address;
-                // Adresi UQ... formatına çevirme simülasyonu (gerçekte TON kütüphanesi gerekir ama görsel olarak böleriz)
                 const shortAddress = `${address.slice(0, 4)}...${address.slice(-4)}`;
                 walletUi.innerHTML = `
-                    <div class="glass-panel text-white rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-2 cursor-pointer border border-blue-500/50 shadow-[0_0_10px_rgba(0,152,234,0.4)]" onclick="disconnectWallet()">
-                        <i class="fa-brands fa-bitcoin text-blue-400"></i>
-                        <span>${shortAddress}</span>
+                    <div class="glass-panel text-white rounded-full px-3 py-1 text-xs font-bold flex items-center gap-2 border border-blue-500/50 shadow-[0_0_10px_rgba(0,152,234,0.4)]" onclick="disconnectWallet()">
+                        <i class="fa-brands fa-bitcoin text-blue-400"></i> ${shortAddress}
                     </div>
                 `;
             } else {
                 walletUi.innerHTML = `
-                    <button onclick="tonConnectUI.openModal()" class="bg-blue-600 text-white px-4 py-1.5 rounded-full font-bold text-xs shadow-[0_0_15px_rgba(37,99,235,0.6)] active:scale-95 transition flex items-center gap-2">
+                    <button onclick="tonConnectUI.openModal()" class="bg-blue-600 text-white px-3 py-1 rounded-full font-bold text-xs shadow-[0_0_15px_rgba(37,99,235,0.6)] active:scale-95 transition flex items-center gap-1">
                         <i class="fa-solid fa-wallet"></i> Bağla
                     </button>
                 `;
@@ -293,20 +320,13 @@
 
         // --- OYUN MOTORU ---
         let gameState = {
-            balance: parseInt(localStorage.getItem('gfc_b')) || 19956,
+            balance: parseInt(localStorage.getItem('gfc_b')) || 20087,
             energy: parseInt(localStorage.getItem('gfc_e')) || 100,
             maxEnergy: 100,
             power: parseInt(localStorage.getItem('gfc_p')) || 1,
-            goals: parseInt(localStorage.getItem('gfc_g')) || 0,
+            goals: parseInt(localStorage.getItem('gfc_g')) || 41,
             ton: parseFloat(localStorage.getItem('gfc_t')) || 3.50
         };
-
-        function saveGame() {
-            localStorage.setItem('gfc_b', gameState.balance);
-            localStorage.setItem('gfc_e', gameState.energy);
-            localStorage.setItem('gfc_p', gameState.power);
-            localStorage.setItem('gfc_g', gameState.goals);
-        }
 
         function updateUI() {
             document.getElementById('gfc-balance').innerText = gameState.balance.toLocaleString('tr-TR');
@@ -315,10 +335,14 @@
             document.getElementById('stat-goals').innerText = gameState.goals;
             document.getElementById('stat-power').innerText = `+${gameState.power}`;
             document.getElementById('ton-balance').innerText = gameState.ton.toFixed(2);
-            saveGame();
+            
+            localStorage.setItem('gfc_b', gameState.balance);
+            localStorage.setItem('gfc_e', gameState.energy);
+            localStorage.setItem('gfc_p', gameState.power);
+            localStorage.setItem('gfc_g', gameState.goals);
         }
 
-        // --- TIKLAMA VE GOL SİSTEMİ ---
+        // --- TIKLAMA, PARÇACIK VE GOL EFEKTİ ---
         const football = document.getElementById('football');
         const goalkeeper = document.getElementById('goalkeeper');
         const goalText = document.getElementById('goal-text');
@@ -326,52 +350,68 @@
 
         function handleTap(event) {
             if (gameState.energy <= 0) {
-                if(tg.showAlert) tg.showAlert("Enerjiniz tükendi! Yenilenmesini bekleyin.");
+                if(tg.showAlert) tg.showAlert("Enerjiniz tükendi!");
                 return;
             }
             if (isAnimating) return;
 
             isAnimating = true;
 
-            // Skor güncelle
+            // Değerleri güncelle
             gameState.balance += gameState.power;
             gameState.energy -= 1;
             gameState.goals += 1;
             updateUI();
 
-            // Haptic Feedback
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            // Titreşim
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
 
-            // 1. Top Fırlatma
+            // 1. Top Fırlatma (Dönerek)
             football.classList.add('shoot-anim');
 
-            // 2. Kaleci Rastgele Kurtarış (Eldivenlerin hareketi)
-            const randomMove = Math.floor(Math.random() * 160) - 80; 
-            goalkeeper.style.transform = `translateX(calc(-50% + ${randomMove}px))`;
+            // 2. Kaleci Rastgele Atlayışı
+            const randomMove = Math.floor(Math.random() * 140) - 70; 
+            goalkeeper.style.transform = `translateX(calc(-50% + ${randomMove}px)) rotate(${randomMove > 0 ? '15deg' : '-15deg'})`;
 
-            // 3. Tıklama Efekti
+            // 3. Tıklanan Yerde Parçacık ve Puan Efekti
             let clientX = event.clientX || (event.touches && event.touches[0].clientX) || window.innerWidth / 2;
             let clientY = event.clientY || (event.touches && event.touches[0].clientY) || window.innerHeight / 2;
             
+            // Puan Yazısı
             const floatText = document.createElement('div');
             floatText.className = 'floating-text';
             floatText.innerText = `+${gameState.power}`;
             floatText.style.left = `${clientX - 20}px`;
             floatText.style.top = `${clientY - 40}px`;
             document.body.appendChild(floatText);
-            setTimeout(() => floatText.remove(), 800);
+            setTimeout(() => floatText.remove(), 700);
 
-            // 4. GOL! Animasyonu
+            // Parçacıklar
+            for (let i = 0; i < 5; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = `${clientX}px`;
+                particle.style.top = `${clientY}px`;
+                // Rastgele yönlere dağılma
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 60 + 20;
+                particle.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
+                particle.style.setProperty('--y', `${Math.sin(angle) * distance}px`);
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 500);
+            }
+
+            // 4. GOL Efekti
             setTimeout(() => {
                 goalText.classList.add('goal-active');
                 if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
                 setTimeout(() => goalText.classList.remove('goal-active'), 1000);
-            }, 300);
+            }, 200);
 
-            // Resetle
+            // Animasyonları Sıfırla
             setTimeout(() => {
                 football.classList.remove('shoot-anim');
-                goalkeeper.style.transform = 'translateX(-50%)';
+                goalkeeper.style.transform = 'translateX(-50%) rotate(0deg)';
                 isAnimating = false;
             }, 600);
         }
@@ -385,77 +425,86 @@
                 gameState.energy += 1;
                 updateUI();
             }
-        }, 2000); // 2 saniyede 1 enerji
+        }, 2000);
 
         setInterval(() => {
             gameState.balance += 10;
             updateUI();
-        }, 10000); // 10 saniyede 10 GFC
+        }, 10000);
 
-        // --- MODAL VE MAĞAZA SİSTEMİ ---
+        // --- MODAL VE MAĞAZA SİSTEMİ (KESİN ÇÖZÜM) ---
         const modalOverlay = document.getElementById('modal-overlay');
         const modalTitle = document.getElementById('modal-title');
         const modalBody = document.getElementById('modal-content-body');
 
         function openModal(type) {
             if(tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-            modalBody.innerHTML = ''; // Temizle
+            modalBody.innerHTML = ''; 
 
             if (type === 'shop') {
-                modalTitle.innerText = "TRANSFER MAĞAZASI";
+                modalTitle.innerHTML = '<i class="fa-solid fa-shop mr-2"></i>MAĞAZA';
                 modalBody.innerHTML = `
-                    <p class="text-xs text-gray-400 mb-4">Tıklama gücünü artıracak ekipmanları buradan satın al.</p>
+                    <p class="text-xs text-gray-400 mb-4">Tıklama gücünü artıracak ekipmanları satın al.</p>
                     <div class="space-y-3">
                         <div class="flex justify-between items-center glass-panel p-3 rounded-xl border border-gray-600">
                             <div class="flex items-center gap-3">
                                 <div class="bg-white p-2 rounded-lg text-black"><i class="fa-solid fa-shoe-prints text-xl"></i></div>
                                 <div><h3 class="font-bold text-white text-sm">Hız Kramponu</h3><p class="text-[10px] text-green-400">Tık Gücü: +5</p></div>
                             </div>
-                            <button onclick="buyItem(1000, 5)" class="bg-green-600 hover:bg-green-500 text-white text-xs font-bold py-2 px-4 rounded-lg shadow-[0_0_10px_#00ff41]">1000 GFC</button>
+                            <button onclick="buyItem(1000, 5)" class="bg-green-600 text-white text-xs font-bold py-2 px-4 rounded-lg shadow-[0_0_10px_#00ff41]">1000 GFC</button>
                         </div>
                         <div class="flex justify-between items-center glass-panel p-3 rounded-xl border border-gray-600">
                             <div class="flex items-center gap-3">
                                 <div class="bg-white p-2 rounded-lg text-black"><i class="fa-solid fa-mitten text-xl"></i></div>
                                 <div><h3 class="font-bold text-white text-sm">Pro Eldiven</h3><p class="text-[10px] text-green-400">Tık Gücü: +15</p></div>
                             </div>
-                            <button onclick="buyItem(3000, 15)" class="bg-green-600 hover:bg-green-500 text-white text-xs font-bold py-2 px-4 rounded-lg shadow-[0_0_10px_#00ff41]">3000 GFC</button>
+                            <button onclick="buyItem(3000, 15)" class="bg-green-600 text-white text-xs font-bold py-2 px-4 rounded-lg shadow-[0_0_10px_#00ff41]">3000 GFC</button>
                         </div>
                     </div>
                 `;
+            } else if (type === 'league') {
+                modalTitle.innerHTML = '<i class="fa-solid fa-trophy mr-2"></i>LİG SIRALAMASI';
+                modalBody.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center bg-yellow-900/30 p-3 rounded-xl border border-yellow-500/50"><span class="text-yellow-400 font-bold">1. ProGamer</span> <span class="text-xs">15.4M Gol</span></div>
+                        <div class="flex justify-between items-center bg-gray-800 p-3 rounded-xl"><span class="text-gray-300">2. Messi_TR</span> <span class="text-xs">12.1M Gol</span></div>
+                        <div class="flex justify-between items-center bg-gray-800 p-3 rounded-xl"><span class="text-gray-300">3. Ronaldo7</span> <span class="text-xs">9.8M Gol</span></div>
+                        <div class="flex justify-between items-center bg-green-900/80 p-3 rounded-xl border border-green-500 mt-4 shadow-[0_0_15px_#00ff41]"><span class="text-green-400 font-bold">Sen (Aktif)</span> <span class="text-xs text-green-300 font-bold">${gameState.goals} Gol</span></div>
+                    </div>
+                `;
             } else if (type === 'withdraw') {
-                modalTitle.innerText = "TON ÇEKİM MERKEZİ";
+                modalTitle.innerHTML = '<i class="fa-solid fa-money-bill-transfer mr-2"></i>ÇEKİM MERKEZİ';
                 modalBody.innerHTML = `
                     <div class="text-center py-6">
-                        <i class="fa-brands fa-bitcoin text-6xl text-blue-500 mb-4 drop-shadow-[0_0_15px_#3b82f6]"></i>
-                        <h3 class="text-xl font-bold mb-2">Bakiye: ${gameState.ton.toFixed(2)} TON</h3>
-                        <p class="text-xs text-gray-400 mb-6">Kazandığın TON'ları cüzdanına aktarmak için sunucu doğrulaması gereklidir. (Sistem test aşamasındadır, gerçek transfer yapılamaz.)</p>
-                        <button onclick="alert('Sunucu bağlantısı kurulmadığı için çekim yapılamıyor.')" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl shadow-[0_0_15px_#2563eb]">Cüzdana Çek</button>
+                        <i class="fa-brands fa-bitcoin text-7xl text-blue-500 mb-4 drop-shadow-[0_0_20px_#3b82f6]"></i>
+                        <h3 class="text-2xl font-black mb-2">${gameState.ton.toFixed(2)} TON</h3>
+                        <p class="text-xs text-gray-400 mb-6 px-4">Kazandığın TON'ları cüzdanına aktarmak için sunucu doğrulaması gereklidir. Bu bir test sürümüdür.</p>
+                        <button onclick="alert('Sunucu (Backend) bağlı olmadığı için çekim yapılamaz.')" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl shadow-[0_0_15px_#2563eb]">Cüzdana Çek</button>
                     </div>
                 `;
             } else if (type === 'upgrade') {
-                modalTitle.innerText = "GÜÇLENDİRME";
+                modalTitle.innerHTML = '<i class="fa-solid fa-arrow-up-right-dots mr-2"></i>GÜÇLENDİRME';
                 let cost = gameState.power * 500;
                 modalBody.innerHTML = `
                     <div class="text-center py-6">
-                        <i class="fa-solid fa-arrow-up-right-dots text-6xl text-green-500 mb-4 drop-shadow-[0_0_15px_#00ff41]"></i>
-                        <h3 class="text-lg font-bold mb-1">Mevcut Tık Gücü: ${gameState.power}</h3>
-                        <p class="text-xs text-gray-400 mb-6">Bir sonraki seviyeye geçmek için ${cost} GFC gerekiyor.</p>
-                        <button onclick="upgradePower(${cost})" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl shadow-[0_0_15px_#00ff41]">YÜKSELT (+1)</button>
+                        <i class="fa-solid fa-hand-pointer text-6xl text-green-500 mb-4 drop-shadow-[0_0_15px_#00ff41]"></i>
+                        <h3 class="text-lg font-bold mb-1">Tık Gücü: ${gameState.power}</h3>
+                        <p class="text-xs text-gray-400 mb-6">Gücü +1 artırmak için ${cost} GFC gerekiyor.</p>
+                        <button onclick="upgradePower(${cost})" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl shadow-[0_0_15px_#00ff41]">YÜKSELT</button>
                     </div>
                 `;
-            } else if (type === 'league') {
-                modalTitle.innerText = "LİG SIRALAMASI";
+            } else if (type === 'cards') {
+                modalTitle.innerHTML = '<i class="fa-solid fa-layer-group mr-2"></i>EKİPMANLAR';
+                modalBody.innerHTML = `<p class="text-center text-gray-400 py-10"><i class="fa-solid fa-box-open text-4xl mb-3"></i><br>Henüz ekipmanın yok. Mağazadan satın al!</p>`;
+            } else if (type === 'friends') {
+                modalTitle.innerHTML = '<i class="fa-solid fa-user-group mr-2"></i>ARKADAŞLAR';
                 modalBody.innerHTML = `
-                    <div class="space-y-2">
-                        <div class="flex justify-between items-center bg-yellow-900/30 p-2 rounded border border-yellow-500/50"><span class="text-yellow-400 font-bold">1. ProGamer</span> <span class="text-xs">15.4M Gol</span></div>
-                        <div class="flex justify-between items-center bg-gray-800 p-2 rounded"><span class="text-gray-300">2. Messi_TR</span> <span class="text-xs">12.1M Gol</span></div>
-                        <div class="flex justify-between items-center bg-gray-800 p-2 rounded"><span class="text-gray-300">3. Ronaldo7</span> <span class="text-xs">9.8M Gol</span></div>
-                        <div class="flex justify-between items-center bg-green-900/50 p-2 rounded border border-green-500 mt-4"><span class="text-green-400 font-bold">206. Sen (Sen)</span> <span class="text-xs text-green-300">${gameState.goals} Gol</span></div>
-                    </div>
+                    <p class="text-xs text-gray-400 mb-4 text-center">Arkadaşlarını davet et, onların kazandığı GFC'nin %10'una ortak ol!</p>
+                    <button onclick="alert('Davet linki kopyalandı!')" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl shadow-[0_0_15px_#2563eb]">Davet Linkini Kopyala</button>
                 `;
             } else {
-                modalTitle.innerText = "ÇOK YAKINDA";
-                modalBody.innerHTML = `<p class="text-center text-gray-400 py-10">Bu özellik bir sonraki güncellemeyle eklenecektir.</p>`;
+                modalTitle.innerHTML = '<i class="fa-solid fa-gamepad mr-2"></i>ARENA';
+                modalBody.innerHTML = `<p class="text-center text-gray-400 py-10">Zaten Arenadasın! Topa tıklayarak gol at.</p>`;
             }
 
             modalOverlay.classList.add('active');
@@ -472,11 +521,10 @@
                 gameState.power += 1;
                 updateUI();
                 if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                alert("Güçlendirme Başarılı!");
-                closeModal();
+                openModal('upgrade'); // Menüyü yenile
             } else {
                 if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-                alert("Yetersiz Bakiye!");
+                if(tg.showAlert) tg.showAlert("Yetersiz GFC Bakiyesi!");
             }
         }
 
@@ -486,11 +534,11 @@
                 gameState.power += powerBonus;
                 updateUI();
                 if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                alert("Ekipman Satın Alındı!");
+                if(tg.showAlert) tg.showAlert("Ekipman Satın Alındı!");
                 closeModal();
             } else {
                 if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-                alert("Yetersiz Bakiye!");
+                if(tg.showAlert) tg.showAlert("Yetersiz GFC Bakiyesi!");
             }
         }
 
