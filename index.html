@@ -1,690 +1,458 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>101 Okey Boğaz Royal HD</title>
-<script src="https://unpkg.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>101 Çanak Okey - Telegram Mini App</title>
+    <!-- Telegram Mini App SDK -->
+    <script src="https://telegram.org"></script>
+    <style>
+        :root {
+            --bg-table: #1b5e20;
+            --bg-table-dark: #0d3b12;
+            --tile-bg: #fdfbf7;
+            --tile-shadow: #c2b9a7;
+            --wood-dark: #5d4037;
+            --wood-light: #8d6e63;
+            --gold: #ffd54f;
+        }
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; padding: 0;
+            background: radial-gradient(circle at center, var(--bg-table), var(--bg-table-dark));
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white; height: 100vh; overflow: hidden;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        /* Üst Bilgi Barı (Çanak, Gösterge, Puanlar) */
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 12px; background: rgba(0,0,0,0.4); font-size: 13px;
+        }
+        .canak-box {
+            background: linear-gradient(135deg, #ffb300, #ff6f00);
+            color: #111; font-weight: bold; padding: 4px 10px;
+            border-radius: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+        /* Masa Alanı (Açılan Perler ve Rakipler) */
+        .table-center {
+            flex: 1; display: flex; flex-direction: column;
+            justify-content: space-between; padding: 6px; position: relative;
+        }
+        .player-badge {
+            background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 8px;
+            font-size: 12px; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .active-turn { border: 2px solid var(--gold); box-shadow: 0 0 8px var(--gold); }
+        .rivals-row { display: flex; justify-content: space-between; align-items: center; }
+        
+        /* Ortadaki Gösterge, Çekme Destesi ve Açılan Perler */
+        .board-area {
+            flex: 1; display: flex; flex-direction: column;
+            background: rgba(255,255,255,0.06); border-radius: 12px;
+            margin: 6px 0; padding: 6px; overflow-y: auto;
+        }
+        .deck-zone {
+            display: flex; justify-content: center; gap: 15px; margin-bottom: 8px;
+        }
+        .opened-melds {
+            display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+        }
+        .meld-group {
+            display: flex; background: rgba(0,0,0,0.3); padding: 3px; border-radius: 4px;
+        }
+
+        /* Okey Taşları */
+        .tile {
+            width: 32px; height: 46px; background: var(--tile-bg);
+            border-radius: 4px; box-shadow: 0 3px 0 var(--tile-shadow), 0 4px 6px rgba(0,0,0,0.4);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            font-weight: 800; font-size: 16px; cursor: pointer; position: relative;
+            transition: transform 0.1s; margin: 1px;
+        }
+        .tile.small { width: 22px; height: 32px; font-size: 11px; }
+        .tile.selected { transform: translateY(-8px); border: 2px solid #2979ff; }
+        .tile.back { background: #e0e0e0; color: transparent; border: 2px solid #bdbdbd; }
+        .tile .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 2px; }
+        
+        /* Taş Renkleri */
+        .c-red { color: #d32f2f; } .c-red .dot { background: #d32f2f; }
+        .c-black { color: #212121; } .c-black .dot { background: #212121; }
+        .c-blue { color: #1976d2; } .c-blue .dot { background: #1976d2; }
+        .c-yellow { color: #f57f17; } .c-yellow .dot { background: #f57f17; }
+        .tile.joker-star::after {
+            content: '★'; position: absolute; top: 1px; right: 2px; font-size: 9px; color: #ff6f00;
+        }
+
+        /* Kontrol Butonları */
+        .controls {
+            display: flex; justify-content: center; gap: 8px; padding: 6px;
+        }
+        button {
+            background: #2e7d32; color: white; border: none; padding: 8px 12px;
+            border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+        button:disabled { background: #555; opacity: 0.6; cursor: not-allowed; }
+        button.btn-warn { background: #d84315; }
+        button.btn-gold { background: #fbc02d; color: #111; }
+
+        /* Oyuncu Istakası */
+        .rack-container {
+            background: linear-gradient(to bottom, var(--wood-light), var(--wood-dark));
+            padding: 8px 4px 12px 4px; border-top: 3px solid #3e2723;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.5);
+        }
+        .rack-row {
+            display: flex; justify-content: center; min-height: 50px; margin-bottom: 4px;
+        }
+        .rack-slot {
+            width: 34px; height: 48px; background: rgba(0,0,0,0.2);
+            border-radius: 4px; margin: 0 1px; display: flex; justify-content: center; align-items: center;
+        }
+    </style>
 </head>
-<body style="margin:0;padding:0;background:#031814;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;user-select:none;-webkit-user-select:none;overflow-x:hidden;">
+<body>
 
-  <div id="lobbyScreen" style="min-height:100vh;padding:12px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;background:radial-gradient(circle at 50% 0%,#0ea5e9 0%,#0369a1 32%,#0f172a 68%,#022c22 100%);">
-
-    <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,0.8);border:1.5px solid rgba(251,191,36,0.5);padding:8px 12px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,0.4);">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#fde047,#d97706);color:#000;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(245,158,11,0.6);">Ş</div>
-        <div>
-          <div style="font-size:13px;font-weight:900;color:#fff;">Şampiyon <span style="background:#10b981;color:#000;font-size:9px;padding:1px 5px;border-radius:4px;font-weight:900;">VIP</span></div>
-          <div style="font-size:10px;color:#7dd3fc;">Boğaz Royal Club</div>
-        </div>
-      </div>
-      <div style="background:linear-gradient(180deg,#fde047,#f59e0b);color:#000;font-weight:900;font-size:13px;padding:6px 12px;border-radius:20px;box-shadow:0 3px 0 #b45309;display:flex;align-items:center;gap:4px;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="#000"><circle cx="12" cy="12" r="10"/><text x="12" y="16" font-size="12" font-weight="bold" text-anchor="middle" fill="#fde047">$</text></svg>
-        <span id="lobbyBalance">1000</span>
-      </div>
+    <div class="top-bar">
+        <div id="user-info">Oyuncu: Misafir</div>
+        <div class="canak-box">🏆 ÇANAK: <span id="canak-amount">5.000</span> ₺</div>
+        <div>El Toplamı: <span id="hand-sum" style="color:var(--gold); font-weight:bold;">0</span> / 101</div>
     </div>
 
-    <div style="text-align:center;margin:6px 0;">
-      <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,0.6);border:1px solid #fde047;color:#fde047;font-size:9px;font-weight:800;padding:3px 10px;border-radius:20px;">
-        ULTRA HD • TON & STARS CÜZDAN • SESLİ ODA
-      </div>
-      <h1 style="font-size:28px;font-weight:900;margin:4px 0 2px 0;color:#ffffff;text-shadow:0 4px 12px rgba(0,0,0,0.7),0 2px 0 #d97706;">101 OKEY <span style="color:#fde047;">ROYAL</span></h1>
-      <p style="font-size:10px;color:#bae6fd;font-weight:600;">%90 Havuz Ödülü • %10 Kasa Kazancı • 2 Katlı Istaka</p>
-    </div>
-
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <div style="background:linear-gradient(135deg,rgba(15,23,42,0.9),rgba(6,78,59,0.9));border:1.5px solid rgba(251,191,36,0.6);border-radius:16px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:14px;font-weight:900;color:#fde047;">Bebek Sahil Masası</div>
-          <div style="font-size:10px;color:#d1fae5;margin-top:2px;">Giriş: <b>100 Coin</b> • Net Ödül: <b style="color:#fbbf24;">360 Coin</b></div>
-        </div>
-        <button id="play100" type="button" style="background:linear-gradient(180deg,#34d399,#059669);color:#022c22;border:none;border-radius:10px;padding:9px 16px;font-weight:900;font-size:12px;box-shadow:0 3px 0 #064e3b;cursor:pointer;">OYNA</button>
-      </div>
-
-      <div style="background:linear-gradient(135deg,rgba(15,23,42,0.9),rgba(6,78,59,0.9));border:1.5px solid rgba(251,191,36,0.6);border-radius:16px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:14px;font-weight:900;color:#fde047;">Kız Kulesi VIP Salonu</div>
-          <div style="font-size:10px;color:#d1fae5;margin-top:2px;">Giriş: <b>250 Coin</b> • Net Ödül: <b style="color:#fbbf24;">900 Coin</b></div>
-        </div>
-        <button id="play250" type="button" style="background:linear-gradient(180deg,#fbbf24,#d97706);color:#000;border:none;border-radius:10px;padding:9px 16px;font-weight:900;font-size:12px;box-shadow:0 3px 0 #78350f;cursor:pointer;">OYNA</button>
-      </div>
-
-      <div style="background:linear-gradient(135deg,rgba(15,23,42,0.9),rgba(6,78,59,0.9));border:1.5px solid rgba(251,191,36,0.6);border-radius:16px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:14px;font-weight:900;color:#fde047;">Boğaz Şampiyonlar Ligi</div>
-          <div style="font-size:10px;color:#d1fae5;margin-top:2px;">Giriş: <b>500 Coin</b> • Net Ödül: <b style="color:#fbbf24;">1.800 Coin</b></div>
-        </div>
-        <button id="play500" type="button" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-weight:900;font-size:12px;box-shadow:0 3px 0 #881337;cursor:pointer;">OYNA</button>
-      </div>
-    </div>
-
-    <div style="background:rgba(15,23,42,0.92);border:1.5px solid #fbbf24;border-radius:16px;padding:10px;margin-top:6px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:12px;font-weight:900;color:#fde047;">TON & Stars Cüzdan</span>
-        <div id="ton-connect-btn"></div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
-        <button id="buyStars100" type="button" style="background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border:none;border-radius:10px;padding:8px 4px;font-weight:900;font-size:10px;cursor:pointer;">
-          50 Stars<br><span style="color:#fde047;">+500 Coin</span>
-        </button>
-
-        <button id="buyTon1" type="button" style="background:linear-gradient(180deg,#34d399,#059669);color:#000;border:none;border-radius:10px;padding:8px 4px;font-weight:900;font-size:10px;cursor:pointer;">
-          1 TON Yükle<br><span style="color:#fff;">+2.500 Coin</span>
-        </button>
-
-        <button id="btnWithdraw" type="button" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;border:none;border-radius:10px;padding:8px 4px;font-weight:900;font-size:10px;cursor:pointer;">
-          TON Çekim<br><span style="font-size:8px;">(Min 2000)</span>
-        </button>
-      </div>
-      <div id="walletStatus" style="font-size:10px;color:#a7f3d0;text-align:center;margin-top:6px;font-weight:700;">
-        Cüzdan durumu: Bağlantı bekleniyor...
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
-      <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:8px;text-align:center;">
-        <div style="font-size:10px;color:#fde047;font-weight:900;margin-bottom:4px;">Günlük Şans Çarkı</div>
-        <button id="btnWheel" type="button" style="background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff;border:none;border-radius:8px;padding:7px;font-weight:900;font-size:10px;width:100%;cursor:pointer;">ÇEVİR (+300)</button>
-      </div>
-      <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:8px;text-align:center;">
-        <div style="font-size:10px;color:#fde047;font-weight:900;margin-bottom:3px;">Haftalık Liderler</div>
-        <div style="font-size:9px;color:#34d399;font-weight:800;">1. Hakan_VIP (48.500)</div>
-        <div style="font-size:9px;color:#fde68a;font-weight:800;">2. Sen (<span id="leaderBalance">1000</span>)</div>
-      </div>
-    </div>
-  </div>
-
-  <div id="gameScreen" style="display:none;flex-direction:column;justify-content:space-between;min-height:100vh;padding:6px;box-sizing:border-box;background:#021c17;">
-    <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.8);border:1.5px solid rgba(245,158,11,0.5);border-radius:14px;padding:6px 10px;">
-      <div style="display:flex;align-items:center;gap:6px;">
-        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#fde047,#f59e0b);color:#000;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px;">Ş</div>
-        <div>
-          <div style="font-weight:900;font-size:12px;">Şampiyon <span style="background:#10b981;color:#000;font-size:8px;padding:1px 4px;border-radius:4px;">ROYAL</span></div>
-          <div style="font-size:11px;color:#fbbf24;font-weight:800;">
-            <span id="balance">1000</span> Coin
-            <button id="btnAdd" type="button" style="background:#f59e0b;color:#000;border:none;border-radius:4px;padding:2px 6px;font-weight:900;font-size:10px;margin-left:4px;cursor:pointer;">+500</button>
-          </div>
-        </div>
-      </div>
-      <div style="text-align:right;background:rgba(245,158,11,0.18);border:1px solid #f59e0b;padding:4px 8px;border-radius:10px;">
-        <span style="font-size:8px;color:#fde68a;font-weight:800;display:block;">NET ÖDÜL (%90)</span>
-        <span style="font-size:13px;font-weight:900;color:#fbbf24;"><span id="netPrize">360</span> COIN</span>
-        <span style="font-size:8px;color:#d1d5db;display:block;">Kasa (%10): <span id="vaultAmount">0</span></span>
-      </div>
-    </div>
-
-    <div style="text-align:center;margin:3px 0;">
-      <span id="banner" style="display:inline-block;background:rgba(0,0,0,0.85);color:#fde047;font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid #fbbf24;font-weight:700;">Sıra sende! Taş seçip atabilir veya 101 açabilirsin.</span>
-    </div>
-        <div style="flex:1;background:radial-gradient(circle at center,#059669 0%,#064e3b 70%,#022c22 100%);border:5px solid #78350f;border-radius:20px;box-shadow:inset 0 0 25px rgba(0,0,0,0.8);padding:8px;display:flex;flex-direction:column;justify-content:space-between;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div id="bot3" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.25);padding:4px 8px;border-radius:9px;text-align:center;font-size:10px;font-weight:800;">Murat_34 <span style="display:block;color:#fbbf24;font-size:9px;">21 Taş</span></div>
-        <div id="bot2" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.25);padding:4px 8px;border-radius:9px;text-align:center;font-size:10px;font-weight:800;">Elena_VIP <span style="display:block;color:#fbbf24;font-size:9px;">21 Taş</span></div>
-        <div id="bot1" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.25);padding:4px 8px;border-radius:9px;text-align:center;font-size:10px;font-weight:800;">Ahmet_TR <span style="display:block;color:#fbbf24;font-size:9px;">21 Taş</span></div>
-      </div>
-
-      <div id="openedZone" style="min-height:36px;background:rgba(0,0,0,0.35);border:1px dashed rgba(255,255,255,0.3);border-radius:10px;padding:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;">
-        <span style="font-size:9px;color:rgba(255,255,255,0.75);">Açılan 101 Perleri Burada Görünür</span>
-      </div>
-
-      <div style="display:flex;justify-content:center;align-items:center;gap:16px;margin:4px 0;">
-        <div>
-          <div style="font-size:9px;color:#a7f3d0;font-weight:800;text-align:center;margin-bottom:2px;">OKEY</div>
-          <div style="width:42px;height:56px;background:linear-gradient(180deg,#fffbeb,#fef3c7);border-radius:7px;border-bottom:4px solid #d97706;box-shadow:0 4px 8px rgba(0,0,0,0.5);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#dc2626;">7<span style="width:5px;height:5px;border-radius:50%;background:#f59e0b;margin-top:2px;"></span></div>
+    <div class="table-center">
+        <!-- Üst Rakip -->
+        <div style="text-align: center;">
+            <div class="player-badge" id="p2-badge">🤖 Bot Ayşe (21 Taş) | Ceza: <span id="p2-score">0</span></div>
         </div>
 
-        <button id="btnDeck" type="button" style="width:54px;height:60px;background:linear-gradient(135deg,#d97706,#92400e);border:2px solid #fcd34d;border-radius:9px;color:#fff;font-weight:900;font-size:10px;box-shadow:0 5px 10px rgba(0,0,0,0.5);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;">
-          <span>TAŞ ÇEK</span>
-          <span id="deckCount" style="font-size:9px;color:#fde68a;margin-top:2px;">64</span>
-        </button>
-
-        <div>
-          <div style="font-size:9px;color:#a7f3d0;font-weight:800;text-align:center;margin-bottom:2px;">ATILAN</div>
-          <div id="discardCard" style="width:42px;height:56px;background:linear-gradient(180deg,#fffbeb,#fef3c7);border-radius:7px;border-bottom:4px solid #d97706;box-shadow:0 4px 8px rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;font-weight:900;color:#9ca3af;font-size:10px;cursor:pointer;">BOŞ</div>
+        <!-- Sol ve Sağ Rakipler -->
+        <div class="rivals-row">
+            <div class="player-badge" id="p3-badge">🤖 Bot Mehmet<br>Ceza: <span id="p3-score">0</span></div>
+            <div class="player-badge" id="p1-badge">🤖 Bot Can<br>Ceza: <span id="p1-score">0</span></div>
         </div>
-      </div>
 
-      <div style="display:flex;justify-content:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;">
-        <button id="btnLobby" type="button" style="background:#334155;color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;box-shadow:0 2px 0 #0f172a;cursor:pointer;">Lobi</button>
-        <button id="btnSort" type="button" style="background:linear-gradient(180deg,#fde047,#f59e0b);color:#000;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;box-shadow:0 2px 0 #78350f;cursor:pointer;">Seri Diz</button>
-        <button id="btnSwap" type="button" style="background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;box-shadow:0 2px 0 #0c4a6e;cursor:pointer;">Yer Değiştir</button>
-        <button id="btnOpen" type="button" style="background:linear-gradient(180deg,#34d399,#059669);color:#000;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;box-shadow:0 2px 0 #064e3b;cursor:pointer;">101 Aç (<span id="selPts">0</span>)</button>
-        <button id="btnDiscard" type="button" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;box-shadow:0 2px 0 #881337;cursor:pointer;">Taş At</button>
-      </div>
+        <!-- Orta Oyun Alanı -->
+        <div class="board-area">
+            <div class="deck-zone">
+                <div>
+                    <div style="font-size:10px; text-align:center;">Gösterge</div>
+                    <div id="indicator-slot"></div>
+                </div>
+                <div>
+                    <div style="font-size:10px; text-align:center;">Deste (<span id="deck-count">0</span>)</div>
+                    <div class="tile back" onclick="game.drawFromDeck()">?</div>
+                </div>
+                <div>
+                    <div style="font-size:10px; text-align:center;">Sol Atılan</div>
+                    <div id="discard-slot" onclick="game.drawFromDiscard()"></div>
+                </div>
+            </div>
+            <div class="opened-melds" id="opened-melds"></div>
+        </div>
 
-      <div style="background:linear-gradient(180deg,#92400e,#451a03);border-top:4px solid #b45309;border-radius:14px;padding:6px 4px;box-shadow:inset 0 3px 8px rgba(0,0,0,0.85);">
-        <div id="rackTop" style="display:grid;grid-template-columns:repeat(11,1fr);gap:2.5px;min-height:42px;padding-bottom:2px;border-bottom:2px solid rgba(0,0,0,0.5);margin-bottom:3px;"></div>
-        <div id="rackBottom" style="display:grid;grid-template-columns:repeat(11,1fr);gap:2.5px;min-height:42px;"></div>
-      </div>
+        <!-- Alt Oyuncu Bilgisi -->
+        <div style="text-align: center;">
+            <div class="player-badge active-turn" id="p0-badge">👤 <span id="player-name">Sen</span> | Ceza: <span id="p0-score">0</span></div>
+        </div>
     </div>
 
-    <div style="background:rgba(0,0,0,0.85);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:6px;margin-top:5px;">
-      <div style="display:flex;justify-content:space-between;margin-bottom:4px;gap:4px;">
-        <button id="q1" type="button" style="flex:1;background:rgba(255,255,255,0.1);border:none;color:#fde68a;border-radius:6px;padding:4px 0;font-size:10px;font-weight:800;cursor:pointer;">Bol Şans</button>
-        <button id="q2" type="button" style="flex:1;background:rgba(255,255,255,0.1);border:none;color:#fde68a;border-radius:6px;padding:4px 0;font-size:10px;font-weight:800;cursor:pointer;">Çay İkram</button>
-        <button id="q3" type="button" style="flex:1;background:rgba(255,255,255,0.1);border:none;color:#fde68a;border-radius:6px;padding:4px 0;font-size:10px;font-weight:800;cursor:pointer;">Tebrikler</button>
-      </div>
-      <div id="chatBox" style="height:32px;overflow-y:auto;font-size:10px;margin-bottom:4px;padding:0 4px;">
-        <div><b style="color:#fbbf24;">Sistem:</b> Boğaz Royal masasına hoş geldiniz!</div>
-      </div>
-      <div style="display:flex;gap:4px;">
-        <button id="btnMic" type="button" style="background:#27272a;color:#fff;border:1px solid #52525b;border-radius:8px;padding:6px 8px;font-weight:800;font-size:10px;cursor:pointer;">Ses</button>
-        <input id="chatInput" type="text" placeholder="Masaya mesaj yaz..." style="flex:1;background:#18181b;border:1px solid #52525b;border-radius:8px;padding:6px 8px;color:#fff;font-size:11px;outline:none;" />
-        <button id="btnSend" type="button" style="background:#f59e0b;color:#000;border:none;border-radius:8px;padding:6px 12px;font-weight:900;font-size:11px;cursor:pointer;">Gönder</button>
-      </div>
+    <!-- Aksiyon Butonları -->
+    <div class="controls">
+        <button onclick="game.sortSeries()">Seri Diz</button>
+        <button onclick="game.sortPairs()">Çift Diz</button>
+        <button class="btn-gold" onclick="game.openHand()">El Aç (101)</button>
+        <button onclick="game.layOffSelected()">İşle</button>
+        <button class="btn-warn" onclick="game.discardSelected()">Taş At</button>
     </div>
-  </div>
 
-<script>
-var ADMIN_TON_WALLET = "UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ";
-var tonConnectUI = null;
-var audioCtx = null;
+    <!-- Istaka (2 Sıra x 13 Slot = 26 Yuva) -->
+    <div class="rack-container">
+        <div class="rack-row" id="rack-top"></div>
+        <div class="rack-row" id="rack-bottom"></div>
+    </div>
 
-function playTone(freq, dur) {
-  try {
-    if (!audioCtx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AC();
-    }
-    var osc = audioCtx.createOscillator();
-    var gain = audioCtx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
-}
-
-var state = {
-  balance: 1000,
-  entryFee: 100,
-  poolTotal: 400,
-  vaultTotal: 0,
-  deck: new Array(),
-  hand: new Array(),
-  openedTiles: new Array(),
-  selectedIds: new Array(),
-  lastDiscarded: null,
-  isMyTurn: true,
-  micOn: false,
-  stream: null
-};
-
-var HEX = {
-  red: "#dc2626",
-  blue: "#2563eb",
-  black: "#18181b",
-  yellow: "#d97706"
-};
-
-function setBanner(msg) {
-  var el = document.getElementById("banner");
-  if (el) {
-    el.innerText = msg;
-  }
-}
-
-function updateWalletUI() {
-  document.getElementById("balance").innerText = state.balance;
-  document.getElementById("lobbyBalance").innerText = state.balance;
-  document.getElementById("leaderBalance").innerText = state.balance;
-  document.getElementById("vaultAmount").innerText = state.vaultTotal;
-  document.getElementById("netPrize").innerText = Math.floor(state.poolTotal * 0.90);
-}
-
-try {
-  if (window.TON_CONNECT_UI) {
-    tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-      manifestUrl: "https://github.io",
-      buttonRootId: "ton-connect-btn"
-    });
-    tonConnectUI.onStatusChange(function(wallet) {
-      var st = document.getElementById("walletStatus");
-      if (wallet && wallet.account) {
-        var addr = wallet.account.address;
-        st.innerText = "Bağlı Cüzdan: " + addr.slice(0, 6) + "..." + addr.slice(-4);
-      } else {
-        st.innerText = "Cüzdan bağlantısı kesildi.";
-      }
-    });
-  }
-} catch (e) {}
-
-document.getElementById("buyStars100").addEventListener("click", function() {
-  playTone(620, 0.12);
-  var tg = window.Telegram && window.Telegram.WebApp;
-  if (tg && tg.openInvoice) {
-    document.getElementById("walletStatus").innerText = "Telegram Stars faturası açılıyor...";
-  } else {
-    state.balance = state.balance + 500;
-    updateWalletUI();
-    document.getElementById("walletStatus").innerText = "Telegram Stars (50 Stars) onaylandı: +500 Coin eklendi!";
-  }
-});
-
-document.getElementById("buyTon1").addEventListener("click", function() {
-  playTone(680, 0.14);
-  if (!tonConnectUI || !tonConnectUI.connected) {
-    alert("Lütfen önce sağ üstteki 'Connect Wallet' butonundan TON cüzdanınızı bağlayın!");
-    return;
-  }
-  var tx = {
-    validUntil: Math.floor(Date.now() / 1000) + 600,
-    messages: new Array({
-      address: ADMIN_TON_WALLET,
-      amount: "1000000000"
-    })
-  };
-  tonConnectUI.sendTransaction(tx).then(function() {
-    state.balance = state.balance + 2500;
-    updateWalletUI();
-    document.getElementById("walletStatus").innerText = "1 TON ödemesi alındı! +2.500 Coin hesabınıza yüklendi.";
-  }).catch(function() {
-    document.getElementById("walletStatus").innerText = "TON işlemi iptal edildi.";
-  });
-});
-
-document.getElementById("btnWithdraw").addEventListener("click", function() {
-  if (state.balance - 2000 !== Math.abs(state.balance - 2000)) {
-    alert("Minimum çekim limiti 2.000 Coin'dir!");
-    return;
-  }
-  if (!tonConnectUI || !tonConnectUI.connected) {
-    alert("Kazancınızı çekmek için önce TON cüzdanınızı bağlayın!");
-    return;
-  }
-  var grossAmount = 2000;
-  var feeCut = Math.floor(grossAmount * 0.10);
-  var netSend = grossAmount - feeCut;
-  state.balance = state.balance - grossAmount;
-  state.vaultTotal = state.vaultTotal + feeCut;
-  updateWalletUI();
-  playTone(750, 0.2);
-  document.getElementById("walletStatus").innerText = "Çekim Talebi Alındı! Net: " + netSend + " Coin (TON) cüzdanınıza gönderiliyor. (%10 Kasa: " + feeCut + ")";
-});
-
-function enterRoom(fee) {
-  if (state.balance - fee !== Math.abs(state.balance - fee)) {
-    alert("Yetersiz bakiye! Çarkı çevirerek veya cüzdandan coin yükleyebilirsiniz.");
-    return;
-  }
-  playTone(520, 0.08);
-  state.entryFee = fee;
-  state.balance = state.balance - fee;
-  state.poolTotal = fee * 4;
-  updateWalletUI();
-  document.getElementById("lobbyScreen").style.display = "none";
-  document.getElementById("gameScreen").style.display = "flex";
-  initGame();
-}
-
-function renderRack() {
-  var topRow = document.getElementById("rackTop");
-  var botRow = document.getElementById("rackBottom");
-  topRow.innerHTML = "";
-  botRow.innerHTML = "";
-  var totalPts = 0;
-
-  state.hand.forEach(function(tile, index) {
-    var isSelected = state.selectedIds.indexOf(tile.id) !== -1;
-    if (isSelected) {
-      totalPts = totalPts + tile.number;
-    }
-
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.innerText = tile.number;
-    btn.style.cssText = "height:40px;background:" + (isSelected ? "#d1fae5" : "#ffffff") + ";color:" + HEX[tile.color] + ";border:none;border-bottom:3px solid #d97706;border-radius:5px;font-weight:900;font-size:13px;padding:0;box-shadow:0 2px 4px rgba(0,0,0,0.4);" + (isSelected ? "transform:translateY(-5px);outline:2px solid #34d399;" : "");
-    btn.addEventListener("click", function() {
-      playTone(420, 0.05);
-      if (state.selectedIds.indexOf(tile.id) !== -1) {
-        state.selectedIds = state.selectedIds.filter(function(x) {
-          return x !== tile.id;
-        });
-      } else {
-        state.selectedIds.push(tile.id);
-      }
-      renderRack();
-    });
-
-    if (index - 11 !== Math.abs(index - 11)) {
-      topRow.appendChild(btn);
-    } else {
-      botRow.appendChild(btn);
-    }
-  });
-
-  document.getElementById("selPts").innerText = totalPts;
-  document.getElementById("deckCount").innerText = state.deck.length;
-}
-
-function renderOpenedZone() {
-  var zone = document.getElementById("openedZone");
-  if (state.openedTiles.length === 0) {
-    zone.innerHTML = "<span style='font-size:9px;color:rgba(255,255,255,0.75);'>Açılan 101 Perleri Burada Görünür</span>";
-    return;
-  }
-  zone.innerHTML = "";
-  state.openedTiles.forEach(function(t) {
-    var span = document.createElement("span");
-    span.style.cssText = "background:#fffbeb;border-bottom:2px solid #d97706;border-radius:3px;padding:2px 5px;font-size:10px;font-weight:900;color:" + HEX[t.color] + ";";
-    span.innerText = t.number;
-    zone.appendChild(span);
-  });
-}
-
-function initGame() {
-  var colors = new Array("red", "blue", "black", "yellow");
-  var nums = new Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13);
-  var decks = new Array(1, 2);
-  var id = 1;
-  state.deck = new Array();
-  state.openedTiles = new Array();
-  state.selectedIds = new Array();
-  state.lastDiscarded = null;
-  state.isMyTurn = true;
-
-  decks.forEach(function() {
-    colors.forEach(function(c) {
-      nums.forEach(function(n) {
-        state.deck.push({ id: id++, color: c, number: n });
-      });
-    });
-  });
-
-  state.deck.sort(function() {
-    return Math.random() - 0.5;
-  });
-  state.hand = state.deck.splice(0, 22);
-
-  var disc = document.getElementById("discardCard");
-  disc.style.color = "#9ca3af";
-  disc.style.fontSize = "10px";
-  disc.innerText = "BOŞ";
-
-  renderRack();
-  renderOpenedZone();
-  setBanner("Oyun başladı! 22 taşın var, taş seçip at veya 101 aç.");
-}
-
-function runBotsTurn() {
-  state.isMyTurn = false;
-  var bots = new Array("bot1", "bot2", "bot3");
-  var names = new Array("Ahmet_TR", "Elena_VIP", "Murat_34");
-
-  function nextBot() {
-    if (bots.length === 0) {
-      state.isMyTurn = true;
-      playTone(580, 0.09);
-      setBanner("Sıra sende! Ortadan veya yandan taş çek.");
-      return;
-    }
-    var currentBotId = bots.shift();
-    var currentBotName = names.shift();
-    var bEl = document.getElementById(currentBotId);
-    if (bEl) {
-      bEl.style.borderColor = "#fde047";
-    }
-    setBanner(currentBotName + " hamle yapıyor...");
-
-    setTimeout(function() {
-      if (bEl) {
-        bEl.style.borderColor = "rgba(255,255,255,0.25)";
-      }
-      if (state.deck.length !== 0) {
-        var botTile = state.deck.pop();
-        state.lastDiscarded = botTile;
-        playTone(310, 0.06);
-        var disc = document.getElementById("discardCard");
-        disc.style.color = HEX[botTile.color];
-        disc.style.fontSize = "18px";
-        disc.innerText = botTile.number;
-        document.getElementById("deckCount").innerText = state.deck.length;
-      }
-      nextBot();
-    }, 550);
-  }
-  nextBot();
-}
-
-document.getElementById("play100").addEventListener("click", function() {
-  enterRoom(100);
-});
-
-document.getElementById("play250").addEventListener("click", function() {
-  enterRoom(250);
-});
-
-document.getElementById("play500").addEventListener("click", function() {
-  enterRoom(500);
-});
-
-document.getElementById("btnWheel").addEventListener("click", function() {
-  playTone(660, 0.15);
-  state.balance = state.balance + 300;
-  updateWalletUI();
-  this.innerText = "ALINDI (+300)";
-  this.disabled = true;
-  this.style.opacity = "0.6";
-});
-
-document.getElementById("btnLobby").addEventListener("click", function() {
-  document.getElementById("gameScreen").style.display = "none";
-  document.getElementById("lobbyScreen").style.display = "flex";
-});
-
-document.getElementById("btnSort").addEventListener("click", function() {
-  playTone(500, 0.07);
-  state.hand.sort(function(a, b) {
-    if (a.number !== b.number) {
-      return a.number - b.number;
-    }
-    return a.color.localeCompare(b.color);
-  });
-  renderRack();
-  setBanner("Taşlar sayılara göre sıralandı!");
-});
-
-document.getElementById("btnSwap").addEventListener("click", function() {
-  if (state.selectedIds.length !== 2) {
-    setBanner("Yer değiştirmek için tam 2 taş seç!");
-    return;
-  }
-  var copyIds = state.selectedIds.slice();
-  var firstId = copyIds.shift();
-  var secondId = copyIds.shift();
-  var idx1 = -1;
-  var idx2 = -1;
-  state.hand.forEach(function(item, idx) {
-    if (item.id === firstId) {
-      idx1 = idx;
-    }
-    if (item.id === secondId) {
-      idx2 = idx;
-    }
-  });
-  if (idx1 !== -1 && idx2 !== -1) {
-    var temp = state.hand[idx1];
-    state.hand[idx1] = state.hand[idx2];
-    state.hand[idx2] = temp;
-    state.selectedIds = new Array();
-    playTone(480, 0.06);
-    renderRack();
-    setBanner("İki taşın yeri değiştirildi!");
-  }
-});
-
-document.getElementById("btnDeck").addEventListener("click", function() {
-  if (!state.isMyTurn) {
-    setBanner("Rakiplerin hamlesini bekle!");
-    return;
-  }
-  if (state.hand.length === 22) {
-    setBanner("Önce elinden 1 taş atmalısın!");
-    return;
-  }
-  if (state.deck.length === 0) {
-    setBanner("Destede taş kalmadı!");
-    return;
-  }
-  playTone(380, 0.07);
-  state.hand.push(state.deck.pop());
-  renderRack();
-  setBanner("Taş çektin! Şimdi 1 taş seçip at.");
-});
-
-document.getElementById("discardCard").addEventListener("click", function() {
-  if (!state.isMyTurn || !state.lastDiscarded) {
-    return;
-  }
-  if (state.hand.length === 22) {
-    setBanner("Önce elinden taş atmalısın!");
-    return;
-  }
-  playTone(400, 0.07);
-  state.hand.push(state.lastDiscarded);
-  state.lastDiscarded = null;
-  this.style.color = "#9ca3af";
-  this.style.fontSize = "10px";
-  this.innerText = "BOŞ";
-  renderRack();
-  setBanner("Yandan atılan taşı aldın!");
-});
-
-document.getElementById("btnDiscard").addEventListener("click", function() {
-  if (!state.isMyTurn) {
-    setBanner("Sıra rakiplerde!");
-    return;
-  }
-  if (state.selectedIds.length !== 1) {
-    setBanner("Atmak için sadece 1 taş seç!");
-    return;
-  }
-  var targetId = state.selectedIds.slice().shift();
-  var tile = null;
-  state.hand.forEach(function(t) {
-    if (t.id === targetId) {
-      tile = t;
-    }
-  });
-  if (!tile) {
-    return;
-  }
-
-  playTone(280, 0.09);
-  state.hand = state.hand.filter(function(t) {
-    return t.id !== targetId;
-  });
-  state.selectedIds = new Array();
-  state.lastDiscarded = tile;
-
-  var disc = document.getElementById("discardCard");
-  disc.style.color = HEX[tile.color];
-  disc.style.fontSize = "18px";
-  disc.innerText = tile.number;
-  renderRack();
-
-  if (state.hand.length === 0) {
-    playTone(740, 0.25);
-    var commission = Math.floor(state.poolTotal * 0.10);
-    var prize = state.poolTotal - commission;
-    state.vaultTotal = state.vaultTotal + commission;
-    state.balance = state.balance + prize;
-    updateWalletUI();
-    setBanner("ŞAMPİYON! +" + prize + " Coin kazandın! (%10 Kasa: " + commission + ")");
-    return;
-  }
-  runBotsTurn();
-});
-
-document.getElementById("btnOpen").addEventListener("click", function() {
-  var pts = Number(document.getElementById("selPts").innerText);
-  if (pts - 101 !== Math.abs(pts - 101)) {
-    playTone(180, 0.12);
-    setBanner("Yetersiz puan (" + pts + "/101)! En az 101 puan seç.");
-    return;
-  }
-  playTone(640, 0.18);
-  var opened = state.hand.filter(function(t) {
-    return state.selectedIds.indexOf(t.id) !== -1;
-  });
-  state.openedTiles = state.openedTiles.concat(opened);
-  state.hand = state.hand.filter(function(t) {
-    return state.selectedIds.indexOf(t.id) === -1;
-  });
-  state.selectedIds = new Array();
-  renderRack();
-  renderOpenedZone();
-  setBanner("MÜKEMMEL! " + pts + " puan ile 101 el açtın!");
-});
-
-document.getElementById("btnAdd").addEventListener("click", function() {
-  playTone(600, 0.1);
-  state.balance = state.balance + 500;
-  updateWalletUI();
-  setBanner("Cüzdana +500 Coin eklendi!");
-});
-
-function addChatLine(msg) {
-  var box = document.getElementById("chatBox");
-  box.innerHTML += "<div><b style='color:#34d399;'>Şampiyon:</b> " + msg + "</div>";
-  box.scrollTop = box.scrollHeight;
-  playTone(550, 0.05);
-}
-
-document.getElementById("q1").addEventListener("click", function() {
-  addChatLine("Herkese bol şans!");
-});
-
-document.getElementById("q2").addEventListener("click", function() {
-  addChatLine("Masaya çaylar benden!");
-});
-
-document.getElementById("q3").addEventListener("click", function() {
-  addChatLine("Harika hamle tebrikler!");
-});
-
-document.getElementById("btnMic").addEventListener("click", function() {
-  var btn = this;
-  if (!state.micOn) {
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
-        state.stream = stream;
-        state.micOn = true;
-        btn.style.background = "#e11d48";
-        btn.innerText = "Açık";
-        setBanner("Mikrofon aktif!");
-      }).catch(function() {
-        setBanner("Mikrofon izni verilmedi.");
-      });
-    }
-  } else {
-    if (state.stream) {
-      state.stream.getTracks().forEach(function(t) {
-        t.stop();
-      });
-    }
-    state.micOn = false;
-    btn.style.background = "#27272a";
-    btn.innerText = "Ses";
-    setBanner("Mikrofon kapatıldı.");
-  }
-});
-
-document.getElementById("btnSend").addEventListener("click", function() {
-  var inp = document.getElementById("chatInput");
-  if (!inp.value.trim()) {
-    return;
-  }
-  addChatLine(inp.value);
-  inp.value = "";
-});
-</script>
+    <!-- Parça 2'de oluşturacağımız oyun motoru -->
+    <script src="game.js"></script>
 </body>
 </html>
+// Telegram WebApp Başlatma
+const tg = window.Telegram?.WebApp;
+if (tg) {
+    tg.ready();
+    tg.expand(); // Tam ekran açılır
+}
+
+const COLORS = ['red', 'black', 'blue', 'yellow'];
+
+class Okey101Game {
+    constructor() {
+        this.deck = [];
+        this.indicator = null;
+        this.okey = null;
+        this.canakPot = 5000;
+        this.scores =; // 0: Oyuncu, 1: Sağ Bot, 2: Üst Bot, 3: Sol Bot
+        this.rack = new Array(26).fill(null); // 26 yuva
+        this.botHands = [[], [], []];
+        this.openedMelds = []; // Yere açılan perler
+        this.hasOpened = [false, false, false, false];
+        this.turn = 0; // 0 = Oyuncu
+        this.hasDrawn = true; // İlk elde 22 taşla başlar, taş atması gerekir
+        this.selectedSlot = null;
+        this.lastDiscard = null; // Sol oyuncunun attığı taş
+
+        this.initTelegramUser();
+        this.startNewRound();
+    }
+
+    initTelegramUser() {
+        const user = tg?.initDataUnsafe?.user;
+        if (user) {
+            const name = user.first_name || user.username || 'Oyuncu';
+            document.getElementById('user-info').innerText = `👤 ${name}`;
+            document.getElementById('player-name').innerText = name;
+        }
+    }
+
+    // 106 Taşlık Deste Oluşturma (2 set 1-13 x 4 renk + 2 Sahte Okey)
+    createDeck() {
+        let id = 1;
+        this.deck = [];
+        for (let set = 0; set < 2; set++) {
+            for (let color of COLORS) {
+                for (let num = 1; num <= 13; num++) {
+                    this.deck.push({ id: id++, color, num, isFake: false });
+                }
+            }
+            this.deck.push({ id: id++, color: 'fake', num: 0, isFake: true });
+        }
+        // Karıştır (Fisher-Yates)
+        for (let i = this.deck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]];
+        }
+    }
+
+    startNewRound() {
+        this.createDeck();
+        this.openedMelds = [];
+        this.hasOpened = [false, false, false, false];
+        this.lastDiscard = null;
+
+        // Gösterge ve Okey Belirleme (Sahte okey gösterge olamaz)
+        let indIndex = this.deck.findIndex(t => !t.isFake);
+        this.indicator = this.deck.splice(indIndex, 1)[0];
+        this.okey = {
+            color: this.indicator.color,
+            num: this.indicator.num === 13 ? 1 : this.indicator.num + 1
+        };
+
+        // Oyuncuya 22 taş, botlara 21 taş dağıt
+        this.rack.fill(null);
+        for (let i = 0; i < 22; i++) {
+            this.rack[i] = this.deck.pop();
+        }
+        for (let b = 0; b < 3; b++) {
+            this.botHands[b] = [];
+            for (let i = 0; i < 21; i++) {
+                this.botHands[b].push(this.deck.pop());
+            }
+        }
+
+        this.turn = 0;
+        this.hasDrawn = true;
+        this.selectedSlot = null;
+        this.render();
+    }
+
+    isOkey(tile) {
+        if (!tile || tile.isFake) return false;
+        return tile.color === this.okey.color && tile.num === this.okey.num;
+    }
+
+    getEffectiveTile(tile) {
+        if (tile.isFake) return { color: this.okey.color, num: this.okey.num };
+        return tile;
+    }
+
+    // Istakadaki geçerli perleri ve toplam puanı hesapla
+    analyzeRackMelds() {
+        let validMelds = [];
+        let totalPoints = 0;
+
+        // Satır bazlı yan yana dizili taş gruplarını bul
+        for (let row = 0; row < 2; row++) {
+            let currentGroup = [];
+            let currentSlots = [];
+            for (let col = 0; col < 13; col++) {
+                let idx = row * 13 + col;
+                let tile = this.rack[idx];
+                if (tile) {
+                    currentGroup.push(tile);
+                    currentSlots.push(idx);
+                } else {
+                    if (currentGroup.length >= 3) {
+                        let evalRes = this.validateMeld(currentGroup);
+                        if (evalRes.valid) {
+                            validMelds.push({ tiles: currentGroup, slots: currentSlots, points: evalRes.points });
+                            totalPoints += evalRes.points;
+                        }
+                    }
+                    currentGroup = [];
+                    currentSlots = [];
+                }
+            }
+            if (currentGroup.length >= 3) {
+                let evalRes = this.validateMeld(currentGroup);
+                if (evalRes.valid) {
+                    validMelds.push({ tiles: currentGroup, slots: currentSlots, points: evalRes.points });
+                    totalPoints += evalRes.points;
+                }
+            }
+        }
+        return { validMelds, totalPoints };
+    }
+
+    // Per Doğrulama (Aynı renk ardışık VEYA Farklı renk aynı sayı)
+    validateMeld(tiles) {
+        if (tiles.length < 3) return { valid: false, points: 0 };
+
+        // Okey olmayan taşları ayır
+        let normals = tiles.filter(t => !this.isOkey(t)).map(t => this.getEffectiveTile(t));
+        let okeyCount = tiles.length - normals.length;
+
+        if (normals.length === 0) return { valid: false, points: 0 };
+
+        // 1. Kontrol: Farklı renk, aynı sayı (Grup - En fazla 4 taş)
+        if (tiles.length <= 4) {
+            let targetNum = normals[0].num;
+            let colors = new Set(normals.map(t => t.color));
+            if (normals.every(t => t.num === targetNum) && colors.size === normals.length) {
+                return { valid: true, points: targetNum * tiles.length };
+            }
+        }
+
+        // 2. Kontrol: Aynı renk, ardışık sayı (Seri)
+        let targetColor = normals[0].color;
+        if (normals.every(t => t.color === targetColor)) {
+            let nums = normals.map(t => t.num).sort((a, b) => a - b);
+            // Tekrar eden sayı olmamalı
+            if (new Set(nums).size !== nums.length) return { valid: false, points: 0 };
+
+            let neededOkeys = 0;
+            for (let i = 1; i < nums.length; i++) {
+                neededOkeys += (nums[i] - nums[i - 1] - 1);
+            }
+            if (neededOkeys <= okeyCount) {
+                // Puan hesapla (en küçük sayıdan başlayarak seri toplamı)
+                let startNum = Math.max(1, nums[0] - (okeyCount - neededOkeys));
+                if (startNum + tiles.length - 1 > 13) startNum = 13 - tiles.length + 1;
+                let pts = 0;
+                for (let k = 0; k < tiles.length; k++) pts += (startNum + k);
+                return { valid: true, points: pts };
+            }
+        }
+
+        return { valid: false, points: 0 };
+    }
+
+    // Desteden Taş Çek
+    drawFromDeck() {
+        if (this.turn !== 0 || this.hasDrawn) return;
+        if (this.deck.length === 0) {
+            alert("Destede taş bitti! El berabere.");
+            this.startNewRound();
+            return;
+        }
+        let emptyIdx = this.rack.findIndex(s => s === null);
+        this.rack[emptyIdx] = this.deck.pop();
+        this.hasDrawn = true;
+        this.render();
+    }
+
+    // Soldan Atılan Taşı Al (Sadece el açabiliyorsa)
+    drawFromDiscard() {
+        if (this.turn !== 0 || this.hasDrawn || !this.lastDiscard) return;
+        let emptyIdx = this.rack.findIndex(s => s === null);
+        this.rack[emptyIdx] = this.lastDiscard;
+        this.lastDiscard = null;
+        this.hasDrawn = true;
+        this.render();
+    }
+
+    // 101 Barajını Geçip El Açma
+    openHand() {
+        if (this.turn !== 0 || !this.hasDrawn) return;
+        const { validMelds, totalPoints } = this.analyzeRackMelds();
+        if (totalPoints < 101) {
+            alert(`El toplamınız ${totalPoints}. Açmak için en az 101 puan gerekir!`);
+            return;
+        }
+        validMelds.forEach(m => {
+            this.openedMelds.push(m.tiles);
+            m.slots.forEach(idx => this.rack[idx] = null);
+        });
+        this.hasOpened[0] = true;
+        this.render();
+    }
+
+    // Seçili Taşı Masadaki Perlere İşleme
+    layOffSelected() {
+        if (!this.hasOpened[0] || this.selectedSlot === null) {
+            alert("Önce elinizi açmalı ve ıstakadan bir taş seçmelisiniz.");
+            return;
+        }
+        let tile = this.rack[this.selectedSlot];
+        for (let i = 0; i < this.openedMelds.length; i++) {
+            let testRight = [...this.openedMelds[i], tile];
+            if (this.validateMeld(testRight).valid) {
+                this.openedMelds[i] = testRight;
+                this.rack[this.selectedSlot] = null;
+                this.selectedSlot = null;
+                this.checkWin(0, false);
+                this.render();
+                return;
+            }
+            let testLeft = [tile, ...this.openedMelds[i]];
+            if (this.validateMeld(testLeft).valid) {
+                this.openedMelds[i] = testLeft;
+                this.rack[this.selectedSlot] = null;
+                this.selectedSlot = null;
+                this.checkWin(0, false);
+                this.render();
+                return;
+            }
+        }
+        alert("Bu taş masadaki hiçbir pere işlenemiyor.");
+    }
+
+    // Taş At ve Sırayı Devret
+    discardSelected() {
+        if (this.turn !== 0 || !this.hasDrawn) {
+            alert("Önce taş çekmelisiniz!");
+            return;
+        }
+        if (this.selectedSlot === null || !this.rack[this.selectedSlot]) {
+            alert("Atmak için ıstakadan bir taş seçin.");
+            return;
+        }
+
+        let discarded = this.rack[this.selectedSlot];
+        this.rack[this.selectedSlot] = null;
+        this.selectedSlot = null;
+        this.hasDrawn = false;
+
+        // Bitiş ve Çanak Kırma Kontrolü
+        let remaining = this.rack.filter(t => t !== null).length;
+        if (remaining === 0) {
+            let brokeCanak = this.isOkey(discarded);
+            this.checkWin(0, brokeCanak);
+            return;
+        }
+
+        // Okey atma cezası (101 puan)
+        if (this.isOkey(discarded)) {
+            this.scores[0] += 101;
+            alert("Dışarı Okey attınız! +101 ceza puanı.");
+        }
 
