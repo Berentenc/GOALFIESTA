@@ -454,5 +454,160 @@ class Okey101Game {
         if (this.isOkey(discarded)) {
             this.scores[0] += 101;
             alert("Dışarı Okey attınız! +101 ceza puanı.");
+        }        this.turn = 1;
+        this.render();
+        setTimeout(() => this.runBotTurn(1), 800);
+    }
+
+    // Yapay Zekâ Bot Sırası
+    runBotTurn(botIdx) {
+        if (this.deck.length === 0) {
+            this.startNewRound();
+            return;
         }
+        let hand = this.botHands[botIdx - 1];
+        hand.push(this.deck.pop());
+
+        // En yüksek puanlı işe yaramaz taşı at (Okey hariç)
+        hand.sort((a, b) => (this.isOkey(a) ? -1 : a.num) - (this.isOkey(b) ? -1 : b.num));
+        let discarded = hand.pop();
+
+        // Sol bot (3) attıysa oyuncunun sağında değil solundadır, oyuncu çekebilir
+        if (botIdx === 3) {
+            this.lastDiscard = discarded;
+        }
+
+        if (botIdx < 3) {
+            this.turn = botIdx + 1;
+            this.render();
+            setTimeout(() => this.runBotTurn(botIdx + 1), 800);
+        } else {
+            this.turn = 0;
+            this.hasDrawn = false;
+            this.render();
+        }
+    }
+
+    // Bitiş & Çanak Kırma Hesaplaması
+    checkWin(winnerIdx, brokeCanak) {
+        let remaining = this.rack.filter(t => t !== null);
+        if (winnerIdx === 0 && remaining.length > 0) return;
+
+        let msg = `🎉 TEBRİKLER! Eli kazandınız (-101 puan).`;
+        this.scores[0] -= 101;
+
+        if (brokeCanak) {
+            msg += `\n🏆 OKEY ATARAK ÇANAĞI KIRDINIZ! +${this.canakPot} ₺ kazandınız!`;
+            this.canakPot = 5000;
+        } else {
+            this.canakPot += 1000;
+        }
+
+        // Rakiplere ceza yaz
+        for (let i = 1; i <= 3; i++) {
+            this.scores[i] += 202;
+        }
+
+        alert(msg);
+        this.startNewRound();
+    }
+
+    // Otomatik Seri Dizme
+    sortSeries() {
+        let tiles = this.rack.filter(t => t !== null);
+        tiles.sort((a, b) => {
+            if (a.color === b.color) return a.num - b.num;
+            return a.color.localeCompare(b.color);
+        });
+        this.rack.fill(null);
+        tiles.forEach((t, i) => this.rack[i] = t);
+        this.selectedSlot = null;
+        this.render();
+    }
+
+    // Otomatik Çift Dizme
+    sortPairs() {
+        let tiles = this.rack.filter(t => t !== null);
+        tiles.sort((a, b) => a.num - b.num);
+        this.rack.fill(null);
+        tiles.forEach((t, i) => this.rack[i] = t);
+        this.selectedSlot = null;
+        this.render();
+    }
+
+    // Taş Seçme ve Yer Değiştirme (Tıkla-Taşı)
+    handleSlotClick(idx) {
+        if (this.selectedSlot === null) {
+            if (this.rack[idx]) this.selectedSlot = idx;
+        } else if (this.selectedSlot === idx) {
+            this.selectedSlot = null;
+        } else {
+            let temp = this.rack[idx];
+            this.rack[idx] = this.rack[this.selectedSlot];
+            this.rack[this.selectedSlot] = temp;
+            this.selectedSlot = null;
+        }
+        this.render();
+    }
+
+    // Arayüzü Çiz
+    renderTileHTML(tile, isSmall = false, isSelected = false) {
+        if (!tile) return '';
+        let colorClass = tile.isFake ? 'c-black' : `c-${tile.color}`;
+        let displayNum = tile.isFake ? '★' : tile.num;
+        let okeyStar = this.isOkey(tile) ? 'joker-star' : '';
+        return `
+            <div class="tile ${colorClass} ${isSmall ? 'small' : ''} ${isSelected ? 'selected' : ''} ${okeyStar}">
+                <span>${displayNum}</span>
+                <span class="dot"></span>
+            </div>
+        `;
+    }
+
+    render() {
+        document.getElementById('canak-amount').innerText = this.canakPot.toLocaleString('tr-TR');
+        document.getElementById('deck-count').innerText = this.deck.length;
+        document.getElementById('indicator-slot').innerHTML = this.renderTileHTML(this.indicator, true);
+        document.getElementById('discard-slot').innerHTML = this.lastDiscard
+            ? this.renderTileHTML(this.lastDiscard, true)
+            : '<div class="tile small" style="opacity:0.3;">Boş</div>';
+
+        for (let i = 0; i < 4; i++) {
+            document.getElementById(`p${i}-score`).innerText = this.scores[i];
+            let badge = document.getElementById(`p${i}-badge`);
+            if (this.turn === i) badge.classList.add('active-turn');
+            else badge.classList.remove('active-turn');
+        }
+
+        const { totalPoints } = this.analyzeRackMelds();
+        document.getElementById('hand-sum').innerText = totalPoints;
+
+        const meldsDiv = document.getElementById('opened-melds');
+        meldsDiv.innerHTML = this.openedMelds.map(meld => `
+            <div class="meld-group">
+                ${meld.map(t => this.renderTileHTML(t, true)).join('')}
+            </div>
+        `).join('');
+
+        const topRow = document.getElementById('rack-top');
+        const bottomRow = document.getElementById('rack-bottom');
+        topRow.innerHTML = '';
+        bottomRow.innerHTML = '';
+
+        for (let i = 0; i < 26; i++) {
+            let slotHTML = `
+                <div class="rack-slot" onclick="game.handleSlotClick(${i})">
+                    ${this.renderTileHTML(this.rack[i], false, this.selectedSlot === i)}
+                </div>
+            `;
+            if (i < 13) topRow.innerHTML += slotHTML;
+            else bottomRow.innerHTML += slotHTML;
+        }
+    }
+}
+
+const game = new Okey101Game();
+</script>
+</body>
+</html>
 
