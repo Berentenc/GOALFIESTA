@@ -2,64 +2,64 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>GOALFIESTA PRO</title>
 <script src="https://telegram.org"></script>
-<script src="https://unpkg.com"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
-html,body{height:100dvh;overflow:hidden;background:radial-gradient(circle at top,#0d3b22 0%,#05110a 65%,#000 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(10,26,17,.96);border-bottom:1px solid rgba(34,197,94,.3);flex-shrink:0}
-.brd{display:flex;align-items:center;gap:7px}
+body{background:#05140c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:95px}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#092114;border-bottom:1px solid #22c55e44;position:sticky;top:0;z-index:50}
+.brd{display:flex;align-items:center;gap:8px}
 .ico{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#a3e635);display:flex;align-items:center;justify-content:center;font-size:15px}
-.ttl{font-weight:900;font-size:13px;color:#4ade80;letter-spacing:.5px}
-.sub{font-size:8px;color:#86efac;display:block}
+.ttl{font-weight:900;font-size:14px;color:#4ade80}
+.sub{font-size:9px;color:#86efac;display:block}
 .act{display:flex;align-items:center;gap:6px}
-select{background:#07190f;color:#fff;border:1px solid #4ade80;padding:5px 6px;border-radius:9px;font-size:11px;font-weight:700;outline:none}
-.wlt{background:linear-gradient(90deg,#0284c7,#38bdf8);color:#fff;border:none;padding:6px 10px;border-radius:9px;font-size:11px;font-weight:800;cursor:pointer}
-.box{margin:8px 12px 0;padding:10px 12px;border-radius:15px;background:linear-gradient(145deg,rgba(19,46,31,.92),rgba(9,24,16,.96));border:1px solid rgba(52,211,153,.3);flex-shrink:0}
-.bal{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
+select{background:#04120a;color:#fff;border:1px solid #4ade80;padding:5px 6px;border-radius:8px;font-size:11px;font-weight:700}
+.wlt{background:#0284c7;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800}
+.box{margin:10px 12px;padding:12px;border-radius:16px;background:#0c2919;border:1px solid #34d39944}
+.bal{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #ffffff1a}
 .lbl{font-size:9px;color:#9ca3af;font-weight:700}
-.vg{font-size:20px;font-weight:900;color:#4ade80;margin-top:1px}
-.vt{font-size:20px;font-weight:900;color:#38bdf8;margin-top:1px}
-.grd{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:8px;text-align:center}
+.vg{font-size:21px;font-weight:900;color:#4ade80;margin-top:2px}
+.vt{font-size:21px;font-weight:900;color:#38bdf8;margin-top:2px}
+.grd{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:10px;text-align:center}
 .sn{font-size:12px;font-weight:800;color:#fbbf24}
-.sl{font-size:8px;color:#9ca3af;margin-top:1px}
-.main{padding:8px 12px 66px;flex:1;display:flex;flex-direction:column;overflow-y:auto}
-.tab{display:none;flex-direction:column;gap:8px;flex:1}
+.sl{font-size:9px;color:#9ca3af;margin-top:2px}
+.main{padding:0 12px}
+.tab{display:none;flex-direction:column;gap:10px}
 .tab.active{display:flex}
-.pit{background:linear-gradient(180deg,#064e3b 0%,#022c22 100%);border:2px solid rgba(52,211,153,.4);border-radius:16px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;flex:1;min-height:200px}
-.ptop{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700}
-.gl{border-top:4px solid #fff;border-left:3px solid #e5e7eb;border-right:3px solid #e5e7eb;border-radius:8px 8px 0 0;padding:7px 5px;margin-top:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:rgba(0,0,0,.25);flex:1}
-.sb{height:100%;min-height:75px;border-radius:10px;background:rgba(16,185,129,.12);border:2px dashed rgba(52,211,153,.5);color:#fbbf24;font-weight:900;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
-.sb span{pointer-events:none}
-.sb:active{transform:scale(.93);background:rgba(16,185,129,.4)}
-.bz{height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:4px}
-#gk{font-size:25px;transition:transform .25s ease}
-#fb{font-size:30px;transition:transform .25s ease;margin-top:2px}
-.pnl{background:rgba(13,33,22,.94);border:1px solid rgba(52,211,153,.25);border-radius:13px;padding:8px 12px;flex-shrink:0}
-.eh{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px}
+.pit{background:linear-gradient(180deg,#064e3b,#022c22);border:2px solid #34d39966;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.ptop{display:flex;justify-content:space-between;align-items:center;background:#00000080;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.gl{border-top:4px solid #fff;border-left:3px solid #e5e7eb;border-right:3px solid #e5e7eb;border-radius:8px 8px 0 0;padding:8px 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#00000040}
+.sb{height:85px;border-radius:10px;background:#10b98122;border:2px dashed #34d39988;color:#fbbf24;font-weight:900;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sb:active{transform:scale(.93);background:#10b98166}
+.bz{height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#gk{font-size:26px;transition:transform .25s}
+#fb{font-size:30px;transition:transform .25s;margin-top:2px}
+.pnl{background:#0b2416;border:1px solid #34d39944;border-radius:14px;padding:10px 12px}
+.eh{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:5px}
 .pb{width:100%;height:8px;background:#030d07;border-radius:10px;overflow:hidden}
-.pf{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#4ade80);transition:width .3s}
-.mb{position:relative;height:140px;background:#03140b;border-radius:10px;border:1px solid rgba(52,211,153,.3);overflow:hidden;margin:6px 0}
-.mp{position:absolute;background:rgba(0,0,0,.85);border:1px solid #4ade80;color:#fff;font-size:10px;font-weight:800;padding:3px 6px;border-radius:8px;cursor:pointer}
-.li{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);padding:8px;border-radius:10px;margin-top:6px}
-.bg{background:linear-gradient(90deg,#22c55e,#4ade80);color:#000;font-weight:800;font-size:11px;padding:6px 10px;border:none;border-radius:8px;cursor:pointer}
-.bf{background:rgba(236,72,153,.2);border:1px solid #ec4899;color:#f9a8d4;font-size:10px;font-weight:700;padding:4px 7px;border-radius:7px;cursor:pointer}
-.cb{flex:1;min-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-.cr{display:flex;gap:6px;margin-top:6px}
-.ci{flex:1;background:#04120a;border:1px solid rgba(52,211,153,.4);color:#fff;padding:8px;border-radius:10px;font-size:12px;outline:none}
-.nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#07190f;border-top:1px solid rgba(52,211,153,.35);display:grid;grid-template-columns:repeat(4,1fr);z-index:999}
-.ni{background:none;border:none;color:#9ca3af;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;width:100%;height:100%}
-.ni span{pointer-events:none}
+.pf{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#4ade80)}
+.mb{position:relative;height:145px;background:#03140b;border-radius:10px;border:1px solid #34d39944;margin:8px 0}
+.mp{position:absolute;background:#000;border:1px solid #4ade80;color:#fff;font-size:10px;font-weight:800;padding:4px 7px;border-radius:8px}
+.li{display:flex;justify-content:space-between;align-items:center;background:#ffffff0f;padding:9px;border-radius:10px;margin-top:7px}
+.bg{background:#22c55e;color:#000;font-weight:800;font-size:11px;padding:7px 11px;border:none;border-radius:8px}
+.bf{background:#ec489933;border:1px solid #ec4899;color:#f9a8d4;font-size:10px;font-weight:700;padding:4px 8px;border-radius:7px}
+.cb{height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.cr{display:flex;gap:6px;margin-top:8px}
+.ci{flex:1;background:#04120a;border:1px solid #34d39966;color:#fff;padding:8px;border-radius:9px;font-size:12px}
+.nav{position:fixed;bottom:24px;left:12px;right:12px;height:56px;background:#0d2e1c;border:2px solid #4ade80;border-radius:16px;box-shadow:0 8px 25px #000;display:grid;grid-template-columns:repeat(4,1fr);z-index:9999}
+.ni{background:none;border:none;color:#9ca3af;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .ni.active{color:#4ade80}
-.nic{font-size:17px}
-.mdl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:16px;z-index:1000}
+.mdl{display:none;position:fixed;inset:0;background:#000000d9;align-items:center;justify-content:center;padding:16px;z-index:10000}
 .mdl.open{display:flex}
 .mc{background:#0c2417;border:1px solid #4ade80;border-radius:16px;padding:16px;width:100%;max-width:340px}
 </style>
 </head>
 <body>
+
 <header class="hdr">
   <div class="brd"><div class="ico">⚽</div><div><div class="ttl">GOALFIESTA</div><span class="sub">● LIVE WEB3 CONSOLE</span></div></div>
   <div class="act">
@@ -67,13 +67,6 @@ select{background:#07190f;color:#fff;border:1px solid #4ade80;padding:5px 6px;bo
       <option value="tr">🇹🇷 TR</option><option value="en">🇬🇧 EN</option><option value="es">🇪🇸 ES</option><option value="pt">🇧🇷 PT</option>
       <option value="de">🇩🇪 DE</option><option value="fr">🇫🇷 FR</option><option value="ru">🇷🇺 RU</option><option value="ar">🇸🇦 AR</option>
       <option value="ja">🇯🇵 JA</option><option value="ko">🇰🇷 KO</option><option value="az">🇦🇿 AZ</option><option value="zh">🇨🇳 ZH</option>
-      <option value="hi">🇮🇳 HI</option><option value="it">🇮🇹 IT</option><option value="nl">🇳🇱 NL</option><option value="pl">🇵🇱 PL</option>
-      <option value="uk">🇺🇦 UK</option><option value="kk">🇰🇿 KK</option><option value="uz">🇺🇿 UZ</option><option value="id">🇮🇩 ID</option>
-      <option value="vi">🇻🇳 VI</option><option value="th">🇹🇭 TH</option><option value="fa">🇮🇷 FA</option><option value="he">🇮🇱 HE</option>
-      <option value="sv">🇸🇪 SV</option><option value="no">🇳🇴 NO</option><option value="da">🇩🇰 DA</option><option value="fi">🇫🇮 FI</option>
-      <option value="el">🇬🇷 EL</option><option value="cs">🇨🇿 CS</option><option value="ro">🇷🇴 RO</option><option value="hu">🇭🇺 HU</option>
-      <option value="bg">🇧🇬 BG</option><option value="sr">🇷🇸 SR</option><option value="hr">🇭🇷 HR</option><option value="sk">🇸🇰 SK</option>
-      <option value="ms">🇲🇾 MS</option><option value="tl">🇵🇭 TL</option><option value="bn">🇧🇩 BN</option><option value="sw">🇰🇪 SW</option>
     </select>
     <button type="button" id="wBtn" class="wlt" onclick="openWlt()">💎 Cüzdan</button>
   </div>
@@ -82,7 +75,7 @@ select{background:#07190f;color:#fff;border:1px solid #4ade80;padding:5px 6px;bo
 <section class="box">
   <div class="bal">
     <div><div id="l-gfc" class="lbl">GFC KOIN BAKİYE</div><div class="vg"><span id="gfcV">8,690</span> <span style="font-size:10px;color:#86efac">GFC</span></div></div>
-    <div onclick="openWd()" style="text-align:right;cursor:pointer"><div id="l-ton" class="lbl">GERÇEK TON KAZANÇ ↗</div><div class="vt"><span id="tonV">3.50</span> 💎</div></div>
+    <div onclick="openWd()" style="text-align:right"><div id="l-ton" class="lbl">GERÇEK TON KAZANÇ ↗</div><div class="vt"><span id="tonV">3.50</span> 💎</div></div>
   </div>
   <div class="grd">
     <div><div class="sn">+<span id="pwrV">600</span></div><div id="l-pwr" class="sl">GÜÇ</div></div>
@@ -113,3 +106,26 @@ select{background:#07190f;color:#fff;border:1px solid #4ade80;padding:5px 6px;bo
     <div class="pnl">
       <div style="display:flex;justify-content:space-between;align-items:center"><strong style="color:#4ade80;font-size:12px">🌍 CANLI KATILIM HARİTASI</strong><span style="font-size:10px;color:#f87171;font-weight:800">● 14,892 AKTİF</span></div>
       <div class="mb">
+        <button type="button" class="mp" style="top:30%;left:50%" onclick="selReg('Türkiye','🇹🇷',4520)">🇹🇷 4.5K</button>
+        <button type="button" class="mp" style="top:18%;left:42%" onclick="selReg('Almanya','🇩🇪',3180)">🇩🇪 3.1K</button>
+        <button type="button" class="mp" style="top:62%;left:24%" onclick="selReg('Brezilya','🇧🇷',3940)">🇧🇷 3.9K</button>
+        <button type="button" class="mp" style="top:34%;left:75%" onclick="selReg('Japonya','🇯🇵',2110)">🇯🇵 2.1K</button>
+      </div>
+      <div id="regI" class="li" style="margin-top:0">
+        <div><div style="font-size:12px;font-weight:800">🇹🇷 Türkiye Stadyum Bölgesi</div><div style="font-size:10px;color:#9ca3af">Havuz: 450 TON • 4,520 Oyuncu</div></div>
+        <button type="button" class="bg" onclick="joinReg()">Katıl</button>
+      </div>
+    </div>
+    <div class="pnl">
+      <div style="font-size:11px;color:#9ca3af;font-weight:800">KÜRESEL ÜLKE SIRALAMASI</div>
+      <div class="li"><span>1. 🇹🇷 Türkiye</span><strong style="color:#4ade80">1,420,500 GFC</strong></div>
+      <div class="li"><span>2. 🇧🇷 Brezilya</span><strong style="color:#4ade80">1,190,200 GFC</strong></div>
+      <div class="li"><span>3. 🇩🇪 Almanya</span><strong style="color:#4ade80">985,400 GFC</strong></div>
+    </div>
+  </div>
+
+  <div id="t-cards" class="tab">
+    <div class="pnl">
+      <div style="font-size:12px;color:#4ade80;font-weight:800">STADYUM & TAKIM KARTLARI</div>
+      <div class="li"><div><div style="font-size:13px;font-weight:800">👟 Altın Krampon NFT</div><div style="font-size:11px;color:#4ade80">+500/sa Pasif • +150 Güç</div></div><button type="button" class="bg" onclick="upg(1500,500,150)">1,500 GFC</button></div>
+      <div class="li"><div><div style="font-size:13px;font-weight:800">🏟️ VIP Stadyum Locası</div><div style="font-size:11px;color:#4ade80">+1,200/sa Pasif • +300 Güç</div></div><button type="button" class="bg" onclick="upg(3500,1200,300)">3,500 GFC</button></div>
