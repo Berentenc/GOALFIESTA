@@ -1,298 +1,135 @@
-document.addEventListener("DOMContentLoaded", function() {
-  var tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) {
-    tg.ready();
-    tg.expand();
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>101 Okey Boğaz Royal • Ultra HD</title>
+<script src="https://telegram.org"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+  html, body { background: #042f2e; color: #fff; height: 100%; width: 100%; overflow: hidden; }
+
+  /* LOBİ EKRANI */
+  #lobbyScreen {
+    position: fixed; inset: 0; z-index: 50;
+    background: radial-gradient(circle at 50% 15%, #0284c7 0%, #0f172a 50%, #042f2e 100%);
+    display: flex; flex-direction: column; justify-content: space-between; padding: 14px; overflow-y: auto;
   }
-  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-    var u = tg.initDataUnsafe.user;
-    document.getElementById("username").innerText = u.first_name;
-    document.getElementById("avatar").innerText = u.first_name.charAt(0).toUpperCase();
+  .top-bar-lobby { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.65); border: 1px solid rgba(251,191,36,0.45); padding: 8px 12px; border-radius: 16px; }
+  .coin-pill { background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #000; font-weight: 900; font-size: 12px; padding: 4px 10px; border-radius: 20px; }
+
+  .hero-title { text-align: center; margin: 8px 0; }
+  .royal-tag { background: linear-gradient(90deg, #fde047, #f59e0b); color: #000; font-size: 10px; font-weight: 900; padding: 3px 12px; border-radius: 20px; letter-spacing: 1px; }
+  .hero-title h1 { font-size: 28px; font-weight: 900; margin-top: 6px; color: #fde047; text-shadow: 0 3px 8px rgba(0,0,0,0.8); }
+  .hero-sub { font-size: 11px; color: #bae6fd; margin-top: 3px; }
+
+  .lobby-grid { display: flex; flex-direction: column; gap: 8px; }
+  .arena-card {
+    background: rgba(15,23,42,0.88);
+    border: 1.5px solid rgba(251,191,36,0.5); border-radius: 16px;
+    padding: 11px 14px; display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.5);
   }
-
-  /* GERÇEK WEB AUDIO API SES MOTORU */
-  var audioCtx = null;
-  function playTileSound(freq, duration) {
-    try {
-      if (!audioCtx) {
-        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-      }
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    } catch (e) {}
+  .arena-card h3 { font-size: 14px; font-weight: 900; color: #fde047; }
+  .arena-card p { font-size: 11px; color: #a7f3d0; margin-top: 2px; }
+  .btn-enter {
+    background: linear-gradient(180deg, #34d399, #059669); color: #022c22;
+    border: none; border-radius: 12px; padding: 10px 16px; font-weight: 900; font-size: 12px;
+    box-shadow: 0 4px 0 #064e3b; cursor: pointer;
   }
+  .btn-enter:active { transform: translateY(2px); }
 
-  var state = {
-    balance: 1000,
-    entryFee: 100,
-    poolTotal: 400,
-    vaultTotal: 0,
-    deck: [],
-    hand: [],
-    openedTiles: [],
-    selectedIds: [],
-    lastDiscarded: null,
-    isMyTurn: true,
-    micOn: false,
-    stream: null
-  };
+  .extras-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .extra-box { background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.18); border-radius: 14px; padding: 10px; text-align: center; }
+  .extra-box h4 { font-size: 11px; color: #fbbf24; margin-bottom: 4px; }
+  .btn-spin { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-weight: 900; font-size: 11px; cursor: pointer; width: 100%; }
 
-  var COLOR_CLASS = {
-    red: "c-red",
-    blue: "c-blue",
-    black: "c-black",
-    yellow: "c-yellow"
-  };
+  /* OYUN MASASI EKRANI */
+  #gameScreen { display: none; flex-direction: column; justify-content: space-between; height: 100vh; padding: 5px; background: #031914; }
 
-  function setBanner(msg) {
-    var bannerEl = document.getElementById("banner");
-    if (bannerEl) bannerEl.innerText = msg;
-  }
+  .header { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.75); border: 1px solid rgba(245,158,11,0.4); border-radius: 12px; padding: 5px 9px; }
+  .profile { display: flex; align-items: center; gap: 6px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fde047); color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .uname { font-weight: 800; font-size: 11px; display: flex; align-items: center; gap: 4px; }
+  .vip { background: #10b981; color: #000; font-size: 8px; padding: 1px 4px; border-radius: 4px; font-weight: 900; }
+  .wallet { font-size: 11px; color: #fbbf24; font-weight: 800; display: flex; align-items: center; gap: 4px; }
+  .btn-mini { background: #f59e0b; color: #000; border: none; border-radius: 4px; padding: 1px 5px; font-weight: 900; font-size: 9px; cursor: pointer; }
 
-  function updateWalletUI() {
-    document.getElementById("balance").innerText = state.balance;
-    document.getElementById("lobbyBalance").innerText = state.balance;
-    document.getElementById("leaderBalance").innerText = state.balance;
-    document.getElementById("vaultAmount").innerText = state.vaultTotal;
-    document.getElementById("netPrize").innerText = Math.floor(state.poolTotal * 0.90);
-  }
+  .pool-box { text-align: right; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.45); padding: 3px 8px; border-radius: 9px; }
+  .pool-title { font-size: 8px; color: #fde68a; font-weight: 800; display: block; }
+  .pool-val { font-size: 13px; font-weight: 900; color: #fbbf24; }
+  .vault-info { font-size: 8px; color: #9ca3af; display: block; }
 
-  /* LOBİ ODA GİRİŞLERİ */
-  var enterBtns = document.querySelectorAll(".btn-enter");
-  for (var i = 0; i < enterBtns.length; i++) {
-    enterBtns[i].addEventListener("click", function() {
-      var fee = Number(this.getAttribute("data-fee"));
-      if (state.balance < fee) {
-        alert("Yetersiz bakiye! Çarkı çevirerek veya +500 ile coin ekleyin.");
-        return;
-      }
-      playTileSound(520, 0.08);
-      state.entryFee = fee;
-      state.balance -= fee;
-      state.poolTotal = fee * 4;
-      updateWalletUI();
-      document.getElementById("lobbyScreen").style.display = "none";
-      document.getElementById("gameScreen").style.display = "flex";
-      initGame();
-    });
+  .banner-wrap { text-align: center; margin: 2px 0; }
+  .banner { display: inline-block; background: rgba(0,0,0,0.85); color: #fde047; font-size: 10px; padding: 3px 12px; border-radius: 20px; border: 1px solid rgba(251,191,36,0.35); font-weight: 700; }
+
+  .table {
+    flex: 1; background: radial-gradient(circle at center, #059669 0%, #064e3b 65%, #022c22 100%);
+    border: 5px solid #78350f; border-radius: 20px;
+    box-shadow: inset 0 0 32px rgba(0,0,0,0.8), 0 8px 18px rgba(0,0,0,0.6);
+    padding: 7px; display: flex; flex-direction: column; justify-content: space-between;
   }
 
-  /* ŞANS ÇARKI */
-  document.getElementById("btnWheel").addEventListener("click", function() {
-    playTileSound(660, 0.15);
-    state.balance += 300;
-    updateWalletUI();
-    this.innerText = "KAZANDIN (+300)";
-    this.disabled = true;
-    this.style.opacity = "0.6";
-  });
+  .opponents { display: flex; justify-content: space-between; align-items: center; }
+  .opp-badge { background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.18); padding: 4px 8px; border-radius: 9px; text-align: center; font-size: 10px; transition: all 0.2s; }
+  .opp-badge.active-turn { border-color: #fde047; box-shadow: 0 0 12px rgba(253,224,71,0.75); transform: scale(1.06); background: rgba(120,53,15,0.75); }
+  .opp-badge span { display: block; color: #fbbf24; font-weight: 800; font-size: 9px; }
 
-  /* LOBİYE DÖNÜŞ */
-  document.getElementById("btnLobby").addEventListener("click", function() {
-    document.getElementById("gameScreen").style.display = "none";
-    document.getElementById("lobbyScreen").style.display = "flex";
-  });
-
-  /* 2 KATLI ISTAKA ÇİZİMİ */
-  function renderRack() {
-    var topRow = document.getElementById("rackTop");
-    var botRow = document.getElementById("rackBottom");
-    topRow.innerHTML = "";
-    botRow.innerHTML = "";
-    var totalPts = 0;
-
-    state.hand.forEach(function(tile, index) {
-      var isSelected = state.selectedIds.indexOf(tile.id) !== -1;
-      if (isSelected) totalPts += tile.number;
-
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "rack-tile " + COLOR_CLASS[tile.color] + (isSelected ? " selected" : "");
-      btn.innerHTML = "<span>" + tile.number + "</span><span class='tile-dot'></span>";
-      btn.addEventListener("click", function() {
-        playTileSound(420, 0.05);
-        if (state.selectedIds.indexOf(tile.id) !== -1) {
-          state.selectedIds = state.selectedIds.filter(function(x) { return x !== tile.id; });
-        } else {
-          state.selectedIds.push(tile.id);
-        }
-        renderRack();
-      });
-
-      if (index < 11) {
-        topRow.appendChild(btn);
-      } else {
-        botRow.appendChild(btn);
-      }
-    });
-
-    document.getElementById("selPts").innerText = totalPts;
-    document.getElementById("deckCount").innerText = state.deck.length;
+  .opened-zone {
+    min-height: 34px; background: rgba(0,0,0,0.28); border: 1px dashed rgba(255,255,255,0.2);
+    border-radius: 10px; padding: 4px 6px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center;
   }
+  .mini-opened-tile { background: #fffbeb; border-bottom: 2px solid #d97706; border-radius: 3px; padding: 2px 5px; font-size: 10px; font-weight: 900; }
 
-  /* AÇILAN PERLER VİTRİNİ */
-  function renderOpenedZone() {
-    var zone = document.getElementById("openedZone");
-    if (state.openedTiles.length === 0) {
-      zone.innerHTML = "<span style='font-size:9px; color:rgba(255,255,255,0.45);'>Açılan 101 Perleri Burada Görünür</span>";
-      return;
-    }
-    zone.innerHTML = "";
-    state.openedTiles.forEach(function(t) {
-      var span = document.createElement("span");
-      span.className = "mini-opened-tile " + COLOR_CLASS[t.color];
-      span.innerText = t.number;
-      zone.appendChild(span);
-    });
+  .center-area { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 2px 0; }
+  .slot-label { font-size: 8px; color: #a7f3d0; font-weight: 800; text-align: center; margin-bottom: 2px; }
+  .tile-card {
+    width: 40px; height: 54px; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    border-radius: 6px; border-bottom: 4px solid #d97706; box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 18px;
   }
-
-  /* OYUNU BAŞLAT */
-  function initGame() {
-    var colors = ["red", "blue", "black", "yellow"];
-    var id = 1;
-    state.deck = [];
-    state.openedTiles = [];
-    state.selectedIds = [];
-    state.lastDiscarded = null;
-    state.isMyTurn = true;
-
-    for (var d = 0; d < 2; d++) {
-      for (var c = 0; c < colors.length; c++) {
-        for (var n = 1; n <= 13; n++) {
-          state.deck.push({ id: id++, color: colors[c], number: n });
-        }
-      }
-    }
-    state.deck.sort(function() { return Math.random() - 0.5; });
-    state.hand = state.deck.splice(0, 22);
-
-    var disc = document.getElementById("discardCard");
-    disc.className = "tile-card";
-    disc.style.color = "#9ca3af";
-    disc.style.fontSize = "10px";
-    disc.innerText = "BOŞ";
-
-    renderRack();
-    renderOpenedZone();
-    setBanner("Oyun başladı! 22 taşın var, taş seçip at veya 101 aç.");
+  .tile-dot { width: 4px; height: 4px; border-radius: 50%; background: #f59e0b; margin-top: 2px; }
+  .deck-btn {
+    width: 48px; height: 58px; background: linear-gradient(135deg, #d97706, #92400e);
+    border: 2px solid #fcd34d; border-radius: 8px; color: #fff; font-weight: 900; font-size: 10px;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.5); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
+  .deck-btn:active { transform: scale(0.94); }
 
-  /* İKİ TAŞIN YERİNİ DEĞİŞTİRME (KÖŞELİ PARANTEZSİZ GÜVENLİ ERİŞİM) */
-  document.getElementById("btnSwap").addEventListener("click", function() {
-    if (state.selectedIds.length !== 2) {
-      setBanner("Yer değiştirmek için ıstakadan tam 2 taş seç!");
-      return;
-    }
-    var copyIds = state.selectedIds.slice();
-    var firstId = copyIds.shift();
-    var secondId = copyIds.shift();
-    var idx1 = -1;
-    var idx2 = -1;
+  .actions { display: flex; justify-content: center; gap: 4px; margin-bottom: 4px; flex-wrap: wrap; }
+  .act-btn { border: none; padding: 6px 8px; border-radius: 8px; font-weight: 900; font-size: 10px; cursor: pointer; }
+  .btn-sort { background: linear-gradient(180deg, #fbbf24, #d97706); color: #000; box-shadow: 0 2px 0 #78350f; }
+  .btn-swap { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 2px 0 #0c4a6e; }
+  .btn-open { background: linear-gradient(180deg, #34d399, #059669); color: #000; box-shadow: 0 2px 0 #064e3b; }
+  .btn-discard { background: linear-gradient(180deg, #fb7185, #e11d48); color: #fff; box-shadow: 0 2px 0 #881337; }
+  .btn-lobby { background: #334155; color: #fff; box-shadow: 0 2px 0 #0f172a; }
 
-    state.hand.forEach(function(item, idx) {
-      if (item.id === firstId) idx1 = idx;
-      if (item.id === secondId) idx2 = idx;
-    });
-
-    if (idx1 !== -1 && idx2 !== -1) {
-      var temp = state.hand[idx1];
-      state.hand[idx1] = state.hand[idx2];
-      state.hand[idx2] = temp;
-      state.selectedIds = [];
-      playTileSound(480, 0.06);
-      renderRack();
-      setBanner("Seçilen iki taşın yeri değiştirildi!");
-    }
-  });
-
-  /* YAPAY ZEKA BOT SIRA DÖNGÜSÜ */
-  function runBotsTurn() {
-    state.isMyTurn = false;
-    var bots = ["bot1", "bot2", "bot3"];
-    var names = ["Ahmet_TR", "Elena_VIP", "Murat_34"];
-
-    function nextBot() {
-      if (bots.length === 0) {
-        state.isMyTurn = true;
-        playTileSound(580, 0.09);
-        setBanner("Sıra sende! Ortadan veya yandan taş çek.");
-        return;
-      }
-      var currentBotId = bots.shift();
-      var currentBotName = names.shift();
-      var bEl = document.getElementById(currentBotId);
-      if (bEl) bEl.classList.add("active-turn");
-      setBanner(currentBotName + " hamle yapıyor...");
-
-      setTimeout(function() {
-        if (bEl) bEl.classList.remove("active-turn");
-        if (state.deck.length > 0) {
-          var botTile = state.deck.pop();
-          state.lastDiscarded = botTile;
-          playTileSound(310, 0.06);
-          var disc = document.getElementById("discardCard");
-          disc.className = "tile-card " + COLOR_CLASS[botTile.color];
-          disc.style.fontSize = "18px";
-          disc.innerHTML = botTile.number + "<span class='tile-dot'></span>";
-          document.getElementById("deckCount").innerText = state.deck.length;
-        }
-        nextBot();
-      }, 550);
-    }
-    nextBot();
+  .rack {
+    background: linear-gradient(180deg, #92400e 0%, #451a03 100%);
+    border-top: 4px solid #b45309; border-radius: 12px; padding: 5px 4px;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.85), 0 5px 10px rgba(0,0,0,0.6);
   }
+  .rack-row { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2.5px; min-height: 41px; padding-bottom: 2px; }
+  .rack-row:first-child { border-bottom: 2px solid rgba(0,0,0,0.45); margin-bottom: 2px; }
+  .rack-tile {
+    height: 40px; background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%);
+    border: none; border-bottom: 3px solid #d97706; border-radius: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; cursor: pointer; box-shadow: 0 2px 3px rgba(0,0,0,0.4); padding: 0;
+  }
+  .rack-tile.selected { transform: translateY(-5px); outline: 2px solid #34d399; background: #ecfdf5; }
 
-  /* SERİ DİZ */
-  document.getElementById("btnSort").addEventListener("click", function() {
-    playTileSound(500, 0.07);
-    state.hand.sort(function(a, b) {
-      if (a.number !== b.number) return a.number - b.number;
-      return a.color.localeCompare(b.color);
-    });
-    renderRack();
-    setBanner("Taşlar sayılara göre otomatik sıralandı!");
-  });
+  .c-red { color: #dc2626; }
+  .c-blue { color: #2563eb; }
+  .c-black { color: #18181b; }
+  .c-yellow { color: #d97706; }
 
-  /* DESTEDEN TAŞ ÇEK */
-  document.getElementById("btnDeck").addEventListener("click", function() {
-    if (!state.isMyTurn) return setBanner("Lütfen rakiplerin hamlesini bekle!");
-    if (state.hand.length >= 22) return setBanner("Zaten 22 taşın var, önce bir taş atmalısın!");
-    if (state.deck.length === 0) return setBanner("Destede taş kalmadı!");
-    playTileSound(380, 0.07);
-    state.hand.push(state.deck.pop());
-    renderRack();
-    setBanner("Desteden taş çektin. Şimdi 1 taş seçip at.");
-  });
-
-  /* YANDAN ATILAN TAŞI AL */
-  document.getElementById("discardCard").addEventListener("click", function() {
-    if (!state.isMyTurn || !state.lastDiscarded) return;
-    if (state.hand.length >= 22) return setBanner("Önce elinden taş atmalısın!");
-    playTileSound(400, 0.07);
-    state.hand.push(state.lastDiscarded);
-    state.lastDiscarded = null;
-    this.className = "tile-card";
-    this.style.color = "#9ca3af";
-    this.style.fontSize = "10px";
-    this.innerText = "BOŞ";
-    renderRack();
-    setBanner("Yandan atılan taşı aldın!");
-  });
-
-  /* TAŞ ATMA (KÖŞELİ PARANTEZSİZ GÜVENLİ ERİŞİM) */
-  document.getElementById("btnDiscard").addEventListener("click", function() {
-    if (!state.isMyTurn) return setBanner("Sıra rakiplerde!");
-    if (state.selectedIds.length !== 1) return setBanner("Atmak için ıstakadan sadece 1 taş seç!");
-    
-    var targetId = state.selectedIds.slice().shift();
-    var tile = null;
-    state.hand.forEach(function(t) {
+  .footer { background: rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 5px; margin-top: 4px; }
+  .quick-reactions { display: flex; justify-content: space-between; margin-bottom: 4px; gap: 4px; }
+  .react-btn { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #fde68a; border-radius: 6px; padding: 3px 0; font-size: 10px; font-weight: 800; cursor: pointer; }
+  .chat-box { height: 32px; overflow-y: auto; font-size: 10px; margin-bottom: 4px; padding: 0 4px; line-height: 1.3; }
+  .chat-controls { display: flex; gap: 4px; }
+  .btn-mic { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; border-radius: 8px; padding: 5px 8px; font-weight: 800; font-size: 10px; cursor: pointer; display: flex; align-items: center; gap: 3px; }
+  .btn-mic.active { background: #e11d48; color: #fff; border-color: #fda4af; }
+  .chat-input { flex: 1; background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 5px 8px; color: #fff; font-size: 11px; outline: none; }
+  .btn-send { background: #f59e0b; color: #000; border: none; border-radius: 8px; padding: 5px 11px; font-weight: 900; font-size: 11px; cursor: pointer; }
