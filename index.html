@@ -3,15 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>GOALFIESTA PRO</title>
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
-body{background:#05140c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:95px}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#092114;border-bottom:1px solid #22c55e44;position:sticky;top:0;z-index:50}
+body{background:#05140c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:24px}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#092114;border-bottom:1px solid #22c55e44}
 .brd{display:flex;align-items:center;gap:8px}
 .ico{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#a3e635);display:flex;align-items:center;justify-content:center;font-size:15px}
 .ttl{font-weight:900;font-size:14px;color:#4ade80}
@@ -19,7 +17,7 @@ body{background:#05140c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,
 .act{display:flex;align-items:center;gap:6px}
 select{background:#04120a;color:#fff;border:1px solid #4ade80;padding:5px 6px;border-radius:8px;font-size:11px;font-weight:700}
 .wlt{background:#0284c7;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800}
-.box{margin:10px 12px;padding:12px;border-radius:16px;background:#0c2919;border:1px solid #34d39944}
+.box{margin:10px 12px 0;padding:12px;border-radius:16px;background:#0c2919;border:1px solid #34d39944}
 .bal{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #ffffff1a}
 .lbl{font-size:9px;color:#9ca3af;font-weight:700}
 .vg{font-size:21px;font-weight:900;color:#4ade80;margin-top:2px}
@@ -27,17 +25,23 @@ select{background:#04120a;color:#fff;border:1px solid #4ade80;padding:5px 6px;bo
 .grd{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:10px;text-align:center}
 .sn{font-size:12px;font-weight:800;color:#fbbf24}
 .sl{font-size:9px;color:#9ca3af;margin-top:2px}
+
+/* ÜST KONSOL SEKME MENÜSÜ (ASLA KAYBOLMAZ) */
+.nav{margin:10px 12px;height:50px;background:#0d2e1c;border:1.5px solid #4ade80;border-radius:14px;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
+.ni{background:none;border:none;color:#9ca3af;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ni.active{background:#22c55e22;color:#4ade80;border-bottom:3px solid #4ade80}
+
 .main{padding:0 12px}
 .tab{display:none;flex-direction:column;gap:10px}
 .tab.active{display:flex}
-.pit{background:linear-gradient(180deg,#064e3b,#022c22);border:2px solid #34d39966;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.pit{background:linear-gradient(180deg,#064e3b,#022c22);border:2px solid #34d39966;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .ptop{display:flex;justify-content:space-between;align-items:center;background:#00000080;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700}
 .gl{border-top:4px solid #fff;border-left:3px solid #e5e7eb;border-right:3px solid #e5e7eb;border-radius:8px 8px 0 0;padding:8px 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#00000040}
-.sb{height:85px;border-radius:10px;background:#10b98122;border:2px dashed #34d39988;color:#fbbf24;font-weight:900;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sb{height:82px;border-radius:10px;background:#10b98122;border:2px dashed #34d39988;color:#fbbf24;font-weight:900;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .sb:active{transform:scale(.93);background:#10b98166}
-.bz{height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#gk{font-size:26px;transition:transform .25s}
-#fb{font-size:30px;transition:transform .25s;margin-top:2px}
+.bz{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#gk{font-size:25px;transition:transform .25s}
+#fb{font-size:28px;transition:transform .25s;margin-top:2px}
 .pnl{background:#0b2416;border:1px solid #34d39944;border-radius:14px;padding:10px 12px}
 .eh{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:5px}
 .pb{width:100%;height:8px;background:#030d07;border-radius:10px;overflow:hidden}
@@ -50,9 +54,6 @@ select{background:#04120a;color:#fff;border:1px solid #4ade80;padding:5px 6px;bo
 .cb{height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
 .cr{display:flex;gap:6px;margin-top:8px}
 .ci{flex:1;background:#04120a;border:1px solid #34d39966;color:#fff;padding:8px;border-radius:9px;font-size:12px}
-.nav{position:fixed;bottom:24px;left:12px;right:12px;height:56px;background:#0d2e1c;border:2px solid #4ade80;border-radius:16px;box-shadow:0 8px 25px #000;display:grid;grid-template-columns:repeat(4,1fr);z-index:9999}
-.ni{background:none;border:none;color:#9ca3af;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.ni.active{color:#4ade80}
 .mdl{display:none;position:fixed;inset:0;background:#000000d9;align-items:center;justify-content:center;padding:16px;z-index:10000}
 .mdl.open{display:flex}
 .mc{background:#0c2417;border:1px solid #4ade80;border-radius:16px;padding:16px;width:100%;max-width:340px}
@@ -84,6 +85,14 @@ select{background:#04120a;color:#fff;border:1px solid #4ade80;padding:5px 6px;bo
     <div><div class="sn">👑 PRO</div><div id="l-lig" class="sl">LİG</div></div>
   </div>
 </section>
+
+<!-- KONSOL SEKME BUTONLARI (BAKİYE KARTININ HEMEN ALTINDA) -->
+<nav class="nav">
+  <button type="button" class="ni active" onclick="goTab('arena',this)"><span>⚽</span><span id="n-arena">Arena</span></button>
+  <button type="button" class="ni" onclick="goTab('map',this)"><span>🌍</span><span id="n-map">Harita</span></button>
+  <button type="button" class="ni" onclick="goTab('cards',this)"><span>🃏</span><span id="n-cards">Kartlar</span></button>
+  <button type="button" class="ni" onclick="goTab('chat',this)"><span>💬</span><span id="n-chat">Sohbet</span></button>
+</nav>
 
 <main class="main">
   <div id="t-arena" class="tab active">
@@ -127,5 +136,3 @@ select{background:#04120a;color:#fff;border:1px solid #4ade80;padding:5px 6px;bo
   <div id="t-cards" class="tab">
     <div class="pnl">
       <div style="font-size:12px;color:#4ade80;font-weight:800">STADYUM & TAKIM KARTLARI</div>
-      <div class="li"><div><div style="font-size:13px;font-weight:800">👟 Altın Krampon NFT</div><div style="font-size:11px;color:#4ade80">+500/sa Pasif • +150 Güç</div></div><button type="button" class="bg" onclick="upg(1500,500,150)">1,500 GFC</button></div>
-      <div class="li"><div><div style="font-size:13px;font-weight:800">🏟️ VIP Stadyum Locası</div><div style="font-size:11px;color:#4ade80">+1,200/sa Pasif • +300 Güç</div></div><button type="button" class="bg" onclick="upg(3500,1200,300)">3,500 GFC</button></div>
