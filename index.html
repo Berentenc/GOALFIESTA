@@ -453,3 +453,94 @@ document.getElementById("btnDiscard").addEventListener("click", function() {
     state.vaultTotal = state.vaultTotal + commission;
     state.balance = state.balance + prize;
     updateWalletUI();
+    setBanner("ŞAMPİYON! +" + prize + " Coin kazandın! (%10 Kasa: " + commission + ")");
+    return;
+  }
+  runBotsTurn();
+});
+
+document.getElementById("btnOpen").addEventListener("click", function() {
+  var pts = Number(document.getElementById("selPts").innerText);
+  if (pts - 101 !== Math.abs(pts - 101)) {
+    playTone(180, 0.12);
+    setBanner("Yetersiz puan (" + pts + "/101)! En az 101 puan seç.");
+    return;
+  }
+  playTone(640, 0.18);
+  var opened = state.hand.filter(function(t) {
+    return state.selectedIds.indexOf(t.id) !== -1;
+  });
+  state.openedTiles = state.openedTiles.concat(opened);
+  state.hand = state.hand.filter(function(t) {
+    return state.selectedIds.indexOf(t.id) === -1;
+  });
+  state.selectedIds = new Array();
+  renderRack();
+  renderOpenedZone();
+  setBanner("MÜKEMMEL! " + pts + " puan ile 101 el açtın!");
+});
+
+document.getElementById("btnAdd").addEventListener("click", function() {
+  playTone(600, 0.1);
+  state.balance = state.balance + 500;
+  updateWalletUI();
+  setBanner("Cüzdana +500 Coin eklendi!");
+});
+
+function addChatLine(msg) {
+  var box = document.getElementById("chatBox");
+  box.innerHTML += "<div><b style='color:#34d399;'>Şampiyon:</b> " + msg + "</div>";
+  box.scrollTop = box.scrollHeight;
+  playTone(550, 0.05);
+}
+
+document.getElementById("q1").addEventListener("click", function() {
+  addChatLine("Herkese bol şans!");
+});
+
+document.getElementById("q2").addEventListener("click", function() {
+  addChatLine("Masaya çaylar benden!");
+});
+
+document.getElementById("q3").addEventListener("click", function() {
+  addChatLine("Harika hamle tebrikler!");
+});
+
+document.getElementById("btnMic").addEventListener("click", function() {
+  var btn = this;
+  if (!state.micOn) {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+        state.stream = stream;
+        state.micOn = true;
+        btn.style.background = "#e11d48";
+        btn.innerText = "Açık";
+        setBanner("Mikrofon aktif!");
+      }).catch(function() {
+        setBanner("Mikrofon izni verilmedi.");
+      });
+    }
+  } else {
+    if (state.stream) {
+      state.stream.getTracks().forEach(function(t) {
+        t.stop();
+      });
+    }
+    state.micOn = false;
+    btn.style.background = "#27272a";
+    btn.innerText = "Ses";
+    setBanner("Mikrofon kapatıldı.");
+  }
+});
+
+document.getElementById("btnSend").addEventListener("click", function() {
+  var inp = document.getElementById("chatInput");
+  if (!inp.value.trim()) {
+    return;
+  }
+  addChatLine(inp.value);
+  inp.value = "";
+});
+</script>
+</body>
+</html>
