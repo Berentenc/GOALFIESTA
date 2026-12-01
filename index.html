@@ -41,7 +41,7 @@
           </div>
           <div style="font-size:11px;color:#d1fae5;margin-top:3px;">Giriş: <b>100 Coin</b> • Net Ödül: <b style="color:#fbbf24;">360 Coin</b></div>
         </div>
-        <button type="button" onclick="enterRoom(100)" style="background:linear-gradient(180deg,#34d399,#059669);color:#022c22;border:none;border-radius:12px;padding:11px 18px;font-weight:900;font-size:13px;box-shadow:0 4px 0 #064e3b;">OYNA</button>
+        <button id="play100" type="button" style="background:linear-gradient(180deg,#34d399,#059669);color:#022c22;border:none;border-radius:12px;padding:11px 18px;font-weight:900;font-size:13px;box-shadow:0 4px 0 #064e3b;cursor:pointer;">OYNA</button>
       </div>
 
       <div style="background:linear-gradient(135deg,rgba(15,23,42,0.88),rgba(6,78,59,0.88));border:1.5px solid rgba(251,191,36,0.6);border-radius:18px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,0.45);">
@@ -52,7 +52,7 @@
           </div>
           <div style="font-size:11px;color:#d1fae5;margin-top:3px;">Giriş: <b>250 Coin</b> • Net Ödül: <b style="color:#fbbf24;">900 Coin</b></div>
         </div>
-        <button type="button" onclick="enterRoom(250)" style="background:linear-gradient(180deg,#fbbf24,#d97706);color:#000;border:none;border-radius:12px;padding:11px 18px;font-weight:900;font-size:13px;box-shadow:0 4px 0 #78350f;">OYNA</button>
+        <button id="play250" type="button" style="background:linear-gradient(180deg,#fbbf24,#d97706);color:#000;border:none;border-radius:12px;padding:11px 18px;font-weight:900;font-size:13px;box-shadow:0 4px 0 #78350f;cursor:pointer;">OYNA</button>
       </div>
 
       <div style="background:linear-gradient(135deg,rgba(15,23,42,0.88),rgba(6,78,59,0.88));border:1.5px solid rgba(251,191,36,0.6);border-radius:18px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,0.45);">
@@ -63,14 +63,14 @@
           </div>
           <div style="font-size:11px;color:#d1fae5;margin-top:3px;">Giriş: <b>500 Coin</b> • Net Ödül: <b style="color:#fbbf24;">1.800 Coin</b></div>
         </div>
-        <button type="button" onclick="enterRoom(500)" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;border:none;border-radius:12px;padding:11px 18px;font-weight:900;font-size:13px;box-shadow:0 4px 0 #881337;">OYNA</button>
+        <button id="play500" type="button" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;border:none;border-radius:12px;padding:11px 18px;font-weight:900;font-size:13px;box-shadow:0 4px 0 #881337;cursor:pointer;">OYNA</button>
       </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div style="background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:10px;text-align:center;">
         <div style="font-size:11px;color:#fde047;font-weight:900;margin-bottom:6px;">Günlük Şans Çarkı</div>
-        <button id="btnWheel" type="button" onclick="spinWheel()" style="background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff;border:none;border-radius:10px;padding:9px;font-weight:900;font-size:11px;width:100%;box-shadow:0 3px 0 #5b21b6;">ÇEVİR (+300)</button>
+        <button id="btnWheel" type="button" style="background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff;border:none;border-radius:10px;padding:9px;font-weight:900;font-size:11px;width:100%;box-shadow:0 3px 0 #5b21b6;cursor:pointer;">ÇEVİR (+300)</button>
       </div>
       <div style="background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:10px;text-align:center;">
         <div style="font-size:11px;color:#fde047;font-weight:900;margin-bottom:4px;">Haftalık Liderler</div>
@@ -88,7 +88,7 @@
           <div style="font-weight:900;font-size:12px;">Şampiyon <span style="background:#10b981;color:#000;font-size:8px;padding:1px 4px;border-radius:4px;">ROYAL</span></div>
           <div style="font-size:11px;color:#fbbf24;font-weight:800;">
             <span id="balance">1000</span> Coin
-            <button type="button" onclick="addCoins()" style="background:#f59e0b;color:#000;border:none;border-radius:4px;padding:2px 6px;font-weight:900;font-size:10px;margin-left:4px;">+500</button>
+            <button id="btnAdd" type="button" style="background:#f59e0b;color:#000;border:none;border-radius:4px;padding:2px 6px;font-weight:900;font-size:10px;margin-left:4px;cursor:pointer;">+500</button>
           </div>
         </div>
       </div>
@@ -108,6 +108,7 @@
         <div id="bot3" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.25);padding:4px 8px;border-radius:9px;text-align:center;font-size:10px;font-weight:800;">Murat_34 <span style="display:block;color:#fbbf24;font-size:9px;">21 Taş</span></div>
 <script>
 var audioCtx = null;
+
 function playTone(freq, dur) {
   try {
     if (!audioCtx) {
@@ -142,11 +143,18 @@ var state = {
   stream: null
 };
 
-var HEX = { red: "#dc2626", blue: "#2563eb", black: "#18181b", yellow: "#d97706" };
+var HEX = {
+  red: "#dc2626",
+  blue: "#2563eb",
+  black: "#18181b",
+  yellow: "#d97706"
+};
 
 function setBanner(msg) {
   var el = document.getElementById("banner");
-  if (el) el.innerText = msg;
+  if (el) {
+    el.innerText = msg;
+  }
 }
 
 function updateWalletUI() {
@@ -172,21 +180,6 @@ function enterRoom(fee) {
   initGame();
 }
 
-function spinWheel() {
-  playTone(660, 0.15);
-  state.balance = state.balance + 300;
-  updateWalletUI();
-  var btn = document.getElementById("btnWheel");
-  btn.innerText = "ALINDI (+300)";
-  btn.disabled = true;
-  btn.style.opacity = "0.6";
-}
-
-function goLobby() {
-  document.getElementById("gameScreen").style.display = "none";
-  document.getElementById("lobbyScreen").style.display = "flex";
-}
-
 function renderRack() {
   var topRow = document.getElementById("rackTop");
   var botRow = document.getElementById("rackBottom");
@@ -196,21 +189,25 @@ function renderRack() {
 
   state.hand.forEach(function(tile, index) {
     var isSelected = state.selectedIds.indexOf(tile.id) !== -1;
-    if (isSelected) totalPts = totalPts + tile.number;
+    if (isSelected) {
+      totalPts = totalPts + tile.number;
+    }
 
     var btn = document.createElement("button");
     btn.type = "button";
     btn.innerText = tile.number;
     btn.style.cssText = "height:40px;background:" + (isSelected ? "#d1fae5" : "#ffffff") + ";color:" + HEX[tile.color] + ";border:none;border-bottom:3px solid #d97706;border-radius:5px;font-weight:900;font-size:13px;padding:0;box-shadow:0 2px 4px rgba(0,0,0,0.4);" + (isSelected ? "transform:translateY(-5px);outline:2px solid #34d399;" : "");
-    btn.onclick = function() {
+    btn.addEventListener("click", function() {
       playTone(420, 0.05);
       if (state.selectedIds.indexOf(tile.id) !== -1) {
-        state.selectedIds = state.selectedIds.filter(function(x) { return x !== tile.id; });
+        state.selectedIds = state.selectedIds.filter(function(x) {
+          return x !== tile.id;
+        });
       } else {
         state.selectedIds.push(tile.id);
       }
       renderRack();
-    };
+    });
 
     if (index - 11 !== Math.abs(index - 11)) {
       topRow.appendChild(btn);
@@ -257,7 +254,9 @@ function initGame() {
     });
   });
 
-  state.deck.sort(function() { return Math.random() - 0.5; });
+  state.deck.sort(function() {
+    return Math.random() - 0.5;
+  });
   state.hand = state.deck.splice(0, 22);
 
   var disc = document.getElementById("discardCard");
@@ -268,33 +267,6 @@ function initGame() {
   renderRack();
   renderOpenedZone();
   setBanner("Oyun başladı! 22 taşın var, taş seçip at veya 101 aç.");
-}
-
-function swapTiles() {
-  if (state.selectedIds.length !== 2) {
-    setBanner("Yer değiştirmek için tam 2 taş seç!");
-    return;
-  }
-  var copyIds = state.selectedIds.slice();
-  var firstId = copyIds.shift();
-  var secondId = copyIds.shift();
-  var idx1 = -1;
-  var idx2 = -1;
-
-  state.hand.forEach(function(item, idx) {
-    if (item.id === firstId) idx1 = idx;
-    if (item.id === secondId) idx2 = idx;
-  });
-
-  if (idx1 !== -1 && idx2 !== -1) {
-    var temp = state.hand[idx1];
-    state.hand[idx1] = state.hand[idx2];
-    state.hand[idx2] = temp;
-    state.selectedIds = new Array();
-    playTone(480, 0.06);
-    renderRack();
-    setBanner("İki taşın yeri değiştirildi!");
-  }
 }
 
 function runBotsTurn() {
@@ -312,11 +284,15 @@ function runBotsTurn() {
     var currentBotId = bots.shift();
     var currentBotName = names.shift();
     var bEl = document.getElementById(currentBotId);
-    if (bEl) bEl.style.borderColor = "#fde047";
+    if (bEl) {
+      bEl.style.borderColor = "#fde047";
+    }
     setBanner(currentBotName + " hamle yapıyor...");
 
     setTimeout(function() {
-      if (bEl) bEl.style.borderColor = "rgba(255,255,255,0.25)";
+      if (bEl) {
+        bEl.style.borderColor = "rgba(255,255,255,0.25)";
+      }
       if (state.deck.length !== 0) {
         var botTile = state.deck.pop();
         state.lastDiscarded = botTile;
@@ -333,53 +309,134 @@ function runBotsTurn() {
   nextBot();
 }
 
-function sortTiles() {
+document.getElementById("play100").addEventListener("click", function() {
+  enterRoom(100);
+});
+
+document.getElementById("play250").addEventListener("click", function() {
+  enterRoom(250);
+});
+
+document.getElementById("play500").addEventListener("click", function() {
+  enterRoom(500);
+});
+
+document.getElementById("btnWheel").addEventListener("click", function() {
+  playTone(660, 0.15);
+  state.balance = state.balance + 300;
+  updateWalletUI();
+  this.innerText = "ALINDI (+300)";
+  this.disabled = true;
+  this.style.opacity = "0.6";
+});
+
+document.getElementById("btnLobby").addEventListener("click", function() {
+  document.getElementById("gameScreen").style.display = "none";
+  document.getElementById("lobbyScreen").style.display = "flex";
+});
+
+document.getElementById("btnSort").addEventListener("click", function() {
   playTone(500, 0.07);
   state.hand.sort(function(a, b) {
-    if (a.number !== b.number) return a.number - b.number;
+    if (a.number !== b.number) {
+      return a.number - b.number;
+    }
     return a.color.localeCompare(b.color);
   });
   renderRack();
   setBanner("Taşlar sayılara göre sıralandı!");
-}
+});
 
-function drawFromDeck() {
-  if (!state.isMyTurn) return setBanner("Rakiplerin hamlesini bekle!");
-  if (state.hand.length === 22) return setBanner("Önce elinden 1 taş atmalısın!");
-  if (state.deck.length === 0) return setBanner("Destede taş kalmadı!");
+document.getElementById("btnSwap").addEventListener("click", function() {
+  if (state.selectedIds.length !== 2) {
+    setBanner("Yer değiştirmek için tam 2 taş seç!");
+    return;
+  }
+  var copyIds = state.selectedIds.slice();
+  var firstId = copyIds.shift();
+  var secondId = copyIds.shift();
+  var idx1 = -1;
+  var idx2 = -1;
+  state.hand.forEach(function(item, idx) {
+    if (item.id === firstId) {
+      idx1 = idx;
+    }
+    if (item.id === secondId) {
+      idx2 = idx;
+    }
+  });
+  if (idx1 !== -1 && idx2 !== -1) {
+    var temp = state.hand[idx1];
+    state.hand[idx1] = state.hand[idx2];
+    state.hand[idx2] = temp;
+    state.selectedIds = new Array();
+    playTone(480, 0.06);
+    renderRack();
+    setBanner("İki taşın yeri değiştirildi!");
+  }
+});
+
+document.getElementById("btnDeck").addEventListener("click", function() {
+  if (!state.isMyTurn) {
+    setBanner("Rakiplerin hamlesini bekle!");
+    return;
+  }
+  if (state.hand.length === 22) {
+    setBanner("Önce elinden 1 taş atmalısın!");
+    return;
+  }
+  if (state.deck.length === 0) {
+    setBanner("Destede taş kalmadı!");
+    return;
+  }
   playTone(380, 0.07);
   state.hand.push(state.deck.pop());
   renderRack();
   setBanner("Taş çektin! Şimdi 1 taş seçip at.");
-}
+});
 
-function takeDiscard() {
-  if (!state.isMyTurn || !state.lastDiscarded) return;
-  if (state.hand.length === 22) return setBanner("Önce elinden taş atmalısın!");
+document.getElementById("discardCard").addEventListener("click", function() {
+  if (!state.isMyTurn || !state.lastDiscarded) {
+    return;
+  }
+  if (state.hand.length === 22) {
+    setBanner("Önce elinden taş atmalısın!");
+    return;
+  }
   playTone(400, 0.07);
   state.hand.push(state.lastDiscarded);
   state.lastDiscarded = null;
-  var disc = document.getElementById("discardCard");
-  disc.style.color = "#9ca3af";
-  disc.style.fontSize = "10px";
-  disc.innerText = "BOŞ";
+  this.style.color = "#9ca3af";
+  this.style.fontSize = "10px";
+  this.innerText = "BOŞ";
   renderRack();
   setBanner("Yandan atılan taşı aldın!");
-}
+});
 
-function discardTile() {
-  if (!state.isMyTurn) return setBanner("Sıra rakiplerde!");
-  if (state.selectedIds.length !== 1) return setBanner("Atmak için sadece 1 taş seç!");
-  
+document.getElementById("btnDiscard").addEventListener("click", function() {
+  if (!state.isMyTurn) {
+    setBanner("Sıra rakiplerde!");
+    return;
+  }
+  if (state.selectedIds.length !== 1) {
+    setBanner("Atmak için sadece 1 taş seç!");
+    return;
+  }
   var targetId = state.selectedIds.slice().shift();
   var tile = null;
   state.hand.forEach(function(t) {
-    if (t.id === targetId) tile = t;
+    if (t.id === targetId) {
+      tile = t;
+    }
   });
-  if (!tile) return;
+  if (!tile) {
+    return;
+  }
 
   playTone(280, 0.09);
-  state.hand = state.hand.filter(function(t) { return t.id !== targetId; });
+  state.hand = state.hand.filter(function(t) {
+    return t.id !== targetId;
+  });
   state.selectedIds = new Array();
   state.lastDiscarded = tile;
 
@@ -396,29 +453,3 @@ function discardTile() {
     state.vaultTotal = state.vaultTotal + commission;
     state.balance = state.balance + prize;
     updateWalletUI();
-    setBanner("ŞAMPİYON! +" + prize + " Coin kazandın! (%10 Kasa: " + commission + ")");
-    return;
-  }
-  runBotsTurn();
-}
-
-function open101() {
-  var pts = Number(document.getElementById("selPts").innerText);
-  if (pts - 101 !== Math.abs(pts - 101)) {
-    playTone(180, 0.12);
-    return setBanner("Yetersiz puan (" + pts + "/101)! En az 101 puan seç.");
-  }
-  playTone(640, 0.18);
-  var opened = state.hand.filter(function(t) { return state.selectedIds.indexOf(t.id) !== -1; });
-  state.openedTiles = state.openedTiles.concat(opened);
-  state.hand = state.hand.filter(function(t) { return state.selectedIds.indexOf(t.id) === -1; });
-  state.selectedIds = new Array();
-  renderRack();
-  renderOpenedZone();
-  setBanner("MÜKEMMEL! " + pts + " puan ile 101 el açtın!");
-}
-
-function addCoins() {
-  playTone(600, 0.1);
-  state.balance = state.balance + 500;
-  updateWalletUI();
