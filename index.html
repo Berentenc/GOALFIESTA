@@ -8,50 +8,50 @@
 <script src="https://unpkg.com"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(circle at top,#0d3b22 0%,#05110a 65%,#000 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;padding-bottom:74px}
-.header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(10,26,17,.95);border-bottom:1px solid rgba(34,197,94,.3);position:sticky;top:0;z-index:50;gap:6px}
-.brand{display:flex;align-items:center;gap:7px;shrink:0}
-.brand-icon{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#a3e635);display:flex;align-items:center;justify-content:center;font-size:16px}
-.brand-title{font-weight:900;font-size:14px;color:#4ade80;letter-spacing:.5px}
+html,body{height:100dvh;overflow:hidden;background:radial-gradient(circle at top,#0d3b22 0%,#05110a 65%,#000 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+.header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(10,26,17,.95);border-bottom:1px solid rgba(34,197,94,.3);flex-shrink:0}
+.brand{display:flex;align-items:center;gap:7px}
+.brand-icon{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#a3e635);display:flex;align-items:center;justify-content:center;font-size:15px}
+.brand-title{font-weight:900;font-size:13px;color:#4ade80;letter-spacing:.5px}
 .brand-sub{font-size:8px;color:#86efac;display:block}
 .header-actions{display:flex;align-items:center;gap:6px}
-select{background:#07190f;color:#4ade80;border:1px solid rgba(74,222,128,.4);padding:6px;border-radius:10px;font-size:11px;outline:none;max-width:82px}
-.btn-wallet{background:linear-gradient(90deg,#0284c7,#38bdf8);color:#fff;border:none;padding:7px 10px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer}
-.card-box{margin:10px 12px 0;padding:12px;border-radius:16px;background:linear-gradient(145deg,rgba(19,46,31,.9),rgba(9,24,16,.95));border:1px solid rgba(52,211,153,.3)}
-.balance-row{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+select{background:#07190f;color:#fff;border:1px solid #4ade80;padding:5px 6px;border-radius:9px;font-size:11px;font-weight:700;outline:none}
+.btn-wallet{background:linear-gradient(90deg,#0284c7,#38bdf8);color:#fff;border:none;padding:6px 10px;border-radius:9px;font-size:11px;font-weight:800;cursor:pointer}
+.card-box{margin:8px 12px 0;padding:10px 12px;border-radius:15px;background:linear-gradient(145deg,rgba(19,46,31,.92),rgba(9,24,16,.96));border:1px solid rgba(52,211,153,.3);flex-shrink:0}
+.balance-row{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
 .lbl{font-size:9px;color:#9ca3af;font-weight:700}
-.val-gfc{font-size:22px;font-weight:900;color:#4ade80;margin-top:2px}
-.val-ton{font-size:22px;font-weight:900;color:#38bdf8;margin-top:2px}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:10px;text-align:center}
-.stat-num{font-size:13px;font-weight:800;color:#fbbf24}
-.stat-lbl{font-size:9px;color:#9ca3af;margin-top:2px}
-.main-area{padding:10px 12px;flex:1;display:flex;flex-direction:column}
-.tab-pane{display:none;flex-direction:column;gap:10px;flex:1}
+.val-gfc{font-size:20px;font-weight:900;color:#4ade80;margin-top:1px}
+.val-ton{font-size:20px;font-weight:900;color:#38bdf8;margin-top:1px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:8px;text-align:center}
+.stat-num{font-size:12px;font-weight:800;color:#fbbf24}
+.stat-lbl{font-size:8px;color:#9ca3af;margin-top:1px}
+.main-area{padding:8px 12px 68px;flex:1;display:flex;flex-direction:column;overflow-y:auto}
+.tab-pane{display:none;flex-direction:column;gap:8px;flex:1}
 .tab-pane.active{display:flex}
-.pitch{background:linear-gradient(180deg,#064e3b 0%,#022c22 100%);border:2px solid rgba(52,211,153,.4);border-radius:18px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-height:275px;box-shadow:inset 0 0 35px rgba(0,0,0,.7)}
-.pitch-top{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.5);padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700}
-.goal-frame{border-top:5px solid #fff;border-left:4px solid #e5e7eb;border-right:4px solid #e5e7eb;border-radius:8px 8px 0 0;padding:8px 6px;margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:rgba(0,0,0,.25)}
-.shot-btn{height:105px;border-radius:12px;background:rgba(16,185,129,.12);border:2px dashed rgba(52,211,153,.5);color:#fbbf24;font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.pitch{background:linear-gradient(180deg,#064e3b 0%,#022c22 100%);border:2px solid rgba(52,211,153,.4);border-radius:16px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;flex:1;min-height:210px;box-shadow:inset 0 0 30px rgba(0,0,0,.7)}
+.pitch-top{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.goal-frame{border-top:4px solid #fff;border-left:3px solid #e5e7eb;border-right:3px solid #e5e7eb;border-radius:8px 8px 0 0;padding:7px 5px;margin-top:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:rgba(0,0,0,.25);flex:1}
+.shot-btn{height:100%;min-height:80px;border-radius:10px;background:rgba(16,185,129,.12);border:2px dashed rgba(52,211,153,.5);color:#fbbf24;font-weight:900;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 .shot-btn:active{transform:scale(.93);background:rgba(16,185,129,.4)}
-.ball-zone{height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:4px}
-#goalkeeper{font-size:30px;transition:transform .25s ease}
-#football{font-size:36px;transition:transform .25s ease;margin-top:4px}
-.energy-box,.panel{background:rgba(13,33,22,.9);border:1px solid rgba(52,211,153,.25);border-radius:14px;padding:10px 12px}
-.energy-head{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px}
-.progress-bg{width:100%;height:10px;background:#030d07;border-radius:10px;overflow:hidden}
+.ball-zone{height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:4px}
+#goalkeeper{font-size:26px;transition:transform .25s ease}
+#football{font-size:32px;transition:transform .25s ease;margin-top:2px}
+.energy-box,.panel{background:rgba(13,33,22,.92);border:1px solid rgba(52,211,153,.25);border-radius:13px;padding:8px 12px;flex-shrink:0}
+.energy-head{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px}
+.progress-bg{width:100%;height:8px;background:#030d07;border-radius:10px;overflow:hidden}
 .progress-fill{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#4ade80);transition:width .3s}
-.map-box{position:relative;height:165px;background:#03140b;border-radius:12px;border:1px solid rgba(52,211,153,.3);overflow:hidden;margin:8px 0}
+.map-box{position:relative;height:145px;background:#03140b;border-radius:10px;border:1px solid rgba(52,211,153,.3);overflow:hidden;margin:6px 0}
 .map-pin{position:absolute;background:rgba(0,0,0,.85);border:1px solid #4ade80;color:#fff;font-size:10px;font-weight:800;padding:3px 6px;border-radius:8px}
-.list-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.05);padding:9px;border-radius:10px;margin-top:7px}
-.btn-green{background:linear-gradient(90deg,#22c55e,#4ade80);color:#000;font-weight:800;font-size:11px;padding:7px 11px;border:none;border-radius:9px}
-.btn-gift{background:rgba(236,72,153,.2);border:1px solid #ec4899;color:#f9a8d4;font-size:10px;font-weight:700;padding:4px 8px;border-radius:8px}
-.chat-box{height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
-.chat-input-row{display:flex;gap:6px;margin-top:8px}
-.chat-input{flex:1;background:#04120a;border:1px solid rgba(52,211,153,.4);color:#fff;padding:9px;border-radius:10px;font-size:12px;outline:none}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:62px;background:#07190f;border-top:1px solid rgba(52,211,153,.3);display:grid;grid-template-columns:repeat(4,1fr);z-index:50}
-.nav-item{background:none;border:none;color:#9ca3af;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.list-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);padding:8px;border-radius:10px;margin-top:6px}
+.btn-green{background:linear-gradient(90deg,#22c55e,#4ade80);color:#000;font-weight:800;font-size:11px;padding:6px 10px;border:none;border-radius:8px}
+.btn-gift{background:rgba(236,72,153,.2);border:1px solid #ec4899;color:#f9a8d4;font-size:10px;font-weight:700;padding:4px 7px;border-radius:7px}
+.chat-box{flex:1;min-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.chat-input-row{display:flex;gap:6px;margin-top:6px}
+.chat-input{flex:1;background:#04120a;border:1px solid rgba(52,211,153,.4);color:#fff;padding:8px;border-radius:10px;font-size:12px;outline:none}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#07190f;border-top:1px solid rgba(52,211,153,.35);display:grid;grid-template-columns:repeat(4,1fr);z-index:90}
+.nav-item{background:none;border:none;color:#9ca3af;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
 .nav-item.active{color:#4ade80}
-.nav-icon{font-size:18px}
+.nav-icon{font-size:17px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:16px;z-index:100}
 .modal.open{display:flex}
 .modal-card{background:#0c2417;border:1px solid #4ade80;border-radius:16px;padding:16px;width:100%;max-width:340px}
@@ -65,14 +65,25 @@ select{background:#07190f;color:#4ade80;border:1px solid rgba(74,222,128,.4);pad
     <div><div class="brand-title">GOALFIESTA</div><span class="brand-sub">● LIVE WEB3 CONSOLE</span></div>
   </div>
   <div class="header-actions">
-    <select id="langSelect" onchange="changeLanguage(this.value)"></select>
+    <select id="langSelect" onchange="changeLanguage(this.value)">
+      <option value="tr">🇹🇷 TR</option><option value="en">🇬🇧 EN</option><option value="es">🇪🇸 ES</option><option value="pt">🇧🇷 PT</option>
+      <option value="de">🇩🇪 DE</option><option value="fr">🇫🇷 FR</option><option value="ru">🇷🇺 RU</option><option value="ar">🇸🇦 AR</option>
+      <option value="ja">🇯🇵 JA</option><option value="ko">🇰🇷 KO</option><option value="it">🇮🇹 IT</option><option value="nl">🇳🇱 NL</option>
+      <option value="pl">🇵🇱 PL</option><option value="uk">🇺🇦 UK</option><option value="az">🇦🇿 AZ</option><option value="kk">🇰🇿 KK</option>
+      <option value="uz">🇺🇿 UZ</option><option value="hi">🇮🇳 HI</option><option value="id">🇮🇩 ID</option><option value="vi">🇻🇳 VI</option>
+      <option value="th">🇹🇭 TH</option><option value="zh">🇨🇳 ZH</option><option value="fa">🇮🇷 FA</option><option value="he">🇮🇱 HE</option>
+      <option value="sv">🇸🇪 SV</option><option value="no">🇳🇴 NO</option><option value="da">🇩🇰 DA</option><option value="fi">🇫🇮 FI</option>
+      <option value="el">🇬🇷 EL</option><option value="cs">🇨🇿 CS</option><option value="ro">🇷🇴 RO</option><option value="hu">🇭🇺 HU</option>
+      <option value="bg">🇧🇬 BG</option><option value="sr">🇷🇸 SR</option><option value="hr">🇭🇷 HR</option><option value="sk">🇸🇰 SK</option>
+      <option value="ms">🇲🇾 MS</option><option value="tl">🇵🇭 TL</option><option value="bn">🇧🇩 BN</option><option value="sw">🇰🇪 SW</option>
+    </select>
     <button id="walletBtn" class="btn-wallet" onclick="connectTonWallet()">💎 Cüzdan</button>
   </div>
 </header>
 
 <section class="card-box">
   <div class="balance-row">
-    <div><div id="lbl-gfc" class="lbl">GFC KOIN BAKİYE</div><div class="val-gfc"><span id="gfcBalance">8,690</span> <span style="font-size:11px;color:#86efac;">GFC</span></div></div>
+    <div><div id="lbl-gfc" class="lbl">GFC KOIN BAKİYE</div><div class="val-gfc"><span id="gfcBalance">8,690</span> <span style="font-size:10px;color:#86efac;">GFC</span></div></div>
     <div onclick="openWithdrawModal()" style="text-align:right;cursor:pointer"><div id="lbl-ton" class="lbl">GERÇEK TON KAZANÇ ↗</div><div class="val-ton"><span id="tonBalance">3.50</span> 💎</div></div>
   </div>
   <div class="stats-grid">
@@ -96,13 +107,9 @@ select{background:#07190f;color:#4ade80;border:1px solid rgba(74,222,128,.4);pad
     </div>
     <div class="energy-box">
       <div class="energy-head"><span style="color:#fbbf24">⚡ <span id="lbl-energy">Enerji</span></span><span><span id="energyVal">100</span>/100</span></div>
-      <div class="progress-bg"><div id="energyBar" class="progress-fill"></div></div>
-    </div>
-  </div>
-
   <div id="tab-map" class="tab-pane">
     <div class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center"><strong style="color:#4ade80;font-size:13px">🌍 CANLI KATILIM HARİTASI</strong><span style="font-size:10px;color:#f87171;font-weight:800">● 14,892 AKTİF</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><strong style="color:#4ade80;font-size:12px">🌍 CANLI KATILIM HARİTASI</strong><span style="font-size:10px;color:#f87171;font-weight:800">● 14,892 AKTİF</span></div>
       <div class="map-box">
         <img src="https://wikimedia.org" style="width:100%;height:100%;object-fit:cover;opacity:.25;filter:invert(1)" alt="Map">
         <button class="map-pin" style="top:34%;left:54%" onclick="selectRegion('Türkiye','🇹🇷',4520)">🇹🇷 4.5K</button>
@@ -117,3 +124,96 @@ select{background:#07190f;color:#4ade80;border:1px solid rgba(74,222,128,.4);pad
     </div>
     <div class="panel">
       <div style="font-size:11px;color:#9ca3af;font-weight:800">KÜRESEL ÜLKE SIRALAMASI</div>
+      <div class="list-item"><span>1. 🇹🇷 Türkiye</span><strong style="color:#4ade80">1,420,500 GFC</strong></div>
+      <div class="list-item"><span>2. 🇧🇷 Brezilya</span><strong style="color:#4ade80">1,190,200 GFC</strong></div>
+      <div class="list-item"><span>3. 🇩🇪 Almanya</span><strong style="color:#4ade80">985,400 GFC</strong></div>
+    </div>
+  </div>
+
+  <div id="tab-cards" class="tab-pane">
+    <div class="panel">
+      <div style="font-size:12px;color:#4ade80;font-weight:800">STADYUM & TAKIM KARTLARI</div>
+      <div class="list-item"><div><div style="font-size:13px;font-weight:800">👟 Altın Krampon NFT</div><div style="font-size:11px;color:#4ade80">+500/sa Pasif • +150 Güç</div></div><button class="btn-green" onclick="upgradeCard(1500,500,150)">1,500 GFC</button></div>
+      <div class="list-item"><div><div style="font-size:13px;font-weight:800">🏟️ VIP Stadyum Locası</div><div style="font-size:11px;color:#4ade80">+1,200/sa Pasif • +300 Güç</div></div><button class="btn-green" onclick="upgradeCard(3500,1200,300)">3,500 GFC</button></div>
+      <div class="list-item"><div><div style="font-size:13px;font-weight:800">🚀 TON Likidite Havuzu</div><div style="font-size:11px;color:#38bdf8">+2,500/sa Pasif • +500 Güç</div></div><button class="btn-green" onclick="upgradeCard(7500,2500,500)">7,500 GFC</button></div>
+    </div>
+  </div>
+
+  <div id="tab-chat" class="tab-pane">
+    <div class="panel" style="flex:1;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:6px"><strong style="font-size:12px;color:#4ade80">💬 GLOBAL STADYUM CHAT</strong><span style="font-size:10px;color:#9ca3af">Hediye Gönder 🎁</span></div>
+      <div id="chatMessages" class="chat-box">
+        <div class="list-item" style="margin-top:0"><div style="font-size:12px"><strong style="color:#fbbf24">🇹🇷 Emre_TON:</strong> Az önce 0.5 TON çektim cüzdana geçti! 🔥</div><button class="btn-gift" onclick="openGiftModal('Emre_TON')">🎁 Hediye</button></div>
+        <div class="list-item" style="margin-top:0"><div style="font-size:12px"><strong style="color:#38bdf8">🇧🇷 LucasGoal:</strong> Brezilya'yı 1. yapıyoruz herkes arenaya! ⚽</div><button class="btn-gift" onclick="openGiftModal('LucasGoal')">🎁 Hediye</button></div>
+      </div>
+      <div class="chat-input-row">
+        <input id="chatInput" class="chat-input" onkeydown="if(event.key==='Enter')sendChatMessage()" type="text" placeholder="Stadyuma mesaj yaz...">
+        <button class="btn-green" onclick="sendChatMessage()">Gönder</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="giftModal" class="modal"><div class="modal-card">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px"><strong style="color:#f472b6">🎁 HEDİYE GÖNDER</strong><button onclick="closeGiftModal()" style="background:none;border:none;color:#fff;font-size:16px">✕</button></div>
+  <p style="font-size:12px;margin-bottom:12px">Alıcı: <strong id="giftTargetUser">@Oyuncu</strong></p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+    <button class="btn-green" onclick="sendGift(100,'GFC')">100 GFC</button>
+    <button class="btn-green" onclick="sendGift(500,'GFC')">500 GFC</button>
+    <button class="btn-green" style="background:#38bdf8" onclick="sendGift(0.1,'TON')">0.1 TON</button>
+  </div>
+</div></div>
+
+<div id="withdrawModal" class="modal"><div class="modal-card">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px"><strong style="color:#38bdf8">💎 TON CÜZDANA ÇEKİM</strong><button onclick="closeWithdrawModal()" style="background:none;border:none;color:#fff;font-size:16px">✕</button></div>
+  <p style="font-size:12px;margin-bottom:8px">Bakiye: <strong id="withdrawAvail" style="color:#38bdf8">3.50 TON</strong></p>
+  <p id="walletStatusText" style="font-size:11px;color:#fbbf24;margin-bottom:12px">Önce sağ üstten TON cüzdanınızı bağlayın.</p>
+  <button class="btn-green" style="width:100%;background:#38bdf8;color:#fff" onclick="processWithdraw()">CÜZDANA AKTAR (MIN 1.0 TON)</button>
+</div></div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('arena',this)"><span class="nav-icon">⚽</span><span id="nav-arena">Arena</span></button>
+  <button class="nav-item" onclick="switchTab('map',this)"><span class="nav-icon">🌍</span><span id="nav-map">Harita</span></button>
+  <button class="nav-item" onclick="switchTab('cards',this)"><span class="nav-icon">🃏</span><span id="nav-cards">Kartlar</span></button>
+  <button class="nav-item" onclick="switchTab('chat',this)"><span class="nav-icon">💬</span><span id="nav-chat">Sohbet</span></button>
+</nav>
+
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.expand();tg.ready()}
+const tgUser=tg?.initDataUnsafe?.user||{first_name:"Kaptan",language_code:"tr"};
+function triggerHaptic(t,s){try{if(!tg?.HapticFeedback)return;if(t==='impact')tg.HapticFeedback.impactOccurred(s);if(t==='notification')tg.HapticFeedback.notificationOccurred(s);if(t==='selection')tg.HapticFeedback.selectionChanged()}catch(e){}}
+
+let tonConnectUI=null;
+try{
+  tonConnectUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://github.io'});
+  tonConnectUI.onStatusChange(w=>{
+    const btn=document.getElementById('walletBtn');
+    if(w){btn.innerText='✅ '+w.account.address.slice(0,4)+'..'+w.account.address.slice(-4);btn.style.background='#16a34a'}
+    else{btn.innerText='💎 Cüzdan';btn.style.background=''}
+  });
+}catch(e){}
+function connectTonWallet(){if(tonConnectUI)tonConnectUI.openModal();else alert("TON Connect yükleniyor...")}
+
+const defaultState={gfc:8690,ton:3.50,power:600,passive:2400,goals:39,energy:100};
+let state=JSON.parse(localStorage.getItem('goalfiesta_state'))||defaultState;
+let isShooting=false;
+function saveState(){try{localStorage.setItem('goalfiesta_state',JSON.stringify(state))}catch(e){}}
+
+let audioCtx=null;
+function playSound(t){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);if(t==='kick'){o.frequency.setValueAtTime(150,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(40,audioCtx.currentTime+.15);g.gain.setValueAtTime(.4,audioCtx.currentTime);o.start();o.stop(audioCtx.currentTime+.15)}else if(t==='goal'){o.type='triangle';o.frequency.setValueAtTime(523.25,audioCtx.currentTime);o.frequency.setValueAtTime(659.25,audioCtx.currentTime+.1);o.frequency.setValueAtTime(783.99,audioCtx.currentTime+.2);g.gain.setValueAtTime(.35,audioCtx.currentTime);o.start();o.stop(audioCtx.currentTime+.45)}}catch(e){}}
+
+function shootBall(dir){
+  if(isShooting)return;
+  if(state.energy<10){triggerHaptic('notification','error');document.getElementById('arenaStatus').innerText="Enerji Doluyor!";return}
+  isShooting=true;playSound('kick');triggerHaptic('impact','medium');state.energy-=10;updateUI();
+  const ball=document.getElementById('football'),keeper=document.getElementById('goalkeeper'),dirs=['left','center','right'];
+  const keeperDir=dirs[Math.floor(Math.random()*3)],xMap={left:'-85px',center:'0px',right:'85px'};
+  ball.style.transform=`translate(${xMap[dir]},-105px) scale(.65) rotate(360deg)`;keeper.style.transform=`translateX(${xMap[keeperDir]})`;
+  setTimeout(()=>{
+    if(dir!==keeperDir){playSound('goal');triggerHaptic('notification','success');const r=150+Math.floor(state.power/10);state.gfc+=r;state.ton=+(state.ton+.02).toFixed(2);state.goals+=1;document.getElementById('arenaStatus').innerHTML=`<span style="color:#4ade80">GOOOOL! +${r} GFC & +0.02 TON</span>`}
+    else{triggerHaptic('notification','warning');document.getElementById('arenaStatus').innerHTML=`<span style="color:#f87171">KALECİ KURTARDI!</span>`}
+    saveState();updateUI();
+    setTimeout(()=>{ball.style.transform='translate(0,0) scale(1) rotate(0deg)';keeper.style.transform='translateX(0)';isShooting=false},320);
+  },260);
+}
+
