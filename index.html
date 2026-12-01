@@ -3,177 +3,118 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>101 Okey Boğaz Royal</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; -webkit-user-select: none; }
-  body { background-color: #064e3b; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; }
-
-  /* LOBİ EKRANI */
-  #lobbyScreen {
-    flex: 1; display: flex; flex-direction: column; justify-content: space-between;
-    background: linear-gradient(180deg, #0369a1 0%, #064e3b 55%, #022c22 100%);
-    padding: 16px;
-  }
-  .top-bar-lobby { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.6); border: 1px solid #f59e0b; padding: 10px 14px; border-radius: 14px; }
-  .coin-pill { background: #fbbf24; color: #000; font-weight: 900; font-size: 13px; padding: 4px 12px; border-radius: 20px; }
-
-  .hero-title { text-align: center; margin: 12px 0; }
-  .royal-tag { background: #fde047; color: #000; font-size: 10px; font-weight: 900; padding: 4px 12px; border-radius: 20px; }
-  .hero-title h1 { font-size: 28px; font-weight: 900; margin-top: 8px; color: #fde047; }
-  .hero-sub { font-size: 12px; color: #e0f2fe; margin-top: 4px; }
-
-  .lobby-grid { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
-  .arena-card {
-    background: rgba(0,0,0,0.65); border: 1.5px solid #fbbf24; border-radius: 16px;
-    padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
-  }
-  .arena-card h3 { font-size: 15px; font-weight: 900; color: #fde047; }
-  .arena-card p { font-size: 11px; color: #a7f3d0; margin-top: 3px; }
-  .btn-enter {
-    background: #10b981; color: #000; border: none; border-radius: 12px;
-    padding: 10px 18px; font-weight: 900; font-size: 13px; cursor: pointer;
-  }
-
-  .extras-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .extra-box { background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 10px; text-align: center; }
-  .extra-box h4 { font-size: 11px; color: #fbbf24; margin-bottom: 6px; }
-  .btn-spin { background: #ec4899; color: #fff; border: none; border-radius: 8px; padding: 8px; font-weight: 900; font-size: 11px; width: 100%; cursor: pointer; }
-
-  /* OYUN MASASI EKRANI */
-  #gameScreen { display: none; flex-direction: column; justify-content: space-between; min-height: 100vh; padding: 6px; background: #022c22; }
-
-  .header { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.75); border: 1px solid #f59e0b; border-radius: 12px; padding: 6px 10px; }
-  .profile { display: flex; align-items: center; gap: 6px; }
-  .avatar { width: 32px; height: 32px; border-radius: 50%; background: #fbbf24; color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 14px; }
-  .uname { font-weight: 800; font-size: 12px; }
-  .wallet { font-size: 11px; color: #fbbf24; font-weight: 800; display: flex; align-items: center; gap: 4px; }
-  .btn-mini { background: #f59e0b; color: #000; border: none; border-radius: 4px; padding: 2px 6px; font-weight: 900; font-size: 10px; cursor: pointer; }
-
-  .pool-box { text-align: right; background: rgba(245,158,11,0.18); border: 1px solid #f59e0b; padding: 4px 8px; border-radius: 9px; }
-  .pool-title { font-size: 8px; color: #fde68a; font-weight: 800; display: block; }
-  .pool-val { font-size: 13px; font-weight: 900; color: #fbbf24; }
-  .vault-info { font-size: 8px; color: #d1d5db; display: block; }
-
-  .banner-wrap { text-align: center; margin: 4px 0; }
-  .banner { display: inline-block; background: rgba(0,0,0,0.85); color: #fde047; font-size: 11px; padding: 4px 12px; border-radius: 20px; border: 1px solid #fbbf24; font-weight: 700; }
-
-  .table {
-    flex: 1; background: #059669; border: 5px solid #78350f; border-radius: 18px;
-    padding: 8px; display: flex; flex-direction: column; justify-content: space-between;
-  }
-
-  .opponents { display: flex; justify-content: space-between; align-items: center; }
-  .opp-badge { background: rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 8px; text-align: center; font-size: 10px; }
-  .opp-badge.active-turn { border-color: #fde047; background: #78350f; }
-  .opp-badge span { display: block; color: #fbbf24; font-weight: 800; font-size: 9px; }
-
-  .opened-zone {
-    min-height: 34px; background: rgba(0,0,0,0.3); border: 1px dashed rgba(255,255,255,0.3);
-    border-radius: 8px; padding: 4px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center;
-  }
-  .mini-opened-tile { background: #fffbeb; border-bottom: 2px solid #d97706; border-radius: 3px; padding: 2px 5px; font-size: 10px; font-weight: 900; }
-
-  .center-area { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 4px 0; }
-  .slot-label { font-size: 9px; color: #a7f3d0; font-weight: 800; text-align: center; margin-bottom: 2px; }
-  .tile-card {
-    width: 42px; height: 56px; background: #fffbeb; border-radius: 6px; border-bottom: 4px solid #d97706;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 18px;
-  }
-  .deck-btn {
-    width: 52px; height: 60px; background: #b45309; border: 2px solid #fcd34d; border-radius: 8px;
-    color: #fff; font-weight: 900; font-size: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  }
-
-  .actions { display: flex; justify-content: center; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
-  .act-btn { border: none; padding: 7px 9px; border-radius: 8px; font-weight: 900; font-size: 10px; cursor: pointer; }
-  .btn-sort { background: #fbbf24; color: #000; }
-  .btn-swap { background: #0284c7; color: #fff; }
-  .btn-open { background: #10b981; color: #000; }
-  .btn-discard { background: #e11d48; color: #fff; }
-  .btn-lobby { background: #334155; color: #fff; }
-
-  .rack { background: #78350f; border-top: 4px solid #b45309; border-radius: 12px; padding: 6px 4px; }
-  .rack-row { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2.5px; min-height: 42px; padding-bottom: 2px; }
-  .rack-row:first-child { border-bottom: 2px solid rgba(0,0,0,0.5); margin-bottom: 3px; }
-  .rack-tile {
-    height: 40px; background: #ffffff; border: none; border-bottom: 3px solid #d97706; border-radius: 4px;
-    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; cursor: pointer; padding: 0;
-  }
-  .rack-tile.selected { transform: translateY(-5px); outline: 2px solid #34d399; background: #d1fae5; }
-
-  .c-red { color: #dc2626; }
-  .c-blue { color: #2563eb; }
-  .c-black { color: #18181b; }
-  .c-yellow { color: #d97706; }
-
-  .footer { background: rgba(0,0,0,0.85); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 6px; margin-top: 5px; }
-  .quick-reactions { display: flex; justify-content: space-between; margin-bottom: 4px; gap: 4px; }
-  .react-btn { flex: 1; background: rgba(255,255,255,0.1); border: none; color: #fde68a; border-radius: 6px; padding: 4px 0; font-size: 10px; font-weight: 800; cursor: pointer; }
-  .chat-box { height: 34px; overflow-y: auto; font-size: 10px; margin-bottom: 4px; padding: 0 4px; }
-  .chat-controls { display: flex; gap: 4px; }
-  .btn-mic { background: #27272a; color: #fff; border: 1px solid #52525b; border-radius: 8px; padding: 6px 8px; font-weight: 800; font-size: 10px; cursor: pointer; }
-  .btn-mic.active { background: #e11d48; }
-  .chat-input { flex: 1; background: #18181b; border: 1px solid #52525b; border-radius: 8px; padding: 6px 8px; color: #fff; font-size: 11px; outline: none; }
-  .btn-send { background: #f59e0b; color: #000; border: none; border-radius: 8px; padding: 6px 12px; font-weight: 900; font-size: 11px; cursor: pointer; }
-</style>
+<title>101 Okey Royal</title>
 </head>
-<body>
+<body style="margin:0;padding:0;background:#042f2e;color:#ffffff;font-family:sans-serif;user-select:none;-webkit-user-select:none;">
 
-  <div id="lobbyScreen">
-    <div class="top-bar-lobby">
-      <div style="font-size:13px; font-weight:900; color:#fde047;">Boğaz Royal Club</div>
-      <div class="coin-pill"><span id="lobbyBalance">1000</span> COIN</div>
+  <div id="lobbyScreen" style="min-height:100vh;padding:14px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;background:linear-gradient(180deg,#0369a1 0%,#064e3b 55%,#022c22 100%);">
+    <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.65);border:1px solid #f59e0b;padding:10px 14px;border-radius:14px;">
+      <div style="font-size:13px;font-weight:900;color:#fde047;">Boğaz Royal Club</div>
+      <div style="background:#fbbf24;color:#000;font-weight:900;font-size:13px;padding:4px 12px;border-radius:20px;"><span id="lobbyBalance">1000</span> COIN</div>
     </div>
 
-    <div class="hero-title">
-      <span class="royal-tag">ULTRA HD • SESLİ & ÖDÜLLÜ</span>
-      <h1>101 OKEY ROYAL</h1>
-      <p class="hero-sub">Gerçek Ses Efektleri • %90 Havuz Ödülü • 2 Katlı Istaka</p>
+    <div style="text-align:center;margin:10px 0;">
+      <span style="background:#fde047;color:#000;font-size:10px;font-weight:900;padding:4px 12px;border-radius:20px;">ULTRA HD • SESLİ & ÖDÜLLÜ</span>
+      <h1 style="font-size:28px;font-weight:900;margin:8px 0 4px 0;color:#fde047;">101 OKEY ROYAL</h1>
+      <p style="font-size:12px;color:#e0f2fe;margin:0;">%90 Havuz Ödülü • %10 Kasa • 2 Katlı Istaka</p>
     </div>
 
-    <div class="lobby-grid">
-      <div class="arena-card">
+    <div style="display:flex;flex-direction:column;gap:10px;margin:8px 0;">
+      <div style="background:rgba(0,0,0,0.65);border:1.5px solid #fbbf24;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <h3>Bebek Sahil Masası</h3>
-          <p>Giriş: 100 Coin • Net Ödül: 360 Coin (%10 Kasa)</p>
+          <div style="font-size:15px;font-weight:900;color:#fde047;">Bebek Sahil Masası</div>
+          <div style="font-size:11px;color:#a7f3d0;margin-top:3px;">Giriş: 100 Coin • Ödül: 360 Coin</div>
         </div>
-        <button class="btn-enter" data-fee="100">OYNA</button>
+        <button class="btn-enter" data-fee="100" style="background:#10b981;color:#000;border:none;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;">OYNA</button>
       </div>
 
-      <div class="arena-card">
+      <div style="background:rgba(0,0,0,0.65);border:1.5px solid #fbbf24;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <h3>Kız Kulesi VIP Salonu</h3>
-          <p>Giriş: 250 Coin • Net Ödül: 900 Coin (%10 Kasa)</p>
+          <div style="font-size:15px;font-weight:900;color:#fde047;">Kız Kulesi VIP Salonu</div>
+          <div style="font-size:11px;color:#a7f3d0;margin-top:3px;">Giriş: 250 Coin • Ödül: 900 Coin</div>
         </div>
-        <button class="btn-enter" data-fee="250">OYNA</button>
+        <button class="btn-enter" data-fee="250" style="background:#10b981;color:#000;border:none;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;">OYNA</button>
       </div>
 
-      <div class="arena-card">
+      <div style="background:rgba(0,0,0,0.65);border:1.5px solid #fbbf24;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <h3>Boğaz Şampiyonlar Ligi</h3>
-          <p>Giriş: 500 Coin • Net Ödül: 1.800 Coin (%10 Kasa)</p>
+          <div style="font-size:15px;font-weight:900;color:#fde047;">Boğaz Şampiyonlar Ligi</div>
+          <div style="font-size:11px;color:#a7f3d0;margin-top:3px;">Giriş: 500 Coin • Ödül: 1.800 Coin</div>
         </div>
-        <button class="btn-enter" data-fee="500">OYNA</button>
+        <button class="btn-enter" data-fee="500" style="background:#10b981;color:#000;border:none;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13px;">OYNA</button>
       </div>
     </div>
 
-    <div class="extras-row">
-      <div class="extra-box">
-        <h4>Şans Çarkı (Bedava)</h4>
-        <button id="btnWheel" class="btn-spin">ÇARKI ÇEVİR (+300)</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div style="background:rgba(0,0,0,0.65);border:1px solid rgba(255,255,255,0.25);border-radius:14px;padding:10px;text-align:center;">
+        <div style="font-size:11px;color:#fbbf24;font-weight:800;margin-bottom:6px;">Şans Çarkı</div>
+        <button id="btnWheel" style="background:#ec4899;color:#fff;border:none;border-radius:8px;padding:8px;font-weight:900;font-size:11px;width:100%;">ÇARK (+300)</button>
       </div>
-      <div class="extra-box">
-        <h4>Haftalık Liderlik</h4>
-        <div style="font-size:10px; color:#a7f3d0; font-weight:700;">1. Hakan_VIP (48.500)</div>
-        <div style="font-size:10px; color:#fde68a; font-weight:700;">2. Sen (<span id="leaderBalance">1000</span> Coin)</div>
+      <div style="background:rgba(0,0,0,0.65);border:1px solid rgba(255,255,255,0.25);border-radius:14px;padding:10px;text-align:center;">
+        <div style="font-size:11px;color:#fbbf24;font-weight:800;margin-bottom:4px;">Liderlik</div>
+        <div style="font-size:10px;color:#a7f3d0;font-weight:700;">1. Hakan_VIP (48.500)</div>
+        <div style="font-size:10px;color:#fde68a;font-weight:700;">2. Sen (<span id="leaderBalance">1000</span>)</div>
       </div>
     </div>
   </div>
 
-  <div id="gameScreen">
-    <div class="header">
-      <div class="profile">
-        <div id="avatar" class="avatar">Ş</div>
+  <div id="gameScreen" style="display:none;flex-direction:column;justify-content:space-between;min-height:100vh;padding:6px;box-sizing:border-box;background:#022c22;">
+    <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.75);border:1px solid #f59e0b;border-radius:12px;padding:6px 10px;">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:32px;height:32px;border-radius:50%;background:#fbbf24;color:#000;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px;">Ş</div>
         <div>
-          <div class="uname"><span id="username">Şampiyon</span></div>
-          <div class="wallet">
+          <div style="font-weight:800;font-size:12px;">Şampiyon</div>
+          <div style="font-size:11px;color:#fbbf24;font-weight:800;">
+            <span id="balance">1000</span> Coin
+            <button id="btnAdd" style="background:#f59e0b;color:#000;border:none;border-radius:4px;padding:2px 6px;font-weight:900;font-size:10px;margin-left:4px;">+500</button>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:right;background:rgba(245,158,11,0.18);border:1px solid #f59e0b;padding:4px 8px;border-radius:9px;">
+        <span style="font-size:8px;color:#fde68a;font-weight:800;display:block;">NET ÖDÜL (%90)</span>
+        <span style="font-size:13px;font-weight:900;color:#fbbf24;"><span id="netPrize">360</span> COIN</span>
+        <span style="font-size:8px;color:#d1d5db;display:block;">Kasa (%10): <span id="vaultAmount">0</span></span>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:4px 0;">
+      <span id="banner" style="display:inline-block;background:rgba(0,0,0,0.85);color:#fde047;font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid #fbbf24;font-weight:700;">Sıra sende! Taş seçip atabilir veya 101 açabilirsin.</span>
+    </div>
+
+    <div style="flex:1;background:#059669;border:5px solid #78350f;border-radius:18px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div id="bot3" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.2);padding:4px 8px;border-radius:8px;text-align:center;font-size:10px;">Murat_34 <span style="display:block;color:#fbbf24;font-weight:800;font-size:9px;">21 Taş</span></div>
+        <div id="bot2" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.2);padding:4px 8px;border-radius:8px;text-align:center;font-size:10px;">Elena_VIP <span style="display:block;color:#fbbf24;font-weight:800;font-size:9px;">21 Taş</span></div>
+        <div id="bot1" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.2);padding:4px 8px;border-radius:8px;text-align:center;font-size:10px;">Ahmet_TR <span style="display:block;color:#fbbf24;font-weight:800;font-size:9px;">21 Taş</span></div>
+      </div>
+
+      <div id="openedZone" style="min-height:34px;background:rgba(0,0,0,0.3);border:1px dashed rgba(255,255,255,0.3);border-radius:8px;padding:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;">
+        <span style="font-size:9px;color:rgba(255,255,255,0.7);">Açılan 101 Perleri Burada Görünür</span>
+      </div>
+
+      <div style="display:flex;justify-content:center;align-items:center;gap:16px;margin:4px 0;">
+        <div>
+          <div style="font-size:9px;color:#a7f3d0;font-weight:800;text-align:center;margin-bottom:2px;">OKEY</div>
+          <div style="width:42px;height:56px;background:#fffbeb;border-radius:6px;border-bottom:4px solid #d97706;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#dc2626;">7</div>
+        </div>
+
+        <button id="btnDeck" style="width:54px;height:60px;background:#b45309;border:2px solid #fcd34d;border-radius:8px;color:#fff;font-weight:900;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <span>TAŞ ÇEK</span>
+          <span id="deckCount" style="font-size:9px;color:#fde68a;margin-top:2px;">64</span>
+        </button>
+
+        <div>
+          <div style="font-size:9px;color:#a7f3d0;font-weight:800;text-align:center;margin-bottom:2px;">ATILAN</div>
+          <div id="discardCard" style="width:42px;height:56px;background:#fffbeb;border-radius:6px;border-bottom:4px solid #d97706;display:flex;align-items:center;justify-content:center;font-weight:900;color:#9ca3af;font-size:10px;">BOŞ</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;">
+        <button id="btnLobby" style="background:#334155;color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Lobi</button>
+        <button id="btnSort" style="background:#fbbf24;color:#000;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Seri Diz</button>
+        <button id="btnSwap" style="background:#0284c7;color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Yer Değiştir</button>
+        <button id="btnOpen" style="background:#10b981;color:#000;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">101 Aç (<span id="selPts">0</span>)</button>
+        <button id="btnDiscard" style="background:#e11d48;color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;">Taş At</button>
+      </div>
+
+      <div style="background:#78350f;border-top:4px solid #b45309;border-radius:12px;padding:6px 4px;">
