@@ -15,11 +15,11 @@
   .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fde047); color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 16px; }
   .uname { font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 4px; }
   .vip { background: #10b981; color: #000; font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 900; }
-  .wallet { font-size: 12px; color: #fbbf24; font-weight: 700; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
-  .btn-add { background: #f59e0b; color: #000; border: none; border-radius: 4px; padding: 1px 6px; font-weight: 900; font-size: 10px; cursor: pointer; }
+  .wallet { font-size: 12px; color: #fbbf24; font-weight: 700; margin-top: 2px; display: flex; align-items: center; gap: 5px; }
+  .btn-add { background: #f59e0b; color: #000; border: none; border-radius: 4px; padding: 2px 6px; font-weight: 900; font-size: 10px; cursor: pointer; }
   
   .pool-box { text-align: right; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); padding: 4px 10px; border-radius: 10px; }
-  .pool-title { font-size: 9px; color: #fde68a; font-weight: 700; display: block; }
+  .pool-title { font-size: 9px; color: #fde68a; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; gap: 3px; }
   .pool-val { font-size: 15px; font-weight: 900; color: #fbbf24; }
   .vault-info { font-size: 9px; color: #9ca3af; display: block; }
 
@@ -39,23 +39,25 @@
   .center-area { display: flex; justify-content: center; align-items: center; gap: 18px; margin: auto 0; }
   .slot-label { font-size: 9px; color: #a7f3d0; font-weight: 800; text-align: center; margin-bottom: 3px; letter-spacing: 0.5px; }
   
-  .tile-card { width: 42px; height: 58px; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); border-radius: 7px; border-bottom: 4px solid #d97706; box-shadow: 0 5px 10px rgba(0,0,0,0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; position: relative; }
+  .tile-card { width: 44px; height: 60px; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); border-radius: 7px; border-bottom: 4px solid #d97706; box-shadow: 0 5px 10px rgba(0,0,0,0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; }
   .tile-dot { width: 5px; height: 5px; border-radius: 50%; background: #f59e0b; margin-top: 2px; }
   
-  .deck-btn { width: 52px; height: 62px; background: linear-gradient(135deg, #d97706, #92400e); border: 2px solid #fcd34d; border-radius: 8px; color: #fff; font-weight: 900; font-size: 11px; box-shadow: 0 6px 12px rgba(0,0,0,0.5); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .deck-btn { width: 54px; height: 64px; background: linear-gradient(135deg, #d97706, #92400e); border: 2px solid #fcd34d; border-radius: 8px; color: #fff; font-weight: 900; font-size: 11px; box-shadow: 0 6px 12px rgba(0,0,0,0.5); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .deck-btn:active { transform: scale(0.94); }
 
   /* AKSİYON BUTONLARI */
-  .actions { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; }
-  .btn-open { background: linear-gradient(180deg, #34d399, #059669); color: #000; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 900; font-size: 12px; box-shadow: 0 3px 0 #064e3b; cursor: pointer; }
-  .btn-discard { background: linear-gradient(180deg, #fb7185, #e11d48); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 900; font-size: 12px; box-shadow: 0 3px 0 #881337; cursor: pointer; }
-  .btn-sort { background: linear-gradient(180deg, #fbbf24, #d97706); color: #000; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 900; font-size: 12px; box-shadow: 0 3px 0 #78350f; cursor: pointer; }
+  .actions { display: flex; justify-content: center; gap: 6px; margin-bottom: 6px; }
+  .act-btn { border: none; padding: 8px 11px; border-radius: 10px; font-weight: 900; font-size: 11px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .act-btn:active { transform: translateY(2px); }
+  .btn-sort { background: linear-gradient(180deg, #fbbf24, #d97706); color: #000; box-shadow: 0 3px 0 #78350f; }
+  .btn-open { background: linear-gradient(180deg, #34d399, #059669); color: #000; box-shadow: 0 3px 0 #064e3b; }
+  .btn-discard { background: linear-gradient(180deg, #fb7185, #e11d48); color: #fff; box-shadow: 0 3px 0 #881337; }
 
   /* HD AHŞAP ISTAKA */
-  .rack { background: linear-gradient(180deg, #92400e 0%, #451a03 100%); border-top: 4px solid #b45309; border-radius: 14px; padding: 8px 6px; box-shadow: inset 0 3px 8px rgba(0,0,0,0.8), 0 6px 12px rgba(0,0,0,0.6); }
+  .rack { background: linear-gradient(180deg, #92400e 0%, #451a03 100%); border-top: 4px solid #b45309; border-radius: 14px; padding: 7px 5px; box-shadow: inset 0 3px 8px rgba(0,0,0,0.8), 0 6px 12px rgba(0,0,0,0.6); min-height: 112px; }
   .rack-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
-  .rack-tile { height: 48px; background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%); border: none; border-bottom: 3px solid #d97706; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; cursor: pointer; transition: transform 0.12s; box-shadow: 0 2px 4px rgba(0,0,0,0.4); padding: 0; }
-  .rack-tile.selected { transform: translateY(-7px); outline: 2px solid #34d399; background: #ecfdf5; }
+  .rack-tile { height: 46px; background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%); border: none; border-bottom: 3px solid #d97706; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; cursor: pointer; transition: transform 0.1s; box-shadow: 0 2px 4px rgba(0,0,0,0.4); padding: 0; }
+  .rack-tile.selected { transform: translateY(-6px); outline: 2px solid #34d399; background: #ecfdf5; }
 
   /* RENKLER */
   .c-red { color: #dc2626; }
@@ -65,12 +67,13 @@
 
   /* ALT PANEL: SESLİ & YAZILI SOHBET */
   .footer { background: rgba(0,0,0,0.75); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 8px; margin-top: 6px; }
-  .chat-box { height: 44px; overflow-y: auto; font-size: 11px; margin-bottom: 6px; padding: 0 4px; line-height: 1.4; }
+  .chat-box { height: 42px; overflow-y: auto; font-size: 11px; margin-bottom: 6px; padding: 0 4px; line-height: 1.4; }
   .chat-controls { display: flex; gap: 6px; }
-  .btn-mic { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; border-radius: 10px; padding: 8px 10px; font-weight: 800; font-size: 11px; cursor: pointer; }
+  .btn-mic { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; border-radius: 10px; padding: 8px 10px; font-weight: 800; font-size: 11px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
   .btn-mic.active { background: #e11d48; color: #fff; border-color: #fda4af; }
   .chat-input { flex: 1; background: #18181b; border: 1px solid #3f3f46; border-radius: 10px; padding: 8px 10px; color: #fff; font-size: 12px; outline: none; }
   .btn-send { background: #f59e0b; color: #000; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 900; font-size: 12px; cursor: pointer; }
+  svg { width: 14px; height: 14px; flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -82,13 +85,17 @@
       <div>
         <div class="uname"><span id="username">Şampiyon</span> <span class="vip">PRO</span></div>
         <div class="wallet">
-          <span>💰 <span id="balance">900</span> Coin</span>
-          <button class="btn-add" onclick="depositCoins()">+500</button>
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="#f59e0b"/><text x="12" y="16" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">$</text></svg>
+          <span><span id="balance">900</span> Coin</span>
+          <button id="btnAdd" class="btn-add">+500</button>
         </div>
       </div>
     </div>
     <div class="pool-box">
-      <span class="pool-title">🏆 NET ÖDÜL (%90)</span>
+      <span class="pool-title">
+        <svg viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8L12 2Z"/></svg>
+        NET ÖDÜL (%90)
+      </span>
       <span class="pool-val"><span id="netPrize">360</span> COIN</span>
       <span class="vault-info">Kasa (%10): <span id="vaultAmount">0</span> Coin</span>
     </div>
@@ -101,21 +108,19 @@
 
   <!-- HD OYUN MASASI -->
   <div class="table">
-    <!-- RAKİPLER -->
     <div class="opponents">
-      <div class="opp-badge">🤖 Ahmet_TR <span>21 Taş</span></div>
-      <div class="opp-badge">🤖 Elena_VIP <span>21 Taş</span></div>
-      <div class="opp-badge">🤖 Murat_34 <span>21 Taş</span></div>
+      <div class="opp-badge">Ahmet_TR <span id="opp1">21 Taş</span></div>
+      <div class="opp-badge">Elena_VIP <span id="opp2">21 Taş</span></div>
+      <div class="opp-badge">Murat_34 <span id="opp3">21 Taş</span></div>
     </div>
 
-    <!-- ORTA ALAN -->
     <div class="center-area">
       <div>
         <div class="slot-label">OKEY</div>
         <div id="okeyCard" class="tile-card c-red">7<span class="tile-dot"></span></div>
       </div>
 
-      <button class="deck-btn" onclick="drawTile()">
+      <button id="btnDeck" class="deck-btn">
         <span>TAŞ ÇEK</span>
         <span id="deckCount" style="font-size:10px; color:#fde68a; margin-top:2px;">64</span>
       </button>
@@ -126,11 +131,19 @@
       </div>
     </div>
 
-    <!-- AKSİYONLAR -->
     <div class="actions">
-      <button class="btn-sort" onclick="sortRack()">🔢 Seri Diz</button>
-      <button class="btn-open" onclick="openHand101()">✨ 101 Aç (<span id="selPts">0</span>)</button>
-      <button class="btn-discard" onclick="discardSelected()">🗑️ Taş At</button>
+      <button id="btnSort" class="act-btn btn-sort">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
+        Seri Diz
+      </button>
+      <button id="btnOpen" class="act-btn btn-open">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        101 Aç (<span id="selPts">0</span>)
+      </button>
+      <button id="btnDiscard" class="act-btn btn-discard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Taş At
+      </button>
     </div>
 
     <!-- AHŞAP ISTAKA -->
@@ -145,27 +158,3 @@
       <div><b style="color:#fbbf24;">Sistem:</b> 101 Okey World Pro masasına hoş geldiniz!</div>
     </div>
     <div class="chat-controls">
-      <button id="micBtn" class="btn-mic" onclick="toggleMic()">🔇 Ses</button>
-      <input id="chatInput" class="chat-input" type="text" placeholder="Masaya mesaj yaz..." />
-      <button class="btn-send" onclick="sendChat()">Gönder</button>
-    </div>
-  </div>
-
-<script>
-const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
-if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-  const u = tg.initDataUnsafe.user;
-  document.getElementById("username").innerText = u.first_name;
-  document.getElementById("avatar").innerText = u.first_name.charAt(0).toUpperCase();
-}
-
-let state = {
-  balance: 900,
-  poolTotal: 400,
-  vaultTotal: 0,
-  deck: [],
-  hand: [],
-  selectedIds: [],
-  micOn: false,
-  stream: null
