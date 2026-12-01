@@ -117,6 +117,65 @@
     <div style="text-align:center;margin:3px 0;">
       <span id="banner" style="display:inline-block;background:rgba(0,0,0,0.85);color:#fde047;font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid #fbbf24;font-weight:700;">Sıra sende! Taş seçip atabilir veya 101 açabilirsin.</span>
     </div>
+        <div style="flex:1;background:radial-gradient(circle at center,#059669 0%,#064e3b 70%,#022c22 100%);border:5px solid #78350f;border-radius:20px;box-shadow:inset 0 0 25px rgba(0,0,0,0.8);padding:8px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div id="bot3" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.25);padding:4px 8px;border-radius:9px;text-align:center;font-size:10px;font-weight:800;">Murat_34 <span style="display:block;color:#fbbf24;font-size:9px;">21 Taş</span></div>
+        <div id="bot2" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.25);padding:4px 8px;border-radius:9px;text-align:center;font-size:10px;font-weight:800;">Elena_VIP <span style="display:block;color:#fbbf24;font-size:9px;">21 Taş</span></div>
+        <div id="bot1" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.25);padding:4px 8px;border-radius:9px;text-align:center;font-size:10px;font-weight:800;">Ahmet_TR <span style="display:block;color:#fbbf24;font-size:9px;">21 Taş</span></div>
+      </div>
+
+      <div id="openedZone" style="min-height:36px;background:rgba(0,0,0,0.35);border:1px dashed rgba(255,255,255,0.3);border-radius:10px;padding:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;">
+        <span style="font-size:9px;color:rgba(255,255,255,0.75);">Açılan 101 Perleri Burada Görünür</span>
+      </div>
+
+      <div style="display:flex;justify-content:center;align-items:center;gap:16px;margin:4px 0;">
+        <div>
+          <div style="font-size:9px;color:#a7f3d0;font-weight:800;text-align:center;margin-bottom:2px;">OKEY</div>
+          <div style="width:42px;height:56px;background:linear-gradient(180deg,#fffbeb,#fef3c7);border-radius:7px;border-bottom:4px solid #d97706;box-shadow:0 4px 8px rgba(0,0,0,0.5);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#dc2626;">7<span style="width:5px;height:5px;border-radius:50%;background:#f59e0b;margin-top:2px;"></span></div>
+        </div>
+
+        <button id="btnDeck" type="button" style="width:54px;height:60px;background:linear-gradient(135deg,#d97706,#92400e);border:2px solid #fcd34d;border-radius:9px;color:#fff;font-weight:900;font-size:10px;box-shadow:0 5px 10px rgba(0,0,0,0.5);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;">
+          <span>TAŞ ÇEK</span>
+          <span id="deckCount" style="font-size:9px;color:#fde68a;margin-top:2px;">64</span>
+        </button>
+
+        <div>
+          <div style="font-size:9px;color:#a7f3d0;font-weight:800;text-align:center;margin-bottom:2px;">ATILAN</div>
+          <div id="discardCard" style="width:42px;height:56px;background:linear-gradient(180deg,#fffbeb,#fef3c7);border-radius:7px;border-bottom:4px solid #d97706;box-shadow:0 4px 8px rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;font-weight:900;color:#9ca3af;font-size:10px;cursor:pointer;">BOŞ</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;">
+        <button id="btnLobby" type="button" style="background:#334155;color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;box-shadow:0 2px 0 #0f172a;cursor:pointer;">Lobi</button>
+        <button id="btnSort" type="button" style="background:linear-gradient(180deg,#fde047,#f59e0b);color:#000;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;box-shadow:0 2px 0 #78350f;cursor:pointer;">Seri Diz</button>
+        <button id="btnSwap" type="button" style="background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;box-shadow:0 2px 0 #0c4a6e;cursor:pointer;">Yer Değiştir</button>
+        <button id="btnOpen" type="button" style="background:linear-gradient(180deg,#34d399,#059669);color:#000;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;box-shadow:0 2px 0 #064e3b;cursor:pointer;">101 Aç (<span id="selPts">0</span>)</button>
+        <button id="btnDiscard" type="button" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:900;font-size:10px;box-shadow:0 2px 0 #881337;cursor:pointer;">Taş At</button>
+      </div>
+
+      <div style="background:linear-gradient(180deg,#92400e,#451a03);border-top:4px solid #b45309;border-radius:14px;padding:6px 4px;box-shadow:inset 0 3px 8px rgba(0,0,0,0.85);">
+        <div id="rackTop" style="display:grid;grid-template-columns:repeat(11,1fr);gap:2.5px;min-height:42px;padding-bottom:2px;border-bottom:2px solid rgba(0,0,0,0.5);margin-bottom:3px;"></div>
+        <div id="rackBottom" style="display:grid;grid-template-columns:repeat(11,1fr);gap:2.5px;min-height:42px;"></div>
+      </div>
+    </div>
+
+    <div style="background:rgba(0,0,0,0.85);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:6px;margin-top:5px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;gap:4px;">
+        <button id="q1" type="button" style="flex:1;background:rgba(255,255,255,0.1);border:none;color:#fde68a;border-radius:6px;padding:4px 0;font-size:10px;font-weight:800;cursor:pointer;">Bol Şans</button>
+        <button id="q2" type="button" style="flex:1;background:rgba(255,255,255,0.1);border:none;color:#fde68a;border-radius:6px;padding:4px 0;font-size:10px;font-weight:800;cursor:pointer;">Çay İkram</button>
+        <button id="q3" type="button" style="flex:1;background:rgba(255,255,255,0.1);border:none;color:#fde68a;border-radius:6px;padding:4px 0;font-size:10px;font-weight:800;cursor:pointer;">Tebrikler</button>
+      </div>
+      <div id="chatBox" style="height:32px;overflow-y:auto;font-size:10px;margin-bottom:4px;padding:0 4px;">
+        <div><b style="color:#fbbf24;">Sistem:</b> Boğaz Royal masasına hoş geldiniz!</div>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button id="btnMic" type="button" style="background:#27272a;color:#fff;border:1px solid #52525b;border-radius:8px;padding:6px 8px;font-weight:800;font-size:10px;cursor:pointer;">Ses</button>
+        <input id="chatInput" type="text" placeholder="Masaya mesaj yaz..." style="flex:1;background:#18181b;border:1px solid #52525b;border-radius:8px;padding:6px 8px;color:#fff;font-size:11px;outline:none;" />
+        <button id="btnSend" type="button" style="background:#f59e0b;color:#000;border:none;border-radius:8px;padding:6px 12px;font-weight:900;font-size:11px;cursor:pointer;">Gönder</button>
+      </div>
+    </div>
+  </div>
+
 <script>
 var ADMIN_TON_WALLET = "UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ";
 var tonConnectUI = null;
