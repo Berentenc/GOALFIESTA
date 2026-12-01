@@ -3,303 +3,324 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GOALFIESTA PRO - Web3 Stadium Console</title>
+    <title>GOALFIESTA PRO</title>
     <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
-    <script src="https://tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cloudflare.com">
     <style>
-        @import url('https://googleapis.com');
-        
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
         body {
-            background: radial-gradient(circle at top, #0a2e1a 0%, #040b07 70%, #000000 100%);
+            background: radial-gradient(circle at top, #0d3b22 0%, #05110a 65%, #000000 100%);
             color: #ffffff;
-            font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 76px;
         }
-        .font-console { font-family: 'Orbitron', sans-serif; }
-        .glass-panel {
-            background: rgba(16, 36, 24, 0.78);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(34, 197, 94, 0.28);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+        /* ÜST BAR */
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 14px; background: rgba(10, 26, 17, 0.9);
+            border-bottom: 1px solid rgba(34, 197, 94, 0.3);
+            position: sticky; top: 0; z-index: 50;
         }
-        .stadium-pitch {
-            background: linear-gradient(180deg, rgba(6,78,59,0.45) 0%, rgba(4,47,36,0.92) 100%),
-                        repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(255,255,255,0.04) 29px, rgba(255,255,255,0.04) 56px);
-            perspective: 800px;
-            box-shadow: inset 0 0 50px rgba(0,0,0,0.85);
+        .brand { display: flex; align-items: center; gap: 8px; }
+        .brand-icon {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: linear-gradient(135deg, #22c55e, #a3e635);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; box-shadow: 0 0 12px rgba(34,197,94,0.5);
         }
-        .goal-zone {
-            transition: all 0.15s ease;
-            background: rgba(16, 185, 129, 0.08);
-            border: 2px dashed rgba(52, 211, 153, 0.45);
+        .brand-title { font-weight: 900; font-size: 15px; color: #4ade80; letter-spacing: 1px; }
+        .brand-sub { font-size: 9px; color: #86efac; display: block; }
+        .header-actions { display: flex; align-items: center; gap: 6px; }
+        select {
+            background: #07190f; color: #4ade80; border: 1px solid rgba(74,222,128,0.4);
+            padding: 6px 8px; border-radius: 10px; font-size: 11px; outline: none; max-width: 90px;
         }
-        .goal-zone:active {
-            transform: scale(0.94);
-            background: rgba(16, 185, 129, 0.35);
-            border-color: #34d399;
-            box-shadow: 0 0 25px rgba(52, 211, 153, 0.65);
+
+        /* BAKİYE KARTI */
+        .card-box {
+            margin: 12px 14px 0; padding: 14px; border-radius: 18px;
+            background: linear-gradient(145deg, rgba(19, 46, 31, 0.9), rgba(9, 24, 16, 0.95));
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
         }
-        .radar-ping { animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
-        @keyframes ping { 75%, 100% { transform: scale(2.5); opacity: 0; } }
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-thumb { background: #22c55e; border-radius: 4px; }
+        .balance-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .lbl { font-size: 10px; color: #9ca3af; font-weight: 700; letter-spacing: 0.5px; }
+        .val-gfc { font-size: 24px; font-weight: 900; color: #4ade80; margin-top: 2px; }
+        .val-ton { font-size: 24px; font-weight: 900; color: #38bdf8; margin-top: 2px; }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 6px; padding-top: 10px; text-align: center;
+        }
+        .stat-num { font-size: 13px; font-weight: 800; color: #fbbf24; }
+        .stat-lbl { font-size: 9px; color: #9ca3af; margin-top: 2px; }
+
+        /* SEKMELER */
+        .main-area { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; }
+        .tab-pane { display: none; flex-direction: column; gap: 12px; flex: 1; }
+        .tab-pane.active { display: flex; }
+
+        /* STADYUM SAHASI */
+        .pitch {
+            background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+            border: 2px solid rgba(52, 211, 153, 0.4);
+            border-radius: 20px; padding: 14px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            min-height: 290px; position: relative;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.7);
+        }
+        .pitch-top {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0,0,0,0.5); padding: 6px 12px; border-radius: 20px;
+            font-size: 11px; font-weight: 700;
+        }
+        .goal-frame {
+            border-top: 5px solid #ffffff; border-left: 4px solid #e5e7eb; border-right: 4px solid #e5e7eb;
+            border-radius: 8px 8px 0 0; padding: 10px 8px; margin-top: 10px;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            background: rgba(0,0,0,0.25);
+        }
+        .shot-btn {
+            height: 110px; border-radius: 12px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 2px dashed rgba(52, 211, 153, 0.5);
+            color: #fbbf24; font-weight: 900; font-size: 14px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+            cursor: pointer; transition: 0.15s;
+        }
+        .shot-btn:active { transform: scale(0.93); background: rgba(16, 185, 129, 0.4); }
+        .ball-zone {
+            height: 85px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; margin-top: 6px;
+        }
+        #goalkeeper { font-size: 32px; transition: transform 0.25s ease; }
+        #football { font-size: 38px; transition: transform 0.25s ease; margin-top: 6px; }
+
+        /* ENERJİ BARI */
+        .energy-box {
+            background: rgba(12, 30, 20, 0.9); border: 1px solid rgba(52,211,153,0.25);
+            padding: 10px 14px; border-radius: 14px;
+        }
+        .energy-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+        .progress-bg { width: 100%; height: 10px; background: #030d07; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #f59e0b, #4ade80); transition: width 0.3s; }
+
+        /* HARİTA & KARTLAR & SOHBET */
+        .panel {
+            background: rgba(13, 33, 22, 0.9); border: 1px solid rgba(52,211,153,0.25);
+            border-radius: 16px; padding: 12px;
+        }
+        .map-box {
+            position: relative; height: 175px; background: #03140b; border-radius: 12px;
+            border: 1px solid rgba(52,211,153,0.3); overflow: hidden; margin: 8px 0;
+        }
+        .map-pin {
+            position: absolute; background: rgba(0,0,0,0.85); border: 1px solid #4ade80;
+            color: #fff; font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 8px;
+        }
+        .list-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.05); padding: 10px; border-radius: 12px; margin-top: 8px;
+        }
+        .btn-green {
+            background: linear-gradient(90deg, #22c55e, #4ade80); color: #000;
+            font-weight: 800; font-size: 11px; padding: 8px 12px; border: none; border-radius: 10px;
+        }
+        .btn-gift {
+            background: rgba(236, 72, 153, 0.2); border: 1px solid #ec4899; color: #f9a8d4;
+            font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+        }
+        .chat-box { height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .chat-input-row { display: flex; gap: 6px; margin-top: 8px; }
+        .chat-input {
+            flex: 1; background: #04120a; border: 1px solid rgba(52,211,153,0.4);
+            color: #fff; padding: 10px; border-radius: 12px; font-size: 12px; outline: none;
+        }
+
+        /* ALT MENÜ */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+            background: #07190f; border-top: 1px solid rgba(52,211,153,0.3);
+            display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
+        }
+        .nav-item {
+            background: none; border: none; color: #9ca3af; font-size: 11px; font-weight: 700;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        }
+        .nav-item.active { color: #4ade80; }
+        .nav-icon { font-size: 18px; }
+
+        /* MODAL */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+            align-items: center; justify-content: center; padding: 16px; z-index: 100;
+        }
+        .modal.open { display: flex; }
+        .modal-card {
+            background: #0c2417; border: 1px solid #4ade80; border-radius: 18px;
+            padding: 16px; width: 100%; max-width: 340px;
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between pb-20">
+<body>
 
-    <!-- ÜST BAR -->
-    <header class="p-3 flex items-center justify-between border-b border-emerald-500/20 glass-panel sticky top-0 z-40">
-        <div class="flex items-center gap-2">
-            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500 to-lime-400 flex items-center justify-center text-black font-black shadow-lg">
-                <i class="fa-solid fa-futbol text-lg animate-spin" style="animation-duration: 12s;"></i>
-            </div>
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon">⚽</div>
             <div>
-                <h1 class="font-console font-black text-sm tracking-wider text-emerald-400">GOALFIESTA</h1>
-                <span class="text-[10px] text-emerald-200/70 flex items-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-ping"></span> LIVE WEB3 CONSOLE
-                </span>
+                <div class="brand-title">GOALFIESTA</div>
+                <span class="brand-sub">● LIVE WEB3 CONSOLE</span>
             </div>
         </div>
-
-        <div class="flex items-center gap-2">
-            <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-black/75 border border-emerald-500/40 text-xs rounded-lg px-2 py-1.5 text-emerald-300 outline-none max-w-[100px]"></select>
+        <div class="header-actions">
+            <select id="langSelect" onchange="changeLanguage(this.value)"></select>
             <div id="ton-connect-btn"></div>
         </div>
     </header>
 
-    <!-- BAKİYE & İSTATİSTİK PANELİ -->
-    <section class="px-3 pt-3">
-        <div class="glass-panel rounded-2xl p-3.5 relative overflow-hidden">
-            <div class="grid grid-cols-2 gap-3 border-b border-white/10 pb-3">
-                <div>
-                    <p id="lbl-gfc" class="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">GFC KOIN BAKİYE</p>
-                    <div class="flex items-baseline gap-1.5 mt-0.5">
-                        <span id="gfcBalance" class="font-console text-2xl font-black text-emerald-400">8,690</span>
-                        <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-bold">JETTON</span>
-                    </div>
-                </div>
-                <div onclick="openWithdrawModal()" class="text-right cursor-pointer active:scale-95 transition">
-                    <p id="lbl-ton" class="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">GERÇEK TON KAZANÇ ↗</p>
-                    <div class="flex items-center justify-end gap-1.5 mt-0.5">
-                        <span id="tonBalance" class="font-console text-2xl font-black text-sky-400">3.50</span>
-                        <i class="fa-solid fa-gem text-sky-400 text-lg"></i>
-                    </div>
-                </div>
+    <section class="card-box">
+        <div class="balance-row">
+            <div>
+                <div id="lbl-gfc" class="lbl">GFC KOIN BAKİYE</div>
+                <div class="val-gfc"><span id="gfcBalance">8,690</span> <span style="font-size:11px;color:#86efac;">GFC</span></div>
             </div>
-
-            <div class="grid grid-cols-4 gap-1 pt-2.5 text-center">
-                <div>
-                    <p class="font-console text-xs font-bold text-amber-400">+<span id="statPower">600</span></p>
-                    <p id="lbl-power" class="text-[9px] text-gray-400">GÜÇ</p>
-                </div>
-                <div>
-                    <p class="font-console text-xs font-bold text-emerald-400">+<span id="statPassive">2400</span>/sa</p>
-                    <p id="lbl-passive" class="text-[9px] text-gray-400">PASİF</p>
-                </div>
-                <div>
-                    <p class="font-console text-xs font-bold text-white"><span id="statGoals">39</span></p>
-                    <p id="lbl-goals" class="text-[9px] text-gray-400">GOL</p>
-                </div>
-                <div>
-                    <p class="font-console text-xs font-bold text-yellow-400"><i class="fa-solid fa-crown"></i> PRO</p>
-                    <p id="lbl-league" class="text-[9px] text-gray-400">LİG</p>
-                </div>
+            <div onclick="openWithdrawModal()" style="text-align:right; cursor:pointer;">
+                <div id="lbl-ton" class="lbl">GERÇEK TON KAZANÇ ↗</div>
+                <div class="val-ton"><span id="tonBalance">3.50</span> 💎</div>
             </div>
         </div>
-    </section>
-
-    <!-- ANA İÇERİK -->
-    <main class="flex-1 px-3 py-3 flex flex-col">
-
-        <!-- 1. ARENA -->
-        <div id="tab-arena" class="tab-content flex-1 flex flex-col justify-between">
-            <div class="stadium-pitch rounded-2xl border-2 border-emerald-500/30 p-4 flex-1 flex flex-col justify-between relative overflow-hidden min-h-[300px]">
-                <div class="flex justify-between items-center text-[11px] bg-black/50 px-3 py-1 rounded-full border border-white/10">
-                    <span class="text-emerald-400 font-bold"><i class="fa-solid fa-satellite-dish mr-1"></i> ARENA #1</span>
-                    <span id="arenaStatus" class="text-amber-300 font-semibold">Şut Yönünü Seç!</span>
-                    <span class="text-sky-400 font-console">x2.5 TON</span>
+        <div class="stats-grid">
+            <div><div class="stat-num">+<span id="statPower">600</span></div><div id="lbl-power" class="stat-lbl">GÜÇ</div></div>
+            <div><div class="stat-num" style="color:#4ade80;">+<span id="statPassive">2400</span>/sa</div><div id="lbl-passive" class="stat-lbl">PASİF</div></div>
+        <!-- 2. HARİTA -->
+        <div id="tab-map" class="tab-pane">
+            <div class="panel">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="color:#4ade80; font-size:13px;">🌍 CANLI KATILIM HARİTASI</strong>
+                    <span style="font-size:10px; color:#f87171; font-weight:800;">● 14,892 AKTİF</span>
                 </div>
-
-                <div class="relative mt-2">
-                    <div class="h-2 bg-gradient-to-r from-gray-300 via-white to-gray-300 rounded-t-lg shadow-[0_0_15px_rgba(255,255,255,0.8)]"></div>
-                    <div class="grid grid-cols-3 gap-2.5 pt-2 px-1 border-x-4 border-white/80 pb-3 rounded-b-lg bg-black/20">
-                        <button onclick="shootBall('left')" id="btn-left" class="goal-zone h-32 rounded-xl flex flex-col items-center justify-center gap-2">
-                            <i class="fa-solid fa-crosshairs text-emerald-400/60 text-lg"></i>
-                            <span class="font-console font-bold text-amber-400 text-sm tracking-widest">SOL</span>
-                        </button>
-                        <button onclick="shootBall('center')" id="btn-center" class="goal-zone h-32 rounded-xl flex flex-col items-center justify-center gap-2">
-                            <i class="fa-solid fa-crosshairs text-emerald-400/60 text-lg"></i>
-                            <span class="font-console font-bold text-amber-400 text-sm tracking-widest">ORTA</span>
-                        </button>
-                        <button onclick="shootBall('right')" id="btn-right" class="goal-zone h-32 rounded-xl flex flex-col items-center justify-center gap-2">
-                            <i class="fa-solid fa-crosshairs text-emerald-400/60 text-lg"></i>
-                            <span class="font-console font-bold text-amber-400 text-sm tracking-widest">SAĞ</span>
-                        </button>
+                <div class="map-box">
+                    <img src="https://wikimedia.org" style="width:100%; height:100%; object-fit:cover; opacity:0.25; filter:invert(1);" alt="Map">
+                    <button class="map-pin" style="top:34%; left:54%;" onclick="selectRegion('Türkiye','🇹🇷',4520)">🇹🇷 4.5K</button>
+                    <button class="map-pin" style="top:25%; left:48%;" onclick="selectRegion('Almanya','🇩🇪',3180)">🇩🇪 3.1K</button>
+                    <button class="map-pin" style="top:64%; left:30%;" onclick="selectRegion('Brezilya','🇧🇷',3940)">🇧🇷 3.9K</button>
+                    <button class="map-pin" style="top:36%; left:80%;" onclick="selectRegion('Japonya','🇯🇵',2110)">🇯🇵 2.1K</button>
+                </div>
+                <div id="regionInfo" class="list-item" style="margin-top:0;">
+                    <div>
+                        <div style="font-size:12px; font-weight:800;">🇹🇷 Türkiye Stadyum Bölgesi</div>
+                        <div style="font-size:10px; color:#9ca3af;">Havuz: 450 TON • 4,520 Oyuncu</div>
                     </div>
-                </div>
-
-                <div class="relative h-24 flex items-center justify-center mt-2">
-                    <div id="goalkeeper" class="absolute top-0 transition-all duration-300 text-3xl">🧤</div>
-                    <div id="football" class="mt-8 text-4xl transition-all duration-300 cursor-pointer">⚽</div>
+                    <button class="btn-green" onclick="joinRegionRaid()">Katıl</button>
                 </div>
             </div>
 
-            <div class="mt-3 glass-panel p-2.5 rounded-xl">
-                <div class="flex justify-between text-xs font-bold mb-1">
-                    <span class="text-amber-400"><i class="fa-solid fa-bolt"></i> <span id="lbl-energy">Enerji</span></span>
-                    <span class="font-console text-white"><span id="energyVal">100</span>/100</span>
-                </div>
-                <div class="w-full bg-gray-900 h-2.5 rounded-full overflow-hidden border border-white/10">
-                    <div id="energyBar" class="bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 h-full transition-all duration-300" style="width: 100%"></div>
-                </div>
+            <div class="panel">
+                <div style="font-size:11px; color:#9ca3af; font-weight:800; margin-bottom:6px;">KÜRESEL ÜLKE SIRALAMASI</div>
+                <div class="list-item"><span>1. 🇹🇷 Türkiye</span><strong style="color:#4ade80;">1,420,500 GFC</strong></div>
+                <div class="list-item"><span>2. 🇧🇷 Brezilya</span><strong style="color:#4ade80;">1,190,200 GFC</strong></div>
+                <div class="list-item"><span>3. 🇩🇪 Almanya</span><strong style="color:#4ade80;">985,400 GFC</strong></div>
             </div>
         </div>
 
-        <div id="tab-map" class="tab-content hidden flex-1 flex flex-col gap-3">
-            <div class="glass-panel rounded-2xl p-3 relative overflow-hidden">
-                <div class="flex justify-between items-center mb-2">
-                    <h2 class="font-console text-sm font-bold text-emerald-400"><i class="fa-solid fa-earth-americas mr-1"></i> CANLI KATILIM HARİTASI</h2>
         <!-- 3. KARTLAR -->
-        <div id="tab-cards" class="tab-content hidden flex-1 space-y-2.5">
-            <h2 class="font-console text-sm font-bold text-emerald-400 px-1">STADYUM & TAKIM KARTLARI</h2>
-            <div class="glass-panel p-3 rounded-xl flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl">👟</div>
+        <div id="tab-cards" class="tab-pane">
+            <div class="panel">
+                <div style="font-size:12px; color:#4ade80; font-weight:800;">STADYUM & TAKIM KARTLARI</div>
+                <div class="list-item">
                     <div>
-                        <h4 class="font-bold text-sm">Altın Krampon NFT</h4>
-                        <p class="text-[11px] text-emerald-400">+500/sa Pasif GFC • +150 Güç</p>
+                        <div style="font-size:13px; font-weight:800;">👟 Altın Krampon NFT</div>
+                        <div style="font-size:11px; color:#4ade80;">+500/sa Pasif • +150 Güç</div>
                     </div>
+                    <button class="btn-green" onclick="upgradeCard(1500, 500, 150)">1,500 GFC</button>
                 </div>
-                <button onclick="upgradeCard(1500, 500, 150)" class="bg-gradient-to-r from-emerald-500 to-green-400 text-black font-console font-bold text-xs px-3 py-2 rounded-xl">1,500 GFC</button>
-            </div>
-
-            <div class="glass-panel p-3 rounded-xl flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-2xl">🏟️</div>
+                <div class="list-item">
                     <div>
-                        <h4 class="font-bold text-sm">VIP Stadyum Locası</h4>
-                        <p class="text-[11px] text-emerald-400">+1,200/sa Pasif GFC • +300 Güç</p>
+                        <div style="font-size:13px; font-weight:800;">🏟️ VIP Stadyum Locası</div>
+                        <div style="font-size:11px; color:#4ade80;">+1,200/sa Pasif • +300 Güç</div>
                     </div>
+                    <button class="btn-green" onclick="upgradeCard(3500, 1200, 300)">3,500 GFC</button>
                 </div>
-                <button onclick="upgradeCard(3500, 1200, 300)" class="bg-gradient-to-r from-emerald-500 to-green-400 text-black font-console font-bold text-xs px-3 py-2 rounded-xl">3,500 GFC</button>
-            </div>
-
-            <div class="glass-panel p-3 rounded-xl flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-2xl">🚀</div>
+                <div class="list-item">
                     <div>
-                        <h4 class="font-bold text-sm">TON Likidite Havuzu</h4>
-                        <p class="text-[11px] text-sky-400">+2,500/sa Pasif GFC • +500 Güç</p>
+                        <div style="font-size:13px; font-weight:800;">🚀 TON Likidite Havuzu</div>
+                        <div style="font-size:11px; color:#38bdf8;">+2,500/sa Pasif • +500 Güç</div>
                     </div>
+                    <button class="btn-green" onclick="upgradeCard(7500, 2500, 500)">7,500 GFC</button>
                 </div>
-                <button onclick="upgradeCard(7500, 2500, 500)" class="bg-gradient-to-r from-sky-500 to-cyan-400 text-black font-console font-bold text-xs px-3 py-2 rounded-xl">7,500 GFC</button>
             </div>
         </div>
 
-        <!-- 4. SOHBET & HEDİYE -->
-        <div id="tab-chat" class="tab-content hidden flex-1 flex flex-col glass-panel rounded-2xl p-3">
-            <div class="flex justify-between items-center border-b border-white/10 pb-2 mb-2">
-                <span class="font-console text-xs font-bold text-emerald-400"><i class="fa-solid fa-comments mr-1"></i> GLOBAL STADYUM CHAT</span>
-                <span class="text-[10px] text-gray-400">Hediye için tıkla 🎁</span>
-            </div>
-
-            <div id="chatMessages" class="flex-1 overflow-y-auto space-y-2.5 max-h-[260px] pr-1 text-xs">
-                <div class="bg-white/5 p-2 rounded-xl border border-white/5 flex justify-between items-start">
-                    <div>
-                        <span class="font-bold text-amber-400">🇹🇷 Emre_TON:</span>
-                        <span class="text-gray-200">Az önce 0.5 TON çektim cüzdana anında geçti! 🔥</span>
-                    </div>
-                    <button onclick="openGiftModal('Emre_TON')" class="text-[10px] bg-pink-500/20 text-pink-300 border border-pink-500/40 px-2 py-0.5 rounded-lg shrink-0 ml-2">🎁 Hediye</button>
+        <!-- 4. SOHBET -->
+        <div id="tab-chat" class="tab-pane">
+            <div class="panel" style="flex:1; display:flex; flex-direction:column;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:6px;">
+                    <strong style="font-size:12px; color:#4ade80;">💬 GLOBAL STADYUM CHAT</strong>
+                    <span style="font-size:10px; color:#9ca3af;">Hediye Gönder 🎁</span>
                 </div>
-
-                <div class="bg-white/5 p-2 rounded-xl border border-white/5 flex justify-between items-start">
-                    <div>
-                        <span class="font-bold text-sky-400">🇧🇷 LucasGoal:</span>
-                        <span class="text-gray-200">Haritada Brezilya'yı 1. yapıyoruz herkes arenaya! ⚽</span>
+                <div id="chatMessages" class="chat-box">
+                    <div class="list-item" style="margin-top:0;">
+                        <div style="font-size:12px;"><strong style="color:#fbbf24;">🇹🇷 Emre_TON:</strong> Az önce 0.5 TON çektim cüzdana geçti! 🔥</div>
+                        <button class="btn-gift" onclick="openGiftModal('Emre_TON')">🎁 Hediye</button>
                     </div>
-                    <button onclick="openGiftModal('LucasGoal')" class="text-[10px] bg-pink-500/20 text-pink-300 border border-pink-500/40 px-2 py-0.5 rounded-lg shrink-0 ml-2">🎁 Hediye</button>
+                    <div class="list-item" style="margin-top:0;">
+                        <div style="font-size:12px;"><strong style="color:#38bdf8;">🇧🇷 LucasGoal:</strong> Brezilya'yı 1. yapıyoruz herkes arenaya! ⚽</div>
+                        <button class="btn-gift" onclick="openGiftModal('LucasGoal')">🎁 Hediye</button>
+                    </div>
                 </div>
-            </div>
-
-            <div class="mt-2 pt-2 border-t border-white/10 flex gap-2">
-                <input id="chatInput" onkeydown="if(event.key==='Enter') sendChatMessage()" type="text" placeholder="Stadyuma mesaj yaz..." class="flex-1 bg-black/60 border border-emerald-500/30 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-400">
-                <button onclick="sendChatMessage()" class="bg-emerald-500 text-black font-bold px-4 rounded-xl text-xs"><i class="fa-solid fa-paper-plane"></i></button>
+                <div class="chat-input-row">
+                    <input id="chatInput" class="chat-input" onkeydown="if(event.key==='Enter') sendChatMessage()" type="text" placeholder="Stadyuma mesaj yaz...">
+                    <button class="btn-green" onclick="sendChatMessage()">Gönder</button>
+                </div>
             </div>
         </div>
     </main>
 
-    <!-- HEDİYE GÖNDERME PENCERESİ (MODAL) -->
-    <div id="giftModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="glass-panel rounded-2xl p-4 w-full max-w-sm border border-pink-500/40">
-            <div class="flex justify-between items-center mb-3">
-                <h3 class="font-console font-bold text-sm text-pink-400">🎁 HEDİYE GÖNDER</h3>
-                <button onclick="closeGiftModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+    <!-- HEDİYE MODAL -->
+    <div id="giftModal" class="modal">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <strong style="color:#f472b6;">🎁 HEDİYE GÖNDER</strong>
+                <button onclick="closeGiftModal()" style="background:none; border:none; color:#fff; font-size:16px;">✕</button>
             </div>
-            <p class="text-xs text-gray-300 mb-3">Alıcı Oyuncu: <strong id="giftTargetUser" class="text-white">@Kullanici</strong></p>
-            <div class="grid grid-cols-3 gap-2 mb-3">
-                <button onclick="sendGift(100, 'GFC')" class="bg-emerald-500/20 border border-emerald-500/50 p-2 rounded-xl text-center">
-                    <p class="font-console font-bold text-xs text-emerald-300">100 GFC</p>
-                    <p class="text-[9px] text-gray-400">Tezahürat</p>
-                </button>
-                <button onclick="sendGift(500, 'GFC')" class="bg-amber-500/20 border border-amber-500/50 p-2 rounded-xl text-center">
-                    <p class="font-console font-bold text-xs text-amber-300">500 GFC</p>
-                    <p class="text-[9px] text-gray-400">Altın Top</p>
-                </button>
-                <button onclick="sendGift(0.1, 'TON')" class="bg-sky-500/20 border border-sky-500/50 p-2 rounded-xl text-center">
-                    <p class="font-console font-bold text-xs text-sky-300">0.1 TON</p>
-                    <p class="text-[9px] text-gray-400">Gerçek TON</p>
-                </button>
+            <p style="font-size:12px; margin-bottom:12px;">Alıcı: <strong id="giftTargetUser">@Oyuncu</strong></p>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+                <button class="btn-green" onclick="sendGift(100,'GFC')">100 GFC</button>
+                <button class="btn-green" onclick="sendGift(500,'GFC')">500 GFC</button>
+                <button class="btn-green" style="background:#38bdf8;" onclick="sendGift(0.1,'TON')">0.1 TON</button>
             </div>
         </div>
     </div>
 
-    <!-- TON ÇEKİM PENCERESİ (MODAL) -->
-    <div id="withdrawModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="glass-panel rounded-2xl p-4 w-full max-w-sm border border-sky-500/40">
-            <div class="flex justify-between items-center mb-3">
-                <h3 class="font-console font-bold text-sm text-sky-400"><i class="fa-solid fa-gem mr-1"></i> TON CÜZDANA ÇEKİM</h3>
-                <button onclick="closeWithdrawModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+    <!-- TON ÇEKİM MODAL -->
+    <div id="withdrawModal" class="modal">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <strong style="color:#38bdf8;">💎 TON CÜZDANA ÇEKİM</strong>
+                <button onclick="closeWithdrawModal()" style="background:none; border:none; color:#fff; font-size:16px;">✕</button>
             </div>
-            <p class="text-xs text-gray-300 mb-2">Çekilebilir Bakiye: <strong id="withdrawAvail" class="text-sky-400 font-console">3.50 TON</strong></p>
-            <p id="walletStatusText" class="text-[11px] text-amber-300 mb-3 bg-black/40 p-2 rounded-lg">Lütfen önce sağ üstten TON cüzdanınızı bağlayın.</p>
-            <button onclick="processWithdraw()" class="w-full bg-gradient-to-r from-sky-500 to-blue-500 text-white font-console font-bold text-xs py-2.5 rounded-xl">
-                CÜZDANA AKTAR (MIN 1.0 TON)
-            </button>
+            <p style="font-size:12px; margin-bottom:8px;">Bakiye: <strong id="withdrawAvail" style="color:#38bdf8;">3.50 TON</strong></p>
+            <p id="walletStatusText" style="font-size:11px; color:#fbbf24; margin-bottom:12px;">Önce sağ üstten TON cüzdanınızı bağlayın.</p>
+            <button class="btn-green" style="width:100%; background:#38bdf8; color:#fff;" onclick="processWithdraw()">CÜZDANA AKTAR (MIN 1.0 TON)</button>
         </div>
     </div>
 
     <!-- ALT KONSOL MENÜ -->
-    <nav class="fixed bottom-0 left-0 right-0 glass-panel border-t border-emerald-500/30 px-2 py-2 flex justify-around items-center z-40">
-        <button onclick="switchTab('arena', this)" class="nav-btn text-emerald-400 flex flex-col items-center gap-1 text-[10px] font-bold">
-            <i class="fa-solid fa-futbol text-lg"></i>
-            <span id="nav-arena">Arena</span>
-        </button>
-        <button onclick="switchTab('map', this)" class="nav-btn text-gray-400 flex flex-col items-center gap-1 text-[10px] font-bold">
-            <i class="fa-solid fa-earth-americas text-lg"></i>
-            <span id="nav-map">Harita</span>
-        </button>
-        <button onclick="switchTab('cards', this)" class="nav-btn text-gray-400 flex flex-col items-center gap-1 text-[10px] font-bold">
-            <i class="fa-solid fa-layer-group text-lg"></i>
-            <span id="nav-cards">Kartlar</span>
-        </button>
-        <button onclick="switchTab('chat', this)" class="nav-btn text-gray-400 flex flex-col items-center gap-1 text-[10px] font-bold relative">
-            <span class="w-2 h-2 bg-pink-500 rounded-full absolute -top-0.5 right-1 animate-ping"></span>
-            <i class="fa-solid fa-comments text-lg"></i>
-            <span id="nav-chat">Sohbet</span>
-        </button>
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('arena', this)"><span class="nav-icon">⚽</span><span id="nav-arena">Arena</span></button>
+        <button class="nav-item" onclick="switchTab('map', this)"><span class="nav-icon">🌍</span><span id="nav-map">Harita</span></button>
+        <button class="nav-item" onclick="switchTab('cards', this)"><span class="nav-icon">🃏</span><span id="nav-cards">Kartlar</span></button>
+        <button class="nav-item" onclick="switchTab('chat', this)"><span class="nav-icon">💬</span><span id="nav-chat">Sohbet</span></button>
     </nav>
 
     <script>
-        // 1. TELEGRAM WEBAPP BAŞLATMA
         const tg = window.Telegram?.WebApp;
-        if (tg) {
-            tg.expand();
-            tg.ready();
-        }
+        if (tg) { tg.expand(); tg.ready(); }
         const tgUser = tg?.initDataUnsafe?.user || { first_name: "Kaptan", language_code: "tr" };
 
         function triggerHaptic(type, style) {
@@ -311,6 +332,30 @@
             } catch (e) {}
         }
 
-        // 2. GERÇEK TON CONNECT 2.0
         let tonConnectUI = null;
         try {
+            tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+                manifestUrl: 'https://github.io',
+                buttonRootId: 'ton-connect-btn'
+            });
+        } catch (e) {}
+
+        const defaultState = { gfc: 8690, ton: 3.50, power: 600, passive: 2400, goals: 39, energy: 100 };
+        let state = JSON.parse(localStorage.getItem('goalfiesta_state')) || defaultState;
+        let isShooting = false;
+
+        function saveState() {
+            try { localStorage.setItem('goalfiesta_state', JSON.stringify(state)); } catch (e) {}
+        }
+
+        let audioCtx = null;
+        function playSound(type) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                if (type === 'kick') {
+                    osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.15);
