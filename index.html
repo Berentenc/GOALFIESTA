@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>101 Çanak Okey - Telegram Mini App</title>
-    <!-- Telegram Mini App SDK -->
     <script src="https://telegram.org"></script>
     <style>
         :root {
@@ -24,7 +23,6 @@
             color: white; height: 100vh; overflow: hidden;
             display: flex; flex-direction: column; justify-content: space-between;
         }
-        /* Üst Bilgi Barı (Çanak, Gösterge, Puanlar) */
         .top-bar {
             display: flex; justify-content: space-between; align-items: center;
             padding: 8px 12px; background: rgba(0,0,0,0.4); font-size: 13px;
@@ -34,7 +32,6 @@
             color: #111; font-weight: bold; padding: 4px 10px;
             border-radius: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.5);
         }
-        /* Masa Alanı (Açılan Perler ve Rakipler) */
         .table-center {
             flex: 1; display: flex; flex-direction: column;
             justify-content: space-between; padding: 6px; position: relative;
@@ -45,8 +42,6 @@
         }
         .active-turn { border: 2px solid var(--gold); box-shadow: 0 0 8px var(--gold); }
         .rivals-row { display: flex; justify-content: space-between; align-items: center; }
-        
-        /* Ortadaki Gösterge, Çekme Destesi ve Açılan Perler */
         .board-area {
             flex: 1; display: flex; flex-direction: column;
             background: rgba(255,255,255,0.06); border-radius: 12px;
@@ -61,8 +56,6 @@
         .meld-group {
             display: flex; background: rgba(0,0,0,0.3); padding: 3px; border-radius: 4px;
         }
-
-        /* Okey Taşları */
         .tile {
             width: 32px; height: 46px; background: var(--tile-bg);
             border-radius: 4px; box-shadow: 0 3px 0 var(--tile-shadow), 0 4px 6px rgba(0,0,0,0.4);
@@ -74,8 +67,6 @@
         .tile.selected { transform: translateY(-8px); border: 2px solid #2979ff; }
         .tile.back { background: #e0e0e0; color: transparent; border: 2px solid #bdbdbd; }
         .tile .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 2px; }
-        
-        /* Taş Renkleri */
         .c-red { color: #d32f2f; } .c-red .dot { background: #d32f2f; }
         .c-black { color: #212121; } .c-black .dot { background: #212121; }
         .c-blue { color: #1976d2; } .c-blue .dot { background: #1976d2; }
@@ -83,8 +74,6 @@
         .tile.joker-star::after {
             content: '★'; position: absolute; top: 1px; right: 2px; font-size: 9px; color: #ff6f00;
         }
-
-        /* Kontrol Butonları */
         .controls {
             display: flex; justify-content: center; gap: 8px; padding: 6px;
         }
@@ -96,8 +85,6 @@
         button:disabled { background: #555; opacity: 0.6; cursor: not-allowed; }
         button.btn-warn { background: #d84315; }
         button.btn-gold { background: #fbc02d; color: #111; }
-
-        /* Oyuncu Istakası */
         .rack-container {
             background: linear-gradient(to bottom, var(--wood-light), var(--wood-dark));
             padding: 8px 4px 12px 4px; border-top: 3px solid #3e2723;
@@ -121,18 +108,15 @@
     </div>
 
     <div class="table-center">
-        <!-- Üst Rakip -->
         <div style="text-align: center;">
             <div class="player-badge" id="p2-badge">🤖 Bot Ayşe (21 Taş) | Ceza: <span id="p2-score">0</span></div>
         </div>
 
-        <!-- Sol ve Sağ Rakipler -->
         <div class="rivals-row">
             <div class="player-badge" id="p3-badge">🤖 Bot Mehmet<br>Ceza: <span id="p3-score">0</span></div>
             <div class="player-badge" id="p1-badge">🤖 Bot Can<br>Ceza: <span id="p1-score">0</span></div>
         </div>
 
-        <!-- Orta Oyun Alanı -->
         <div class="board-area">
             <div class="deck-zone">
                 <div>
@@ -151,13 +135,11 @@
             <div class="opened-melds" id="opened-melds"></div>
         </div>
 
-        <!-- Alt Oyuncu Bilgisi -->
         <div style="text-align: center;">
             <div class="player-badge active-turn" id="p0-badge">👤 <span id="player-name">Sen</span> | Ceza: <span id="p0-score">0</span></div>
         </div>
     </div>
 
-    <!-- Aksiyon Butonları -->
     <div class="controls">
         <button onclick="game.sortSeries()">Seri Diz</button>
         <button onclick="game.sortPairs()">Çift Diz</button>
@@ -166,131 +148,107 @@
         <button class="btn-warn" onclick="game.discardSelected()">Taş At</button>
     </div>
 
-    <!-- Istaka (2 Sıra x 13 Slot = 26 Yuva) -->
     <div class="rack-container">
         <div class="rack-row" id="rack-top"></div>
         <div class="rack-row" id="rack-bottom"></div>
     </div>
 
-    <!-- Parça 2'de oluşturacağımız oyun motoru -->
-    <script src="game.js"></script>
-</body>
-</html>
-// Telegram WebApp Başlatma
-const tg = window.Telegram?.WebApp;
-if (tg) {
-    tg.ready();
-    tg.expand(); // Tam ekran açılır
-}
-
-const COLORS = ['red', 'black', 'blue', 'yellow'];
-
-class Okey101Game {
-    constructor() {
-        this.deck = [];
-        this.indicator = null;
-        this.okey = null;
-        this.canakPot = 5000;
-        this.scores =; // 0: Oyuncu, 1: Sağ Bot, 2: Üst Bot, 3: Sol Bot
-        this.rack = new Array(26).fill(null); // 26 yuva
-        this.botHands = [[], [], []];
-        this.openedMelds = []; // Yere açılan perler
-        this.hasOpened = [false, false, false, false];
-        this.turn = 0; // 0 = Oyuncu
-        this.hasDrawn = true; // İlk elde 22 taşla başlar, taş atması gerekir
-        this.selectedSlot = null;
-        this.lastDiscard = null; // Sol oyuncunun attığı taş
-
-        this.initTelegramUser();
-        this.startNewRound();
-    }
-
-    initTelegramUser() {
-        const user = tg?.initDataUnsafe?.user;
-        if (user) {
-            const name = user.first_name || user.username || 'Oyuncu';
-            document.getElementById('user-info').innerText = `👤 ${name}`;
-            document.getElementById('player-name').innerText = name;
+    <script>
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
         }
-    }
 
-    // 106 Taşlık Deste Oluşturma (2 set 1-13 x 4 renk + 2 Sahte Okey)
-    createDeck() {
-        let id = 1;
-        this.deck = [];
-        for (let set = 0; set < 2; set++) {
-            for (let color of COLORS) {
-                for (let num = 1; num <= 13; num++) {
-                    this.deck.push({ id: id++, color, num, isFake: false });
+        const COLORS = ['red', 'black', 'blue', 'yellow'];
+
+        class Okey101Game {
+            constructor() {
+                this.deck = [];
+                this.indicator = null;
+                this.okey = null;
+                this.canakPot = 5000;
+                this.scores =;
+                this.rack = new Array(26).fill(null);
+                this.botHands = [[], [], []];
+                this.openedMelds = [];
+                this.hasOpened = [false, false, false, false];
+                this.turn = 0;
+                this.hasDrawn = true;
+                this.selectedSlot = null;
+                this.lastDiscard = null;
+
+                this.initTelegramUser();
+                this.startNewRound();
+            }
+
+            initTelegramUser() {
+                const user = tg?.initDataUnsafe?.user;
+                if (user) {
+                    const name = user.first_name || user.username || 'Oyuncu';
+                    document.getElementById('user-info').innerText = `👤 ${name}`;
+                    document.getElementById('player-name').innerText = name;
                 }
             }
-            this.deck.push({ id: id++, color: 'fake', num: 0, isFake: true });
-        }
-        // Karıştır (Fisher-Yates)
-        for (let i = this.deck.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]];
-        }
-    }
 
-    startNewRound() {
-        this.createDeck();
-        this.openedMelds = [];
-        this.hasOpened = [false, false, false, false];
-        this.lastDiscard = null;
-
-        // Gösterge ve Okey Belirleme (Sahte okey gösterge olamaz)
-        let indIndex = this.deck.findIndex(t => !t.isFake);
-        this.indicator = this.deck.splice(indIndex, 1)[0];
-        this.okey = {
-            color: this.indicator.color,
-            num: this.indicator.num === 13 ? 1 : this.indicator.num + 1
-        };
-
-        // Oyuncuya 22 taş, botlara 21 taş dağıt
-        this.rack.fill(null);
-        for (let i = 0; i < 22; i++) {
-            this.rack[i] = this.deck.pop();
-        }
-        for (let b = 0; b < 3; b++) {
-            this.botHands[b] = [];
-            for (let i = 0; i < 21; i++) {
-                this.botHands[b].push(this.deck.pop());
+            createDeck() {
+                let id = 1;
+                this.deck = [];
+                for (let set = 0; set < 2; set++) {
+                    for (let color of COLORS) {
+                        for (let num = 1; num <= 13; num++) {
+                            this.deck.push({ id: id++, color, num, isFake: false });
+                        }
+                    }
+                    this.deck.push({ id: id++, color: 'fake', num: 0, isFake: true });
+                }
+                for (let i = this.deck.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]];
+                }
             }
-        }
 
-        this.turn = 0;
-        this.hasDrawn = true;
-        this.selectedSlot = null;
-        this.render();
-    }
+            startNewRound() {
+                this.createDeck();
+                this.openedMelds = [];
+                this.hasOpened = [false, false, false, false];
+                this.lastDiscard = null;
 
-    isOkey(tile) {
-        if (!tile || tile.isFake) return false;
-        return tile.color === this.okey.color && tile.num === this.okey.num;
-    }
+                let indIndex = this.deck.findIndex(t => !t.isFake);
+                this.indicator = this.deck.splice(indIndex, 1)[0];
+                this.okey = {
+                    color: this.indicator.color,
+                    num: this.indicator.num === 13 ? 1 : this.indicator.num + 1
+                };
 
-    getEffectiveTile(tile) {
-        if (tile.isFake) return { color: this.okey.color, num: this.okey.num };
-        return tile;
-    }
+                this.rack.fill(null);
+                for (let i = 0; i < 22; i++) {
+                    this.rack[i] = this.deck.pop();
+                }            analyzeRackMelds() {
+                let validMelds = [];
+                let totalPoints = 0;
 
-    // Istakadaki geçerli perleri ve toplam puanı hesapla
-    analyzeRackMelds() {
-        let validMelds = [];
-        let totalPoints = 0;
-
-        // Satır bazlı yan yana dizili taş gruplarını bul
-        for (let row = 0; row < 2; row++) {
-            let currentGroup = [];
-            let currentSlots = [];
-            for (let col = 0; col < 13; col++) {
-                let idx = row * 13 + col;
-                let tile = this.rack[idx];
-                if (tile) {
-                    currentGroup.push(tile);
-                    currentSlots.push(idx);
-                } else {
+                for (let row = 0; row < 2; row++) {
+                    let currentGroup = [];
+                    let currentSlots = [];
+                    for (let col = 0; col < 13; col++) {
+                        let idx = row * 13 + col;
+                        let tile = this.rack[idx];
+                        if (tile) {
+                            currentGroup.push(tile);
+                            currentSlots.push(idx);
+                        } else {
+                            if (currentGroup.length >= 3) {
+                                let evalRes = this.validateMeld(currentGroup);
+                                if (evalRes.valid) {
+                                    validMelds.push({ tiles: currentGroup, slots: currentSlots, points: evalRes.points });
+                                    totalPoints += evalRes.points;
+                                }
+                            }
+                            currentGroup = [];
+                            currentSlots = [];
+                        }
+                    }
                     if (currentGroup.length >= 3) {
                         let evalRes = this.validateMeld(currentGroup);
                         if (evalRes.valid) {
@@ -298,316 +256,215 @@ class Okey101Game {
                             totalPoints += evalRes.points;
                         }
                     }
-                    currentGroup = [];
-                    currentSlots = [];
                 }
+                return { validMelds, totalPoints };
             }
-            if (currentGroup.length >= 3) {
-                let evalRes = this.validateMeld(currentGroup);
-                if (evalRes.valid) {
-                    validMelds.push({ tiles: currentGroup, slots: currentSlots, points: evalRes.points });
-                    totalPoints += evalRes.points;
+
+            validateMeld(tiles) {
+                if (tiles.length < 3) return { valid: false, points: 0 };
+
+                let normals = tiles.filter(t => !this.isOkey(t)).map(t => this.getEffectiveTile(t));
+                let okeyCount = tiles.length - normals.length;
+
+                if (normals.length === 0) return { valid: false, points: 0 };
+
+                if (tiles.length <= 4) {
+                    let targetNum = normals[0].num;
+                    let colors = new Set(normals.map(t => t.color));
+                    if (normals.every(t => t.num === targetNum) && colors.size === normals.length) {
+                        return { valid: true, points: targetNum * tiles.length };
+                    }
                 }
+
+                let targetColor = normals[0].color;
+                if (normals.every(t => t.color === targetColor)) {
+                    let nums = normals.map(t => t.num).sort((a, b) => a - b);
+                    if (new Set(nums).size !== nums.length) return { valid: false, points: 0 };
+
+                    let neededOkeys = 0;
+                    for (let i = 1; i < nums.length; i++) {
+                        neededOkeys += (nums[i] - nums[i - 1] - 1);
+                    }
+                    if (neededOkeys <= okeyCount) {
+                        let startNum = Math.max(1, nums[0] - (okeyCount - neededOkeys));
+                        if (startNum + tiles.length - 1 > 13) startNum = 13 - tiles.length + 1;
+                        let pts = 0;
+                        for (let k = 0; k < tiles.length; k++) pts += (startNum + k);
+                        return { valid: true, points: pts };
+                    }
+                }
+
+                return { valid: false, points: 0 };
             }
-        }
-        return { validMelds, totalPoints };
-    }
 
-    // Per Doğrulama (Aynı renk ardışık VEYA Farklı renk aynı sayı)
-    validateMeld(tiles) {
-        if (tiles.length < 3) return { valid: false, points: 0 };
-
-        // Okey olmayan taşları ayır
-        let normals = tiles.filter(t => !this.isOkey(t)).map(t => this.getEffectiveTile(t));
-        let okeyCount = tiles.length - normals.length;
-
-        if (normals.length === 0) return { valid: false, points: 0 };
-
-        // 1. Kontrol: Farklı renk, aynı sayı (Grup - En fazla 4 taş)
-        if (tiles.length <= 4) {
-            let targetNum = normals[0].num;
-            let colors = new Set(normals.map(t => t.color));
-            if (normals.every(t => t.num === targetNum) && colors.size === normals.length) {
-                return { valid: true, points: targetNum * tiles.length };
+            drawFromDeck() {
+                if (this.turn !== 0 || this.hasDrawn) return;
+                if (this.deck.length === 0) {
+                    alert("Destede taş bitti! El berabere.");
+                    this.startNewRound();
+                    return;
+                }
+                let emptyIdx = this.rack.findIndex(s => s === null);
+                this.rack[emptyIdx] = this.deck.pop();
+                this.hasDrawn = true;
+                this.render();
             }
-        }
 
-        // 2. Kontrol: Aynı renk, ardışık sayı (Seri)
-        let targetColor = normals[0].color;
-        if (normals.every(t => t.color === targetColor)) {
-            let nums = normals.map(t => t.num).sort((a, b) => a - b);
-            // Tekrar eden sayı olmamalı
-            if (new Set(nums).size !== nums.length) return { valid: false, points: 0 };
-
-            let neededOkeys = 0;
-            for (let i = 1; i < nums.length; i++) {
-                neededOkeys += (nums[i] - nums[i - 1] - 1);
+            drawFromDiscard() {
+                if (this.turn !== 0 || this.hasDrawn || !this.lastDiscard) return;
+                let emptyIdx = this.rack.findIndex(s => s === null);
+                this.rack[emptyIdx] = this.lastDiscard;
+                this.lastDiscard = null;
+                this.hasDrawn = true;
+                this.render();
             }
-            if (neededOkeys <= okeyCount) {
-                // Puan hesapla (en küçük sayıdan başlayarak seri toplamı)
-                let startNum = Math.max(1, nums[0] - (okeyCount - neededOkeys));
-                if (startNum + tiles.length - 1 > 13) startNum = 13 - tiles.length + 1;
-                let pts = 0;
-                for (let k = 0; k < tiles.length; k++) pts += (startNum + k);
-                return { valid: true, points: pts };
+
+            openHand() {
+                if (this.turn !== 0 || !this.hasDrawn) return;
+                const { validMelds, totalPoints } = this.analyzeRackMelds();
+                if (totalPoints < 101) {
+                    alert(`El toplamınız ${totalPoints}. Açmak için en az 101 puan gerekir!`);
+                    return;
+                }
+                validMelds.forEach(m => {
+                    this.openedMelds.push(m.tiles);
+                    m.slots.forEach(idx => this.rack[idx] = null);
+                });
+                this.hasOpened[0] = true;
+                this.render();
             }
-        }
 
-        return { valid: false, points: 0 };
-    }
+            layOffSelected() {
+                if (!this.hasOpened[0] || this.selectedSlot === null) {
+                    alert("Önce elinizi açmalı ve ıstakadan bir taş seçmelisiniz.");
+                    return;
+                }
+                let tile = this.rack[this.selectedSlot];
+                for (let i = 0; i < this.openedMelds.length; i++) {
+                    let testRight = [...this.openedMelds[i], tile];
+                    if (this.validateMeld(testRight).valid) {
+                        this.openedMelds[i] = testRight;
+                        this.rack[this.selectedSlot] = null;
+                        this.selectedSlot = null;
+                        this.checkWin(0, false);
+                        this.render();
+                        return;
+                    }
+                    let testLeft = [tile, ...this.openedMelds[i]];
+                    if (this.validateMeld(testLeft).valid) {
+                        this.openedMelds[i] = testLeft;
+                        this.rack[this.selectedSlot] = null;
+                        this.selectedSlot = null;
+                        this.checkWin(0, false);
+                        this.render();
+                        return;
+                    }
+                }
+                alert("Bu taş masadaki hiçbir pere işlenemiyor.");
+            }
 
-    // Desteden Taş Çek
-    drawFromDeck() {
-        if (this.turn !== 0 || this.hasDrawn) return;
-        if (this.deck.length === 0) {
-            alert("Destede taş bitti! El berabere.");
-            this.startNewRound();
-            return;
-        }
-        let emptyIdx = this.rack.findIndex(s => s === null);
-        this.rack[emptyIdx] = this.deck.pop();
-        this.hasDrawn = true;
-        this.render();
-    }
+            discardSelected() {
+                if (this.turn !== 0 || !this.hasDrawn) {
+                    alert("Önce taş çekmelisiniz!");
+                    return;
+                }
+                if (this.selectedSlot === null || !this.rack[this.selectedSlot]) {
+                    alert("Atmak için ıstakadan bir taş seçin.");
+                    return;
+                }
 
-    // Soldan Atılan Taşı Al (Sadece el açabiliyorsa)
-    drawFromDiscard() {
-        if (this.turn !== 0 || this.hasDrawn || !this.lastDiscard) return;
-        let emptyIdx = this.rack.findIndex(s => s === null);
-        this.rack[emptyIdx] = this.lastDiscard;
-        this.lastDiscard = null;
-        this.hasDrawn = true;
-        this.render();
-    }
-
-    // 101 Barajını Geçip El Açma
-    openHand() {
-        if (this.turn !== 0 || !this.hasDrawn) return;
-        const { validMelds, totalPoints } = this.analyzeRackMelds();
-        if (totalPoints < 101) {
-            alert(`El toplamınız ${totalPoints}. Açmak için en az 101 puan gerekir!`);
-            return;
-        }
-        validMelds.forEach(m => {
-            this.openedMelds.push(m.tiles);
-            m.slots.forEach(idx => this.rack[idx] = null);
-        });
-        this.hasOpened[0] = true;
-        this.render();
-    }
-
-    // Seçili Taşı Masadaki Perlere İşleme
-    layOffSelected() {
-        if (!this.hasOpened[0] || this.selectedSlot === null) {
-            alert("Önce elinizi açmalı ve ıstakadan bir taş seçmelisiniz.");
-            return;
-        }
-        let tile = this.rack[this.selectedSlot];
-        for (let i = 0; i < this.openedMelds.length; i++) {
-            let testRight = [...this.openedMelds[i], tile];
-            if (this.validateMeld(testRight).valid) {
-                this.openedMelds[i] = testRight;
+                let discarded = this.rack[this.selectedSlot];
                 this.rack[this.selectedSlot] = null;
                 this.selectedSlot = null;
-                this.checkWin(0, false);
+                this.hasDrawn = false;
+
+                let remaining = this.rack.filter(t => t !== null).length;
+                if (remaining === 0) {
+                    let brokeCanak = this.isOkey(discarded);
+                    this.checkWin(0, brokeCanak);
+                    return;
+                }
+
+                if (this.isOkey(discarded)) {
+                    this.scores[0] += 101;
+                    alert("Dışarı Okey attınız! +101 ceza puanı.");
+                }
+
+                this.turn = 1;
                 this.render();
-                return;
+                setTimeout(() => this.runBotTurn(1), 800);
             }
-            let testLeft = [tile, ...this.openedMelds[i]];
-            if (this.validateMeld(testLeft).valid) {
-                this.openedMelds[i] = testLeft;
-                this.rack[this.selectedSlot] = null;
+
+            runBotTurn(botIdx) {
+                if (this.deck.length === 0) {
+                    this.startNewRound();
+                    return;
+                }
+                let hand = this.botHands[botIdx - 1];
+                hand.push(this.deck.pop());
+
+                hand.sort((a, b) => (this.isOkey(a) ? -1 : a.num) - (this.isOkey(b) ? -1 : b.num));
+                let discarded = hand.pop();
+
+                if (botIdx === 3) {
+                    this.lastDiscard = discarded;
+                }
+
+                if (botIdx < 3) {
+                    this.turn = botIdx + 1;
+                    this.render();
+                    setTimeout(() => this.runBotTurn(botIdx + 1), 800);
+                } else {
+                    this.turn = 0;
+                    this.hasDrawn = false;
+                    this.render();
+                }
+            }
+
+            checkWin(winnerIdx, brokeCanak) {
+                let remaining = this.rack.filter(t => t !== null);
+                if (winnerIdx === 0 && remaining.length > 0) return;
+
+                let msg = `🎉 TEBRİKLER! Eli kazandınız (-101 puan).`;
+                this.scores[0] -= 101;
+
+                if (brokeCanak) {
+                    msg += `\n🏆 OKEY ATARAK ÇANAĞI KIRDINIZ! +${this.canakPot} ₺ kazandınız!`;
+                    this.canakPot = 5000;
+                } else {
+                    this.canakPot += 1000;
+                }
+
+                for (let i = 1; i <= 3; i++) {
+                    this.scores[i] += 202;
+                }
+
+                alert(msg);
+                this.startNewRound();
+            }
+
+            sortSeries() {
+                let tiles = this.rack.filter(t => t !== null);
+                tiles.sort((a, b) => {
+                    if (a.color === b.color) return a.num - b.num;
+                    return a.color.localeCompare(b.color);
+                });
+                this.rack.fill(null);
+                tiles.forEach((t, i) => this.rack[i] = t);
                 this.selectedSlot = null;
-                this.checkWin(0, false);
                 this.render();
-                return;
             }
-        }
-        alert("Bu taş masadaki hiçbir pere işlenemiyor.");
-    }
 
-    // Taş At ve Sırayı Devret
-    discardSelected() {
-        if (this.turn !== 0 || !this.hasDrawn) {
-            alert("Önce taş çekmelisiniz!");
-            return;
-        }
-        if (this.selectedSlot === null || !this.rack[this.selectedSlot]) {
-            alert("Atmak için ıstakadan bir taş seçin.");
-            return;
-        }
+            sortPairs() {
+                let tiles = this.rack.filter(t => t !== null);
+                tiles.sort((a, b) => a.num - b.num);
+                this.rack.fill(null);
+                tiles.forEach((t, i) => this.rack[i] = t);
+                this.selectedSlot = null;
+                this.render();
+            }
 
-        let discarded = this.rack[this.selectedSlot];
-        this.rack[this.selectedSlot] = null;
-        this.selectedSlot = null;
-        this.hasDrawn = false;
-
-        // Bitiş ve Çanak Kırma Kontrolü
-        let remaining = this.rack.filter(t => t !== null).length;
-        if (remaining === 0) {
-            let brokeCanak = this.isOkey(discarded);
-            this.checkWin(0, brokeCanak);
-            return;
-        }
-
-        // Okey atma cezası (101 puan)
-        if (this.isOkey(discarded)) {
-            this.scores[0] += 101;
-            alert("Dışarı Okey attınız! +101 ceza puanı.");
-        }        this.turn = 1;
-        this.render();
-        setTimeout(() => this.runBotTurn(1), 800);
-    }
-
-    // Yapay Zekâ Bot Sırası
-    runBotTurn(botIdx) {
-        if (this.deck.length === 0) {
-            this.startNewRound();
-            return;
-        }
-        let hand = this.botHands[botIdx - 1];
-        hand.push(this.deck.pop());
-
-        // En yüksek puanlı işe yaramaz taşı at (Okey hariç)
-        hand.sort((a, b) => (this.isOkey(a) ? -1 : a.num) - (this.isOkey(b) ? -1 : b.num));
-        let discarded = hand.pop();
-
-        // Sol bot (3) attıysa oyuncunun sağında değil solundadır, oyuncu çekebilir
-        if (botIdx === 3) {
-            this.lastDiscard = discarded;
-        }
-
-        if (botIdx < 3) {
-            this.turn = botIdx + 1;
-            this.render();
-            setTimeout(() => this.runBotTurn(botIdx + 1), 800);
-        } else {
-            this.turn = 0;
-            this.hasDrawn = false;
-            this.render();
-        }
-    }
-
-    // Bitiş & Çanak Kırma Hesaplaması
-    checkWin(winnerIdx, brokeCanak) {
-        let remaining = this.rack.filter(t => t !== null);
-        if (winnerIdx === 0 && remaining.length > 0) return;
-
-        let msg = `🎉 TEBRİKLER! Eli kazandınız (-101 puan).`;
-        this.scores[0] -= 101;
-
-        if (brokeCanak) {
-            msg += `\n🏆 OKEY ATARAK ÇANAĞI KIRDINIZ! +${this.canakPot} ₺ kazandınız!`;
-            this.canakPot = 5000;
-        } else {
-            this.canakPot += 1000;
-        }
-
-        // Rakiplere ceza yaz
-        for (let i = 1; i <= 3; i++) {
-            this.scores[i] += 202;
-        }
-
-        alert(msg);
-        this.startNewRound();
-    }
-
-    // Otomatik Seri Dizme
-    sortSeries() {
-        let tiles = this.rack.filter(t => t !== null);
-        tiles.sort((a, b) => {
-            if (a.color === b.color) return a.num - b.num;
-            return a.color.localeCompare(b.color);
-        });
-        this.rack.fill(null);
-        tiles.forEach((t, i) => this.rack[i] = t);
-        this.selectedSlot = null;
-        this.render();
-    }
-
-    // Otomatik Çift Dizme
-    sortPairs() {
-        let tiles = this.rack.filter(t => t !== null);
-        tiles.sort((a, b) => a.num - b.num);
-        this.rack.fill(null);
-        tiles.forEach((t, i) => this.rack[i] = t);
-        this.selectedSlot = null;
-        this.render();
-    }
-
-    // Taş Seçme ve Yer Değiştirme (Tıkla-Taşı)
-    handleSlotClick(idx) {
-        if (this.selectedSlot === null) {
-            if (this.rack[idx]) this.selectedSlot = idx;
-        } else if (this.selectedSlot === idx) {
-            this.selectedSlot = null;
-        } else {
-            let temp = this.rack[idx];
-            this.rack[idx] = this.rack[this.selectedSlot];
-            this.rack[this.selectedSlot] = temp;
-            this.selectedSlot = null;
-        }
-        this.render();
-    }
-
-    // Arayüzü Çiz
-    renderTileHTML(tile, isSmall = false, isSelected = false) {
-        if (!tile) return '';
-        let colorClass = tile.isFake ? 'c-black' : `c-${tile.color}`;
-        let displayNum = tile.isFake ? '★' : tile.num;
-        let okeyStar = this.isOkey(tile) ? 'joker-star' : '';
-        return `
-            <div class="tile ${colorClass} ${isSmall ? 'small' : ''} ${isSelected ? 'selected' : ''} ${okeyStar}">
-                <span>${displayNum}</span>
-                <span class="dot"></span>
-            </div>
-        `;
-    }
-
-    render() {
-        document.getElementById('canak-amount').innerText = this.canakPot.toLocaleString('tr-TR');
-        document.getElementById('deck-count').innerText = this.deck.length;
-        document.getElementById('indicator-slot').innerHTML = this.renderTileHTML(this.indicator, true);
-        document.getElementById('discard-slot').innerHTML = this.lastDiscard
-            ? this.renderTileHTML(this.lastDiscard, true)
-            : '<div class="tile small" style="opacity:0.3;">Boş</div>';
-
-        for (let i = 0; i < 4; i++) {
-            document.getElementById(`p${i}-score`).innerText = this.scores[i];
-            let badge = document.getElementById(`p${i}-badge`);
-            if (this.turn === i) badge.classList.add('active-turn');
-            else badge.classList.remove('active-turn');
-        }
-
-        const { totalPoints } = this.analyzeRackMelds();
-        document.getElementById('hand-sum').innerText = totalPoints;
-
-        const meldsDiv = document.getElementById('opened-melds');
-        meldsDiv.innerHTML = this.openedMelds.map(meld => `
-            <div class="meld-group">
-                ${meld.map(t => this.renderTileHTML(t, true)).join('')}
-            </div>
-        `).join('');
-
-        const topRow = document.getElementById('rack-top');
-        const bottomRow = document.getElementById('rack-bottom');
-        topRow.innerHTML = '';
-        bottomRow.innerHTML = '';
-
-        for (let i = 0; i < 26; i++) {
-            let slotHTML = `
-                <div class="rack-slot" onclick="game.handleSlotClick(${i})">
-                    ${this.renderTileHTML(this.rack[i], false, this.selectedSlot === i)}
-                </div>
-            `;
-            if (i < 13) topRow.innerHTML += slotHTML;
-            else bottomRow.innerHTML += slotHTML;
-        }
-    }
-}
-
-const game = new Okey101Game();
-</script>
-</body>
-</html>
+            handleSlotClick(idx) {
+                if (this.selectedSlot === null) {
+                    if (this.rack[idx]) this.selectedSlot = idx;
 
