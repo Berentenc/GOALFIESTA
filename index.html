@@ -4,49 +4,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>GOALFIESTA</title>
-<script src="https://telegram.org"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
-body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between}
-button{font-family:inherit;cursor:pointer;border:none;outline:none}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0a131c;border-bottom:1px solid #00ff8844}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:75px}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0a131c;border-bottom:1px solid #00ff8844;position:relative;z-index:20}
 .logo{font-weight:900;font-size:1.2rem;color:#00ff88}
 .ibtn{background:#122230;border:1px solid #ffffff33;color:#fff;padding:8px 12px;border-radius:10px;font-size:1.1rem;margin-left:6px}
-.ibtn:active{background:#00ff8833}
 .wrap{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px;max-width:480px;width:100%;margin:0 auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{background:#0e1c26;border:1px solid #00ff8844;border-radius:14px;padding:12px}
 .card.ton{border-color:#00d2ff55}
 .lbl{font-size:0.7rem;color:#8ca3b0;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.pill{background:#0088ff;color:#fff;font-size:0.65rem;font-weight:800;padding:4px 9px;border-radius:6px}
+.pill{background:#0088ff;border:none;color:#fff;font-size:0.65rem;font-weight:800;padding:5px 10px;border-radius:6px}
 .val{font-size:1.25rem;font-weight:900}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .st{background:#0e1c26;border:1px solid #ffffff15;border-radius:10px;padding:8px 4px;text-align:center}
 .st b{display:block;color:#ffcc00;font-size:0.85rem;margin-top:2px}
 .st span{font-size:0.6rem;color:#8ca3b0}
-.arena{position:relative;height:185px;border-radius:16px;overflow:hidden;border:1.5px solid #00ff8866;background:linear-gradient(180deg,#081420 0%,#0b281c 50%,#124d29 51%,#0c381d 100%);display:flex;flex-direction:column;align-items:center}
-.goal{width:76%;height:90px;margin-top:14px;border:4px solid #fff;border-bottom:none;border-radius:6px 6px 0 0;position:relative;background:#ffffff0d}
+.arena{position:relative;height:180px;border-radius:16px;overflow:hidden;border:1.5px solid #00ff8866;background:linear-gradient(180deg,#081420 0%,#0b281c 50%,#124d29 51%,#0c381d 100%);display:flex;flex-direction:column;align-items:center}
+.goal{width:76%;height:88px;margin-top:14px;border:4px solid #fff;border-bottom:none;border-radius:6px 6px 0 0;position:relative;background:#ffffff0d}
 .kpr{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:2.4rem;transition:all .25s}
 .bll{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:2.1rem;transition:all .28s;z-index:5}
 .bnr{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) scale(0);font-weight:900;font-size:1.9rem;z-index:10;transition:transform .2s;text-shadow:0 3px 10px #000}
 .bnr.show{transform:translate(-50%,-50%) scale(1)}
 .cmb{position:absolute;top:8px;right:8px;background:#ffcc00;color:#000;font-weight:900;font-size:0.7rem;padding:2px 8px;border-radius:10px;display:none}
 .ctrls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sbtn{background:#142c38;border:1.5px solid #00ff88;border-radius:12px;padding:14px 4px;color:#fff;font-weight:800;font-size:0.85rem}
-.sbtn:active{background:#00ff8844;transform:scale(.95)}
+.sbtn{background:#142c38;border:1.5px solid #00ff88;border-radius:12px;padding:15px 4px;color:#fff;font-weight:800;font-size:0.85rem}
 .nrg{display:flex;align-items:center;gap:8px;background:#0e1c26;padding:10px 12px;border-radius:12px}
 .trk{flex:1;height:10px;background:#000;border-radius:8px;overflow:hidden}
 .fil{height:100%;width:100%;background:linear-gradient(90deg,#ff8800,#ffee00);transition:width .2s}
 .tab{display:none;flex-direction:column;gap:10px}
 .tab.active{display:flex}
 .row{display:flex;justify-content:space-between;align-items:center;background:#0e1c26;padding:12px;border-radius:12px}
-.buy{background:#00ff88;color:#04140b;font-weight:800;padding:9px 14px;border-radius:8px}
-.buy:active{transform:scale(.95)}
-.nav{display:grid;grid-template-columns:repeat(5,1fr);background:#080f16;border-top:1px solid #ffffff22;padding:6px 2px 10px;position:relative;z-index:50}
-.nbtn{background:transparent;color:#8ca3b0;font-size:0.7rem;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:8px}
-.nbtn.active{color:#00ff88;font-weight:800;background:#00ff8815}
-.nbtn span{font-size:1.25rem}
-.tst{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#00ff88;color:#000;font-weight:800;font-size:0.8rem;padding:7px 15px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;white-space:nowrap}
+.buy{background:#00ff88;color:#04140b;border:none;font-weight:800;padding:10px 14px;border-radius:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:#080f16;border-top:1px solid #00ff8844;padding:8px 2px 18px;z-index:999}
+.nbtn{background:none;border:none;color:#8ca3b0;font-size:0.72rem;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nbtn.active{color:#00ff88;font-weight:800}
+.nbtn span{font-size:1.3rem}
+.tst{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#00ff88;color:#000;font-weight:800;font-size:0.8rem;padding:8px 16px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:1000;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -113,33 +108,38 @@ button{font-family:inherit;cursor:pointer;border:none;outline:none}
 <button type="button" class="nbtn" data-tab="profile"><span>👤</span>Profil</button>
 </nav>
 <script>
-const tg=window.Telegram?.WebApp||{expand:()=>{},ready:()=>{}};tg.expand();tg.ready();
-let d=JSON.parse(localStorage.getItem("gf_ok"))||{gfc:168432,ton:3.56,p:1,pas:2400,gol:212,e:100,em:100,c:0,snd:true,cost:{p:500,s:1200,e:800}};
+let d={gfc:168432,ton:3.56,p:1,pas:2400,gol:212,e:100,em:100,c:0,snd:true,cost:{p:500,s:1200,e:800}};
+try{const s=localStorage.getItem("gf_v5");if(s)d=JSON.parse(s);}catch(e){}
 let lk=false;
-if(tg.initDataUnsafe?.user){const u=tg.initDataUnsafe.user,n=u.username?"@"+u.username:u.first_name;document.getElementById("pn").innerText=n;document.getElementById("un").innerText=n;}
 
 function nt(t){const el=document.getElementById("tst");el.innerText=t;el.style.opacity=1;setTimeout(()=>el.style.opacity=0,2000);}
-function sv(){localStorage.setItem("gf_ok",JSON.stringify(d));}
+function sv(){try{localStorage.setItem("gf_v5",JSON.stringify(d));}catch(e){}}
 
-document.getElementById("sb").addEventListener("click",()=>{d.snd=!d.snd;document.getElementById("sb").innerText=d.snd?"🔊":"🔇";nt(d.snd?"Ses Açıldı":"Ses Kapatıldı");sv();});
-document.getElementById("setb").addEventListener("click",()=>nt("GOALFIESTA Pro v4"));
-document.getElementById("wbtn").addEventListener("click",()=>nt(d.ton<5?"Minimum çekim 5.00 TON!":"TON çekim talebi alındı!"));
-document.getElementById("invbtn").addEventListener("click",()=>{navigator.clipboard?.writeText("https://t.me");nt("Davet linki kopyalandı!");});
-document.getElementById("rstbtn").addEventListener("click",()=>{localStorage.clear();location.reload();});
+document.getElementById("sb").onclick=function(){d.snd=!d.snd;this.innerText=d.snd?"🔊":"🔇";nt(d.snd?"Ses Açık":"Ses Kapalı");sv();};
+document.getElementById("setb").onclick=function(){nt("GOALFIESTA v5 Aktif!");};
+document.getElementById("wbtn").onclick=function(){nt(d.ton<5?"Minimum çekim 5.00 TON!":"Çekim talebi alındı!");};
+document.getElementById("invbtn").onclick=function(){try{navigator.clipboard.writeText("https://t.me");}catch(e){}nt("Davet linki kopyalandı!");};
+document.getElementById("rstbtn").onclick=function(){try{localStorage.removeItem("gf_v5");}catch(e){}location.reload();};
 
-document.querySelectorAll(".nbtn").forEach(btn=>{
-btn.addEventListener("click",()=>{
+document.querySelectorAll(".nbtn").forEach(function(btn){
+btn.onclick=function(){
 document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
 document.querySelectorAll(".nbtn").forEach(x=>x.classList.remove("active"));
-document.getElementById("t-"+btn.dataset.tab).classList.add("active");
+document.getElementById("t-"+btn.getAttribute("data-tab")).classList.add("active");
 btn.classList.add("active");
-});
+};
 });
 
-document.querySelectorAll(".sbtn").forEach(btn=>{
-btn.addEventListener("click",()=>{
-const dir=btn.dataset.dir;
+document.querySelectorAll(".sbtn").forEach(function(btn){
+btn.onclick=function(){
+const dir=btn.getAttribute("data-dir");
 if(lk)return;if(d.e<=0){nt("⚡ Enerjin bitti!");return;}
 lk=true;d.e--;
 const kd=["left","center","right"][Math.floor(Math.random()*3)];
 const b=document.getElementById("bll"),k=document.getElementById("kpr"),r=document.getElementById("bnr");
+b.style.bottom="105px";b.style.left=dir==="left"?"25%":dir==="right"?"75%":"50%";
+k.style.left=kd==="left"?"20%":kd==="right"?"80%":"50%";
+setTimeout(function(){
+if(dir!==kd){d.c++;d.gol++;d.gfc+=(100*d.p)*Math.min(d.c,5);if(Math.random()<0.15)d.ton=+(d.ton+0.01).toFixed(2);r.innerText="GOOOL!";r.style.color="#00ff88";}
+else{d.c=0;r.innerText="KURTARDI!";r.style.color="#ff4757";}
+r.classList.add("show");rn();sv();
