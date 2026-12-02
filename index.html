@@ -172,6 +172,191 @@ document.getElementById("be").innerText=d.cost.e+" GFC";
 }
 setInterval(function(){if(d.e<d.em)d.e++;d.gfc+=1;rn();},2000);
 rn();
+</script><!-- GOALFIESTA PRO EKLENTİ PAKETİ -->
+<script src="https://unpkg.com"></script>
+<style>
+.pro-bar{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.pchip{background:#122533;border:1px solid #00ff8855;color:#fff;padding:7px 12px;border-radius:20px;font-size:0.75rem;font-weight:800;white-space:nowrap}
+.pchip.act{background:#00ff88;color:#04140b}
+.chat-box{height:160px;overflow-y:auto;background:#070e14;border:1px solid #ffffff15;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:0.78rem}
+.cmsg{background:#0f202c;padding:6px 10px;border-radius:8px}
+.cmsg b{color:#00ff88}
+.chat-in{display:flex;gap:6px;margin-top:8px}
+.chat-in input{flex:1;background:#070e14;border:1px solid #00ff8844;color:#fff;padding:9px;border-radius:8px;font-size:0.8rem}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nft-card{background:linear-gradient(145deg,#122636,#09141d);border:1.5px solid #ffcc0066;border-radius:12px;padding:10px;text-align:center}
+.nft-card h4{font-size:0.8rem;color:#ffcc00;margin:4px 0}
+.nft-card p{font-size:0.68rem;color:#8ca3b0;margin-bottom:8px}
+.bet-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.bet-btn{background:#122533;border:1px solid #00d2ff66;color:#fff;padding:8px;border-radius:8px;font-weight:800;font-size:0.75rem}
+.bet-btn.sel{background:#00d2ff;color:#001219}
+</style>
+
+<script>
+(function(){
+    // 1. Üst Hızlı Erişim Menüsü Ekleme (1v1 Kapışma, Kartlar, Chat, Lig)
+    const wrap = document.querySelector('.wrap');
+    const bar = document.createElement('div');
+    bar.className = 'pro-bar';
+    bar.innerHTML = `
+        <button type="button" class="pchip" onclick="openPro('duel',this)">⚔️ 1v1 Kapışma</button>
+        <button type="button" class="pchip" onclick="openPro('cards',this)">🃏 Kartlar & Eşya</button>
+        <button type="button" class="pchip" onclick="openPro('chat',this)">💬 Canlı Chat</button>
+        <button type="button" class="pchip" onclick="openPro('league',this)">🏅 Lig Durumu</button>
+    `;
+    wrap.insertBefore(bar, wrap.children[1]);
+
+    // 2. Yeni Sekme Ekranlarını Oluşturma
+    const extraHTML = `
+    <div id="t-duel" class="tab">
+        <div class="card" style="text-align:center;border-color:#ff475788">
+            <h3 style="color:#ff4757;font-size:1rem">⚔️ 1v1 PENALTI KAPIŞMASI</h3>
+            <p style="font-size:0.75rem;color:#8ca3b0;margin:4px 0 8px">Bahsini seç, rakibi yen ve 2 KATINI kazan!</p>
+            <div class="bet-row">
+                <button type="button" class="bet-btn sel" onclick="setBet(1000,this)">1.000 GFC</button>
+                <button type="button" class="bet-btn" onclick="setBet(5000,this)">5.000 GFC</button>
+                <button type="button" class="bet-btn" onclick="setBet(25000,this)">25.000 GFC</button>
+            </div>
+            <div id="duelStatus" style="margin:10px 0;font-weight:800;font-size:0.85rem;color:#ffcc00">Rakip Bekleniyor...</div>
+            <button type="button" class="buy" style="width:100%;padding:12px;background:#ff4757;color:#fff" onclick="startDuel()">🔥 RAKİP BUL & MAÇA BAŞLA</button>
+        </div>
+    </div>
+
+    <div id="t-cards" class="tab">
+        <div class="card-grid">
+            <div class="nft-card">
+                <div style="font-size:2rem">🧤</div>
+                <h4>Efsane Eldiven</h4>
+                <p>Gol kazanma ihtimalini artırır (+2 Güç)</p>
+                <button type="button" class="buy" onclick="buyCard('glove',15000,this)">15.000 GFC</button>
+            </div>
+            <div class="nft-card">
+                <div style="font-size:2rem">🔥</div>
+                <h4>Ateş Topu Kartı</h4>
+                <p>Her golde ekstra +500 GFC bonus verir</p>
+                <button type="button" class="buy" onclick="buyCard('fire',35000,this)">35.000 GFC</button>
+            </div>
+            <div class="nft-card">
+                <div style="font-size:2rem">🏟️</div>
+                <h4>VIP Stadyum</h4>
+                <p>Pasif geliri anında +3.000/sa artırır</p>
+                <button type="button" class="buy" onclick="buyCard('stad',60000,this)">60.000 GFC</button>
+            </div>
+            <div class="nft-card">
+                <div style="font-size:2rem">💎</div>
+                <h4>TON Madencisi</h4>
+                <p>Anında +0.25 TON bakiyene ekler</p>
+                <button type="button" class="buy" onclick="buyCard('tonm',100000,this)">100.000 GFC</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="t-chat" class="tab">
+        <div class="card">
+            <div class="lbl"><span>💬 GLOBAL OYUNCU SOHBETİ</span><span style="color:#00ff88">● 142 Çevrimiçi</span></div>
+            <div class="chat-box" id="chatBox">
+                <div class="cmsg"><b>@KralGolcu:</b> Bugün 50 bin GFC kastım, 1v1 kapışma çok iyi!</div>
+                <div class="cmsg"><b>@SniperTR:</b> Sağ köşeye atınca kaleci genelde yatıyor 😉</div>
+                <div class="cmsg"><b>@TonAvcisi:</b> 5 TON çekim limitine çok az kaldı!</div>
+            </div>
+            <div class="chat-in">
+                <input type="text" id="chatInput" placeholder="Mesajını yaz...">
+                <button type="button" class="buy" onclick="sendChat()">GÖNDER</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="t-league" class="tab">
+        <div class="card">
+            <h3 style="color:#ffcc00;font-size:0.95rem;margin-bottom:8px">🏅 LİG İLERLEME DURUMU</h3>
+            <div class="row" style="margin-bottom:6px"><span>🥉 Amatör Lig</span><b>0 - 50 Gol</b></div>
+            <div class="row" style="margin-bottom:6px"><span>🥈 Yarı Pro Lig</span><b>50 - 150 Gol</b></div>
+            <div class="row" style="margin-bottom:6px;border-color:#00ff88"><span>🥇 Pro Lig (Mevcut)</span><b>150 - 500 Gol</b></div>
+            <div class="row"><span>👑 Efsane Lig (+1 TON Ödül)</span><b>500+ Gol</b></div>
+        </div>
+    </div>
+    `;
+    wrap.insertAdjacentHTML('beforeend', extraHTML);
+
+    // 3. Profil/Cüzdan Sekmesine Gerçek TonConnect Butonu Ekleme
+    const profTab = document.getElementById('t-profile');
+    const tonDiv = document.createElement('div');
+    tonDiv.id = 'ton-connect-btn';
+    tonDiv.style.marginBottom = '10px';
+    profTab.insertBefore(tonDiv, profTab.firstChild);
+
+    try {
+        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: 'https://github.io',
+            buttonRootId: 'ton-connect-btn'
+        });
+    } catch(e) {}
+
+    // 4. Yeni Fonksiyonlar
+    let currentBet = 1000;
+    window.openPro = function(id, el) {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.nbtn').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.pchip').forEach(x => x.classList.remove('act'));
+        document.getElementById('t-' + id).classList.add('active');
+        if(el) el.classList.add('act');
+    };
+
+    window.setBet = function(amt, el) {
+        currentBet = amt;
+        document.querySelectorAll('.bet-btn').forEach(b => b.classList.remove('sel'));
+        el.classList.add('sel');
+    };
+
+    window.startDuel = function() {
+        if (d.gfc < currentBet) { nt('❌ Bahis için yetersiz GFC!'); return; }
+        const st = document.getElementById('duelStatus');
+        st.innerText = '🔍 Rakip aranıyor...';
+        setTimeout(() => {
+            const bots = ['@Mert_10', '@EmrePro', '@GolMakinesi', '@IstanbulFC'];
+            const rival = bots[Math.floor(Math.random() * bots.length)];
+            st.innerText = '⚔️ Rakip: ' + rival + ' • Penaltılar atılıyor...';
+            setTimeout(() => {
+                const win = Math.random() > 0.45;
+                if (win) {
+                    d.gfc += currentBet;
+                    st.innerHTML = `<span style="color:#00ff88">🏆 KAZANDIN! (4-3) +${currentBet.toLocaleString('tr-TR')} GFC</span>`;
+                    nt('🎉 Düelloyu kazandın!');
+                } else {
+                    d.gfc -= currentBet;
+                    st.innerHTML = `<span style="color:#ff4757">❌ KAYBETTİN! (3-4) -${currentBet.toLocaleString('tr-TR')} GFC</span>`;
+                    nt('😔 Rakip kazandı, tekrar dene!');
+                }
+                rn();
+            }, 1200);
+        }, 800);
+    };
+
+    window.buyCard = function(type, price, btn) {
+        if (d.gfc < price) { nt('❌ Yetersiz GFC bakiyesi!'); return; }
+        d.gfc -= price;
+        if (type === 'glove') d.p += 2;
+        if (type === 'fire') d.p += 5;
+        if (type === 'stad') d.pas += 3000;
+        if (type === 'tonm') d.ton = +(d.ton + 0.25).toFixed(2);
+        btn.innerText = 'SAHİPSİN';
+        btn.disabled = true;
+        btn.style.background = '#233540';
+        nt('🃏 Efsanevi kart koleksiyonuna eklendi!');
+        rn();
+    };
+
+    window.sendChat = function() {
+        const inp = document.getElementById('chatInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const box = document.getElementById('chatBox');
+        box.insertAdjacentHTML('beforeend', `<div class="cmsg"><b>Sen:</b> ${txt}</div>`);
+        inp.value = '';
+        box.scrollTop = box.scrollHeight;
+    };
+})();
 </script>
+
 </body>
 </html>
