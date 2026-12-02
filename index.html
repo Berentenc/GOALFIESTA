@@ -66,7 +66,6 @@ class SoundEngine {
   whistle() { this.tone(2100, 0.35, "square", 0.15, 2400); setTimeout(() => this.tone(2100, 0.25, "square", 0.15, 2350), 420); }
   coin() { this.tone(988, 0.08, "square", 0.25); setTimeout(() => this.tone(1319, 0.15, "square", 0.25), 80); }
   anthem() {
-    // UEFA-anthem-like fanfare (original motif)
     const seq = [[392, 0], [523, 200], [659, 400], [784, 600], [659, 900], [784, 1150]];
     seq.forEach(([f, d]) => setTimeout(() => { this.tone(f!, 0.45, "triangle", 0.22); this.tone(f! / 2, 0.45, "sine", 0.12); }, d));
   }
@@ -76,7 +75,7 @@ class SoundEngine {
 const SFX = new SoundEngine();
 
 /* ============================== TYPES & DATA ============================== */
-type Shot = { id: number; x: number; y: number; result: "goal" | "save" | "miss" };
+type Shot = { id: number; xPct: number; yPct: number; result: "goal" | "save" | "miss" };
 
 interface LeaderRow { rank: number; name: string; flag: string; gfc: number }
 
@@ -105,57 +104,88 @@ export default function App() {
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);
   const [shots, setShots] = useState<Shot[]>([]);
-  const [ballPos, setBallPos] = useState<{ x: number; y: number } | null>(null);
+  // Topun sahadaki yüzdelik konumu (Başlangıç: penaltı noktası x: 50%, y: 74%)
+  const [ballPos, setBallPos] = useState<{ xPct: number; yPct: number }>({ xPct: 50, yPct: 74 });
   const [flying, setFlying] = useState(false);
   const [resultFlash, setResultFlash] = useState<string | null>(null);
   const [keeperDive, setKeeperDive] = useState(0); // -1 left, 1 right, 0 center
   const [walletModal, setWalletModal] = useState(false);
   const [walletConnected, setWalletConnected] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
-  const goalRef = useRef<HTMLDivElement | null>(null);
+  const pitchRef = useRef<HTMLDivElement | null>(null);
   const ballTimer = useRef<number | null>(null);
 
   useEffect(() => { SFX.enabled = soundOn; }, [soundOn]);
 
-  const shoot = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+  const shoot = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (flying) return;
-    const el = goalRef.current;
+    const el = pitchRef.current;
     if (!el) return;
+
     const rect = el.getBoundingClientRect();
-    const pt = "touches" in e ? (e as React.TouchEvent).touches[0] : (e as React.MouseEvent);
-    const cx = pt.clientX - rect.left;
-    const cy = pt.clientY - rect.top;
-    // Miss if outside goal frame
-    const inGoal = cx > rect.width * 0.06 && cx < rect.width * 0.94 && cy < rect.height * 0.9;
+    const cx = e.clientX - rect.left;
+    const cy = e.clientY - rect.top;
+
+    // Tıklanan noktanın saha içindeki yüzdelik konumu (0 - 100)
+    const xPct = Math.max(4, Math.min(96, (cx / rect.width) * 100));
+    const yPct = Math.max(4, Math.min(85, (cy / rect.height) * 100));
+
+    // Görsel kale sınırları: Yatayda %12 - %88 arası (genişlik %76), Dikeyde %8 - %42 arası
+    const inGoalX = xPct >= 13 && xPct <= 87;
+    const inGoalY = yPct >= 8 && yPct <= 42;
+    const inGoal = inGoalX && inGoalY;
+
     const id = Date.now();
     const dive = [-1, 1, 0][Math.floor(Math.random() * 3)];
-    const covered = dive !== 0 && Math.abs(cx / rect.width - (dive < 0 ? 0.25 : 0.75)) < 0.22;
-    let result: Shot["result"] = inGoal ? (covered ? "save" : "goal") : "miss";
+
+    // Kalecinin kurtarma alanı (sol: ~28%, orta: ~50%, sağ: ~72%)
+    const keeperTargetX = dive === -1 ? 28 : dive === 1 ? 72 : 50;
+    const covered = Math.abs(xPct - keeperTargetX) < 15 && yPct > 14;
+
+    const result: Shot["result"] = inGoal ? (covered ? "save" : "goal") : "miss";
 
     SFX.kick();
     setFlying(true);
-    setBallPos({ x: cx, y: cy });
+    setBallPos({ xPct, yPct });
     setKeeperDive(dive);
 
     ballTimer.current = window.setTimeout(() => {
       if (result === "goal") {
-        SFX.goalHorn();
+        const nextStreak = streak + 1;
+        if (nextStreak % 5 === 0) {
+          SFX.anthem();
+        } else {
+          SFX.goalHorn();
+        }
         const gain = 100 + streak * 50;
-        setCoins(c => c + gain);
+        setCoins(c => {
+          const updated = c + gain;
+          setLevel(Math.floor(updated / 50000) + 1);
+          return updated;
+        });
         if (!walletConnected) setTon(t => +(t + 0.01).toFixed(2));
         setResultFlash(`GOL! +${gain} GFC`);
-        setStreak(s => { const n = s + 1; setBest(b => Math.max(b, n)); return n; });
-        if (streak + 1 >= 5) SFX.anthem();
+        setStreak(nextStreak);
+        setBest(b => Math.max(b, nextStreak));
       } else if (result === "save") {
-        SFX.save(); setResultFlash("KURTARIŞ!"); setStreak(0);
+        SFX.save();
+        setResultFlash("KURTARIŞ!");
+        setStreak(0);
       } else {
-        SFX.miss(); setResultFlash("AUT!"); setStreak(0);
+        SFX.miss();
+        setResultFlash("AUT!");
+        setStreak(0);
       }
-      setShots(s => [{ id, x: cx, y: cy, result }, ...s].slice(0, 6));
+
+      setShots(s => [{ id, xPct, yPct, result }, ...s].slice(0, 6));
+
       window.setTimeout(() => {
-        setFlying(false); setBallPos(null); setKeeperDive(0); setResultFlash(null);
+        setFlying(false);
+        setBallPos({ xPct: 50, yPct: 74 }); // Topu penaltı noktasına geri koy
+        setKeeperDive(0);
+        setResultFlash(null);
       }, 900);
-    }, 450);
+    }, 380);
   }, [flying, streak, walletConnected]);
 
   /* ---------------------------- shared bottom nav ---------------------------- */
@@ -167,10 +197,11 @@ export default function App() {
     { id: "sohbet", icon: "💬", label: "Sohbet" },
     { id: "wallet", icon: "👛", label: "Cüzdan" },
   ] as const;
+
   const BottomNav = (
     <div className="flex items-center justify-around rounded-3xl bg-black/70 px-2 py-2 ring-1 ring-emerald-500/30">
       {NAV.map(n => {
-        const active = screen === n.id || (n.id === "wallet" && screen === "wallet");
+        const active = screen === n.id;
         return (
           <button key={n.id}
             onClick={() => { SFX.coin(); setPanel(null); if (n.id === "market" || n.id === "gorev" || n.id === "sohbet") { setPanel(n.id); } else { setScreen(n.id); } }}
@@ -193,7 +224,7 @@ export default function App() {
             ["⚡ +1 Güç", "1.500 GFC", "🪙"],
             ["🧤 Altın Kaleci Eldiveni", "12.000 GFC", "🪙"],
             ["🔥 Çift Kazanç (24s)", "0.5 TON", "💎"],
-            ["🎨HD Stadyum Teması", "25.000 GFC", "🪙"],
+            ["🎨 HD Stadyum Teması", "25.000 GFC", "🪙"],
           ].map(([n, p, cur]) => (
             <button key={n} onClick={() => SFX.coin()} className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10 active:scale-95">
               <span className="text-sm font-bold">{n}</span>
@@ -201,260 +232,3 @@ export default function App() {
             </button>
           ))}
         </div>
-        <button onClick={() => setPanel(null)} className="mt-4 w-full py-2 text-sm text-white/50">Kapat</button>
-      </div>
-    </div>
-  );
-  const GorevPanel = (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3" onClick={() => setPanel(null)}>
-      <div className="w-full max-w-md rounded-3xl bg-[#08131f] p-5 ring-1 ring-amber-400/40" onClick={e => e.stopPropagation()}>
-        <h3 className="text-center text-lg font-black tracking-widest text-amber-300">🎯 GÜNLÜK GÖREVLER</h3>
-        <div className="mt-4 flex flex-col gap-2">
-          {[
-            ["5 gol at", best >= 5 ? "✅" : `${Math.min(best, 5)}/5`],
-            ["3 seriyi yakala", streak >= 3 ? "✅" : `${Math.min(streak, 3)}/3`],
-            ["Market'ten ürün al", "0/1"],
-            ["Cüzdanı bağla", walletConnected ? "✅" : "0/1"],
-          ].map(([n, p]) => (
-            <div key={n} className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
-              <span className="text-sm font-bold">{n}</span>
-              <span className={`text-sm font-black ${p === "✅" ? "text-emerald-400" : "text-white/60"}`}>{p}</span>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 text-center text-xs text-white/40">Görevleri tamamla, GFC + TON bonus kazan</p>
-        <button onClick={() => setPanel(null)} className="mt-4 w-full py-2 text-sm text-white/50">Kapat</button>
-      </div>
-    </div>
-  );
-  const SohbetPanel = (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3" onClick={() => setPanel(null)}>
-      <div className="w-full max-w-md rounded-3xl bg-[#08131f] p-5 ring-1 ring-sky-400/40" onClick={e => e.stopPropagation()}>
-        <h3 className="text-center text-lg font-black tracking-widest text-sky-300">💬 GLOBAL SOHBET</h3>
-        <div className="mt-4 flex flex-col gap-2">
-          {[["GolMakinesi", "Köşe vuruşları bende, kimse geçemez 😎"], ["KralAlex", "Bu HD arena efsane olmuş 🔥"], ["AnatolianWolf", "TON ödülü için ilk 10'a gireceğim!"]].map(([u, m]) => (
-            <div key={u} className="rounded-2xl bg-white/5 px-4 py-2.5 ring-1 ring-white/10">
-              <span className="text-xs font-black text-emerald-400">{u}</span>
-              <p className="text-sm text-white/80">{m}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 flex gap-2">
-          <input placeholder="Mesaj yaz..." className="flex-1 rounded-2xl bg-white/10 px-4 py-2.5 text-sm outline-none placeholder:text-white/30" />
-          <button onClick={() => SFX.coin()} className="rounded-2xl bg-emerald-500 px-4 font-bold text-black">Gönder</button>
-        </div>
-        <button onClick={() => setPanel(null)} className="mt-3 w-full py-2 text-sm text-white/50">Kapat</button>
-      </div>
-    </div>
-  );
-
-  /* ---------------------------- shared header ---------------------------- */
-  const Header = (
-    <div className="flex items-center justify-between gap-2 rounded-2xl bg-black/50 p-3 ring-1 ring-emerald-500/30">
-      <div className="flex items-center gap-1.5 text-sm font-black tracking-widest text-emerald-400">
-        GOALFIESTA <span className="text-white/60">HD</span>
-      </div>
-      <div className="flex items-center gap-2 text-xs">
-        <div className="rounded-full bg-amber-400/15 px-3 py-1 font-bold text-amber-300 ring-1 ring-amber-400/40">LV {level}</div>
-        <div className="rounded-full bg-amber-400/15 px-3 py-1 font-bold text-amber-300 ring-1 ring-amber-400/40">🪙 {coins.toLocaleString("tr-TR")}</div>
-        <div className="rounded-full bg-sky-400/15 px-3 py-1 font-bold text-sky-300 ring-1 ring-sky-400/40">💎 {ton.toFixed(2)}</div>
-        <button onClick={() => setSoundOn(s => !s)} className="rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/20">{soundOn ? "🔊" : "🔇"}</button>
-      </div>
-    </div>
-  );
-
-  /* ---------------------------- MENU ---------------------------- */
-  if (screen === "menu") {
-    return (
-      <div className="min-h-screen bg-[radial-gradient(circle_at_top,#0a2f1c,#020604_70%)] p-4 text-white" style={{ fontFamily: "system-ui, sans-serif" }}>
-        <div className="mx-auto flex max-w-md flex-col gap-4 pt-6">
-          <div className="text-center">
-            <h1 className="bg-gradient-to-b from-emerald-300 to-emerald-600 bg-clip-text text-5xl font-black tracking-widest text-transparent">GOALFIESTA</h1>
-            <p className="mt-1 text-xs font-bold tracking-[0.4em] text-emerald-500/80">HD PRO EDITION · TON READY</p>
-          </div>
-          <div className="rounded-2xl bg-black/40 p-4 ring-1 ring-emerald-500/30">
-            <div className="text-center text-6xl">⚽</div>
-            <p className="mt-3 text-center text-sm text-white/70">Yön oku yok. Kaleye dokun, top oraya gider.<br/>9 kat gelişmiş arena, canlı skorlar, TON cüzdan.</p>
-          </div>
-          <button onClick={() => { SFX.init(); SFX.whistle(); setScreen("game"); }} className="rounded-2xl bg-emerald-500 py-4 text-lg font-black tracking-wider text-black shadow-[0_0_30px_rgba(16,185,129,0.5)] active:scale-95">🏟️ ARENAYA GİR</button>
-          <div className="grid grid-cols-2 gap-3">
-            <button onClick={() => setScreen("lig")} className="rounded-2xl bg-white/10 py-4 font-bold ring-1 ring-white/20 active:scale-95">🏆 Lig & Sıralama</button>
-            <button onClick={() => { setScreen("wallet"); if (!walletConnected) setWalletModal(true); }} className="rounded-2xl bg-sky-500/20 py-4 font-bold text-sky-300 ring-1 ring-sky-400/40 active:scale-95">💎 TON Cüzdan</button>
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-xs text-white/60">
-            <div className="rounded-xl bg-black/30 p-3 ring-1 ring-white/10">⚡ Seri bonusu: üst üste 5 gol = anthem + 3x kazanç</div>
-            <div className="rounded-xl bg-black/30 p-3 ring-1 ring-white/10">🔊 UEFA tarzı maç sesleri, kaleci dalışı, kalabalık</div>
-          </div>
-          {BottomNav}
-          {panel === "market" && MarketPanel}
-          {panel === "gorev" && GorevPanel}
-          {panel === "sohbet" && SohbetPanel}
-        </div>
-      </div>
-    );
-  }
-
-  /* ---------------------------- LIG ---------------------------- */
-  if (screen === "lig") {
-    return (
-      <div className="min-h-screen bg-[radial-gradient(circle_at_top,#0a2f1c,#020604_70%)] p-4 text-white">
-        <div className="mx-auto flex max-w-md flex-col gap-4 pt-4">
-          {Header}
-          <h2 className="text-center text-lg font-black tracking-widest text-emerald-400">🌍 HAFTALIK SÜPER LİG</h2>
-          <div className="rounded-2xl bg-emerald-500/10 p-4 text-center ring-1 ring-emerald-500/40">
-            <p className="text-xs text-white/60">HAFTALIK ÖDÜL HAVUZU</p>
-            <p className="mt-1 text-lg font-black">🥇 50.000 · 🥈 25.000 · 🥉 10.000 GFC</p>
-            <p className="mt-1 text-[10px] text-sky-300">İlk 10 haftalık TON ödülü kazanır</p>
-          </div>
-          {[{ rank: 1, name: "SEN (Berent)", flag: "🏆", gfc: coins }, ...LEADERBOARD.map(r => ({ ...r, rank: r.rank + 1 }))].map(r => (
-            <div key={r.rank} className={`flex items-center justify-between rounded-2xl px-4 py-3 ${r.name.startsWith("SEN") ? "bg-emerald-500/15 ring-1 ring-emerald-400" : "bg-black/40 ring-1 ring-white/10"}`}>
-              <div className="flex items-center gap-3">
-                <span className="text-lg">{r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : `#${r.rank}`}</span>
-                <span>{r.flag}</span>
-                <span className="font-bold">{r.name}</span>
-              </div>
-              <span className="font-black text-emerald-400">🪙 {r.gfc.toLocaleString("tr-TR")}</span>
-            </div>
-          ))}
-          {BottomNav}
-          {panel === "market" && MarketPanel}
-          {panel === "gorev" && GorevPanel}
-          {panel === "sohbet" && SohbetPanel}
-        </div>
-      </div>
-    );
-  }
-
-  /* ---------------------------- WALLET ---------------------------- */
-  if (screen === "wallet") {
-    return (
-      <div className="min-h-screen bg-[radial-gradient(circle_at_top,#0a1a2f,#020608_70%)] p-4 text-white">
-        <div className="mx-auto flex max-w-md flex-col gap-4 pt-8">
-          <h2 className="text-center text-2xl font-black tracking-widest text-sky-400">💎 TON CÜZDAN</h2>
-          <div className="rounded-3xl bg-gradient-to-b from-sky-500/20 to-black/40 p-6 text-center ring-1 ring-sky-400/40">
-            <div className="text-5xl">{walletConnected ? "✅" : "🔒"}</div>
-            <p className="mt-3 text-4xl font-black text-sky-300">{ton.toFixed(2)} TON</p>
-            <p className="text-xs text-white/50">≈ ${(ton * 5.2).toFixed(2)}</p>
-            {walletConnected && <p className="mt-2 font-mono text-[10px] text-white/40">UQBx…9f2a • TonConnect • Testnet</p>}
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {["Para Yatır", "Çek", "Ödül Al"].map(a => (
-              <button key={a} onClick={() => { if (walletConnected) { SFX.coin(); } else { setWalletModal(true); } }} className="rounded-2xl bg-white/10 py-4 text-sm font-bold ring-1 ring-white/20 active:scale-95">{a}</button>
-            ))}
-          </div>
-          <div className="rounded-2xl bg-black/40 p-4 text-xs text-white/60 ring-1 ring-white/10">
-            Her gol cüzdanına mikro ödül düşer. Haftalık top 10'a gir, TON havuzundan payını al. Gerçek cüzdan bağlantısı prod sürümünde TonConnect SDK ile açılır.
-          </div>
-          <button onClick={() => setScreen("menu")} className="rounded-2xl bg-white/10 py-3 font-bold ring-1 ring-white/20">← Menü</button>
-          {BottomNav}
-        </div>
-        {panel === "market" && MarketPanel}
-          {panel === "gorev" && GorevPanel}
-          {panel === "sohbet" && SohbetPanel}
-        {walletModal && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4" onClick={() => setWalletModal(false)}>
-            <div className="w-full max-w-md rounded-3xl bg-[#0d1424] p-6 ring-1 ring-sky-400/40" onClick={e => e.stopPropagation()}>
-              <h3 className="text-center text-lg font-black">Cüzdan Seç</h3>
-              <p className="mt-1 text-center text-xs text-white/50">TonConnect · Demo</p>
-              <div className="mt-4 flex flex-col gap-2">
-                {[["💎 Tonkeeper", "#1f5eff"], ["🚀 MyTonWallet", "#3d8bff"], ["🌐 Telegram Wallet", "#2ab6ed"]].map(([n, c]) => (
-                  <button key={n} onClick={() => { setWalletConnected(true); setWalletModal(false); SFX.coin(); }}
-                    className="rounded-2xl py-3.5 font-bold text-white ring-1 ring-white/20 active:scale-95" style={{ background: c + "33" }}>{n}</button>
-                ))}
-              </div>
-              <button onClick={() => setWalletModal(false)} className="mt-3 w-full py-2 text-sm text-white/50">Vazgeç</button>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  /* ---------------------------- GAME ---------------------------- */
-  return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,#0a2f1c,#020604_70%)] p-3 text-white select-none" style={{ fontFamily: "system-ui, sans-serif" }}>
-      <div className="mx-auto flex max-w-md flex-col gap-3 pt-2">
-        {Header}
-        {/* HUD */}
-        <div className="flex items-center justify-between rounded-2xl bg-black/50 px-4 py-2 text-xs ring-1 ring-white/10">
-          <span className="font-bold text-white/70">🔥 Seri: {streak}</span>
-          <span className="font-bold text-amber-300">🏆 En iyi: {best}</span>
-          <span className="font-bold text-white/70">Son 6: {shots.map(s => s.result === "goal" ? "⚽" : s.result === "save" ? "🧤" : "✖️").join(" ") || "—"}</span>
-        </div>
-
-        {/* PITCH */}
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl ring-2 ring-emerald-500/40">
-          {/* HD stadium backdrop */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#0b1220_0%,#0f2f1d_45%,#14532d_60%,#166534_100%)]" />
-          {/* crowd stands */}
-          <div className="absolute inset-x-0 top-0 h-[22%]" style={{ background: "repeating-linear-gradient(90deg,#1e293b 0 6px,#334155 6px 12px,#0f172a 12px 18px)", filter: "brightness(0.8)" }}>
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(251,191,36,0.15),transparent_30%),radial-gradient(circle_at_70%_50%,rgba(56,189,248,0.12),transparent_30%)]" />
-            <p className="absolute inset-x-0 bottom-1 text-center text-[10px] font-black tracking-[0.3em] text-white/30">CHAMPIONS NIGHT · HD ARENA</p>
-          </div>
-          {/* floodlight beams */}
-          <div className="absolute inset-x-0 top-0 h-[60%] bg-[conic-gradient(from_180deg_at_20%_0%,transparent_40deg,rgba(255,255,255,0.05)_50deg,transparent_60deg),conic-gradient(from_180deg_at_80%_0%,transparent_120deg,rgba(255,255,255,0.05)_130deg,transparent_140deg)]" />
-
-          {/* AD BOARDS (UEFA style) */}
-          <div className="absolute inset-x-0 top-[22%] flex h-7">
-            {AD_BOARDS.map((b, i) => (
-              <div key={i} className="flex flex-1 items-center justify-center text-[9px] font-black tracking-wider whitespace-nowrap" style={{ background: b.color, color: b.accent, boxShadow: `inset 0 0 12px ${b.accent}33` }}>
-                {b.text}
-              </div>
-            ))}
-          </div>
-
-          {/* TAP AREA: goal + pitch */}
-          <div ref={goalRef} onMouseDown={shoot} onTouchStart={shoot} className="absolute inset-x-0 top-[29%] bottom-0 cursor-crosshair">
-            {/* pitch stripes */}
-            <div className="absolute inset-0" style={{ background: "repeating-linear-gradient(to bottom,#15803d 0 9%,#166534 9% 18%)" }} />
-            {/* penalty box lines */}
-            <div className="absolute left-[8%] right-[8%] top-[6%] h-[70%] rounded-b-lg border-2 border-white/70 border-t-0" />
-            <div className="absolute left-[26%] right-[26%] top-[6%] h-[36%] rounded-b-md border-2 border-white/60 border-t-0" />
-            {/* penalty spot */}
-            <div className="absolute left-1/2 top-[62%] h-2 w-2 -translate-x-1/2 rounded-full bg-white/80" />
-
-            {/* GOAL */}
-            <div className="absolute left-1/2 top-[10%] w-[76%] -translate-x-1/2">
-              {/* net */}
-              <div className="relative h-36 rounded-t-md border-4 border-white"
-                style={{ background: "repeating-linear-gradient(0deg,rgba(255,255,255,0.12) 0 6px,transparent 6px 12px),repeating-linear-gradient(90deg,rgba(255,255,255,0.12) 0 6px,transparent 6px 12px),rgba(10,20,15,0.55)" }}>
-                {/* keeper */}
-                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 text-3xl transition-all duration-300" style={{ transform: `translateX(calc(-50% + ${keeperDive * 60}px)) rotate(${keeperDive * 25}deg)`, filter: "drop-shadow(0 0 6px rgba(0,255,150,0.4))" }}>🧤</div>
-                {/* shot marker */}
-                {shots.slice(0, 5).map(s => (
-                  <div key={s.id} className="absolute text-xs" style={{ left: `${(s.x / (goalRef.current?.clientWidth || 300)) * 100}%`, top: `${s.y - 260}px`, opacity: 0.8 }}>
-                    {s.result === "goal" ? "⚽" : s.result === "save" ? "🧤" : "❌"}
-                  </div>
-                ))}
-                {/* flying ball */}
-                {ballPos && (
-                  <div className="absolute text-2xl" style={{ left: `${(ballPos.x / (goalRef.current?.clientWidth || 300)) * 100}%`, top: `${ballPos.y - 260}px`, transform: "translate(-50%,-50%)", filter: "drop-shadow(0 0 10px rgba(255,255,255,0.8))", transition: "all 0.4s ease-out" }}>⚽</div>
-                )}
-              </div>
-              {/* posts glow */}
-              <div className="mx-[-6px] h-1.5 rounded-full bg-white/90 shadow-[0_0_16px_rgba(255,255,255,0.8)]" />
-            </div>
-
-            {/* ball at spot */}
-            {!ballPos && <div className="absolute left-1/2 top-[62%] -translate-x-1/2 text-3xl">⚽</div>}
-          </div>
-
-          {/* result flash */}
-          {resultFlash && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className={`animate-pulse rounded-2xl px-6 py-3 text-2xl font-black tracking-widest ${resultFlash.startsWith("GOL") ? "bg-emerald-500/90 text-black" : resultFlash.startsWith("KURTAR") ? "bg-amber-400/90 text-black" : "bg-red-600/90 text-white"} shadow-2xl`}>{resultFlash}</div>
-            </div>
-          )}
-        </div>
-
-        <p className="text-center text-[11px] text-white/50">👆 Kaleye dokun → top oraya gider. Kaleci dalışını oku, köşeyi seç!</p>
-        <div className="pb-4">
-          {BottomNav}
-        </div>
-        {panel === "market" && MarketPanel}
-        {panel === "gorev" && GorevPanel}
-        {panel === "sohbet" && SohbetPanel}
-      </div>
-    </div>
-  );
-}
