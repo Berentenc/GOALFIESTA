@@ -3,1274 +3,576 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GOLDEN KICK ⚽</title>
+<title>GOALFIESTA ⚽</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-:root{--bg:#0a0e27;--bg2:#151a3a;--accent:#00d4ff;--accent2:#ff006e;--gold:#ffd700;--text:#fff;--text2:#8892b0;--success:#00ff88;--danger:#ff3366}
+:root{--bg:#001a00;--bg2:#002200;--neon:#00ff41;--neon2:#00cc33;--gold:#ffd700;--cyan:#00e5ff;--text:#fff;--text2:#88ff88;--danger:#ff3366}
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow:hidden}
-#app{height:100vh;display:flex;flex-direction:column}
-.hdr{padding:12px 16px;background:linear-gradient(180deg,rgba(0,0,0,.4),transparent);display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08)}
-.logo{font-weight:900;font-size:20px;background:linear-gradient(90deg,var(--gold),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.logo small{font-size:10px;opacity:.7;-webkit-text-fill-color:var(--text2)}
-.hdr-spacer{flex:1}
-.hdr-btn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:var(--text);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.hdr-btn:active{transform:scale(.92)}
-#tonconnect{margin-left:8px}
-#tonconnect button{background:linear-gradient(135deg,var(--gold),#ff8c00)!important;color:#000!important;border:none!important;border-radius:12px!important;padding:8px 14px!important;font-weight:900!important;font-size:12px!important}
+#app{height:100vh;display:flex;flex-direction:column;max-width:500px;margin:0 auto;position:relative}
+
+/* HEADER */
+.hdr{padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900;font-size:22px;color:var(--neon);text-shadow:0 0 20px var(--neon),0 0 40px var(--neon);letter-spacing:2px}
+.timer{background:#fff;color:#000;padding:6px 14px;border-radius:20px;font-weight:900;font-size:13px;font-family:monospace}
+
+/* BALANCE CARD */
+.balance-card{margin:0 12px;padding:16px;background:linear-gradient(135deg,rgba(0,255,65,.1),rgba(0,204,51,.05));border:2px solid var(--neon);border-radius:16px;box-shadow:0 0 30px rgba(0,255,65,.3),inset 0 0 30px rgba(0,255,65,.1)}
+.balance-row{display:flex;justify-content:space-between;margin-bottom:12px}
+.balance-item{text-align:center;flex:1}
+.balance-item:first-child{border-right:1px solid rgba(0,255,65,.3);padding-right:12px}
+.balance-lbl{font-size:10px;color:var(--text2);letter-spacing:2px;margin-bottom:4px}
+.balance-val{font-size:32px;font-weight:900}
+.balance-val.gfc{color:var(--neon);text-shadow:0 0 15px var(--neon)}
+.balance-val.ton{color:var(--cyan);text-shadow:0 0 15px var(--cyan);display:flex;align-items:center;justify-content:center;gap:6px}
+.diamond{font-size:28px}
+.withdraw-btn{position:absolute;right:20px;top:110px;background:linear-gradient(135deg,#2196f3,#1976d2);color:#fff;border:none;padding:8px 16px;border-radius:20px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 4px 15px rgba(33,150,243,.5)}
+.withdraw-btn:active{transform:scale(.95)}
+.stats-row{display:flex;justify-content:space-around;margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,255,65,.2)}
+.stat{text-align:center}
+.stat-val{font-size:16px;font-weight:900;color:var(--gold)}
+.stat-lbl{font-size:10px;color:var(--text2);margin-top:2px}
+.stat-lbl.pro{color:var(--gold)}
+
+/* GAME AREA */
+.game-area{flex:1;display:flex;flex-direction:column;padding:12px;min-height:0}
+.field{flex:1;display:flex;position:relative;background:linear-gradient(180deg,rgba(0,50,0,.5),rgba(0,30,0,.8));border:2px dashed rgba(0,255,65,.4);border-radius:16px;overflow:hidden}
+.column{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border-right:1px dashed rgba(0,255,65,.2)}
+.column:last-child{border-right:none}
+.column-label{position:absolute;bottom:20px;font-size:18px;font-weight:900;color:rgba(255,215,0,.4);letter-spacing:2px}
+.column.active{background:rgba(0,255,65,.1)}
+.column.hit{background:rgba(255,215,0,.2);animation:flash .5s}
+.column.miss{background:rgba(255,51,102,.2)}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Goal line */
+.goal-line{position:absolute;top:40%;left:10%;right:10%;height:8px;background:linear-gradient(90deg,transparent,#fff,transparent);border-radius:4px;box-shadow:0 0 20px #fff}
+
+/* Keeper */
+.keeper{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);font-size:50px;z-index:5;transition:all .3s}
+.keeper.jump-left{left:20%;transform:translate(-50%,-50%) rotate(-30deg)}
+.keeper.jump-center{left:50%}
+.keeper.jump-right{left:80%;transform:translate(-50%,-50%) rotate(30deg)}
+
+/* Ball */
+.ball{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);font-size:70px;z-index:10;transition:all .5s cubic-bezier(.4,0,.2,1)}
+.ball.shoot-left{bottom:50%;left:20%;transform:translateX(-50%) rotate(-180deg) scale(.7)}
+.ball.shoot-center{bottom:55%;left:50%;transform:translateX(-50%) rotate(-180deg) scale(.7)}
+.ball.shoot-right{bottom:50%;left:80%;transform:translateX(-50%) rotate(-180deg) scale(.7)}
+.ball.goal{animation:goalAnim 1s}
+@keyframes goalAnim{0%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.3)}100%{transform:translateX(-50%) scale(0);opacity:0}}
+
+/* Result popup */
+.result-popup{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:36px;font-weight:900;z-index:20;opacity:0;pointer-events:none;text-shadow:0 0 20px currentColor}
+.result-popup.show{opacity:1;animation:popIn .5s}
+.result-popup.goal{color:var(--gold)}
+.result-popup.save{color:var(--danger)}
+@keyframes popIn{0%{transform:translate(-50%,-50%) scale(0)}50%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-50%) scale(1)}}
+
+/* ENERGY */
+.energy-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(0,0,0,.3);border-radius:12px;margin:0 12px}
+.energy-icon{font-size:24px}
+.energy-label{font-size:16px;font-weight:700}
+.energy-track{flex:1;height:20px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;position:relative}
+.energy-fill{height:100%;background:linear-gradient(90deg,#ffd700,#ff8c00);border-radius:10px;transition:width .3s;box-shadow:0 0 10px rgba(255,215,0,.5)}
+.energy-text{font-size:14px;font-weight:900;font-family:monospace;min-width:60px;text-align:right}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;gap:4px;padding:8px;background:rgba(0,0,0,.5);border-top:1px solid rgba(0,255,65,.2)}
+.nav-btn{flex:1;padding:8px 4px;border-radius:10px;background:transparent;border:none;color:var(--text2);font-size:10px;cursor:pointer;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .2s}
+.nav-btn.active{background:rgba(0,255,65,.15);color:var(--neon)}
+.nav-btn .ic{font-size:24px}
+
+/* SCREENS */
 .screen{flex:1;display:none;flex-direction:column;overflow:hidden}
 .screen.active{display:flex}
-#home{align-items:center;justify-content:center;padding:24px;text-align:center}
-.hero-title{font-size:42px;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--accent2),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;animation:glow 3s ease-in-out infinite}
-@keyframes glow{0%,100%{filter:drop-shadow(0 0 20px rgba(255,215,0,.5))}50%{filter:drop-shadow(0 0 40px rgba(255,0,110,.6))}}
-.hero-sub{color:var(--text2);font-size:14px;margin-bottom:32px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:400px;margin-bottom:28px}
-.stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 8px}
-.stat-val{font-size:22px;font-weight:900;color:var(--gold)}
-.stat-lbl{font-size:10px;color:var(--text2);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
-.big-btn{width:100%;max-width:400px;padding:18px;border-radius:16px;border:none;font-weight:900;font-size:16px;cursor:pointer;margin-bottom:12px;letter-spacing:1px;transition:all .2s}
-.big-btn:active{transform:scale(.96)}
-.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 24px rgba(0,212,255,.3)}
-.btn-gold{background:linear-gradient(135deg,var(--gold),#ff8c00);color:#000;box-shadow:0 8px 24px rgba(255,215,0,.3)}
-.btn-ghost{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.15)}
-#bet{padding:20px;overflow-y:auto}
-.bet-title{font-size:24px;font-weight:900;text-align:center;margin-bottom:20px}
-.bet-card{background:linear-gradient(135deg,rgba(0,212,255,.1),rgba(255,0,110,.1));border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:20px;margin-bottom:16px}
-.bet-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.bet-label{font-size:13px;color:var(--text2)}
-.bet-amount{font-size:28px;font-weight:900;color:var(--gold)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0}
-.chip{padding:10px 18px;border-radius:20px;background:rgba(255,255,255,.08);border:2px solid transparent;color:var(--text);font-weight:700;cursor:pointer;font-size:13px}
-.chip:active{transform:scale(.93)}
-.chip.selected{border-color:var(--gold);background:rgba(255,215,0,.15);color:var(--gold)}
-.room-box{background:rgba(0,0,0,.3);border-radius:14px;padding:14px;margin:16px 0;display:flex;align-items:center;gap:12px}
-.room-code{font-size:28px;font-weight:900;color:var(--gold);letter-spacing:4px;font-family:monospace}
-#game{position:relative}
-#field{width:100%;flex:1;display:block}
-.game-hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
-.hud-box{background:rgba(0,0,0,.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 14px;font-weight:900;font-size:14px}
-.hud-box .lbl{font-size:10px;color:var(--text2);display:block}
-.hud-box .val{font-size:18px}
-.turn-indicator{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);backdrop-filter:blur(15px);border:2px solid var(--gold);border-radius:20px;padding:24px 32px;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s;z-index:10}
-.turn-indicator.show{opacity:1}
-.turn-indicator h2{font-size:28px;font-weight:900;margin-bottom:8px}
-.turn-indicator p{color:var(--text2);font-size:13px}
-#result{align-items:center;justify-content:center;padding:24px;text-align:center}
-.result-icon{font-size:100px;margin-bottom:16px;animation:bounce 1s ease infinite}
-@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
-.result-title{font-size:36px;font-weight:900;margin-bottom:8px}
-.result-sub{color:var(--text2);margin-bottom:24px;font-size:14px}
-.result-pot{background:linear-gradient(135deg,rgba(255,215,0,.2),rgba(255,140,0,.2));border:2px solid var(--gold);border-radius:20px;padding:20px 40px;margin-bottom:24px}
-.result-pot .lbl{font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:2px}
-.result-pot .amt{font-size:42px;font-weight:900;color:var(--gold)}
-.tx-hash{font-size:11px;color:var(--text2);word-break:break-all;margin-top:10px;font-family:monospace}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+
+/* TRANSFER SCREEN */
+.transfer-list{padding:12px;overflow-y:auto;flex:1}
+.player-card{background:rgba(0,255,65,.1);border:1px solid rgba(0,255,65,.3);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.player-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:24px}
+.player-info{flex:1}
+.player-name{font-weight:900;font-size:14px}
+.player-stats{font-size:11px;color:var(--text2)}
+.player-price{font-weight:900;color:var(--gold);font-size:14px}
+.buy-btn{background:var(--neon);color:#000;border:none;padding:6px 12px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer}
+.buy-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* CARDS SCREEN */
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;overflow-y:auto}
+.card-item{background:linear-gradient(135deg,rgba(0,255,65,.2),rgba(0,204,51,.1));border:2px solid var(--neon);border-radius:12px;padding:12px;text-align:center;aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card-icon{font-size:40px;margin-bottom:8px}
+.card-name{font-size:11px;font-weight:700}
+.card-power{font-size:10px;color:var(--gold);margin-top:4px}
+
+/* CONTESTS SCREEN */
+.contest-list{padding:12px;overflow-y:auto;flex:1}
+.contest-card{background:linear-gradient(135deg,rgba(255,215,0,.1),rgba(255,140,0,.05));border:2px solid var(--gold);border-radius:12px;padding:16px;margin-bottom:12px}
+.contest-title{font-weight:900;font-size:16px;margin-bottom:8px}
+.contest-prize{color:var(--gold);font-size:20px;font-weight:900;margin-bottom:8px}
+.contest-info{font-size:12px;color:var(--text2);margin-bottom:12px}
+.join-btn{width:100%;background:linear-gradient(135deg,var(--gold),#ff8c00);color:#000;border:none;padding:10px;border-radius:10px;font-weight:900;cursor:pointer}
+
+/* CHAT SCREEN */
+.chat-list{padding:12px;overflow-y:auto;flex:1}
+.chat-msg{background:rgba(0,255,65,.1);border-radius:12px;padding:10px;margin-bottom:8px;max-width:80%}
+.chat-msg.me{margin-left:auto;background:rgba(0,229,255,.1)}
+.chat-user{font-size:11px;color:var(--neon);font-weight:700;margin-bottom:4px}
+.chat-text{font-size:13px}
+.chat-input{display:flex;gap:8px;padding:12px;background:rgba(0,0,0,.3)}
+.chat-input input{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(0,255,65,.3);border-radius:20px;padding:10px 16px;color:#fff;font-size:14px}
+.chat-input button{background:var(--neon);color:#000;border:none;padding:10px 20px;border-radius:20px;font-weight:900;cursor:pointer}
+
+/* SHOOT BUTTONS */
+.shoot-btns{display:flex;gap:8px;padding:12px}
+.shoot-btn{flex:1;padding:14px;border-radius:12px;border:2px solid var(--neon);background:rgba(0,255,65,.1);color:var(--neon);font-weight:900;font-size:14px;cursor:pointer;transition:all .2s}
+.shoot-btn:active{transform:scale(.95);background:rgba(0,255,65,.3)}
+.shoot-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.9);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
 .modal.show{display:flex}
-.modal-box{background:var(--bg2);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px;max-width:400px;width:100%;max-height:80vh;overflow-y:auto}
-.modal-box h3{font-size:20px;margin-bottom:16px}
-.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.lang-btn{padding:10px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid transparent;color:var(--text);font-size:12px;cursor:pointer}
-.lang-btn.active{border-color:var(--gold);background:rgba(255,215,0,.15);color:var(--gold)}
-.close-x{float:right;font-size:24px;cursor:pointer;color:var(--text2)}
-#leaderboard{padding:20px;overflow-y:auto}
-.lb-item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border-radius:12px;padding:12px;margin-bottom:8px}
-.lb-rank{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
-.lb-rank.gold{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#000}
-.lb-rank.silver{background:linear-gradient(135deg,#c0c0c0,#808080);color:#000}
-.lb-rank.bronze{background:linear-gradient(135deg,#cd7f32,#8b4513);color:#fff}
-.lb-info{flex:1}
-.lb-name{font-weight:700;font-size:14px}
-.lb-wins{font-size:11px;color:var(--text2)}
-.lb-earn{font-weight:900;color:var(--gold);font-size:14px}
-.bottom-nav{display:flex;gap:4px;padding:8px;background:rgba(0,0,0,.4);border-top:1px solid rgba(255,255,255,.08)}
-.nav-btn{flex:1;padding:10px;border-radius:10px;background:transparent;border:none;color:var(--text2);font-size:11px;cursor:pointer;font-weight:700}
-.nav-btn.active{background:rgba(0,212,255,.15);color:var(--accent)}
-.nav-btn .ic{font-size:18px;display:block;margin-bottom:2px}
-.status-pill{display:inline-block;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;margin-top:8px}
-.status-waiting{background:rgba(255,165,0,.2);color:orange}
-.status-ready{background:rgba(0,255,136,.2);color:var(--success)}
+.modal-box{background:var(--bg2);border:2px solid var(--neon);border-radius:20px;padding:24px;max-width:350px;width:100%;text-align:center}
+.modal-box h3{color:var(--neon);font-size:20px;margin-bottom:16px}
+.modal-box p{margin-bottom:16px;color:var(--text2);font-size:14px}
+.modal-box button{width:100%;padding:12px;border-radius:12px;border:none;font-weight:900;font-size:14px;cursor:pointer;margin-bottom:8px}
+.btn-primary{background:var(--neon);color:#000}
+.btn-secondary{background:rgba(255,255,255,.1);color:#fff}
+
+/* Notification */
+.notification{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--neon);color:#000;padding:12px 24px;border-radius:12px;font-weight:900;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none}
+.notification.show{opacity:1}
 </style>
 </head>
 <body>
 <div id="app">
+  <!-- HEADER -->
   <div class="hdr">
-    <div class="logo">⚽ GOLDEN KICK <small>v2.0</small></div>
-    <div class="hdr-spacer"></div>
-    <div class="hdr-btn" id="btnLang">🌐</div>
-    <div class="hdr-btn" id="btnSound">🔊</div>
-    <div id="tonconnect"></div>
+    <div class="logo">GOALFIESTA</div>
+    <div class="timer" id="timer">0:59...da73</div>
   </div>
 
-  <div class="screen active" id="home">
-    <div class="hero-title" data-i18n="title">GOLDEN KICK</div>
-    <div class="hero-sub" data-i18n="subtitle">5 Penaltı. Gerçek TON. Kazan veya Kaybet.</div>
-    <div class="stats">
-      <div class="stat"><div class="stat-val" id="statGames">0</div><div class="stat-lbl" data-i18n="games">Maç</div></div>
-      <div class="stat"><div class="stat-val" id="statWins">0</div><div class="stat-lbl" data-i18n="wins">Galibiyet</div></div>
-      <div class="stat"><div class="stat-val" id="statEarned">0</div><div class="stat-lbl" data-i18n="earned">Kazanç (TON)</div></div>
-    </div>
-    <button class="big-btn btn-primary" id="btnDuel" data-i18n="duel">⚔️ DUEL BAŞLAT</button>
-    <button class="big-btn btn-gold" id="btnQuick" data-i18n="quick">⚡ HIZLI MAÇ (AI)</button>
-    <button class="big-btn btn-ghost" id="btnLB" data-i18n="leaderboard">🏆 LİDERLİK</button>
-  </div>
-
-  <div class="screen" id="bet">
-    <div class="bet-title" data-i18n="placeBet">Bahis Koy</div>
-    <div class="bet-card">
-      <div class="bet-row"><span class="bet-label" data-i18n="yourBet">Senin Bahis</span><span class="bet-amount" id="betAmt">0.5 TON</span></div>
-      <div class="bet-row"><span class="bet-label" data-i18n="pot">Toplam Pot</span><span class="bet-amount" style="color:var(--success)" id="potAmt">1.0 TON</span></div>
-      <div class="bet-row"><span class="bet-label" data-i18n="fee">Platform Fee</span><span class="bet-amount" style="color:var(--text2);font-size:16px">2.5%</span></div>
-    </div>
-    <div class="chips" id="chips"></div>
-    <div class="room-box">
-      <div style="flex:1">
-        <div style="font-size:11px;color:var(--text2)" data-i18n="roomCode">Oda Kodu</div>
-        <div class="room-code" id="roomCode">------</div>
-        <span class="status-pill status-waiting" id="roomStatus" data-i18n="waiting">Bekleniyor...</span>
+  <!-- ARENA SCREEN -->
+  <div class="screen active" id="arena">
+    <!-- BALANCE CARD -->
+    <div class="balance-card" style="position:relative">
+      <div class="balance-row">
+        <div class="balance-item">
+          <div class="balance-lbl">GFC BAKİYE</div>
+          <div class="balance-val gfc" id="gfcBalance">20.432</div>
+        </div>
+        <div class="balance-item">
+          <div class="balance-lbl">TON KAZANÇ</div>
+          <div class="balance-val ton"><span id="tonBalance">3.50</span><span class="diamond">💎</span></div>
+        </div>
       </div>
-      <button class="big-btn btn-ghost" id="btnCopy" style="margin:0;width:auto;padding:10px 16px;font-size:12px" data-i18n="copy">📋 Kopyala</button>
+      <button class="withdraw-btn" id="withdrawBtn">ÇEK</button>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-val" id="statPower">+1</div><div class="stat-lbl">GÜÇ</div></div>
+        <div class="stat"><div class="stat-val" id="statPassive">+2400/sa</div><div class="stat-lbl">PASİF</div></div>
+        <div class="stat"><div class="stat-val" id="statGoals">206</div><div class="stat-lbl">GOL</div></div>
+        <div class="stat"><div class="stat-val" id="statLeague">👑 PRO</div><div class="stat-lbl pro">LİG</div></div>
+      </div>
     </div>
-    <button class="big-btn btn-primary" id="btnConfirmBet" data-i18n="confirm">✅ BAHİSİ ONAYLA (TON)</button>
-    <button class="big-btn btn-ghost" id="btnBackHome" data-i18n="back">← Geri</button>
-  </div>
 
-  <div class="screen" id="game">
-    <canvas id="field"></canvas>
-    <div class="game-hud">
-      <div class="hud-box"><span class="lbl" data-i18n="you">SEN</span><span class="val" id="hudYou">0</span></div>
-      <div class="hud-box"><span class="lbl" data-i18n="round">TUR</span><span class="val" id="hudRound">1/5</span></div>
-      <div class="hud-box"><span class="lbl" data-i18n="opponent">RAKİP</span><span class="val" id="hudOpp">0</span></div>
+    <!-- GAME FIELD -->
+    <div class="game-area">
+      <div class="field" id="field">
+        <div class="goal-line"></div>
+        <div class="keeper" id="keeper">🧤🧤</div>
+        <div class="ball" id="ball">⚽</div>
+        <div class="result-popup" id="resultPopup"></div>
+        <div class="column" data-dir="left"><div class="column-label">SOL</div></div>
+        <div class="column" data-dir="center"><div class="column-label">ORTA</div></div>
+        <div class="column" data-dir="right"><div class="column-label">SAĞ</div></div>
+      </div>
     </div>
-    <div class="turn-indicator" id="turnInd"><h2 id="turnTitle"></h2><p id="turnSub"></p></div>
-  </div>
 
-  <div class="screen" id="result">
-    <div class="result-icon" id="resIcon">🏆</div>
-    <div class="result-title" id="resTitle"></div>
-    <div class="result-sub" id="resSub"></div>
-    <div class="result-pot"><div class="lbl" data-i18n="youWon">Kazandığın</div><div class="amt" id="resAmt">0 TON</div></div>
-    <div class="tx-hash" id="txHash"></div>
-    <button class="big-btn btn-primary" id="btnRematch" data-i18n="rematch">🔄 RÖVANŞ</button>
-    <button class="big-btn btn-ghost" id="btnHome2" data-i18n="home">🏠 Ana Sayfa</button>
-    <button class="big-btn btn-ghost" id="btnShare" data-i18n="share">📤 PAYLAŞ</button>
-  </div>
+    <!-- SHOOT BUTTONS -->
+    <div class="shoot-btns">
+      <button class="shoot-btn" data-dir="left">⬅️ SOL</button>
+      <button class="shoot-btn" data-dir="center">⬆️ ORTA</button>
+      <button class="shoot-btn" data-dir="right">➡️ SAĞ</button>
+    </div>
 
-  <div class="screen" id="leaderboard">
-    <div class="bet-title" data-i18n="topPlayers">🏆 En İyi Oyuncular</div>
-    <div id="lbList"></div>
-    <button class="big-btn btn-ghost" id="btnBackLB" style="margin-top:16px" data-i18n="back">← Geri</button>
-  </div>
-
-  <div class="modal" id="langModal">
-    <div class="modal-box">
-      <span class="close-x" onclick="document.getElementById('langModal').classList.remove('show')">&times;</span>
-      <h3 data-i18n="selectLang">🌐 Dil Seç</h3>
-      <div class="lang-grid" id="langGrid"></div>
+    <!-- ENERGY -->
+    <div class="energy-bar">
+      <div class="energy-icon">⚡</div>
+      <div class="energy-label">Enerji</div>
+      <div class="energy-track"><div class="energy-fill" id="energyFill" style="width:51%"></div></div>
+      <div class="energy-text" id="energyText">51/100</div>
     </div>
   </div>
 
+  <!-- TRANSFER SCREEN -->
+  <div class="screen" id="transfer">
+    <div style="padding:16px;font-size:20px;font-weight:900;color:var(--neon)">🏪 Transfer Marketi</div>
+    <div class="transfer-list" id="transferList"></div>
+  </div>
+
+  <!-- CARDS SCREEN -->
+  <div class="screen" id="cards">
+    <div style="padding:16px;font-size:20px;font-weight:900;color:var(--neon)">🃏 Kart Koleksiyonu</div>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+
+  <!-- CONTESTS SCREEN -->
+  <div class="screen" id="contests">
+    <div style="padding:16px;font-size:20px;font-weight:900;color:var(--neon)">🏆 Yarışlar</div>
+    <div class="contest-list" id="contestList"></div>
+  </div>
+
+  <!-- CHAT SCREEN -->
+  <div class="screen" id="chat">
+    <div style="padding:16px;font-size:20px;font-weight:900;color:var(--neon)">💬 Sohbet</div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" placeholder="Mesaj yaz...">
+      <button id="chatSend">Gönder</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
   <div class="bottom-nav">
-    <button class="nav-btn active" data-screen="home"><span class="ic">🏠</span><span data-i18n="home">Ana Sayfa</span></button>
-    <button class="nav-btn" data-screen="bet"><span class="ic">💰</span><span data-i18n="bet">Bahis</span></button>
-    <button class="nav-btn" data-screen="leaderboard"><span class="ic">🏆</span><span data-i18n="top">Liderlik</span></button>
+    <button class="nav-btn active" data-screen="arena"><span class="ic">⚽</span>Arena</button>
+    <button class="nav-btn" data-screen="transfer"><span class="ic">🏪</span>Transfer</button>
+    <button class="nav-btn" data-screen="cards"><span class="ic">🃏</span>Kartlar</button>
+    <button class="nav-btn" data-screen="contests"><span class="ic">🏆</span>Yarışlar</button>
+    <button class="nav-btn" data-screen="chat"><span class="ic">💬</span>Chat</button>
   </div>
 </div>
+
+<!-- WITHDRAW MODAL -->
+<div class="modal" id="withdrawModal">
+  <div class="modal-box">
+    <h3>💎 TON Çek</h3>
+    <p>Mevcut TON: <span id="modalTon">3.50</span></p>
+    <p style="font-size:12px;color:var(--text2)">Minimum çekim: 5.00 TON</p>
+    <button class="btn-primary" id="confirmWithdraw">Cüzdana Gönder</button>
+    <button class="btn-secondary" onclick="document.getElementById('withdrawModal').classList.remove('show')">İptal</button>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notification" id="notification"></div>
 
 <script>
 // ============ TELEGRAM INIT ============
 const tg = window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();tg.enableClosingConfirmation();}
-
-// ============ TON CONNECT ============
-const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-  manifestUrl: 'https://raw.githubusercontent.com/yourusername/golden-kick/main/tonconnect-manifest.json',
-  buttonRootId: 'tonconnect'
-});
-
-let userWallet = null;
-tonConnectUI.onStatusChange(wallet => {
-  userWallet = wallet;
-  if(wallet){
-    const addr = wallet.account.address;
-    console.log('Cüzdan bağlı:', addr);
-    if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
-  } else {
-    console.log('Cüzdan bağlantısı kesildi');
-  }
-});
-
-// ============ 40 DİL ============
-const LANGS = {
-  tr:{name:'Türkçe',flag:'🇹🇷',title:'GOLDEN KICK',subtitle:'5 Penaltı. Gerçek TON. Kazan veya Kaybet.',games:'Maç',wins:'Galibiyet',earned:'Kazanç',duel:'⚔️ DUEL BAŞLAT',quick:'⚡ HIZLI MAÇ',leaderboard:'🏆 LİDERLİK',placeBet:'Bahis Koy',yourBet:'Senin Bahis',pot:'Toplam Pot',fee:'Platform Ücreti',roomCode:'Oda Kodu',waiting:'Bekleniyor...',ready:'Hazır!',copy:'📋 Kopyala',confirm:'✅ BAHİSİ ONAYLA (TON)',back:'← Geri',you:'SEN',round:'TUR',opponent:'RAKİP',youWon:'Kazandığın',rematch:'🔄 RÖVANŞ',home:'🏠 Ana Sayfa',topPlayers:'🏆 En İyi Oyuncular',selectLang:'🌐 Dil Seç',bet:'Bahis',top:'Liderlik',shoot:'ŞUT ÇEK!',keep:'KURTAR!',chooseDir:'Yön Seç',waitingRival:'Rakip bekleniyor...',youShoot:'Sen Şutçusun',youKeep:'Sen Kalecisin',goal:'GOOOL!',saved:'KURTARDI!',win:'🏆 KAZANDIN!',lose:'❌ KAYBETTİN',draw:'🤝 BERABERE',share:'📤 Paylaş',txSent:'İşlem gönderildi',txWait:'Onay bekleniyor...',txSuccess:'Ödeme alındı!',txFailed:'Ödeme başarısız',connectWallet:'Önce cüzdan bağla'},
-  en:{name:'English',flag:'🇺🇸',title:'GOLDEN KICK',subtitle:'5 Penalties. Real TON. Win or Lose.',games:'Games',wins:'Wins',earned:'Earned',duel:'⚔️ START DUEL',quick:'⚡ QUICK MATCH',leaderboard:'🏆 LEADERBOARD',placeBet:'Place Bet',yourBet:'Your Bet',pot:'Total Pot',fee:'Platform Fee',roomCode:'Room Code',waiting:'Waiting...',ready:'Ready!',copy:'📋 Copy',confirm:'✅ CONFIRM BET (TON)',back:'← Back',you:'YOU',round:'ROUND',opponent:'RIVAL',youWon:'You Won',rematch:'🔄 REMATCH',home:'🏠 Home',topPlayers:'🏆 Top Players',selectLang:'🌐 Language',bet:'Bet',top:'Top',shoot:'SHOOT!',keep:'SAVE!',chooseDir:'Choose Direction',waitingRival:'Waiting for rival...',youShoot:'You are Shooter',youKeep:'You are Keeper',goal:'GOAL!',saved:'SAVED!',win:'🏆 YOU WIN!',lose:'❌ YOU LOSE',draw:'🤝 DRAW',share:'📤 Share',txSent:'Transaction sent',txWait:'Waiting confirmation...',txSuccess:'Payment received!',txFailed:'Payment failed',connectWallet:'Connect wallet first'},
-  ru:{name:'Русский',flag:'🇷🇺',title:'ЗОЛОТОЙ УДАР',subtitle:'5 пенальти. Реальный TON.',games:'Игр',wins:'Побед',earned:'Заработано',duel:'⚔️ ДУЭЛЬ',quick:'⚡ БЫСТРАЯ',leaderboard:'🏆 РЕЙТИНГ',placeBet:'Ставка',yourBet:'Ваша ставка',pot:'Банк',fee:'Комиссия',roomCode:'Код комнаты',waiting:'Ожидание...',ready:'Готово!',copy:'📋 Копировать',confirm:'✅ ПОДТВЕРДИТЬ (TON)',back:'← Назад',you:'ВЫ',round:'РАУНД',opponent:'СОПЕРНИК',youWon:'Вы выиграли',rematch:'🔄 РЕВАНШ',home:'🏆 Главная',topPlayers:'🏆 Топ игроков',selectLang:'🌐 Язык',bet:'Ставка',top:'Топ',shoot:'УДАР!',keep:'СЕЙВ!',chooseDir:'Выберите направление',waitingRival:'Ожидание соперника...',youShoot:'Вы бьёте',youKeep:'Вы вратарь',goal:'ГОЛ!',saved:'СЕЙВ!',win:'🏆 ПОБЕДА!',lose:'❌ ПРОИГРЫШ',draw:'🤝 НИЧЬЯ',share:'📤 Поделиться',txSent:'Транзакция отправлена',txWait:'Ожидание подтверждения...',txSuccess:'Оплата получена!',txFailed:'Оплата не удалась',connectWallet:'Сначала подключите кошелёк'},
-  es:{name:'Español',flag:'🇪🇸',title:'GOLDEN KICK',subtitle:'5 Penales. TON real.',games:'Partidos',wins:'Victorias',earned:'Ganado',duel:'⚔️ DUELO',quick:'⚡ RÁPIDO',leaderboard:'🏆 RANKING',placeBet:'Apostar',yourBet:'Tu apuesta',pot:'Bote',fee:'Comisión',roomCode:'Código de sala',waiting:'Esperando...',ready:'¡Listo!',copy:'📋 Copiar',confirm:'✅ CONFIRMAR (TON)',back:'← Atrás',you:'TÚ',round:'RONDA',opponent:'RIVAL',youWon:'Ganaste',rematch:'🔄 REVANCHA',home:'🏠 Inicio',topPlayers:'🏆 Mejores',selectLang:'🌐 Idioma',bet:'Apuesta',top:'Top',shoot:'¡TIRA!',keep:'¡ATAJA!',chooseDir:'Elige dirección',waitingRival:'Esperando rival...',youShoot:'Tiras tú',youKeep:'Atajas tú',goal:'¡GOOOL!',saved:'¡ATAJADA!',win:'🏆 ¡GANASTE!',lose:'❌ PERDISTE',draw:'🤝 EMPATE',share:'📤 Compartir',txSent:'Transacción enviada',txWait:'Esperando confirmación...',txSuccess:'¡Pago recibido!',txFailed:'Pago fallido',connectWallet:'Conecta billetera primero'},
-  ar:{name:'العربية',flag:'🇸🇦',title:'الركلة الذهبية',subtitle:'5 ركلات. TON حقيقي.',games:'مباريات',wins:'فوز',earned:'ربح',duel:'⚔️ مبارزة',quick:'⚡ سريع',leaderboard:'🏆 المتصدرين',placeBet:'ضع رهان',yourBet:'رهانك',pot:'المجموع',fee:'رسوم',roomCode:'رمز الغرفة',waiting:'انتظار...',ready:'جاهز!',copy:'📋 نسخ',confirm:'✅ تأكيد (TON)',back:'← رجوع',you:'أنت',round:'جولة',opponent:'الخصم',youWon:'فزت',rematch:'🔄 إعادة',home:'🏠 الرئيسية',topPlayers:'🏆 الأفضل',selectLang:'🌐 اللغة',bet:'رهان',top:'المتصدرين',shoot:'تسديد!',keep:'صد!',chooseDir:'اختر الاتجاه',waitingRival:'انتظار الخصم...',youShoot:'أنت تسدد',youKeep:'أنت حارس',goal:'هدف!',saved:'صد!',win:'🏆 فوز!',lose:'❌ خسارة',draw:'🤝 تعادل',share:'📤 مشاركة',txSent:'تم إرسال المعاملة',txWait:'انتظار التأكيد...',txSuccess:'تم استلام الدفع!',txFailed:'فشل الدفع',connectWallet:'اربط المحفظة أولاً'},
-  de:{name:'Deutsch',flag:'🇩🇪',title:'GOLDEN KICK',subtitle:'5 Elfmeter. Echtes TON.',games:'Spiele',wins:'Siege',earned:'Verdient',duel:'⚔️ DUELL',quick:'⚡ SCHNELL',leaderboard:'🏆 RANGLISTE',placeBet:'Wette platzieren',yourBet:'Deine Wette',pot:'Pot',fee:'Gebühr',roomCode:'Raumcode',waiting:'Warten...',ready:'Bereit!',copy:'📋 Kopieren',confirm:'✅ BESTÄTIGEN (TON)',back:'← Zurück',you:'DU',round:'RUNDE',opponent:'GEGNER',youWon:'Du hast gewonnen',rematch:'🔄 REMATCH',home:'🏠 Home',topPlayers:'🏆 Top Spieler',selectLang:'🌐 Sprache',bet:'Wette',top:'Top',shoot:'SCHIESSEN!',keep:'HALTEN!',chooseDir:'Richtung wählen',waitingRival:'Warte auf Gegner...',youShoot:'Du schießt',youKeep:'Du hältst',goal:'TOOOR!',saved:'GEHALTEN!',win:'🏆 GEWONNEN!',lose:'❌ VERLOREN',draw:'🤝 UNENTSCHIEDEN',share:'📤 Teilen',txSent:'Transaktion gesendet',txWait:'Warte auf Bestätigung...',txSuccess:'Zahlung erhalten!',txFailed:'Zahlung fehlgeschlagen',connectWallet:'Wallet zuerst verbinden'},
-  fr:{name:'Français',flag:'🇫🇷',title:'GOLDEN KICK',subtitle:'5 Penaltys. Vrai TON.',games:'Matchs',wins:'Victoires',earned:'Gagné',duel:'⚔️ DUEL',quick:'⚡ RAPIDE',leaderboard:'🏆 CLASSEMENT',placeBet:'Miser',yourBet:'Ta mise',pot:'Pot',fee:'Frais',roomCode:'Code salle',waiting:'Attente...',ready:'Prêt!',copy:'📋 Copier',confirm:'✅ CONFIRMER (TON)',back:'← Retour',you:'TOI',round:'TOUR',opponent:'RIVAL',youWon:'Tu as gagné',rematch:'🔄 REVANCHE',home:'🏠 Accueil',topPlayers:'🏆 Meilleurs',selectLang:'🌐 Langue',bet:'Mise',top:'Top',shoot:'TIRE!',keep:'ARRÊTE!',chooseDir:'Choisis direction',waitingRival:'Attente adversaire...',youShoot:'Tu tires',youKeep:'Tu gardes',goal:'BUUUT!',saved:'ARRÊT!',win:'🏆 GAGNÉ!',lose:'❌ PERDU',draw:'🤝 NUL',share:'📤 Partager',txSent:'Transaction envoyée',txWait:'Attente confirmation...',txSuccess:'Paiement reçu!',txFailed:'Paiement échoué',connectWallet:'Connecte wallet d\'abord'},
-  pt:{name:'Português',flag:'🇧🇷',title:'GOLDEN KICK',subtitle:'5 Pênaltis. TON real.',games:'Jogos',wins:'Vitórias',earned:'Ganho',duel:'⚔️ DUELO',quick:'⚡ RÁPIDO',leaderboard:'🏆 RANKING',placeBet:'Apostar',yourBet:'Sua aposta',pot:'Pote',fee:'Taxa',roomCode:'Código da sala',waiting:'Aguardando...',ready:'Pronto!',copy:'📋 Copiar',confirm:'✅ CONFIRMAR (TON)',back:'← Voltar',you:'VOCÊ',round:'RODADA',opponent:'RIVAL',youWon:'Você ganhou',rematch:'🔄 REVANCHE',home:'🏠 Início',topPlayers:'🏆 Melhores',selectLang:'🌐 Idioma',bet:'Aposta',top:'Top',shoot:'CHUTA!',keep:'DEFENDE!',chooseDir:'Escolha direção',waitingRival:'Aguardando rival...',youShoot:'Você chuta',youKeep:'Você defende',goal:'GOOOL!',saved:'DEFESA!',win:'🏆 GANHOU!',lose:'❌ PERDEU',draw:'🤝 EMPATE',share:'📤 Compartilhar',txSent:'Transação enviada',txWait:'Aguardando confirmação...',txSuccess:'Pagamento recebido!',txFailed:'Pagamento falhou',connectWallet:'Conecte carteira primeiro'},
-  it:{name:'Italiano',flag:'🇮🇹',title:'GOLDEN KICK',subtitle:'5 Rigori. TON vero.',games:'Partite',wins:'Vittorie',earned:'Vinto',duel:'⚔️ DUELLO',quick:'⚡ VELOCE',leaderboard:'🏆 CLASSIFICA',placeBet:'Scommetti',yourBet:'Tua scommessa',pot:'Piatto',fee:'Commissione',roomCode:'Codice stanza',waiting:'Attesa...',ready:'Pronto!',copy:'📋 Copia',confirm:'✅ CONFERMA (TON)',back:'← Indietro',you:'TU',round:'TURNO',opponent:'RIVALE',youWon:'Hai vinto',rematch:'🔄 RIVINCITA',home:'🏠 Home',topPlayers:'🏆 Migliori',selectLang:'🌐 Lingua',bet:'Scommessa',top:'Top',shoot:'TIRA!',keep:'PARA!',chooseDir:'Scegli direzione',waitingRival:'Aspetta rivale...',youShoot:'Tiri tu',youKeep:'Para tu',goal:'GOOOL!',saved:'PARATA!',win:'🏆 HAI VINTO!',lose:'❌ HAI PERSO',draw:'🤝 PAREGGIO',share:'📤 Condividi',txSent:'Transazione inviata',txWait:'Attesa conferma...',txSuccess:'Pagamento ricevuto!',txFailed:'Pagamento fallito',connectWallet:'Connetti wallet prima'},
-  zh:{name:'中文',flag:'🇨🇳',title:'黄金射门',subtitle:'5个点球。真实TON。',games:'场',wins:'胜',earned:'赢得',duel:'⚔️ 对决',quick:'⚡ 快速',leaderboard:'🏆 排行榜',placeBet:'下注',yourBet:'你的赌注',pot:'奖池',fee:'手续费',roomCode:'房间代码',waiting:'等待中...',ready:'准备就绪!',copy:'📋 复制',confirm:'✅ 确认 (TON)',back:'← 返回',you:'你',round:'回合',opponent:'对手',youWon:'你赢了',rematch:'🔄 再赛',home:'🏆 主页',topPlayers:'🏆 最佳玩家',selectLang:'🌐 语言',bet:'赌注',top:'排行',shoot:'射门!',keep:'扑救!',chooseDir:'选择方向',waitingRival:'等待对手...',youShoot:'你射门',youKeep:'你守门',goal:'进球!',saved:'扑出!',win:'🏆 你赢了!',lose:'❌ 你输了',draw:'🤝 平局',share:'📤 分享',txSent:'交易已发送',txWait:'等待确认...',txSuccess:'已收到付款!',txFailed:'付款失败',connectWallet:'请先连接钱包'},
-  ja:{name:'日本語',flag:'🇯🇵',title:'ゴールデンキック',subtitle:'5PK。本物のTON。',games:'試合',wins:'勝利',earned:'獲得',duel:'⚔️ デュエル',quick:'⚡ クイック',leaderboard:'🏆 ランキング',placeBet:'ベット',yourBet:'あなたのベット',pot:'ポット',fee:'手数料',roomCode:'ルームコード',waiting:'待機中...',ready:'準備完了!',copy:'📋 コピー',confirm:'✅ 確認 (TON)',back:'← 戻る',you:'あなた',round:'ラウンド',opponent:'相手',youWon:'勝利',rematch:'🔄 リマッチ',home:'🏠 ホーム',topPlayers:'🏆 トップ',selectLang:'🌐 言語',bet:'ベット',top:'トップ',shoot:'シュート!',keep:'セーブ!',chooseDir:'方向選択',waitingRival:'相手待機中...',youShoot:'あなたが蹴る',youKeep:'あなたが守る',goal:'ゴール!',saved:'セーブ!',win:'🏆 勝利!',lose:'❌ 敗北',draw:'🤝 引き分け',share:'📤 シェア',txSent:'トランザクション送信',txWait:'確認待機中...',txSuccess:'支払い完了!',txFailed:'支払い失敗',connectWallet:'まずウォレットを接続'},
-  ko:{name:'한국어',flag:'🇰🇷',title:'골든 킥',subtitle:'5 페널티. 실제 TON.',games:'경기',wins:'승리',earned:'획득',duel:'⚔️ 듀얼',quick:'⚡ 빠른',leaderboard:'🏆 랭킹',placeBet:'베팅',yourBet:'내 베팅',pot:'팟',fee:'수수료',roomCode:'방 코드',waiting:'대기 중...',ready:'준비 완료!',copy:'📋 복사',confirm:'✅ 확인 (TON)',back:'← 뒤로',you:'나',round:'라운드',opponent:'상대',youWon:'승리',rematch:'🔄 재대결',home:'🏠 홈',topPlayers:'🏆 상위',selectLang:'🌐 언어',bet:'베팅',top:'랭킹',shoot:'슈팅!',keep:'세이브!',chooseDir:'방향 선택',waitingRival:'상대 대기 중...',youShoot:'내가 슛',youKeep:'내가 수비',goal:'골!',saved:'세이브!',win:'🏆 승리!',lose:'❌ 패배',draw:'🤝 무승부',share:'📤 공유',txSent:'트랜잭션 전송',txWait:'확인 대기 중...',txSuccess:'결제 완료!',txFailed:'결제 실패',connectWallet:'먼저 지갑 연결'},
-  hi:{name:'हिन्दी',flag:'🇮🇳',title:'गोल्डन किक',subtitle:'5 पेनल्टी। असली TON।',games:'मैच',wins:'जीत',earned:'कमाया',duel:'⚔️ ड्यूल',quick:'⚡ त्वरित',leaderboard:'🏆 लीडरबोर्ड',placeBet:'दांव लगाएं',yourBet:'आपका दांव',pot:'पॉट',fee:'शुल्क',roomCode:'रूम कोड',waiting:'प्रतीक्षा...',ready:'तैयार!',copy:'📋 कॉपी',confirm:'✅ पुष्टि (TON)',back:'← वापस',you:'आप',round:'राउंड',opponent:'प्रतिद्वंद्वी',youWon:'आप जीते',rematch:'🔄 रिमैच',home:'🏠 होम',topPlayers:'🏆 शीर्ष',selectLang:'🌐 भाषा',bet:'दांव',top:'शीर्ष',shoot:'शूट!',keep:'सेव!',chooseDir:'दिशा चुनें',waitingRival:'प्रतिद्वंद्वी का इंतजार...',youShoot:'आप शूट',youKeep:'आप गोलकीपर',goal:'गोल!',saved:'सेव!',win:'🏆 आप जीते!',lose:'❌ आप हारे',draw:'🤝 ड्रॉ',share:'📤 शेयर',txSent:'लेन-देन भेजा',txWait:'पुष्टि की प्रतीक्षा...',txSuccess:'भुगतान प्राप्त!',txFailed:'भुगतान विफल',connectWallet:'पहले वॉलेट जोड़ें'},
-  id:{name:'Bahasa',flag:'🇮🇩',title:'GOLDEN KICK',subtitle:'5 Penalti. TON asli.',games:'Main',wins:'Menang',earned:'Dapat',duel:'⚔️ DUEL',quick:'⚡ CEPAT',leaderboard:'🏆 PAPAN',placeBet:'Pasang taruhan',yourBet:'Taruhanmu',pot:'Pot',fee:'Biaya',roomCode:'Kode ruang',waiting:'Menunggu...',ready:'Siap!',copy:'📋 Salin',confirm:'✅ KONFIRMASI (TON)',back:'← Kembali',you:'KAMU',round:'RONDE',opponent:'LAWAN',youWon:'Kamu menang',rematch:'🔄 REMATCH',home:'🏠 Beranda',topPlayers:'🏆 Teratas',selectLang:'🌐 Bahasa',bet:'Taruhan',top:'Top',shoot:'TEMBAK!',keep:'TAHAN!',chooseDir:'Pilih arah',waitingRival:'Tunggu lawan...',youShoot:'Kamu menembak',youKeep:'Kamu menjaga',goal:'GOOOL!',saved:'TAHANAN!',win:'🏆 MENANG!',lose:'❌ KALAH',draw:'🤝 SERI',share:'📤 Bagikan',txSent:'Transaksi dikirim',txWait:'Menunggu konfirmasi...',txSuccess:'Pembayaran diterima!',txFailed:'Pembayaran gagal',connectWallet:'Hubungkan wallet dulu'},
-  nl:{name:'Nederlands',flag:'🇳🇱',title:'GOLDEN KICK',subtitle:'5 Penalties. Echte TON.',games:'Spellen',wins:'Winst',earned:'Verdiend',duel:'⚔️ DUEL',quick:'⚡ SNEL',leaderboard:'🏆 RANGLIJST',placeBet:'Inzetten',yourBet:'Jouw inzet',pot:'Pot',fee:'Kosten',roomCode:'Kamercode',waiting:'Wachten...',ready:'Klaar!',copy:'📋 Kopiëren',confirm:'✅ BEVESTIGEN (TON)',back:'← Terug',you:'JIJ',round:'RONDE',opponent:'RIVAAL',youWon:'Je won',rematch:'🔄 REMATCH',home:'🏠 Home',topPlayers:'🏆 Top',selectLang:'🌐 Taal',bet:'Inzet',top:'Top',shoot:'SCHIET!',keep:'RED!',chooseDir:'Kies richting',waitingRival:'Wacht op rivaal...',youShoot:'Jij schiet',youKeep:'Jij keepert',goal:'GOOAL!',saved:'GERED!',win:'🏆 GEWONNEN!',lose:'❌ VERLOREN',draw:'🤝 GELIJKSPEL',share:'📤 Delen',txSent:'Transactie verzonden',txWait:'Wachten op bevestiging...',txSuccess:'Betaling ontvangen!',txFailed:'Betaling mislukt',connectWallet:'Verbind wallet eerst'},
-  pl:{name:'Polski',flag:'🇵🇱',title:'GOLDEN KICK',subtitle:'5 Karne. Prawdziwe TON.',games:'Gier',wins:'Wygranych',earned:'Zarobione',duel:'⚔️ POJEDYNEK',quick:'⚡ SZYBKI',leaderboard:'🏆 RANKING',placeBet:'Postaw zakład',yourBet:'Twój zakład',pot:'Pula',fee:'Opłata',roomCode:'Kod pokoju',waiting:'Czekam...',ready:'Gotowy!',copy:'📋 Kopiuj',confirm:'✅ POTWIERDŹ (TON)',back:'← Wstecz',you:'TY',round:'RUNDA',opponent:'RYWAL',youWon:'Wygrałeś',rematch:'🔄 REWANŻ',home:'🏆 Start',topPlayers:'🏆 Najlepsi',selectLang:'🌐 Język',bet:'Zakład',top:'Top',shoot:'STRZELAJ!',keep:'BRONI!',chooseDir:'Wybierz kierunek',waitingRival:'Czekam na rywala...',youShoot:'Ty strzelasz',youKeep:'Ty bronisz',goal:'GOOOL!',saved:'OBRONA!',win:'🏆 WYGRAŁEŚ!',lose:'❌ PRZEGRAŁEŚ',draw:'🤝 REMIS',share:'📤 Udostępnij',txSent:'Transakcja wysłana',txWait:'Czekam na potwierdzenie...',txSuccess:'Płatność otrzymana!',txFailed:'Płatność nieudana',connectWallet:'Najpierw połącz portfel'},
-  sv:{name:'Svenska',flag:'🇸🇪',title:'GOLDEN KICK',subtitle:'5 Straffar. Äkta TON.',games:'Matcher',wins:'Vinster',earned:'Tjänat',duel:'⚔️ DUELL',quick:'⚡ SNABB',leaderboard:'🏆 TOPPLISTA',placeBet:'Satsa',yourBet:'Din satsning',pot:'Pott',fee:'Avgift',roomCode:'Rumskod',waiting:'Väntar...',ready:'Redo!',copy:'📋 Kopiera',confirm:'✅ BEKRÄFTA (TON)',back:'← Tillbaka',you:'DU',round:'RUNDA',opponent:'RIVAL',youWon:'Du vann',rematch:'🔄 RETUR',home:'🏠 Hem',topPlayers:'🏆 Toppen',selectLang:'🌐 Språk',bet:'Satsning',top:'Top',shoot:'SKJUT!',keep:'RÄDDA!',chooseDir:'Välj riktning',waitingRival:'Väntar på rival...',youShoot:'Du skjuter',youKeep:'Du räddar',goal:'MÅÅÅL!',saved:'RÄDDAD!',win:'🏆 DU VANN!',lose:'❌ DU FÖRLORADE',draw:'🤝 OAVGJORT',share:'📤 Dela',txSent:'Transaktion skickad',txWait:'Väntar på bekräftelse...',txSuccess:'Betalning mottagen!',txFailed:'Betalning misslyckades',connectWallet:'Anslut plånbok först'},
-  uk:{name:'Українська',flag:'🇺🇦',title:'ЗОЛОТИЙ УДАР',subtitle:'5 пенальті. Справжній TON.',games:'Ігор',wins:'Перемог',earned:'Зароблено',duel:'⚔️ ДУЕЛЬ',quick:'⚡ ШВИДКИЙ',leaderboard:'🏆 РЕЙТИНГ',placeBet:'Ставка',yourBet:'Ваша ставка',pot:'Банк',fee:'Комісія',roomCode:'Код кімнати',waiting:'Очікування...',ready:'Готово!',copy:'📋 Копіювати',confirm:'✅ ПІДТВЕРДИТИ (TON)',back:'← Назад',you:'ВИ',round:'РАУНД',opponent:'СУПЕРНИК',youWon:'Ви виграли',rematch:'🔄 РЕВАНШ',home:'🏆 Головна',topPlayers:'🏆 Топ гравців',selectLang:'🌐 Мова',bet:'Ставка',top:'Топ',shoot:'УДАР!',keep:'СЕЙВ!',chooseDir:'Оберіть напрямок',waitingRival:'Очікування суперника...',youShoot:'Ви б\'єте',youKeep:'Ви воротар',goal:'ГОЛ!',saved:'СЕЙВ!',win:'🏆 ПЕРЕМОГА!',lose:'❌ ПОРАЗКА',draw:'🤝 НІЧИЯ',share:'📤 Поділитися',txSent:'Транзакцію відправлено',txWait:'Очікування підтвердження...',txSuccess:'Оплату отримано!',txFailed:'Оплата не вдалася',connectWallet:'Спочатку підключіть гаманець'},
-  cs:{name:'Čeština',flag:'🇨🇿',title:'GOLDEN KICK',subtitle:'5 Penalt. Skutečné TON.',games:'Her',wins:'Výher',earned:'Výdělek',duel:'⚔️ DUEL',quick:'⚡ RYCHLÝ',leaderboard:'🏆 ŽEBŘÍČEK',placeBet:'Vsadit',yourBet:'Tvá sázka',pot:'Bank',fee:'Poplatek',roomCode:'Kód místnosti',waiting:'Čekám...',ready:'Připraven!',copy:'📋 Kopírovat',confirm:'✅ POTVRDIT (TON)',back:'← Zpět',you:'TY',round:'KOLO',opponent:'SOUPEŘ',youWon:'Vyhrál jsi',rematch:'🔄 ODVETA',home:'🏆 Domů',topPlayers:'🏆 Nejlepší',selectLang:'🌐 Jazyk',bet:'Sázka',top:'Top',shoot:'STŘELEJ!',keep:'CHYŤ!',chooseDir:'Vyber směr',waitingRival:'Čekám na soupeře...',youShoot:'Střílíš',youKeep:'Chytáš',goal:'GÓÓL!',saved:'CHYCENO!',win:'🏆 VÝHRA!',lose:'❌ PROHRA',draw:'🤝 REMÍZA',share:'📤 Sdílet',txSent:'Transakce odeslána',txWait:'Čekám na potvrzení...',txSuccess:'Platba přijata!',txFailed:'Platba selhala',connectWallet:'Nejprve připoj peněženku'},
-  el:{name:'Ελληνικά',flag:'🇬🇷',title:'GOLDEN KICK',subtitle:'5 Πέναλτι. Πραγματικό TON.',games:'Παιχνίδια',wins:'Νίκες',earned:'Κέρδη',duel:'⚔️ ΜΟΝΟΜΑΧΙΑ',quick:'⚡ ΓΡΗΓΟΡΟ',leaderboard:'🏆 ΚΑΤΑΤΑΞΗ',placeBet:'Ποντάρισμα',yourBet:'Το ποντάρισμά σου',pot:'Έπαθλο',fee:'Τέλος',roomCode:'Κωδικός δωματίου',waiting:'Αναμονή...',ready:'Έτοιμος!',copy:'📋 Αντιγραφή',confirm:'✅ ΕΠΙΒΕΒΑΙΩΣΗ (TON)',back:'← Πίσω',you:'ΕΣΥ',round:'ΓΥΡΟΣ',opponent:'ΑΝΤΙΠΑΛΟΣ',youWon:'Κέρδισες',rematch:'🔄 ΡΕΒΑΝΣ',home:'🏆 Αρχική',topPlayers:'🏆 Κορυφαίοι',selectLang:'🌐 Γλώσσα',bet:'Ποντάρισμα',top:'Κορυφαίοι',shoot:'ΣΟΥΤ!',keep:'ΑΠΟΚΡΟΥΣ!',chooseDir:'Επίλεξε κατεύθυνση',waitingRival:'Αναμονή αντιπάλου...',youShoot:'Εσύ σουτάρεις',youKeep:'Εσύ αποκρούεις',goal:'ΓΚΟΟΟΛ!',saved:'ΑΠΟΚΡΟΥΣΗ!',win:'🏆 ΝΙΚΗΣΕΣ!',lose:'❌ ΗΤΤΑ',draw:'🤝 ΙΣΟΠΑΛΙΑ',share:'📤 Κοινοποίηση',txSent:'Συναλλαγή εστάλη',txWait:'Αναμονή επιβεβαίωσης...',txSuccess:'Πληρωμή ελήφθη!',txFailed:'Πληρωμή απέτυχε',connectWallet:'Σύνδεσε πορτοφόλι πρώτα'},
-  he:{name:'עברית',flag:'🇮🇱',title:'GOLDEN KICK',subtitle:'5 פנדלים. TON אמיתי.',games:'משחקים',wins:'ניצחונות',earned:'הרווחת',duel:'⚔️ דו-קרב',quick:'⚡ מהיר',leaderboard:'🏆 דירוג',placeBet:'הימור',yourBet:'ההימור שלך',pot:'קופה',fee:'עמלה',roomCode:'קוד חדר',waiting:'ממתין...',ready:'מוכן!',copy:'📋 העתק',confirm:'✅ אישור (TON)',back:'← חזור',you:'אתה',round:'סיבוב',opponent:'יריב',youWon:'ניצחת',rematch:'🔄 גומלין',home:'🏆 בית',topPlayers:'🏆 מובילים',selectLang:'🌐 שפה',bet:'הימור',top:'מובילים',shoot:'בעט!',keep:'הדוף!',chooseDir:'בחר כיוון',waitingRival:'ממתין ליריב...',youShoot:'אתה בועט',youKeep:'אתה שוער',goal:'גוווול!',saved:'הדיפה!',win:'🏆 ניצחת!',lose:'❌ הפסדת',draw:'🤝 תיקו',share:'📤 שתף',txSent:'עסקה נשלחה',txWait:'ממתין לאישור...',txSuccess:'תשלום התקבל!',txFailed:'תשלום נכשל',connectWallet:'חבר ארנק קודם'},
-  th:{name:'ไทย',flag:'🇹🇭',title:'GOLDEN KICK',subtitle:'5 จุดโทษ TON จริง',games:'เกม',wins:'ชนะ',earned:'ได้รับ',duel:'⚔️ ดวล',quick:'⚡ เร็ว',leaderboard:'🏆 อันดับ',placeBet:'เดิมพัน',yourBet:'เดิมพันคุณ',pot:'กองกลาง',fee:'ค่าธรรมเนียม',roomCode:'รหัสห้อง',waiting:'รอ...',ready:'พร้อม!',copy:'📋 คัดลอก',confirm:'✅ ยืนยัน (TON)',back:'← กลับ',you:'คุณ',round:'รอบ',opponent:'คู่แข่ง',youWon:'คุณชนะ',rematch:'🔄 รีแมตช์',home:'🏆 หน้าหลัก',topPlayers:'🏆 ท็อป',selectLang:'🌐 ภาษา',bet:'เดิมพัน',top:'ท็อป',shoot:'ยิง!',keep:'เซฟ!',chooseDir:'เลือกทิศ',waitingRival:'รอคู่แข่ง...',youShoot:'คุณยิง',youKeep:'คุณเฝ้าประตู',goal:'โกวล์!',saved:'เซฟ!',win:'🏆 ชนะ!',lose:'❌ แพ้',draw:'🤝 เสมอ',share:'📤 แชร์',txSent:'ส่งธุรกรรมแล้ว',txWait:'รอการยืนยัน...',txSuccess:'ได้รับการชำระเงิน!',txFailed:'การชำระเงินล้มเหลว',connectWallet:'เชื่อมต่อวอลเล็ตก่อน'},
-  vi:{name:'Tiếng Việt',flag:'🇻🇳',title:'GOLDEN KICK',subtitle:'5 Penalty. TON thật.',games:'Trận',wins:'Thắng',earned:'Kiếm',duel:'⚔️ ĐẤU',quick:'⚡ NHANH',leaderboard:'🏆 BẢNG XẾP HẠNG',placeBet:'Đặt cược',yourBet:'Cược của bạn',pot:'Pot',fee:'Phí',roomCode:'Mã phòng',waiting:'Đang chờ...',ready:'Sẵn sàng!',copy:'📋 Sao chép',confirm:'✅ XÁC NHẬN (TON)',back:'← Quay lại',you:'BẠN',round:'VÒNG',opponent:'ĐỐI THỦ',youWon:'Bạn thắng',rematch:'🔄 ĐẤU LẠI',home:'🏆 Trang chủ',topPlayers:'🏆 Top',selectLang:'🌐 Ngôn ngữ',bet:'Cược',top:'Top',shoot:'SÚT!',keep:'CẢN!',chooseDir:'Chọn hướng',waitingRival:'Chờ đối thủ...',youShoot:'Bạn sút',youKeep:'Bạn giữ',goal:'BÀN THẮNG!',saved:'CẢN PHÁ!',win:'🏆 THẮNG!',lose:'❌ THUA',draw:'🤝 HÒA',share:'📤 Chia sẻ',txSent:'Giao dịch đã gửi',txWait:'Đang chờ xác nhận...',txSuccess:'Đã nhận thanh toán!',txFailed:'Thanh toán thất bại',connectWallet:'Kết nối ví trước'},
-  ms:{name:'Melayu',flag:'🇲🇾',title:'GOLDEN KICK',subtitle:'5 Penalti. TON sebenar.',games:'Permainan',wins:'Menang',earned:'Dapat',duel:'⚔️ DUEL',quick:'⚡ PANTAS',leaderboard:'🏆 PAPAN',placeBet:'Letak taruhan',yourBet:'Taruhan anda',pot:'Pot',fee:'Bayaran',roomCode:'Kod bilik',waiting:'Menunggu...',ready:'Sedia!',copy:'📋 Salin',confirm:'✅ SAHKAN (TON)',back:'← Kembali',you:'ANDA',round:'PUSINGAN',opponent:'PESAINING',youWon:'Anda menang',rematch:'🔄 ULANG',home:'🏆 Utama',topPlayers:'🏆 Teratas',selectLang:'🌐 Bahasa',bet:'Taruhan',top:'Top',shoot:'TENDANG!',keep:'TANGKIS!',chooseDir:'Pilih arah',waitingRival:'Tunggu lawan...',youShoot:'Anda tendang',youKeep:'Anda tangkis',goal:'GOOOL!',saved:'TANGKISAN!',win:'🏆 MENANG!',lose:'❌ KALAH',draw:'🤝 SERI',share:'📤 Kongsi',txSent:'Transaksi dihantar',txWait:'Menunggu pengesahan...',txSuccess:'Pembayaran diterima!',txFailed:'Pembayaran gagal',connectWallet:'Sambung wallet dulu'},
-  tl:{name:'Tagalog',flag:'🇵🇭',title:'GOLDEN KICK',subtitle:'5 Penalty. Tunay na TON.',games:'Laro',wins:'Panalo',earned:'Kita',duel:'⚔️ DUEL',quick:'⚡ MALIS',leaderboard:'🏆 RANGGO',placeBet:'Mag-taya',yourBet:'Taya mo',pot:'Pot',fee:'Bayad',roomCode:'Code ng silid',waiting:'Naghihintay...',ready:'Handa!',copy:'📋 Kopyahin',confirm:'✅ KUMPIRMARIN (TON)',back:'← Balik',you:'IKAW',round:'ROUND',opponent:'KALABAN',youWon:'Nanalo ka',rematch:'🔄 ULIT',home:'🏆 Home',topPlayers:'🏆 Nangunguna',selectLang:'🌐 Wika',bet:'Taya',top:'Top',shoot:'SIPA!',keep:'I-SAVE!',chooseDir:'Pumili direksyon',waitingRival:'Naghihintay...',youShoot:'Ikaw sumipa',youKeep:'Ikaw bantay',goal:'GOOOL!',saved:'NA-SAVE!',win:'🏆 PANALO!',lose:'❌ TALO',draw:'🤝 TABLA',share:'📤 I-share',txSent:'Naipadala ang transaksyon',txWait:'Naghihintay ng kumpirmasyon...',txSuccess:'Natanggap ang bayad!',txFailed:'Nabigo ang bayad',connectWallet:'Ikonek wallet muna'},
-  ro:{name:'Română',flag:'🇷🇴',title:'GOLDEN KICK',subtitle:'5 Penalti. TON real.',games:'Meciuri',wins:'Victorii',earned:'Câștigat',duel:'⚔️ DUEL',quick:'⚡ RAPID',leaderboard:'🏆 CLASAMENT',placeBet:'Pariază',yourBet:'Pariajul tău',pot:'Pot',fee:'Comision',roomCode:'Cod cameră',waiting:'Aștept...',ready:'Gata!',copy:'📋 Copiază',confirm:'✅ CONFIRMĂ (TON)',back:'← Înapoi',you:'TU',round:'RUNDA',opponent:'RIVAL',youWon:'Ai câștigat',rematch:'🔄 REVENȘA',home:'🏆 Acasă',topPlayers:'🏆 Top',selectLang:'🌐 Limbă',bet:'Pariaj',top:'Top',shoot:'ȘUTEAZĂ!',keep:'APARĂ!',chooseDir:'Alege direcția',waitingRival:'Aștept rival...',youShoot:'Tu șutezi',youKeep:'Tu aperi',goal:'GOOOL!',saved:'APĂRAT!',win:'🏆 AI CÂȘTIGAT!',lose:'❌ AI PIERDUT',draw:'🤝 EGAL',share:'📤 Partajează',txSent:'Tranzacție trimisă',txWait:'Aștept confirmarea...',txSuccess:'Plată primită!',txFailed:'Plată eșuată',connectWallet:'Conectează wallet mai întâi'},
-  hu:{name:'Magyar',flag:'🇭🇺',title:'GOLDEN KICK',subtitle:'5 Büntető. Valódi TON.',games:'Mérkőzés',wins:'Győzelem',earned:'Nyert',duel:'⚔️ PÁRBAJ',quick:'⚡ GYORS',leaderboard:'🏆 RANGLISTA',placeBet:'Fogadás',yourBet:'Tét',pot:'Pot',fee:'Díj',roomCode:'Szoba kód',waiting:'Várok...',ready:'Kész!',copy:'📋 Másolás',confirm:'✅ JÓVÁHAGYÁS (TON)',back:'← Vissza',you:'TE',round:'KÖR',opponent:'ELLENFÉL',youWon:'Nyertél',rematch:'🔄 VISSZAVÁGÓ',home:'🏆 Főoldal',topPlayers:'🏆 Legjobbak',selectLang:'🌐 Nyelv',bet:'Tét',top:'Top',shoot:'LŐJJ!',keep:'VÉDJ!',chooseDir:'Válassz irányt',waitingRival:'Várom ellenfelet...',youShoot:'Te lősz',youKeep:'Te véd',goal:'GÓÓÓL!',saved:'VÉDÉS!',win:'🏆 NYERTÉL!',lose:'❌ VESZTETTÉL',draw:'🤝 DÖNTETLEN',share:'📤 Megosztás',txSent:'Tranzakció elküldve',txWait:'Várom a megerősítést...',txSuccess:'Fizetés megérkezett!',txFailed:'Fizetés sikertelen',connectWallet:'Először csatlakoztasd a tárcát'},
-  fi:{name:'Suomi',flag:'🇫🇮',title:'GOLDEN KICK',subtitle:'5 Rangaistus. Oikea TON.',games:'Peliä',wins:'Voitot',earned:'Ansaittu',duel:'⚔️ KAKKOTAISTELU',quick:'⚡ NOPEA',leaderboard:'🏆 TULOSTAULUKKO',placeBet:'Lyö vetoa',yourBet:'Vetosi',pot:'Potti',fee:'Maksu',roomCode:'Huonekoodi',waiting:'Odotan...',ready:'Valmis!',copy:'📋 Kopioi',confirm:'✅ VAHVISTA (TON)',back:'← Takaisin',you:'SINÄ',round:'KIERROS',opponent:'VASTUSTAJA',youWon:'Voitit',rematch:'🔄 UUSINTA',home:'🏆 Koti',topPlayers:'🏆 Parhaat',selectLang:'🌐 Kieli',bet:'Veto',top:'Top',shoot:'LAUKOA!',keep:'TORJU!',chooseDir:'Valitse suunta',waitingRival:'Odotan vastustajaa...',youShoot:'Sinä laukot',youKeep:'Sinä torjut',goal:'MAAALI!',saved:'TORJUNTA!',win:'🏆 VOITIT!',lose:'❌ HÄVISIT',draw:'🤝 TASAPELI',share:'📤 Jaa',txSent:'Tapahtuma lähetetty',txWait:'Odotan vahvistusta...',txSuccess:'Maksu vastaanotettu!',txFailed:'Maksu epäonnistui',connectWallet:'Yhdistä lompakko ensin'},
-  da:{name:'Dansk',flag:'🇩🇰',title:'GOLDEN KICK',subtitle:'5 Straffe. Ægte TON.',games:'Kampe',wins:'Sejre',earned:'Tjent',duel:'⚔️ DUEL',quick:'⚡ HURTIG',leaderboard:'🏆 RANGLISTE',placeBet:'Væd',yourBet:'Dit væddemål',pot:'Pot',fee:'Gebyr',roomCode:'Rumkode',waiting:'Venter...',ready:'Klar!',copy:'📋 Kopiér',confirm:'✅ BEKRÆFT (TON)',back:'← Tilbage',you:'DU',round:'RUNDE',opponent:'MODSTANDER',youWon:'Du vandt',rematch:'🔄 RETUR',home:'🏆 Hjem',topPlayers:'🏆 Top',selectLang:'🌐 Sprog',bet:'Væddemål',top:'Top',shoot:'SKYD!',keep:'RED!',chooseDir:'Vælg retning',waitingRival:'Venter på modstander...',youShoot:'Du skyder',youKeep:'Du redder',goal:'MÅÅÅL!',saved:'REDNING!',win:'🏆 VANDT!',lose:'❌ TABTE',draw:'🤝 UAFGJORT',share:'📤 Del',txSent:'Transaktion sendt',txWait:'Venter på bekræftelse...',txSuccess:'Betaling modtaget!',txFailed:'Betaling mislykkedes',connectWallet:'Forbind wallet først'},
-  no:{name:'Norsk',flag:'🇳🇴',title:'GOLDEN KICK',subtitle:'5 Straffer. Ekte TON.',games:'Kamper',wins:'Seiere',earned:'Tjent',duel:'⚔️ DUEL',quick:'⚡ HURTIG',leaderboard:'🏆 TOPPLISTE',placeBet:'Veddemål',yourBet:'Ditt veddemål',pot:'Pot',fee:'Gebyr',roomCode:'Romkode',waiting:'Venter...',ready:'Klar!',copy:'📋 Kopier',confirm:'✅ BEKREFT (TON)',back:'← Tilbake',you:'DU',round:'RUNDE',opponent:'MOTSTANDER',youWon:'Du vant',rematch:'🔄 RETUR',home:'🏆 Hjem',topPlayers:'🏆 Toppen',selectLang:'🌐 Språk',bet:'Veddemål',top:'Top',shoot:'SKYT!',keep:'RED!',chooseDir:'Velg retning',waitingRival:'Venter på motstander...',youShoot:'Du skyter',youKeep:'Du redder',goal:'MÅÅÅL!',saved:'REDNING!',win:'🏆 VANT!',lose:'❌ TAPTE',draw:'🤝 UAVGJORT',share:'📤 Del',txSent:'Transaksjon sendt',txWait:'Venter på bekreftelse...',txSuccess:'Betaling mottatt!',txFailed:'Betaling mislyktes',connectWallet:'Koble lommebok først'},
-  bn:{name:'বাংলা',flag:'🇧🇩',title:'গোল্ডেন কিক',subtitle:'৫ পেনাল্টি। আসল TON।',games:'ম্যাচ',wins:'জয়',earned:'আয়',duel:'⚔️ দ্বৈত',quick:'⚡ দ্রুত',leaderboard:'🏆 লিডারবোর্ড',placeBet:'বাজি',yourBet:'তোমার বাজি',pot:'পট',fee:'ফি',roomCode:'রুম কোড',waiting:'অপেক্ষা...',ready:'প্রস্তুত!',copy:'📋 কপি',confirm:'✅ নিশ্চিত (TON)',back:'← পিছনে',you:'তুমি',round:'রাউন্ড',opponent:'প্রতিদ্বন্দ্বী',youWon:'তুমি জিতেছ',rematch:'🔄 পুনরায়',home:'🏆 হোম',topPlayers:'🏆 শীর্ষ',selectLang:'🌐 ভাষা',bet:'বাজি',top:'শীর্ষ',shoot:'শুট!',keep:'সেভ!',chooseDir:'দিক বাছাও',waitingRival:'প্রতিদ্বন্দ্বীর জন্য অপেক্ষা...',youShoot:'তুমি শুট',youKeep:'তুমি গোলকিপার',goal:'গোল!',saved:'সেভ!',win:'🏆 জয়!',lose:'❌ হার',draw:'🤝 ড্র',share:'📤 শেয়ার',txSent:'লেনদেন পাঠানো হয়েছে',txWait:'নিশ্চিতকরণের অপেক্ষা...',txSuccess:'পেমেন্ট গ্রহণ করা হয়েছে!',txFailed:'পেমেন্ট ব্যর্থ',connectWallet:'প্রথমে ওয়ালেট সংযুক্ত করুন'},
-  ur:{name:'اردو',flag:'🇵🇰',title:'گولڈن کک',subtitle:'5 پنالٹی۔ اصلی TON۔',games:'میچ',wins:'جیت',earned:'کمائی',duel:'⚔️ ڈوئل',quick:'⚡ تیز',leaderboard:'🏆 لیڈر بورڈ',placeBet:'داؤ لگائیں',yourBet:'آپ کا داؤ',pot:'پاٹ',fee:'فیس',roomCode:'کمرہ کوڈ',waiting:'انتظار...',ready:'تیار!',copy:'📋 کاپی',confirm:'✅ تصدیق (TON)',back:'← واپس',you:'آپ',round:'راؤنڈ',opponent:'مخالف',youWon:'آپ جیتے',rematch:'🔄 دوبارہ',home:'🏆 ہوم',topPlayers:'🏆 ٹاپ',selectLang:'🌐 زبان',bet:'داؤ',top:'ٹاپ',shoot:'شوٹ!',keep:'سیو!',chooseDir:'سمت چنیں',waitingRival:'مخالف کا انتظار...',youShoot:'آپ شوٹ',youKeep:'آپ گول کیپر',goal:'گول!',saved:'سیو!',win:'🏆 جیت!',lose:'❌ ہار',draw:'🤝 ڈرا',share:'📤 شیئر',txSent:'لین دین بھیجا گیا',txWait:'تصدیق کا انتظار...',txSuccess:'ادائیگی موصول!',txFailed:'ادائیگی ناکام',connectWallet:'پہلے والیٹ جوڑیں'},
-  fa:{name:'فارسی',flag:'🇮🇷',title:'گلدن کیک',subtitle:'۵ پنالتی. TON واقعی.',games:'بازی',wins:'برد',earned:'سود',duel:'⚔️ دوئل',quick:'⚡ سریع',leaderboard:'🏆 رده‌بندی',placeBet:'شرط',yourBet:'شرط شما',pot:'پات',fee:'کارمزد',roomCode:'کد اتاق',waiting:'انتظار...',ready:'آماده!',copy:'📋 کپی',confirm:'✅ تایید (TON)',back:'← بازگشت',you:'شما',round:'دور',opponent:'حریف',youWon:'بردید',rematch:'🔄 بازگشت',home:'🏆 خانه',topPlayers:'🏆 برترها',selectLang:'🌐 زبان',bet:'شرط',top:'برتر',shoot:'شوت!',keep:'سیو!',chooseDir:'جهت انتخاب',waitingRival:'منتظر حریف...',youShoot:'شما شوت',youKeep:'شما دروازه‌بان',goal:'گل!',saved:'سیو!',win:'🏆 برد!',lose:'❌ باخت',draw:'🤝 مساوی',share:'📤 اشتراک',txSent:'تراکنش ارسال شد',txWait:'انتظار تایید...',txSuccess:'پرداخت دریافت شد!',txFailed:'پرداخت ناموفق',connectWallet:'ابتدا کیف پول را متصل کنید'},
-};
-
-// Auto-detect
-let currentLang='en';
-if(tg?.initDataUnsafe?.user?.language_code){
-  const tl=tg.initDataUnsafe.user.language_code.toLowerCase();
-  if(LANGS[tl])currentLang=tl;
-  else if(LANGS[tl.split('-')[0]])currentLang=tl.split('-')[0];
-}
-function t(k){return LANGS[currentLang]?.[k]||LANGS.en[k]||k;}
-function applyI18n(){
-  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.getAttribute('data-i18n'));});
-  document.title='⚽ '+t('title');
-}
+if(tg){tg.ready();tg.expand();}
 
 // ============ GAME STATE ============
-const state={screen:'home',bet:0.5,wallet:null,youScore:0,oppScore:0,round:1,maxRounds:5,phase:'idle',playerRole:'shooter',playerChoice:null,oppChoice:null,games:0,wins:0,earned:0,sound:true,txHash:null};
+let state = {
+  gfc: 20.432,
+  ton: 3.50,
+  energy: 51,
+  maxEnergy: 100,
+  goals: 206,
+  power: 1,
+  passiveRate: 2400, // per hour
+  league: 'PRO',
+  lastPassive: Date.now(),
+  lastEnergyRegen: Date.now()
+};
 
-// ============ CANVAS ============
-const cvs=document.getElementById('field'),ctx=cvs.getContext('2d');
-let W,H;
-function resize(){const r=cvs.getBoundingClientRect();W=cvs.width=r.width*2;H=cvs.height=r.height*2;}
-addEventListener('resize',resize);
-const goal={x:0,y:0,w:0,h:0};
-function updateGoal(){goal.w=W*0.7;goal.h=H*0.55;goal.x=(W-goal.w)/2;goal.y=H*0.15;}
-const ball={x:0,y:0,r:0,trail:[],targetX:0,targetY:0,animating:false};
-const keeper={x:0,y:0,targetX:0,animating:false};
-let particles=[];
-function createParticles(x,y,color,n=30){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=100+Math.random()*300;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,color,size:4+Math.random()*6});}}
-function drawField(){
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0e27');g.addColorStop(0.5,'#1a1f4a');g.addColorStop(1,'#0a0e27');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='rgba(255,255,255,0.1)';for(let i=0;i<100;i++){ctx.fillRect((i*37)%W,(i*23)%(H*0.3),3,3);}
-  const pg=ctx.createLinearGradient(0,goal.y+goal.h,0,H);pg.addColorStop(0,'#1a5f2a');pg.addColorStop(1,'#0d3d1a');ctx.fillStyle=pg;ctx.fillRect(0,goal.y+goal.h,W,H-goal.y-goal.h);
-  ctx.fillStyle='rgba(255,255,255,0.03)';for(let i=0;i<12;i++)if(i%2)ctx.fillRect(i*W/12,goal.y+goal.h,W/12,H-goal.y-goal.h);
-  ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(goal.x,goal.y,goal.w,goal.h);
-  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=2;const cell=40;
-  for(let x=goal.x;x<=goal.x+goal.w;x+=cell){ctx.beginPath();ctx.moveTo(x,goal.y);ctx.lineTo(x,goal.y+goal.h);ctx.stroke();}
-  for(let y=goal.y;y<=goal.y+goal.h;y+=cell){ctx.beginPath();ctx.moveTo(goal.x,y);ctx.lineTo(goal.x+goal.w,y);ctx.stroke();}
-  ctx.strokeStyle='#fff';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(goal.x,goal.y+goal.h);ctx.lineTo(goal.x,goal.y);ctx.lineTo(goal.x+goal.w,goal.y);ctx.lineTo(goal.x+goal.w,goal.y+goal.h);ctx.stroke();
-  ctx.shadowColor='#ffd700';ctx.shadowBlur=20;ctx.strokeStyle='#ffd700';ctx.lineWidth=4;ctx.stroke();ctx.shadowBlur=0;
-  if(state.phase==='choose'){
-    const cols=3,rows=2,cw=goal.w/cols,ch=goal.h/rows,dirs=['tl','tc','tr2','bl','bc','br'],icons=['↖','↑','↗','↙','↓','↘'];
-    for(let i=0;i<6;i++){const c=i%cols,r=Math.floor(i/cols),x=goal.x+c*cw,y=goal.y+r*ch;
-      ctx.fillStyle='rgba(0,212,255,0.15)';ctx.fillRect(x+4,y+4,cw-8,ch-8);
-      ctx.strokeStyle='rgba(0,212,255,0.5)';ctx.lineWidth=3;ctx.strokeRect(x+4,y+4,cw-8,ch-8);
-      ctx.fillStyle='#fff';ctx.font='bold 60px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(icons[i],x+cw/2,y+ch/2);
-    }
+// Load from localStorage
+const saved = localStorage.getItem('goalfiesta_state');
+if(saved){
+  try{state = {...state, ...JSON.parse(saved)};}catch(e){}
+}
+
+// ============ UI UPDATES ============
+function updateUI(){
+  document.getElementById('gfcBalance').textContent = state.gfc.toFixed(3);
+  document.getElementById('tonBalance').textContent = state.ton.toFixed(2);
+  document.getElementById('statGoals').textContent = state.goals;
+  document.getElementById('statPower').textContent = '+'+state.power;
+  document.getElementById('statPassive').textContent = '+'+state.passiveRate+'/sa';
+  document.getElementById('energyFill').style.width = (state.energy/state.maxEnergy*100)+'%';
+  document.getElementById('energyText').textContent = Math.floor(state.energy)+'/'+state.maxEnergy;
+  localStorage.setItem('goalfiesta_state', JSON.stringify(state));
+}
+
+// ============ PASSIVE INCOME ============
+function updatePassive(){
+  const now = Date.now();
+  const elapsed = (now - state.lastPassive) / 1000; // seconds
+  const earned = (state.passiveRate / 3600) * elapsed; // per second
+  state.gfc += earned;
+  state.lastPassive = now;
+  updateUI();
+}
+setInterval(updatePassive, 1000);
+
+// ============ ENERGY REGEN ============
+function updateEnergy(){
+  const now = Date.now();
+  const elapsed = (now - state.lastEnergyRegen) / 1000;
+  if(elapsed >= 60 && state.energy < state.maxEnergy){ // 1 energy per minute
+    state.energy = Math.min(state.maxEnergy, state.energy + 1);
+    state.lastEnergyRegen = now;
+    updateUI();
   }
 }
-function drawBall(){
-  ball.trail.forEach((p,i)=>{const a=i/ball.trail.length*0.4;ctx.beginPath();ctx.arc(p.x,p.y,ball.r*(i/ball.trail.length),0,7);ctx.fillStyle='rgba(255,215,0,'+a+')';ctx.fill();});
-  ctx.beginPath();ctx.ellipse(ball.x,ball.y+ball.r*0.8,ball.r*0.8,ball.r*0.3,0,0,7);ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fill();
-  const bg=ctx.createRadialGradient(ball.x-ball.r*0.3,ball.y-ball.r*0.3,0,ball.x,ball.y,ball.r);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#ccc');
-  ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,7);ctx.fillStyle=bg;ctx.fill();ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle='#222';for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;ctx.beginPath();ctx.arc(ball.x+Math.cos(a)*ball.r*0.5,ball.y+Math.sin(a)*ball.r*0.5,ball.r*0.25,0,7);ctx.fill();}
-}
-function drawKeeper(){
-  ctx.beginPath();ctx.ellipse(keeper.x,keeper.y+30,25,8,0,0,7);ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fill();
-  const kg=ctx.createLinearGradient(keeper.x-20,keeper.y-30,keeper.x+20,keeper.y+30);kg.addColorStop(0,'#ff006e');kg.addColorStop(1,'#8338ec');ctx.fillStyle=kg;ctx.fillRect(keeper.x-20,keeper.y-30,40,60);
-  ctx.beginPath();ctx.arc(keeper.x,keeper.y-45,18,0,7);ctx.fillStyle='#ffd4a3';ctx.fill();
-  ctx.fillStyle='#ffd700';ctx.fillRect(keeper.x-35,keeper.y-10,15,15);ctx.fillRect(keeper.x+20,keeper.y-10,15,15);
-  ctx.fillStyle='#fff';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText('1',keeper.x,keeper.y+10);
-}
-function drawParticles(){particles.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,7);ctx.fillStyle=p.color;ctx.globalAlpha=p.life;ctx.fill();ctx.globalAlpha=1;});}
-function resetPositions(){ball.x=W/2;ball.y=H*0.85;ball.r=W*0.035;ball.vx=ball.vy=0;ball.trail=[];keeper.x=W/2;keeper.y=goal.y+goal.h-30;}
-const DIRS=['tl','tc','tr2','bl','bc','br'];
-const DIR_POS={tl:{x:0.2,y:0.3},tc:{x:0.5,y:0.25},tr2:{x:0.8,y:0.3},bl:{x:0.2,y:0.75},bc:{x:0.5,y:0.8},br:{x:0.8,y:0.75}};
+setInterval(updateEnergy, 1000);
 
-cvs.addEventListener('click',e=>{
-  if(state.phase!=='choose')return;
-  const r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
-  const cols=3,rows=2,cw=goal.w/cols,ch=goal.h/rows,rx=x-goal.x,ry=y-goal.y;
-  if(rx<0||rx>goal.w||ry<0||ry>goal.h)return;
-  const c=Math.floor(rx/cw),r2=Math.floor(ry/ch),idx=r2*cols+c;
-  if(idx<0||idx>5)return;
-  state.playerChoice=DIRS[idx];state.phase='resolve';showTurn(t('waitingRival'),'',false);
-  if(tg?.HapticFeedback)tg.HapticFeedback.impactOccurred('medium');
-  setTimeout(resolveRound,800);
+// ============ TIMER ============
+let timerSeconds = 59;
+let timerMs = 73;
+function updateTimer(){
+  timerMs--;
+  if(timerMs < 0){timerMs = 99; timerSeconds--;}
+  if(timerSeconds < 0){timerSeconds = 59;}
+  document.getElementById('timer').textContent = `0:${timerSeconds.toString().padStart(2,'0')}...da${timerMs.toString().padStart(2,'0')}`;
+}
+setInterval(updateTimer, 10);
+
+// ============ SHOOT MECHANIC ============
+const columns = document.querySelectorAll('.column');
+const keeper = document.getElementById('keeper');
+const ball = document.getElementById('ball');
+const resultPopup = document.getElementById('resultPopup');
+const shootBtns = document.querySelectorAll('.shoot-btn');
+
+function shoot(direction){
+  if(state.energy < 5){
+    showNotification('⚡ Yeterli enerji yok!');
+    return;
+  }
+  
+  state.energy -= 5;
+  updateUI();
+  
+  // Disable buttons
+  shootBtns.forEach(b => b.disabled = true);
+  
+  // Reset animations
+  ball.className = 'ball';
+  keeper.className = 'keeper';
+  columns.forEach(c => c.className = 'column');
+  resultPopup.className = 'result-popup';
+  
+  // AI keeper choice
+  const dirs = ['left', 'center', 'right'];
+  const keeperDir = dirs[Math.floor(Math.random() * 3)];
+  
+  // Animate ball
+  setTimeout(() => {
+    ball.classList.add('shoot-'+direction);
+  }, 100);
+  
+  // Animate keeper
+  setTimeout(() => {
+    keeper.classList.add('jump-'+keeperDir);
+  }, 200);
+  
+  // Check result
+  setTimeout(() => {
+    const isGoal = direction !== keeperDir;
+    const col = document.querySelector(`.column[data-dir="${direction}"]`);
+    
+    if(isGoal){
+      col.classList.add('hit');
+      ball.classList.add('goal');
+      resultPopup.textContent = '⚽ GOL!';
+      resultPopup.className = 'result-popup goal show';
+      
+      // Rewards
+      const gfcReward = 10 * state.power;
+      const tonReward = 0.01 * state.power;
+      state.gfc += gfcReward;
+      state.ton += tonReward;
+      state.goals++;
+      
+      showNotification(`+${gfcReward.toFixed(1)} GFC, +${tonReward.toFixed(3)} TON`);
+      
+      if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    } else {
+      col.classList.add('miss');
+      resultPopup.textContent = '🧤 KURTARDI!';
+      resultPopup.className = 'result-popup save show';
+      
+      if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+    }
+    
+    updateUI();
+    
+    // Re-enable buttons
+    setTimeout(() => {
+      shootBtns.forEach(b => b.disabled = false);
+    }, 1000);
+  }, 700);
+}
+
+shootBtns.forEach(btn => {
+  btn.addEventListener('click', () => shoot(btn.dataset.dir));
 });
 
-function resolveRound(){
-  state.oppChoice=DIRS[Math.floor(Math.random()*6)];
-  let goalScored=false;
-  if(state.playerRole==='shooter'){goalScored=state.playerChoice!==state.oppChoice;if(goalScored)state.youScore++;}
-  else{goalScored=state.oppChoice!==state.playerChoice;if(!goalScored)state.youScore++;else state.oppScore++;}
-  animateRound(goalScored);
-}
+// ============ WITHDRAW ============
+document.getElementById('withdrawBtn').onclick = () => {
+  document.getElementById('modalTon').textContent = state.ton.toFixed(2);
+  document.getElementById('withdrawModal').classList.add('show');
+};
 
-function animateRound(goalScored){
-  state.phase='anim';
-  const shooterDir=state.playerRole==='shooter'?state.playerChoice:state.oppChoice;
-  const keeperDir=state.playerRole==='shooter'?state.oppChoice:state.playerChoice;
-  const dp=DIR_POS[shooterDir],kdp=DIR_POS[keeperDir];
-  ball.targetX=goal.x+goal.w*dp.x;ball.targetY=goal.y+goal.h*dp.y;keeper.targetX=goal.x+goal.w*kdp.x;
-  const duration=1000,start=performance.now();
-  function anim(ts){
-    const t=Math.min(1,(ts-start)/duration),ease=1-Math.pow(1-t,3);
-    ball.x=W/2+(ball.targetX-W/2)*ease;ball.y=H*0.85+(ball.targetY-H*0.85)*ease;
-    ball.trail.push({x:ball.x,y:ball.y});if(ball.trail.length>15)ball.trail.shift();
-    keeper.x=W/2+(keeper.targetX-W/2)*ease;
-    draw();
-    if(t<1)requestAnimationFrame(anim);
-    else{
-      if(goalScored){createParticles(ball.x,ball.y,'#ffd700',50);showTurn(t('goal'),'⚽',true);if(state.sound)beep(880,0.4,'triangle',0.2);}
-      else{createParticles(keeper.x,keeper.y,'#00ff88',30);showTurn(t('saved'),'🧤',true);if(state.sound)beep(220,0.4,'square',0.2);}
-      setTimeout(nextRound,1800);
-    }
+document.getElementById('confirmWithdraw').onclick = () => {
+  if(state.ton < 5){
+    showNotification('❌ Minimum 5.00 TON gerekli!');
+    return;
   }
-  requestAnimationFrame(anim);
+  showNotification('✅ TON cüzdana gönderildi!');
+  state.ton = 0;
+  updateUI();
+  document.getElementById('withdrawModal').classList.remove('show');
+  if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+};
+
+// ============ NOTIFICATION ============
+function showNotification(msg){
+  const el = document.getElementById('notification');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
 }
 
-function nextRound(){
-  state.round++;
-  if(state.round>state.maxRounds){endMatch();return;}
-  state.playerRole=state.playerRole==='shooter'?'keeper':'shooter';
-  state.playerChoice=null;state.oppChoice=null;state.phase='choose';
-  resetPositions();updateHUD();
-  showTurn(state.playerRole==='shooter'?t('youShoot'):t('youKeep'),t('chooseDir'),true);
-}
-
-function endMatch(){
-  state.phase='idle';
-  const won=state.youScore>state.oppScore,draw=state.youScore===state.oppScore;
-  state.games++;if(won){state.wins++;state.earned+=state.bet*0.975;}
-  showScreen('result');
-  document.getElementById('resIcon').textContent=won?'🏆':draw?'🤝':'😢';
-  document.getElementById('resTitle').textContent=won?t('win'):draw?t('draw'):t('lose');
-  document.getElementById('resTitle').style.color=won?'#ffd700':draw?'#fff':'#ff3366';
-  document.getElementById('resSub').textContent=state.youScore+' - '+state.oppScore;
-  document.getElementById('resAmt').textContent=(won?state.bet*1.95:0).toFixed(3)+' TON';
-  document.getElementById('txHash').textContent=state.txHash?'TX: '+state.txHash.substring(0,20)+'...':'';
-  updateStats();
-  if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred(won?'success':'error');
-}
-
-// ============ UI ============
-function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');state.screen=id;if(id==='game'){resize();updateGoal();resetPositions();draw();}if(id==='leaderboard')renderLeaderboard();}
-function showTurn(title,sub,show){const el=document.getElementById('turnInd');document.getElementById('turnTitle').textContent=title;document.getElementById('turnSub').textContent=sub;el.classList.toggle('show',show);}
-function updateHUD(){document.getElementById('hudYou').textContent=state.youScore;document.getElementById('hudOpp').textContent=state.oppScore;document.getElementById('hudRound').textContent=state.round+'/'+state.maxRounds;}
-function updateStats(){document.getElementById('statGames').textContent=state.games;document.getElementById('statWins').textContent=state.wins;document.getElementById('statEarned').textContent=state.earned.toFixed(3);}
-function renderChips(){const chips=[0.1,0.25,0.5,1,2,5,10,25],el=document.getElementById('chips');el.innerHTML='';chips.forEach(c=>{const b=document.createElement('button');b.className='chip'+(state.bet===c?' selected':'');b.textContent=c+' TON';b.onclick=()=>{state.bet=c;document.getElementById('betAmt').textContent=c+' TON';document.getElementById('potAmt').textContent=(c*2)+' TON';renderChips();};el.appendChild(b);});}
-function renderLeaderboard(){const fake=[{name:'CryptoKing',wins:142,earn:284.5},{name:'PenaltyPro',wins:128,earn:256.2},{name:'GoalMachine',wins:115,earn:230.8},{name:'TONMaster',wins:98,earn:196.4},{name:'KickAss',wins:87,earn:174.1},{name:'You',wins:state.wins,earn:state.earned}].sort((a,b)=>b.earn-a.earn);const el=document.getElementById('lbList');el.innerHTML='';fake.forEach((p,i)=>{const d=document.createElement('div');d.className='lb-item';const rc=i===0?'gold':i===1?'silver':i===2?'bronze':'';d.innerHTML=`<div class="lb-rank ${rc}">${i+1}</div><div class="lb-info"><div class="lb-name">${p.name}</div><div class="lb-wins">${p.wins} ${t('wins')}</div></div><div class="lb-earn">${p.earn.toFixed(2)} TON</div>`;el.appendChild(d);});}
-let ac;function beep(f,d,type,v){if(!state.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v||0.1;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+d);o.stop(ac.currentTime+d);}catch(e){}}
-function draw(){ctx.clearRect(0,0,W,H);drawField();if(state.phase!=='idle')drawKeeper();drawBall();drawParticles();particles=particles.filter(p=>{p.x+=p.vx*0.016;p.y+=p.vy*0.016;p.vy+=400*0.016;p.life-=0.02;return p.life>0;});}
-function loop(){draw();requestAnimationFrame(loop);}
-
-// ============ TON PAYMENT ============
-async function sendBetPayment(amount){
-  if(!userWallet){alert(t('connectWallet'));return null;}
-  const contractAddress='EQD____________________________________'; // Smart contract address (deploy sonrası)
-  const amountNano=BigInt(Math.floor(amount*1e9));
-  const transaction={
-    validUntil:Math.floor(Date.now()/1000)+300,
-    messages:[{
-      address:contractAddress,
-      amount:amountNano.toString(),
-      payload:generateCommentPayload('bet:'+generateRoomCode())
-    }]
+// ============ NAVIGATION ============
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(btn.dataset.screen).classList.add('active');
   };
-  try{
-    showTurn(t('txSent'),'',true);
-    const result=await tonConnectUI.sendTransaction(transaction);
-    state.txHash=result.boc;
-    showTurn(t('txSuccess'),'✅',true);
-    if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
-    return result.boc;
-  }catch(e){
-    console.error(e);
-    showTurn(t('txFailed'),'❌',true);
-    if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred('error');
-    return null;
+});
+
+// ============ TRANSFER MARKET ============
+const players = [
+  {name:'Messi', avatar:'🇦🇷', power:5, price:1000},
+  {name:'Ronaldo', avatar:'🇵🇹', power:5, price:1000},
+  {name:'Mbappé', avatar:'🇫🇷', power:4, price:750},
+  {name:'Haaland', avatar:'🇳🇴', power:4, price:700},
+  {name:'Neymar', avatar:'🇧🇷', power:3, price:500},
+  {name:'Salah', avatar:'🇪🇬', power:3, price:450},
+];
+
+function renderTransfer(){
+  const list = document.getElementById('transferList');
+  list.innerHTML = '';
+  players.forEach(p => {
+    const owned = state.power >= p.power;
+    const div = document.createElement('div');
+    div.className = 'player-card';
+    div.innerHTML = `
+      <div class="player-avatar">${p.avatar}</div>
+      <div class="player-info">
+        <div class="player-name">${p.name}</div>
+        <div class="player-stats">Güç: +${p.power} | Pasif: +${p.power*500}/sa</div>
+      </div>
+      <div class="player-price">${p.price} GFC</div>
+      <button class="buy-btn" ${owned||state.gfc<p.price?'disabled':''}>${owned?'✅':'Satın Al'}</button>
+    `;
+    div.querySelector('.buy-btn').onclick = () => {
+      if(state.gfc >= p.price && state.power < p.power){
+        state.gfc -= p.price;
+        state.power = p.power;
+        state.passiveRate = p.power * 500;
+        updateUI();
+        renderTransfer();
+        showNotification(`✅ ${p.name} satın alındı!`);
+        if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      }
+    };
+    list.appendChild(div);
+  });
+}
+renderTransfer();
+
+// ============ CARDS ============
+const cards = [
+  {icon:'⚡', name:'Hız Kartı', power:'+10% Hız'},
+  {icon:'🎯', name:'İsabet Kartı', power:'+15% Gol'},
+  {icon:'🛡️', name:'Kaleci Kartı', power:'+20% Kurtarış'},
+  {icon:'🔥', name:'Ateş Kartı', power:'2x GFC'},
+  {icon:'💎', name:'Elmas Kartı', power:'2x TON'},
+  {icon:'👑', name:'Kral Kartı', power:'PRO Lig'},
+];
+
+function renderCards(){
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  cards.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'card-item';
+    div.innerHTML = `
+      <div class="card-icon">${c.icon}</div>
+      <div class="card-name">${c.name}</div>
+      <div class="card-power">${c.power}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+renderCards();
+
+// ============ CONTESTS ============
+const contests = [
+  {title:'Haftalık Şampiyonluk', prize:'500 TON', info:'En çok gol atan kazanır', time:'3 gün kaldı'},
+  {title:'Günlük Turnuva', prize:'10 TON', info:'Bugünün en iyisi', time:'12 saat kaldı'},
+  {title:'PRO Lig Finali', prize:'1000 TON', info:'Sadece PRO lig oyuncularları', time:'5 gün kaldı'},
+];
+
+function renderContests(){
+  const list = document.getElementById('contestList');
+  list.innerHTML = '';
+  contests.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'contest-card';
+    div.innerHTML = `
+      <div class="contest-title">${c.title}</div>
+      <div class="contest-prize">🏆 ${c.prize}</div>
+      <div class="contest-info">${c.info}</div>
+      <div class="contest-info">⏰ ${c.time}</div>
+      <button class="join-btn">Katıl</button>
+    `;
+    div.querySelector('.join-btn').onclick = () => {
+      showNotification('✅ Yarışmaya katıldın!');
+      if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    };
+    list.appendChild(div);
+  });
+}
+renderContests();
+
+// ============ CHAT ============
+const chatMessages = [
+  {user:'CryptoKing', text:'Az önce 100 TON kazandım! 🏆'},
+  {user:'PenaltyPro', text:'Bu oyun çok bağımlılık yapıyor 😅'},
+  {user:'GoalMachine', text:'PRO ligde kim var?'},
+];
+
+function renderChat(){
+  const list = document.getElementById('chatList');
+  list.innerHTML = '';
+  chatMessages.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'chat-msg';
+    div.innerHTML = `<div class="chat-user">${m.user}</div><div class="chat-text">${m.text}</div>`;
+    list.appendChild(div);
+  });
+}
+renderChat();
+
+document.getElementById('chatSend').onclick = () => {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(text){
+    chatMessages.push({user:'Sen', text});
+    renderChat();
+    input.value = '';
+    if(tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
   }
-}
-
-function generateCommentPayload(comment){
-  // TON comment payload (simple text)
-  const textEncoder=new TextEncoder();
-  const textBytes=textEncoder.encode(comment);
-  const buffer=new ArrayBuffer(4+textBytes.length);
-  const view=new DataView(buffer);
-  view.setUint32(0,0x00000000); // text comment opcode
-  textBytes.forEach((b,i)=>view.setUint8(4+i,b));
-  return Array.from(new Uint8Array(buffer)).map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-
-function generateRoomCode(){return Math.random().toString(36).substring(2,8).toUpperCase();}
+};
 
 // ============ INIT ============
-function init(){
-  resize();updateGoal();applyI18n();renderChips();updateStats();
-  const roomCode=generateRoomCode();
-  document.getElementById('roomCode').textContent=roomCode;
-  const lg=document.getElementById('langGrid');
-  Object.entries(LANGS).forEach(([k,v])=>{const b=document.createElement('button');b.className='lang-btn'+(k===currentLang?' active':'');b.textContent=v.flag+' '+v.name;b.onclick=()=>{currentLang=k;applyI18n();renderChips();document.querySelectorAll('.lang-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('langModal').classList.remove('show');};lg.appendChild(b);});
-  document.getElementById('btnDuel').onclick=()=>showScreen('bet');
-  document.getElementById('btnQuick').onclick=()=>{state.bet=0;startDuel();};
-  document.getElementById('btnLB').onclick=()=>showScreen('leaderboard');
-  document.getElementById('btnConfirmBet').onclick=async()=>{
-    if(!userWallet){alert(t('connectWallet'));return;}
-    document.getElementById('btnConfirmBet').disabled=true;
-    const tx=await sendBetPayment(state.bet);
-    document.getElementById('btnConfirmBet').disabled=false;
-    if(tx)startDuel();
-  };
-  document.getElementById('btnCopy').onclick=()=>{
-    const code=document.getElementById('roomCode').textContent;
-    navigator.clipboard.writeText(code);
-    if(tg?.HapticFeedback)tg.HapticFeedback.selectionChanged();
-    alert('Kod kopyalandı: '+code);
-  };
-  document.getElementById('btnBackHome').onclick=()=>showScreen('home');
-  document.getElementById('btnRematch').onclick=()=>showScreen('bet');
-  document.getElementById('btnHome2').onclick=()=>showScreen('home');
-  document.getElementById('btnBackLB').onclick=()=>showScreen('home');
-  document.getElementById('btnShare').onclick=()=>{
-    if(tg?.switchInlineQuery){tg.switchInlineQuery('Beni yenemezsen! 🏆⚽ #GoldenKick',true);}
-    else{alert('Link: https://t.me/goldenkick_bot?start=share');}
-  };
-  document.getElementById('btnLang').onclick=()=>document.getElementById('langModal').classList.add('show');
-  document.getElementById('btnSound').onclick=e=>{state.sound=!state.sound;e.currentTarget.textContent=state.sound?'🔊':'🔇';};
-  document.querySelectorAll('.nav-btn').forEach(b=>{b.onclick=()=>{document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');showScreen(b.dataset.screen);};});
-  requestAnimationFrame(loop);
-}
-
-function startDuel(){
-  state.youScore=0;state.oppScore=0;state.round=1;
-  state.playerRole=Math.random()<0.5?'shooter':'keeper';
-  state.phase='choose';
-  showScreen('game');updateHUD();
-  showTurn(state.playerRole==='shooter'?t('youShoot'):t('youKeep'),t('chooseDir'),true);
-  if(state.sound)beep(660,0.2,'triangle',0.15);
-  if(tg?.HapticFeedback)tg.HapticFeedback.impactOccurred('medium');
-}
-
-init();
+updateUI();
 </script>
-</body>
-</html>import "@stdlib/deploy";
-
-// Escrow mantığı: İki oyuncu bahis koyar, kazanan pot'u alır
-contract GoldenKick with Deployable {
-    // Oyun durumu
-    gameActive: Bool;
-    player1: Address;
-    player2: Address;
-    betAmount: Int;
-    winner: Address?;
-    platformFee: Int; // 2.5%
-    platformWallet: Address;
-    
-    // Oyun bittiğinde ödül dağıt
-    receive("resolve:win") {
-        require(gameActive, "Game not active");
-        require(sender() == myAddress(), "Only contract can resolve");
-        
-        let totalPot = betAmount * 2;
-        let fee = totalPot * platformFee / 100;
-        let prize = totalPot - fee;
-        
-        // Kazanana gönder
-        send(SendParameters{
-            to: winner!!,
-            value: prize,
-            mode: SendPayGasSeparately,
-            body: "You won!".asComment()
-        });
-        
-        // Platform fee
-        send(SendParameters{
-            to: platformWallet,
-            value: fee,
-            mode: SendPayGasSeparately,
-            body: "Platform fee".asComment()
-        });
-        
-        gameActive = false;
-    }
-    
-    // Bahis yatır
-    receive("bet") {
-        require(!gameActive, "Game already active");
-        require(context().value >= betAmount, "Insufficient bet");
-        
-        if (player1 == null) {
-            player1 = sender();
-        } else if (player2 == null) {
-            player2 = sender();
-            gameActive = true;
-        }
-    }
-    
-    init(platformWallet: Address) {
-        self.platformWallet = platformWallet;
-        self.platformFee = 25; // 2.5% (basis points)
-        self.betAmount = 500000000; // 0.5 TON (nano)
-        self.gameActive = false;
-    }
-}const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
-const cors = require('cors');
-
-const app = express();
-app.use(cors());
-app.use(express.json());
-
-const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
-
-// Oda yönetimi
-const rooms = new Map();
-
-// Oda oluştur
-app.post('/api/room/create', (req, res) => {
-  const code = Math.random().toString(36).substring(2, 8).toUpperCase();
-  rooms.set(code, {
-    code,
-    players: [],
-    state: 'waiting',
-    createdAt: Date.now()
-  });
-  res.json({ code, status: 'created' });
-});
-
-// Odaya katıl
-app.post('/api/room/join', (req, res) => {
-  const { code, player } = req.body;
-  const room = rooms.get(code);
-  if (!room) return res.status(404).json({ error: 'Room not found' });
-  if (room.players.length >= 2) return res.status(400).json({ error: 'Room full' });
-  
-  room.players.push(player);
-  if (room.players.length === 2) {
-    room.state = 'ready';
-    // Her iki oyuncuya da bildir
-    io.to(code).emit('game:start', { players: room.players });
-  }
-  res.json({ status: 'joined', room });
-});
-
-// Oyun sonucu bildir
-app.post('/api/room/result', (req, res) => {
-  const { code, winner, txHash } = req.body;
-  const room = rooms.get(code);
-  if (!room) return res.status(404).json({ error: 'Room not found' });
-  
-  room.state = 'finished';
-  room.winner = winner;
-  room.txHash = txHash;
-  
-  io.to(code).emit('game:result', { winner, txHash });
-  
-  // Odayı 5 dakika sonra temizle
-  setTimeout(() => rooms.delete(code), 300000);
-  
-  res.json({ status: 'recorded' });
-});
-
-// Socket.IO - Gerçek zamanlı oyun senkronizasyonu
-io.on('connection', (socket) => {
-  console.log('Player connected:', socket.id);
-  
-  socket.on('room:join', (code) => {
-    socket.join(code);
-    console.log(`Player ${socket.id} joined room ${code}`);
-  });
-  
-  socket.on('move:play', (data) => {
-    // data: { code, playerId, choice, round }
-    socket.to(data.code).emit('opponent:move', {
-      playerId: data.playerId,
-      choice: data.choice,
-      round: data.round
-    });
-  });
-  
-  socket.on('disconnect', () => {
-    console.log('Player disconnected:', socket.id);
-  });
-});
-
-// Leaderboard
-const leaderboard = [];
-app.get('/api/leaderboard', (req, res) => {
-  res.json(leaderboard.sort((a, b) => b.earn - a.earn).slice(0, 100));
-});
-
-app.post('/api/leaderboard/update', (req, res) => {
-  const { player, wins, earn } = req.body;
-  const existing = leaderboard.find(p => p.player === player);
-  if (existing) {
-    existing.wins += wins;
-    existing.earn += earn;
-  } else {
-    leaderboard.push({ player, wins, earn });
-  }
-  res.json({ status: 'updated' });
-});
-
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`🚀 Golden Kick server running on port ${PORT}`);
-});# 🚀 GOLDEN KICK - Telegram Mini App
-
-Gerçek TON blockchain üzerinde çalışan, 40 dilde, HD grafikli penaltı düellosu.
-
-## 🎯 Özellikler
-- ✅ Gerçek TON bahis ve kazanç
-- ✅ TON Connect cüzdan entegrasyonu
-- ✅ Smart contract escrow (güvenli ödeme)
-- ✅ 40 dil desteği
-- ✅ HD Canvas grafik
-- ✅ Gerçek zamanlı multiplayer (Socket.IO)
-- ✅ Telegram Mini App uyumlu
-- ✅ Haptic feedback
-- ✅ Liderlik tablosu
-
-## 📦 Kurulum
-
-### 1. Frontend (Telegram Mini App)
-```bash
-# index.html'i bir HTTPS sunucusuna yükle
-# Seçenekler:
-# - Netlify (ücretsiz, drag-drop)
-# - Vercel (ücretsiz)
-# - GitHub Pages (ücretsiz)
-# - Kendi sunucun (nginx + SSL)
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GOALFIESTA ULTIMATE PRO</title>
-    
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
-
-    <style>
-        body {
-            font-family: 'Montserrat', sans-serif;
-            /* Gerçekçi Çim Arka Planı */
-            background: linear-gradient(to bottom, rgba(0,15,5,0.5), rgba(0,20,10,0.9)), 
-                        url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?q=80&w=1000&auto=format&fit=crop');
-            background-size: cover;
-            background-position: center;
-            color: white;
-            user-select: none;
-            -webkit-user-select: none;
-            overflow: hidden;
-            height: 100vh;
-            margin: 0;
-            touch-action: manipulation;
-        }
-
-        .glass-panel {
-            background: rgba(10, 30, 15, 0.75);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 255, 65, 0.3);
-            box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.8);
-        }
-
-        /* GERÇEKÇİ TOP (Resimli) */
-        .football-img {
-            width: 100px;
-            height: 100px;
-            /* Yüksek çözünürlüklü şeffaf futbol topu */
-            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Soccerball.svg/1024px-Soccerball.svg.png');
-            background-size: contain;
-            background-repeat: no-repeat;
-            background-position: center;
-            filter: drop-shadow(0 20px 15px rgba(0,0,0,0.8));
-            cursor: pointer;
-            transition: transform 0.1s;
-            z-index: 50;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .football-img:active { transform: scale(0.85) translateY(5px); }
-
-        /* Şut Animasyonu */
-        .shoot-anim { animation: shoot 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
-        @keyframes shoot {
-            0% { transform: translateY(0) scale(1) rotate(0deg); }
-            40% { transform: translateY(-120px) scale(0.5) rotate(720deg); opacity: 1; } 
-            70% { transform: translateY(-50px) scale(0.8) rotate(1080deg); opacity: 0.8; } 
-            100% { transform: translateY(0) scale(1) rotate(1440deg); opacity: 1; }
-        }
-
-        /* Gerçekçi Kale */
-        .goal-frame {
-            width: 90%;
-            height: 140px;
-            border: 8px solid rgba(255, 255, 255, 0.9);
-            border-bottom: none;
-            border-radius: 5px 5px 0 0;
-            position: relative;
-            margin: 0 auto;
-            box-shadow: inset 0 0 50px rgba(0,0,0,0.5), 0 0 20px rgba(255,255,255,0.3);
-            /* File Görünümü */
-            background-image: 
-                linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1)), 
-                linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1));
-            background-size: 20px 20px;
-            background-position: 0 0, 10px 10px;
-        }
-
-        /* Kaleci Eldiveni */
-        .goalkeeper {
-            font-size: 60px;
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            transition: transform 0.25s ease-out;
-            filter: drop-shadow(0 0 15px rgba(0,255,255,0.8));
-            text-shadow: 0 0 10px #00d4ff;
-        }
-
-        /* GOL Yazısı */
-        #goal-text {
-            position: fixed; top: 35%; left: 50%; transform: translate(-50%, -50%) scale(0);
-            font-size: 110px; font-weight: 900; color: #fff; font-style: italic;
-            text-shadow: 0 0 20px #00ff41, 0 0 50px #00ff41;
-            opacity: 0; pointer-events: none; z-index: 9999; letter-spacing: -2px;
-        }
-        .goal-active { animation: goalPop 0.8s ease-out forwards; }
-        @keyframes goalPop {
-            0% { transform: translate(-50%, -50%) scale(0) rotate(-15deg); opacity: 0; }
-            30% { transform: translate(-50%, -50%) scale(1.2) rotate(5deg); opacity: 1; }
-            70% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
-            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
-        }
-
-        /* Uçan Puan */
-        .floating-text {
-            position: absolute; color: #00ff41; font-weight: 900; font-size: 32px; font-style: italic;
-            pointer-events: none; animation: floatUp 0.6s ease-out forwards;
-            text-shadow: 2px 2px 0px #000, 0 0 20px #00ff41; z-index: 100;
-        }
-        .critical-text { color: #ff8800; text-shadow: 2px 2px 0px #000, 0 0 20px #ff8800; font-size: 40px; }
-        
-        @keyframes floatUp {
-            0% { transform: translateY(0) scale(0.5); opacity: 0; }
-            20% { opacity: 1; transform: translateY(-20px) scale(1.2); }
-            100% { transform: translateY(-100px) scale(1); opacity: 0; }
-        }
-
-        /* Parçacık Efekti */
-        .particle {
-            position: absolute; width: 6px; height: 6px; border-radius: 50%;
-            pointer-events: none; z-index: 100;
-            animation: pop 0.5s ease-out forwards;
-        }
-        @keyframes pop {
-            0% { transform: scale(1) translate(0, 0); opacity: 1; }
-            100% { transform: scale(0) translate(var(--x), var(--y)); opacity: 0; }
-        }
-
-        /* Toast (Bildirim) */
-        #toast-container {
-            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            z-index: 10000; display: flex; flex-direction: column; gap: 10px; align-items: center;
-            pointer-events: none; width: 90%; max-width: 350px;
-        }
-        .toast {
-            background: rgba(10, 30, 15, 0.95); border: 1px solid #00ff41;
-            color: white; padding: 12px 20px; border-radius: 50px; font-weight: bold; font-size: 14px;
-            box-shadow: 0 5px 20px rgba(0,255,65,0.3); backdrop-filter: blur(10px);
-            display: flex; align-items: center; gap: 10px;
-            transform: translateY(-20px); opacity: 0; transition: all 0.3s;
-        }
-        .toast.show { transform: translateY(0); opacity: 1; }
-        .toast.error { border-color: #ff4444; box-shadow: 0 5px 20px rgba(255,68,68,0.3); }
-
-        /* Modallar */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
-            display: flex; justify-content: center; align-items: flex-end;
-            z-index: 9999; opacity: 0; visibility: hidden; transition: all 0.3s ease;
-        }
-        .modal-overlay.active { opacity: 1; visibility: visible; }
-        .modal-content {
-            background: #06210b; border-top: 2px solid #00ff41; border-radius: 30px 30px 0 0;
-            padding: 20px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto;
-            box-shadow: 0 -10px 40px rgba(0, 255, 65, 0.2);
-            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-        }
-        .modal-overlay.active .modal-content { transform: translateY(0); }
-        
-        /* Menü */
-        .menu-btn {
-            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 8px 0; cursor: pointer; transition: all 0.2s; color: #777;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .menu-btn:active { transform: scale(0.9); }
-        .menu-btn.active { color: #00ff41; text-shadow: 0 0 10px rgba(0,255,65,0.5); }
-        .menu-btn i { font-size: 20px; margin-bottom: 4px; }
-
-        /* Chat Balonları */
-        .chat-bubble-left { background: #1a3c24; border-radius: 0 15px 15px 15px; }
-        .chat-bubble-right { background: #005bb5; border-radius: 15px 0 15px 15px; }
-    </style>
-</head>
-<body class="flex flex-col items-center justify-between pb-2">
-
-    <div id="toast-container"></div>
-    <div id="goal-text">GOOOL!</div>
-
-    <!-- ÜST PANEL -->
-    <div class="w-full px-3 pt-4 max-w-md z-50">
-        <div class="flex justify-between items-center mb-3">
-            <h1 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-green-600 drop-shadow-[0_0_15px_rgba(0,255,65,0.8)]">GOALFIESTA</h1>
-            <div id="custom-wallet-ui"></div>
-            <div id="ton-connect-wrapper" style="display: none;"></div>
-        </div>
-
-        <!-- İstatistikler -->
-        <div class="glass-panel p-3 rounded-2xl w-full flex flex-col gap-2 cursor-pointer" onclick="openModal('upgrade')">
-            <div class="flex justify-between items-center text-center">
-                <div class="flex-1">
-                    <div class="text-[10px] text-gray-400 font-bold tracking-widest">GFC BAKİYE</div>
-                    <div class="text-4xl text-green-400 font-black mt-1 drop-shadow-[0_0_8px_#00ff41]" id="gfc-balance">0</div>
-                </div>
-                <div class="w-px h-12 bg-green-900/50"></div>
-                <div class="flex-1 relative" onclick="event.stopPropagation(); openModal('withdraw')">
-                    <div class="text-[10px] text-gray-400 font-bold tracking-widest">TON KAZANÇ</div>
-                    <div class="text-4xl text-blue-400 font-black mt-1 flex justify-center items-center gap-1 drop-shadow-[0_0_8px_#00d4ff]">
-                        <span id="ton-balance">3.50</span> <i class="fa-solid fa-gem text-2xl"></i>
-                    </div>
-                    <div class="absolute -right-2 -bottom-3 bg-blue-600 text-white text-[9px] font-bold px-2 py-1 rounded-full border border-blue-400 active:scale-95 shadow-[0_0_10px_#2563eb]">ÇEK</div>
-                </div>
-            </div>
-            
-            <div class="flex justify-between text-xs mt-2 text-center border-t border-green-900/50 pt-2">
-                <div><span class="text-yellow-400 font-bold text-sm" id="stat-power">+1</span><br><span class="text-gray-500 text-[9px] font-bold">TIK GÜCÜ</span></div>
-                <div><span class="text-yellow-400 font-bold text-sm">+2400/sa</span><br><span class="text-gray-500 text-[9px] font-bold">PASİF</span></div>
-                <div><span class="text-yellow-400 font-bold text-sm" id="stat-goals">0</span><br><span class="text-gray-500 text-[9px] font-bold">GOL</span></div>
-                <div><span class="text-yellow-400 font-bold text-sm"><i class="fa-solid fa-crown text-[10px]"></i> PRO</span><br><span class="text-gray-500 text-[9px] font-bold">LİG</span></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ORTA ALAN (SAHA) -->
-    <div class="flex-1 w-full max-w-md px-2 flex flex-col justify-end relative pb-4">
-        
-        <!-- Saha Çizgileri -->
-        <div class="absolute inset-0 border-l-2 border-r-2 border-white/10 flex justify-around items-center px-1 pointer-events-none">
-            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black text-xs">SOL</span></div>
-            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black text-xs">ORTA</span></div>
-            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black text-xs">SAĞ</span></div>
-        </div>
-
-        <!-- KALE VE KALECİ -->
-        <div class="relative w-full flex flex-col items-center mb-16 z-10 pointer-events-none">
-            <div class="goal-frame">
-                <div id="goalkeeper" class="goalkeeper">🧤</div>
-            </div>
-        </div>
-
-        <!-- TOP -->
-        <div class="w-full flex justify-center relative z-20 pb-6">
-            <div class="football-img" id="football"></div>
-        </div>
-    </div>
-
-    <!-- ALT PANEL -->
-    <div class="w-full max-w-md px-3 z-50 mb-2">
-        <!-- Enerji -->
-        <div class="flex items-center gap-3 mb-3 glass-panel p-2 rounded-full px-4">
-            <i class="fa-solid fa-bolt text-yellow-400 text-lg drop-shadow-[0_0_5px_#facc15] animate-pulse"></i>
-            <div class="flex-1 bg-black/60 rounded-full h-4 border border-yellow-900/50 overflow-hidden relative">
-                <div id="energy-bar" class="bg-gradient-to-r from-yellow-600 via-yellow-400 to-yellow-300 h-full rounded-full transition-all duration-300 shadow-[0_0_10px_#facc15]" style="width: 100%;"></div>
-            </div>
-            <span class="text-xs font-black text-gray-300"><span id="energy-text">100</span>/100</span>
-        </div>
-
-        <!-- Menü -->
-        <div class="glass-panel flex justify-between items-center py-1 px-1 rounded-3xl">
-            <div class="menu-btn active" onclick="openModal('arena')">
-                <i class="fa-solid fa-futbol"></i><span class="text-[9px] font-bold">Arena</span>
-            </div>
-            <div class="menu-btn" onclick="openModal('duel')">
-                <i class="fa-solid fa-khanda text-red-400"></i><span class="text-[9px] font-bold text-red-400">Düello</span>
-            </div>
-            <div class="menu-btn" onclick="openModal('shop')">
-                <i class="fa-solid fa-shop"></i><span class="text-[9px] font-bold">Mağaza</span>
-            </div>
-            <div class="menu-btn" onclick="openModal('cards')">
-                <i class="fa-solid fa-layer-group"></i><span class="text-[9px] font-bold">Ekipman</span>
-            </div>
-            <div class="menu-btn" onclick="openModal('chat')">
-                <i class="fa-solid fa-comments text-blue-400"></i><span class="text-[9px] font-bold text-blue-400">Chat</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL -->
-    <div id="modal-overlay" class="modal-overlay" onclick="closeModal(event)">
-        <div class="modal-content" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-center mb-4 border-b border-green-900/50 pb-2">
-                <h2 id="modal-title" class="text-xl text-green-400 font-black"><i class="fa-solid fa-star mr-2"></i>BAŞLIK</h2>
-                <button onclick="closeModal()" class="text-gray-400 hover:text-white bg-white/10 rounded-full w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-            <div id="modal-content-body" class="text-sm text-gray-300 space-y-4">
-                <!-- JS ile doldurulacak -->
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // --- SES MOTORU (Web Audio API) ---
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        const audioCtx = new AudioContext();
-
-        function playSound(type) {
-            if(audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            osc.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-
-            const now = audioCtx.currentTime;
-
-            if (type === 'kick') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(150, now);
-                osc.frequency.exponentialRampToValueAtTime(40, now + 0.1);
-                gainNode.gain.setValueAtTime(0.5, now);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-                osc.start(now); osc.stop(now + 0.1);
-            } else if (type === 'goal') {
-                // Gol Sevinç Sesi (Yükselen Arpej)
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(400, now);
-                osc.frequency.setValueAtTime(600, now + 0.1);
-                osc.frequency.setValueAtTime(800, now + 0.2);
-                gainNode.gain.setValueAtTime(0.3, now);
-                gainNode.gain.linearRampToValueAtTime(0, now + 0.4);
-                osc.start(now); osc.stop(now + 0.4);
-            } else if (type === 'click') {
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(800, now);
-                gainNode.gain.setValueAtTime(0.1, now);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
-                osc.start(now); osc.stop(now + 0.05);
-            }
-        }
-
-        // --- TELEGRAM & CÜZDAN ---
-        const tg = window.Telegram.WebApp;
-        tg.ready();
-        tg.expand();
-        tg.setHeaderColor('#000000');
-
-        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-            manifestUrl: 'https://ton-connect.github.io/demo-dapp-with-react-ui/tonconnect-manifest.json',
-            buttonRootId: 'ton-connect-wrapper'
-        });
-
-        const walletUi = document.getElementById('custom-wallet-ui');
-        tonConnectUI.onStatusChange(wallet => {
-            if (wallet) {
-                const address = wallet.account.address;
-                const shortAddress = `${address.slice(0, 4)}...${address.slice(-4)}`;
-                walletUi.innerHTML = `<div class="glass-panel text-white rounded-full px-3 py-1 text-xs font-bold flex items-center gap-2 border border-blue-500/50" onclick="tonConnectUI.disconnect()"><i class="fa-brands fa-bitcoin text-blue-400"></i> ${shortAddress}</div>`;
-            } else {
-                walletUi.innerHTML = `<button onclick="tonConnectUI.openModal()" class="bg-blue-600 text-white px-3 py-1 rounded-full font-bold text-xs shadow-[0_0_15px_rgba(37,99,235,0.6)]">Bağla</button>`;
-            }
-        });
-
-        // --- TOAST ---
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type === 'error' ? 'error' : ''}`;
-            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i> <span>${message}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => toast.classList.add('show'), 10);
-            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
-        }
-
-        // --- OYUN DURUMU ---
-        let gameState = {
-            balance: parseInt(localStorage.getItem('gfc_b')) || 20531,
-            energy: parseInt(localStorage.getItem('gfc_e')) || 100,
-            maxEnergy: 100,
-            power: parseInt(localStorage.getItem('gfc_p')) || 1,
-            goals: parseInt(localStorage.getItem('gfc_g')) || 175,
-            ton: parseFloat(localStorage.getItem('gfc_t')) || 3.50,
-            inventory: JSON.parse(localStorage.getItem('gfc_inv')) || []
-        };
-
-        function updateUI() {
-            document.getElementById('gfc-balance').innerText = gameState.balance.toLocaleString('tr-TR');
-            document.getElementById('energy-text').innerText = Math.floor(gameState.energy);
-            document.getElementById('energy-bar').style.width = `${(gameState.energy / gameState.maxEnergy) * 100}%`;
-            document.getElementById('stat-goals').innerText = gameState.goals;
-            document.getElementById('stat-power').innerText = `+${gameState.power}`;
-            document.getElementById('ton-balance').innerText = gameState.ton.toFixed(2);
-            
-            localStorage.setItem('gfc_b', gameState.balance);
-            localStorage.setItem('gfc_e', gameState.energy);
-            localStorage.setItem('gfc_p', gameState.power);
-            localStorage.setItem('gfc_g', gameState.goals);
-            localStorage.setItem('gfc_inv', JSON.stringify(gameState.inventory));
-        }
-
-        // --- TIKLAMA MANTIĞI ---
-        const football = document.getElementById('football');
-        const goalkeeper = document.getElementById('goalkeeper');
-        const goalText = document.getElementById('goal-text');
-        let isAnimating = false;
-
-        function handleTap(event) {
-            if (gameState.energy <= 0) { showToast("Enerjiniz tükendi!", "error"); return; }
-            if (isAnimating) return;
-
-            isAnimating = true;
-            playSound('kick');
-
-            // Değerleri güncelle
-            gameState.balance += gameState.power;
-            gameState.energy -= 1;
-            gameState.goals += 1;
-            updateUI();
-
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
-
-            // Animasyonlar
-            football.classList.add('shoot-anim');
-            const randomMove = Math.floor(Math.random() * 120) - 60; 
-            goalkeeper.style.transform = `translateX(calc(-50% + ${randomMove}px)) rotate(${randomMove > 0 ? '20deg' : '-20deg'})`;
-
-            // Efektler
-            let clientX = event.clientX || (event.touches && event.touches[0].clientX) || window.innerWidth / 2;
-            let clientY = event.clientY || (event.touches && event.touches[0].clientY) || window.innerHeight / 2;
-            
-            const floatText = document.createElement('div');
-            floatText.className = 'floating-text';
-            floatText.innerText = `+${gameState.power}`;
-            floatText.style.left = `${clientX - 20}px`;
-            floatText.style.top = `${clientY - 40}px`;
-            document.body.appendChild(floatText);
-            setTimeout(() => floatText.remove(), 600);
-
-            for (let i = 0; i < 5; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.background = '#00ff41';
-                particle.style.boxShadow = `0 0 10px #00ff41`;
-                particle.style.left = `${clientX}px`; particle.style.top = `${clientY}px`;
-                const angle = Math.random() * Math.PI * 2;
-                const distance = Math.random() * 60 + 20;
-                particle.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
-                particle.style.setProperty('--y', `${Math.sin(angle) * distance}px`);
-                document.body.appendChild(particle);
-                setTimeout(() => particle.remove(), 500);
-            }
-
-            setTimeout(() => {
-                goalText.classList.add('goal-active');
-                playSound('goal');
-                if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                setTimeout(() => goalText.classList.remove('goal-active'), 800);
-            }, 200);
-
-            setTimeout(() => {
-                football.classList.remove('shoot-anim');
-                goalkeeper.style.transform = 'translateX(-50%) rotate(0deg)';
-                isAnimating = false;
-            }, 600);
-        }
-
-        football.addEventListener('mousedown', handleTap);
-        football.addEventListener('touchstart', (e) => { e.preventDefault(); handleTap(e); }, {passive: false});
-
-        // --- PASİF GELİR & ENERJİ ---
-        setInterval(() => {
-            if (gameState.energy < gameState.maxEnergy) { gameState.energy += 1; updateUI(); }
-        }, 2000);
-
-        // --- MODAL SİSTEMİ ---
-        const modalOverlay = document.getElementById('modal-overlay');
-        const modalTitle = document.getElementById('modal-title');
-        const modalBody = document.getElementById('modal-content-body');
-
-        function openModal(type) {
-            playSound('click');
-            if(tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-            modalBody.innerHTML = ''; 
-
-            if (type === 'shop') {
-                modalTitle.innerHTML = '<i class="fa-solid fa-shop mr-2"></i>MAĞAZA';
-                modalBody.innerHTML = `
-                    <p class="text-xs text-gray-400 mb-4">Ekipmanlarını yükselt, daha güçlü vur!</p>
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-center glass-panel p-3 rounded-xl border border-gray-600">
-                            <div class="flex items-center gap-3">
-                                <div class="bg-gray-200 p-2 rounded-lg text-black"><i class="fa-solid fa-shoe-prints text-xl"></i></div>
-                                <div><h3 class="font-bold text-white text-sm">Hız Kramponu</h3><p class="text-[10px] text-green-400">Tık Gücü: +5</p></div>
-                            </div>
-                            <button onclick="buyItem('Hız Kramponu', 'shoe-prints', 1000, 5)" class="bg-green-600 text-white text-xs font-bold py-2 px-4 rounded-lg shadow-[0_0_10px_#00ff41]">1000 GFC</button>
-                        </div>
-                        <div class="flex justify-between items-center glass-panel p-3 rounded-xl border border-gray-600">
-                            <div class="flex items-center gap-3">
-                                <div class="bg-gray-200 p-2 rounded-lg text-black"><i class="fa-solid fa-mitten text-xl"></i></div>
-                                <div><h3 class="font-bold text-white text-sm">Pro Eldiven</h3><p class="text-[10px] text-green-400">Tık Gücü: +15</p></div>
-                            </div>
-                            <button onclick="buyItem('Pro Eldiven', 'mitten', 3000, 15)" class="bg-green-600 text-white text-xs font-bold py-2 px-4 rounded-lg shadow-[0_0_10px_#00ff41]">3000 GFC</button>
-                        </div>
-                        <div class="flex justify-between items-center glass-panel p-3 rounded-xl border border-gray-600">
-                            <div class="flex items-center gap-3">
-                                <div class="bg-gray-200 p-2 rounded-lg text-black"><i class="fa-solid fa-tshirt text-xl"></i></div>
-                                <div><h3 class="font-bold text-white text-sm">Milli Forma</h3><p class="text-[10px] text-green-400">Tık Gücü: +30</p></div>
-                            </div>
-                            <button onclick="buyItem('Milli Forma', 'tshirt', 5000, 30)" class="bg-green-600 text-white text-xs font-bold py-2 px-4 rounded-lg shadow-[0_0_10px_#00ff41]">5000 GFC</button>
-                        </div>
-                    </div>
-                `;
-            } else if (type === 'cards') {
-                modalTitle.innerHTML = '<i class="fa-solid fa-layer-group mr-2"></i>EKİPMANLARIM';
-                if (gameState.inventory.length === 0) {
-                    modalBody.innerHTML = `<div class="text-center text-gray-400 py-10"><i class="fa-solid fa-box-open text-5xl mb-4 text-gray-600"></i><br>Henüz ekipmanın yok.<br><span class="text-xs">Mağazadan satın al!</span></div>`;
-                } else {
-                    let html = '<div class="grid grid-cols-2 gap-3">';
-                    gameState.inventory.forEach(item => {
-                        html += `
-                            <div class="glass-panel p-4 rounded-xl flex flex-col items-center border border-green-500/30">
-                                <i class="fa-solid fa-${item.icon} text-4xl text-green-400 mb-3 drop-shadow-[0_0_10px_#00ff41]"></i>
-                                <span class="text-xs font-bold text-white text-center">${item.name}</span>
-                                <span class="text-[10px] text-gray-400 mt-1">Güç: +${item.power}</span>
-                            </div>
-                        `;
-                    });
-                    html += '</div>';
-                    modalBody.innerHTML = html;
-                }
-            } else if (type === 'duel') {
-                modalTitle.innerHTML = '<i class="fa-solid fa-khanda mr-2 text-red-500"></i>RAKİP DÜELLO';
-                modalBody.innerHTML = `
-                    <div class="text-center py-4">
-                        <i class="fa-solid fa-users-viewfinder text-6xl text-red-500 mb-4 animate-pulse"></i>
-                        <h3 class="text-xl font-bold mb-2">Rakip Aranıyor...</h3>
-                        <p class="text-xs text-gray-400 mb-6">Seninle aynı seviyede bir rakip bulunduğunda 5 saniyelik hızlı tıklama yarışı başlayacak. Kazanan 5000 GFC alır!</p>
-                        <button onclick="startDuel()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl shadow-[0_0_15px_#ef4444]">Eşleşmeyi Bul</button>
-                    </div>
-                `;
-            } else if (type === 'chat') {
-                modalTitle.innerHTML = '<i class="fa-solid fa-comments mr-2 text-blue-400"></i>GLOBAL SOHBET';
-                modalBody.innerHTML = `
-                    <div class="h-64 overflow-y-auto space-y-3 mb-4 p-2 bg-black/30 rounded-xl flex flex-col" id="chat-box">
-                        <div class="flex flex-col items-start"><span class="text-[10px] text-gray-500 ml-1">Messi_TR</span><div class="chat-bubble-left p-2 text-xs">Selam, düelloya var mısın? 😎</div></div>
-                        <div class="flex flex-col items-end"><span class="text-[10px] text-gray-500 mr-1">Sen</span><div class="chat-bubble-right p-2 text-xs">Şu an kasıyorum, sonra bakalım.</div></div>
-                        <div class="flex flex-col items-start"><span class="text-[10px] text-gray-500 ml-1">ProGamer</span><div class="chat-bubble-left p-2 text-xs">Yeni kramponları aldım, gücüm +50 oldu!</div></div>
-                    </div>
-                    <div class="flex gap-2">
-                        <input type="text" id="chat-input" placeholder="Mesaj yaz..." class="flex-1 bg-black/50 border border-green-900 rounded-xl px-4 text-sm focus:outline-none focus:border-green-500">
-                        <button onclick="sendChat()" class="bg-blue-600 px-4 rounded-xl"><i class="fa-solid fa-paper-plane"></i></button>
-                    </div>
-                `;
-            } else if (type === 'withdraw') {
-                modalTitle.innerHTML = '<i class="fa-solid fa-money-bill-transfer mr-2"></i>ÇEKİM';
-                modalBody.innerHTML = `
-                    <div class="text-center py-6">
-                        <i class="fa-brands fa-bitcoin text-7xl text-blue-500 mb-4 drop-shadow-[0_0_20px_#3b82f6]"></i>
-                        <h3 class="text-2xl font-black mb-2 text-white">${gameState.ton.toFixed(2)} TON</h3>
-                        <p class="text-xs text-gray-400 mb-6 px-4">Gerçek çekim için sunucu (backend) bağlantısı gereklidir.</p>
-                        <button onclick="showToast('Sunucu bağlı değil.', 'error')" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl shadow-[0_0_15px_#2563eb]">Cüzdana Çek</button>
-                    </div>
-                `;
-            } else {
-                modalTitle.innerHTML = '<i class="fa-solid fa-futbol mr-2"></i>ARENA';
-                modalBody.innerHTML = `<div class="text-center py-6"><p class="text-gray-400 mb-4">Topa tıklayarak gol at ve para kazan.</p><i class="fa-solid fa-futbol text-6xl text-green-500 animate-bounce"></i></div>`;
-            }
-
-            modalOverlay.classList.add('active');
-        }
-
-        function closeModal(event) {
-            if(event && event.target !== modalOverlay) return;
-            modalOverlay.classList.remove('active');
-        }
-
-        function buyItem(name, icon, cost, powerBonus) {
-            if (gameState.balance >= cost) {
-                gameState.balance -= cost;
-                gameState.power += powerBonus;
-                gameState.inventory.push({ name: name, power: powerBonus, icon: icon });
-                updateUI();
-                if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                showToast(`${name} Satın Alındı!`);
-                closeModal();
-            } else {
-                if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-                showToast("Yetersiz GFC Bakaryesi!", "error");
-            }
-        }
-
-        // --- DÜELLO SİMÜLASYONU ---
-        function startDuel() {
-            modalBody.innerHTML = `<div class="text-center py-10"><h3 class="text-xl font-bold text-red-500 animate-ping mb-4">EŞLEŞİLİYOR...</h3><p class="text-sm text-gray-400">Rakip bulundu! Hazır ol...</p></div>`;
-            setTimeout(() => {
-                modalBody.innerHTML = `<div class="text-center py-10"><h3 class="text-3xl font-black text-green-400 mb-4">KAZANDIN! 🏆</h3><p class="text-sm text-gray-400 mb-4">Rakibini 150-120 yendin.</p><button onclick="claimDuelReward()" class="bg-green-600 px-6 py-2 rounded-xl">Ödülü Al (5000 GFC)</button></div>`;
-            }, 3000);
-        }
-
-        function claimDuelReward() {
-            gameState.balance += 5000;
-            updateUI();
-            showToast("Düello Ödülü Alındı: +5000 GFC");
-            closeModal();
-        }
-
-        // --- CHAT SİMÜLASYONU ---
-        function sendChat() {
-            const input = document.getElementById('chat-input');
-            if(!input.value) return;
-            
-            const chatBox = document.getElementById('chat-box');
-            chatBox.innerHTML += `<div class="flex flex-col items-end"><span class="text-[10px] text-gray-500 mr-1">Sen</span><div class="chat-bubble-right p-2 text-xs">${input.value}</div></div>`;
-            input.value = '';
-            chatBox.scrollTop = chatBox.scrollHeight;
-
-            // Bot Cevabı
-            setTimeout(() => {
-                chatBox.innerHTML += `<div class="flex flex-col items-start"><span class="text-[10px] text-gray-500 ml-1">ProGamer</span><div class="chat-bubble-left p-2 text-xs">Aynen kanka, arena çok kazandırıyor 💸</div></div>`;
-                chatBox.scrollTop = chatBox.scrollHeight;
-            }, 1500);
-        }
-
-        updateUI();
-    </script>
 </body>
 </html>
