@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>GOALFIESTA</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:85px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;padding-bottom:90px}
 .hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0a131c;border-bottom:1px solid #00ff8844}
 .logo{font-weight:900;font-size:1.15rem;color:#00ff88}
 .ibtn{background:#122230;border:1px solid #ffffff33;color:#fff;padding:8px 12px;border-radius:10px;font-size:1.1rem;margin-left:5px}
-.wrap{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px;max-width:480px;width:100%;margin:0 auto}
+.wrap{padding:12px;display:flex;flex-direction:column;gap:10px;max-width:480px;margin:0 auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{background:#0e1c26;border:1px solid #00ff8844;border-radius:14px;padding:12px}
 .card.ton{border-color:#00d2ff55}
@@ -22,28 +22,25 @@ body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;displ
 .st b{display:block;color:#ffcc00;font-size:0.85rem;margin-top:2px}
 .st span{font-size:0.6rem;color:#8ca3b0}
 .arena{position:relative;height:185px;border-radius:16px;overflow:hidden;border:1.5px solid #00ff8866;background:linear-gradient(180deg,#081420 0%,#0b281c 50%,#124d29 51%,#0c381d 100%);display:flex;flex-direction:column;align-items:center}
-.goal{width:76%;height:90px;margin-top:14px;border:4px solid #fff;border-bottom:none;border-radius:6px 6px 0 0;position:relative;background:#ffffff0d;transition:transform .15s}
-.goal.shake{transform:scale(1.04);border-color:#00ff88}
-.kpr{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:2.4rem;transition:all .25s;pointer-events:none}
-.bll{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:2.3rem;transition:all .28s;z-index:10;padding:4px}
-.bll.fire{filter:drop-shadow(0 0 12px #ff5500) drop-shadow(0 0 20px #ffcc00)}
-.bnr{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) scale(0);font-weight:900;font-size:1.9rem;z-index:15;transition:transform .2s;text-shadow:0 3px 10px #000;pointer-events:none}
+.goal{width:76%;height:90px;margin-top:14px;border:4px solid #fff;border-bottom:none;border-radius:6px 6px 0 0;position:relative;background:#ffffff0d}
+.kpr{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:2.4rem;transition:all .25s}
+.bll{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:2.3rem;transition:all .28s;z-index:10}
+.bnr{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) scale(0);font-weight:900;font-size:1.9rem;z-index:15;transition:transform .2s;text-shadow:0 3px 10px #000}
 .bnr.show{transform:translate(-50%,-50%) scale(1)}
 .cmb{position:absolute;top:8px;right:8px;background:#ffcc00;color:#000;font-weight:900;font-size:0.7rem;padding:2px 8px;border-radius:10px;display:none}
 .ctrls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sbtn{background:#142c38;border:1.5px solid #00ff88;border-radius:12px;padding:15px 4px;color:#fff;font-weight:800;font-size:0.85rem}
 .nrg{display:flex;align-items:center;gap:8px;background:#0e1c26;padding:10px 12px;border-radius:12px}
 .trk{flex:1;height:10px;background:#000;border-radius:8px;overflow:hidden}
-.fil{height:100%;width:100%;background:linear-gradient(90deg,#ff8800,#ffee00);transition:width .2s}
+.fil{height:100%;width:100%;background:linear-gradient(90deg,#ff8800,#ffee00)}
 .tab{display:none;flex-direction:column;gap:10px}
 .tab.active{display:flex}
 .row{display:flex;justify-content:space-between;align-items:center;background:#0e1c26;border:1px solid #ffffff12;padding:12px;border-radius:12px}
 .buy{background:#00ff88;color:#04140b;border:none;font-weight:800;padding:10px 14px;border-radius:8px;font-size:0.78rem}
-.buy.done{background:#233540;color:#8ca3b0}
-.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:#080f16;border-top:1px solid #00ff8844;padding:8px 2px 20px;z-index:9999}
+.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:#080f16;border-top:1px solid #00ff8844;padding:8px 2px 22px;z-index:9999}
 .nbtn{background:none;border:none;color:#8ca3b0;font-size:0.65rem;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
 .nbtn.active{color:#00ff88;font-weight:800}
-.nbtn span{font-size:1.25rem;pointer-events:none}
+.nbtn span{font-size:1.25rem}
 .tst{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#00ff88;color:#000;font-weight:800;font-size:0.8rem;padding:8px 16px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10000;white-space:nowrap}
 input.winput{width:100%;background:#060b10;border:1px solid #00d2ff66;color:#fff;padding:10px;border-radius:8px;margin:8px 0;font-size:0.85rem}
 </style>
@@ -53,91 +50,128 @@ input.winput{width:100%;background:#060b10;border:1px solid #00d2ff66;color:#fff
 <header class="hdr">
 <div class="logo">⚽ GOALFIESTA</div>
 <div>
-<button type="button" class="ibtn" data-act="sound" id="sb">🔊</button>
-<button type="button" class="ibtn" data-act="info">⚙️</button>
+<button type="button" class="ibtn" id="sb" onclick="d.snd=!d.snd;this.innerText=d.snd?'🔊':'🔇';nt(d.snd?'Ses Acik':'Ses Kapali')">🔊</button>
+<button type="button" class="ibtn" onclick="nt('GOALFIESTA Pro v8')">⚙️</button>
 </div>
 </header>
 <main class="wrap">
 <div class="grid2">
-<div class="card"><div class="lbl">GFC BAKİYE</div><div class="val" style="color:#00ff88">🪙 <span id="gfc">168.432</span></div></div>
-<div class="card ton"><div class="lbl"><span>TON KAZANÇ</span><button type="button" class="pill" data-act="go-wallet">ÇEK</button></div><div class="val" style="color:#00d2ff">💎 <span id="ton">3.56</span></div></div>
+<div class="card"><div class="lbl">GFC BAKIYE</div><div class="val" style="color:#00ff88">🪙 <span id="gfc">168.432</span></div></div>
+<div class="card ton"><div class="lbl"><span>TON KAZANC</span><button type="button" class="pill" onclick="tb('profile')">CEK</button></div><div class="val" style="color:#00d2ff">💎 <span id="ton">3.56</span></div></div>
 </div>
 
 <div id="t-arena" class="tab active">
 <div class="grid4">
-<div class="st">⚡<b id="pwr">+1</b><span>GÜÇ</span></div>
-<div class="st">🤖<b id="pas">+2400</b><span>PASİF/sa</span></div>
+<div class="st">⚡<b id="pwr">+1</b><span>GUC</span></div>
+<div class="st">🤖<b id="pas">+2400</b><span>PASIF/sa</span></div>
 <div class="st">⚽<b id="gol">212</b><span>GOL</span></div>
-<div class="st">👑<b id="lig">PRO</b><span>LİG</span></div>
+<div class="st">👑<b id="lig">PRO</b><span>LIG</span></div>
 </div>
 <div class="arena">
 <div id="cmb" class="cmb">🔥 2X</div>
 <div id="bnr" class="bnr">GOOOL!</div>
-<div class="goal" id="gl"><div id="kpr" class="kpr">🧤</div></div>
-<div id="bll" class="bll" data-act="shoot" data-dir="center">⚽</div>
+<div class="goal"><div id="kpr" class="kpr">🧤</div></div>
+<div id="bll" class="bll" onclick="sh('center')">⚽</div>
 </div>
 <div class="ctrls">
-<button type="button" class="sbtn" data-act="shoot" data-dir="left">⬅️ SOL</button>
-<button type="button" class="sbtn" data-act="shoot" data-dir="center">⬆️ ORTA</button>
-<button type="button" class="sbtn" data-act="shoot" data-dir="right">SAĞ ➡️</button>
+<button type="button" class="sbtn" onclick="sh('left')">⬅️ SOL</button>
+<button type="button" class="sbtn" onclick="sh('center')">⬆️ ORTA</button>
+<button type="button" class="sbtn" onclick="sh('right')">SAG ➡️</button>
 </div>
 <div class="nrg"><span>⚡</span><div class="trk"><div id="ef" class="fil"></div></div><b style="font-size:0.8rem"><span id="ec">100</span>/<span id="em">100</span></b></div>
 </div>
 
 <div id="t-tasks" class="tab">
-<div class="row"><div><b>📅 Günlük Giriş Ödülü</b><br><small style="color:#8ca3b0">+10.000 GFC ve +0.02 TON</small></div><button type="button" class="buy" data-act="daily" id="dailyBtn">AL</button></div>
-<div class="row"><div><b>📢 Resmi Telegram Kanalı</b><br><small style="color:#8ca3b0">Kanala katıl +25.000 GFC kazan</small></div><button type="button" class="buy" data-act="tgtask" id="tgTaskBtn">KATIL</button></div>
-<div class="row"><div><b>🎯 50 Gol Barajı Görevi</b><br><small style="color:#8ca3b0">Ödül: +50.000 GFC</small></div><button type="button" class="buy" data-act="goaltask" id="goalTaskBtn">KONTROL ET</button></div>
+<div class="row"><div><b>📅 Gunluk Odul</b><br><small style="color:#8ca3b0">+10.000 GFC +0.02 TON</small></div><button type="button" class="buy" onclick="d.gfc+=10000;d.ton=+(d.ton+0.02).toFixed(2);rn();nt('+10.000 GFC Alindi!')">AL</button></div>
+<div class="row"><div><b>📢 Telegram Kanali</b><br><small style="color:#8ca3b0">+25.000 GFC Odul</small></div><button type="button" class="buy" onclick="d.gfc+=25000;rn();nt('+25.000 GFC Alindi!')">KATIL</button></div>
 </div>
 
 <div id="t-market" class="tab">
-<div class="row"><div><b>👟 Krampon (+1 Güç)</b><br><small style="color:#8ca3b0">Gol kazancını artırır</small></div><button type="button" class="buy" data-act="buy" data-up="p" id="bp">500 GFC</button></div>
-<div class="row"><div><b>🤖 Bot (+600/sa)</b><br><small style="color:#8ca3b0">Pasif kazanç sağlar</small></div><button type="button" class="buy" data-act="buy" data-up="s" id="bs">1.200 GFC</button></div>
-<div class="row"><div><b>🔋 Enerji (+20)</b><br><small style="color:#8ca3b0">Maksimum enerjiyi artırır</small></div><button type="button" class="buy" data-act="buy" data-up="e" id="be">800 GFC</button></div>
+<div class="row"><div><b>👟 Krampon (+1 Guc)</b><br><small style="color:#8ca3b0">Gol kazancini artirir</small></div><button type="button" class="buy" id="bp" onclick="up('p')">500 GFC</button></div>
+<div class="row"><div><b>🤖 Bot (+600/sa)</b><br><small style="color:#8ca3b0">Pasif kazanc saglar</small></div><button type="button" class="buy" id="bs" onclick="up('s')">1.200 GFC</button></div>
+<div class="row"><div><b>🔋 Enerji (+20)</b><br><small style="color:#8ca3b0">Maksimum enerji</small></div><button type="button" class="buy" id="be" onclick="up('e')">800 GFC</button></div>
 </div>
 
 <div id="t-rank" class="tab">
 <div class="row"><b>🥇 1. @KralGolcu</b><b style="color:#00ff88">1.450.200</b></div>
 <div class="row"><b>🥈 2. @SniperTR</b><b style="color:#00ff88">980.500</b></div>
-<div class="row"><b>🥉 3. @TonAvcisi</b><b style="color:#00ff88">640.120</b></div>
-<div class="row" style="border:1px solid #00ff88"><b>👤 Sen (<span id="un">Oyuncu</span>)</b><b style="color:#ffcc00" id="us">168.432</b></div>
+<div class="row" style="border:1px solid #00ff88"><b>👤 Sen</b><b style="color:#ffcc00" id="us">168.432</b></div>
 </div>
 
 <div id="t-invite" class="tab">
 <div class="card" style="text-align:center;padding:20px">
-<h3>🎁 ARKADAŞINI DAVET ET</h3>
-<p style="font-size:0.8rem;color:#8ca3b0;margin:10px 0 14px">Her davet için +5.000 GFC ve +0.05 TON kazan!</p>
-<button type="button" class="buy" data-act="invite" style="width:100%;padding:12px">DAVET LİNKİNİ KOPYALA</button>
+<h3>🎁 ARKADASINI DAVET ET</h3>
+<p style="font-size:0.8rem;color:#8ca3b0;margin:10px 0 14px">Her davet +5.000 GFC ve +0.05 TON!</p>
+<button type="button" class="buy" style="width:100%;padding:12px" onclick="nt('Davet linki kopyalandi!')">DAVET LINKINI KOPYALA</button>
 </div>
 </div>
 
 <div id="t-profile" class="tab">
 <div class="card">
-<small style="color:#8ca3b0">TON CÜZDAN ADRESİ</small>
-<input type="text" id="walletInput" class="winput" placeholder="UQ... ile başlayan TON adresiniz">
-<button type="button" class="buy" data-act="savewallet" style="width:100%;background:#00d2ff;color:#001219">CÜZDANI KAYDET & ÇEKİM İSTE</button>
+<small style="color:#8ca3b0">TON CUZDAN ADRESI</small>
+<input type="text" id="wi" class="winput" placeholder="UQ... TON adresiniz">
+<button type="button" class="buy" style="width:100%;background:#00d2ff;color:#001219" onclick="nt(d.ton<5?'Min cekim 5.00 TON!':'Cekim talebi alindi!')">CUZDANI KAYDET & CEK</button>
 </div>
-<button type="button" class="buy" data-act="reset" style="background:#ff4757;color:#fff">İlerlemeyi Sıfırla</button>
 </div>
 </main>
 
 <nav class="nav">
-<button type="button" class="nbtn active" data-act="tab" data-tab="arena"><span>⚽</span>Arena</button>
-<button type="button" class="nbtn" data-act="tab" data-tab="tasks"><span>🎁</span>Görevler</button>
-<button type="button" class="nbtn" data-act="tab" data-tab="market"><span>🛒</span>Market</button>
-<button type="button" class="nbtn" data-act="tab" data-tab="rank"><span>🏆</span>Sıralama</button>
-<button type="button" class="nbtn" data-act="tab" data-tab="invite"><span>💬</span>Davet</button>
-<button type="button" class="nbtn" data-act="tab" data-tab="profile"><span>👤</span>Cüzdan</button>
+<button type="button" class="nbtn active" id="nb-arena" onclick="tb('arena')"><span>⚽</span>Arena</button>
+<button type="button" class="nbtn" id="nb-tasks" onclick="tb('tasks')"><span>🎁</span>Gorevler</button>
+<button type="button" class="nbtn" id="nb-market" onclick="tb('market')"><span>🛒</span>Market</button>
+<button type="button" class="nbtn" id="nb-rank" onclick="tb('rank')"><span>🏆</span>Siralama</button>
+<button type="button" class="nbtn" id="nb-invite" onclick="tb('invite')"><span>💬</span>Davet</button>
+<button type="button" class="nbtn" id="nb-profile" onclick="tb('profile')"><span>👤</span>Cuzdan</button>
 </nav>
 
 <script>
-var d={gfc:168432,ton:3.56,p:1,pas:2400,gol:212,e:100,em:100,c:0,snd:true,wallet:"",tasks:{daily:"",tg:false,goal50:false},cost:{p:500,s:1200,e:800}};
-try{var s=localStorage.getItem("gf_v7");if(s)d=Object.assign(d,JSON.parse(s));}catch(e){}
-var lk=false,actx=null;
-
-function beep(f,t,dur){
-if(!d.snd)return;
-try{
-if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
-var o=actx.createOscillator(),g=actx.createGain();
-o.type=t;o.frequency.value=f;g.gain.value=0.12;
+var d={gfc:168432,ton:3.56,p:1,pas:2400,gol:212,e:100,em:100,c:0,snd:true,cost:{p:500,s:1200,e:800}};
+var lk=false;
+function nt(t){var el=document.getElementById("tst");el.innerText=t;el.style.opacity=1;setTimeout(function(){el.style.opacity=0;},2000);}
+function tb(id){
+var tabs=document.querySelectorAll(".tab");for(var i=0;i<tabs.length;i++)tabs[i].classList.remove("active");
+var btns=document.querySelectorAll(".nbtn");for(var j=0;j<btns.length;j++)btns[j].classList.remove("active");
+document.getElementById("t-"+id).classList.add("active");
+document.getElementById("nb-"+id).classList.add("active");
+}
+function sh(dir){
+if(lk)return;if(d.e<=0){nt("Enerjin bitti!");return;}
+lk=true;d.e--;
+var kd=["left","center","right"][Math.floor(Math.random()*3)];
+var b=document.getElementById("bll"),k=document.getElementById("kpr"),r=document.getElementById("bnr");
+b.style.bottom="105px";b.style.left=dir==="left"?"25%":dir==="right"?"75%":"50%";
+k.style.left=kd==="left"?"20%":kd==="right"?"80%":"50%";
+setTimeout(function(){
+if(dir!==kd){d.c++;d.gol++;d.gfc+=(100*d.p)*Math.min(d.c,5);if(Math.random()<0.15)d.ton=+(d.ton+0.01).toFixed(2);r.innerText="GOOOL!";r.style.color="#00ff88";}
+else{d.c=0;r.innerText="KURTARDI!";r.style.color="#ff4757";}
+r.classList.add("show");rn();
+setTimeout(function(){r.classList.remove("show");b.style.bottom="10px";b.style.left="50%";k.style.left="50%";lk=false;},550);
+},260);
+}
+function up(k){
+if(d.gfc<d.cost[k]){nt("Yetersiz GFC!");return;}
+d.gfc-=d.cost[k];
+if(k==="p"){d.p++;d.cost.p=Math.floor(d.cost.p*1.6);}
+if(k==="s"){d.pas+=600;d.cost.s=Math.floor(d.cost.s*1.5);}
+if(k==="e"){d.em+=20;d.e=d.em;d.cost.e=Math.floor(d.cost.e*1.7);}
+nt("Satin alindi!");rn();
+}
+function rn(){
+document.getElementById("gfc").innerText=d.gfc.toLocaleString("tr-TR");
+document.getElementById("us").innerText=d.gfc.toLocaleString("tr-TR");
+document.getElementById("ton").innerText=d.ton.toFixed(2);
+document.getElementById("pwr").innerText="+"+d.p;
+document.getElementById("pas").innerText="+"+d.pas;
+document.getElementById("gol").innerText=d.gol;
+document.getElementById("ec").innerText=d.e;
+document.getElementById("em").innerText=d.em;
+document.getElementById("ef").style.width=((d.e/d.em)*100)+"%";
+document.getElementById("bp").innerText=d.cost.p+" GFC";
+document.getElementById("bs").innerText=d.cost.s+" GFC";
+document.getElementById("be").innerText=d.cost.e+" GFC";
+}
+setInterval(function(){if(d.e<d.em)d.e++;d.gfc+=1;rn();},2000);
+rn();
+</script>
+</body>
+</html>
