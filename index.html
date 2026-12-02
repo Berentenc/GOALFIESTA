@@ -3,28 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GOALFIESTA</title>
+<title>GOALFIESTA Pro</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:75px}
+body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:80px}
 .hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0a131c;border-bottom:1px solid #00ff8844;position:relative;z-index:20}
-.logo{font-weight:900;font-size:1.2rem;color:#00ff88}
-.ibtn{background:#122230;border:1px solid #ffffff33;color:#fff;padding:8px 12px;border-radius:10px;font-size:1.1rem;margin-left:6px}
+.logo{font-weight:900;font-size:1.15rem;color:#00ff88;letter-spacing:1px}
+.ibtn{background:#122230;border:1px solid #ffffff33;color:#fff;padding:7px 11px;border-radius:10px;font-size:1rem;margin-left:5px}
 .wrap{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px;max-width:480px;width:100%;margin:0 auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{background:#0e1c26;border:1px solid #00ff8844;border-radius:14px;padding:12px}
 .card.ton{border-color:#00d2ff55}
 .lbl{font-size:0.7rem;color:#8ca3b0;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.pill{background:#0088ff;border:none;color:#fff;font-size:0.65rem;font-weight:800;padding:5px 10px;border-radius:6px}
+.pill{background:#0088ff;border:none;color:#fff;font-size:0.65rem;font-weight:800;padding:4px 9px;border-radius:6px}
 .val{font-size:1.25rem;font-weight:900}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .st{background:#0e1c26;border:1px solid #ffffff15;border-radius:10px;padding:8px 4px;text-align:center}
 .st b{display:block;color:#ffcc00;font-size:0.85rem;margin-top:2px}
 .st span{font-size:0.6rem;color:#8ca3b0}
-.arena{position:relative;height:180px;border-radius:16px;overflow:hidden;border:1.5px solid #00ff8866;background:linear-gradient(180deg,#081420 0%,#0b281c 50%,#124d29 51%,#0c381d 100%);display:flex;flex-direction:column;align-items:center}
-.goal{width:76%;height:88px;margin-top:14px;border:4px solid #fff;border-bottom:none;border-radius:6px 6px 0 0;position:relative;background:#ffffff0d}
+.arena{position:relative;height:185px;border-radius:16px;overflow:hidden;border:1.5px solid #00ff8866;background:radial-gradient(circle at 20% 0%,#00d2ff33 0%,transparent 45%),radial-gradient(circle at 80% 0%,#00ff8833 0%,transparent 45%),linear-gradient(180deg,#081420 0%,#0b281c 50%,#124d29 51%,#0c381d 100%);display:flex;flex-direction:column;align-items:center}
+.goal{width:76%;height:90px;margin-top:14px;border:4px solid #fff;border-bottom:none;border-radius:6px 6px 0 0;position:relative;background:repeating-linear-gradient(45deg,#ffffff0a 0,#ffffff0a 2px,transparent 2px,transparent 8px);transition:transform .15s}
+.goal.shake{transform:scale(1.04);border-color:#00ff88}
 .kpr{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:2.4rem;transition:all .25s}
 .bll{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:2.1rem;transition:all .28s;z-index:5}
+.bll.fire{filter:drop-shadow(0 0 12px #ff5500) drop-shadow(0 0 20px #ffcc00)}
 .bnr{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) scale(0);font-weight:900;font-size:1.9rem;z-index:10;transition:transform .2s;text-shadow:0 3px 10px #000}
 .bnr.show{transform:translate(-50%,-50%) scale(1)}
 .cmb{position:absolute;top:8px;right:8px;background:#ffcc00;color:#000;font-weight:900;font-size:0.7rem;padding:2px 8px;border-radius:10px;display:none}
@@ -35,13 +37,15 @@ body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;displ
 .fil{height:100%;width:100%;background:linear-gradient(90deg,#ff8800,#ffee00);transition:width .2s}
 .tab{display:none;flex-direction:column;gap:10px}
 .tab.active{display:flex}
-.row{display:flex;justify-content:space-between;align-items:center;background:#0e1c26;padding:12px;border-radius:12px}
-.buy{background:#00ff88;color:#04140b;border:none;font-weight:800;padding:10px 14px;border-radius:8px}
-.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:#080f16;border-top:1px solid #00ff8844;padding:8px 2px 18px;z-index:999}
-.nbtn{background:none;border:none;color:#8ca3b0;font-size:0.72rem;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.row{display:flex;justify-content:space-between;align-items:center;background:#0e1c26;border:1px solid #ffffff12;padding:12px;border-radius:12px}
+.buy{background:#00ff88;color:#04140b;border:none;font-weight:800;padding:9px 13px;border-radius:8px;font-size:0.78rem}
+.buy.done{background:#233540;color:#8ca3b0}
+.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:#080f16;border-top:1px solid #00ff8844;padding:8px 2px 18px;z-index:999}
+.nbtn{background:none;border:none;color:#8ca3b0;font-size:0.65rem;padding:5px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
 .nbtn.active{color:#00ff88;font-weight:800}
-.nbtn span{font-size:1.3rem}
+.nbtn span{font-size:1.2rem}
 .tst{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#00ff88;color:#000;font-weight:800;font-size:0.8rem;padding:8px 16px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:1000;white-space:nowrap}
+input.winput{width:100%;background:#060b10;border:1px solid #00d2ff66;color:#fff;padding:10px;border-radius:8px;margin:8px 0;font-size:0.85rem}
 </style>
 </head>
 <body>
@@ -58,6 +62,7 @@ body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;displ
 <div class="card"><div class="lbl">GFC BAKİYE</div><div class="val" style="color:#00ff88">🪙 <span id="gfc">168.432</span></div></div>
 <div class="card ton"><div class="lbl"><span>TON KAZANÇ</span><button type="button" class="pill" id="wbtn">ÇEK</button></div><div class="val" style="color:#00d2ff">💎 <span id="ton">3.56</span></div></div>
 </div>
+
 <div id="t-arena" class="tab active">
 <div class="grid4">
 <div class="st">⚡<b id="pwr">+1</b><span>GÜÇ</span></div>
@@ -68,7 +73,7 @@ body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;displ
 <div class="arena">
 <div id="cmb" class="cmb">🔥 2X</div>
 <div id="bnr" class="bnr">GOOOL!</div>
-<div class="goal"><div id="kpr" class="kpr">🧤</div></div>
+<div class="goal" id="gl"><div id="kpr" class="kpr">🧤</div></div>
 <div id="bll" class="bll">⚽</div>
 </div>
 <div class="ctrls">
@@ -78,16 +83,26 @@ body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;displ
 </div>
 <div class="nrg"><span>⚡</span><div class="trk"><div id="ef" class="fil"></div></div><b style="font-size:0.8rem"><span id="ec">100</span>/<span id="em">100</span></b></div>
 </div>
+
+<div id="t-tasks" class="tab">
+<div class="row"><div><b>📅 Günlük Giriş Ödülü</b><br><small style="color:#8ca3b0">+10.000 GFC ve +0.02 TON</small></div><button type="button" class="buy" id="dailyBtn">AL</button></div>
+<div class="row"><div><b>📢 Resmi Telegram Kanalı</b><br><small style="color:#8ca3b0">Kanala katıl +25.000 GFC kazan</small></div><button type="button" class="buy" id="tgTaskBtn">KATIL</button></div>
+<div class="row"><div><b>🎯 50 Gol Barajı Görevi</b><br><small style="color:#8ca3b0">Ödül: +50.000 GFC</small></div><button type="button" class="buy" id="goalTaskBtn">KONTROL ET</button></div>
+</div>
+
 <div id="t-market" class="tab">
 <div class="row"><div><b>👟 Krampon (+1 Güç)</b><br><small style="color:#8ca3b0">Gol kazancını artırır</small></div><button type="button" class="buy" id="bp" data-up="p">500 GFC</button></div>
 <div class="row"><div><b>🤖 Bot (+600/sa)</b><br><small style="color:#8ca3b0">Pasif kazanç sağlar</small></div><button type="button" class="buy" id="bs" data-up="s">1.200 GFC</button></div>
 <div class="row"><div><b>🔋 Enerji (+20)</b><br><small style="color:#8ca3b0">Maksimum enerjiyi artırır</small></div><button type="button" class="buy" id="be" data-up="e">800 GFC</button></div>
 </div>
+
 <div id="t-rank" class="tab">
 <div class="row"><b>🥇 1. @KralGolcu</b><b style="color:#00ff88">1.450.200</b></div>
 <div class="row"><b>🥈 2. @SniperTR</b><b style="color:#00ff88">980.500</b></div>
+<div class="row"><b>🥉 3. @TonAvcisi</b><b style="color:#00ff88">640.120</b></div>
 <div class="row" style="border:1px solid #00ff88"><b>👤 Sen (<span id="un">Oyuncu</span>)</b><b style="color:#ffcc00" id="us">168.432</b></div>
 </div>
+
 <div id="t-invite" class="tab">
 <div class="card" style="text-align:center;padding:20px">
 <h3>🎁 ARKADAŞINI DAVET ET</h3>
@@ -95,31 +110,83 @@ body{background:#060b10;color:#fff;font-family:sans-serif;min-height:100vh;displ
 <button type="button" class="buy" id="invbtn" style="width:100%;padding:12px">DAVET LİNKİNİ KOPYALA</button>
 </div>
 </div>
+
 <div id="t-profile" class="tab">
-<div class="card"><small style="color:#8ca3b0">TELEGRAM KULLANICISI</small><h3 id="pn" style="margin:4px 0 10px">Oyuncu</h3><small style="color:#00d2ff">TON Connect Hazır (Min: 5.00 TON)</small></div>
+<div class="card">
+<small style="color:#8ca3b0">TON CÜZDAN ADRESİ (TONKEEPER / TELEGRAM)</small>
+<input type="text" id="walletInput" class="winput" placeholder="UQ... ile başlayan TON adresiniz">
+<button type="button" class="buy" id="saveWalletBtn" style="width:100%;background:#00d2ff;color:#001219">CÜZDANI KAYDET & ÇEKİM İSTE</button>
+</div>
 <button type="button" class="buy" id="rstbtn" style="background:#ff4757;color:#fff">İlerlemeyi Sıfırla</button>
 </div>
 </main>
+
 <nav class="nav">
 <button type="button" class="nbtn active" data-tab="arena"><span>⚽</span>Arena</button>
+<button type="button" class="nbtn" data-tab="tasks"><span>🎁</span>Görevler</button>
 <button type="button" class="nbtn" data-tab="market"><span>🛒</span>Market</button>
 <button type="button" class="nbtn" data-tab="rank"><span>🏆</span>Sıralama</button>
 <button type="button" class="nbtn" data-tab="invite"><span>💬</span>Davet</button>
-<button type="button" class="nbtn" data-tab="profile"><span>👤</span>Profil</button>
+<button type="button" class="nbtn" data-tab="profile"><span>👤</span>Cüzdan</button>
 </nav>
+
 <script>
-let d={gfc:168432,ton:3.56,p:1,pas:2400,gol:212,e:100,em:100,c:0,snd:true,cost:{p:500,s:1200,e:800}};
-try{const s=localStorage.getItem("gf_v5");if(s)d=JSON.parse(s);}catch(e){}
-let lk=false;
+let d={gfc:168432,ton:3.56,p:1,pas:2400,gol:212,e:100,em:100,c:0,snd:true,wallet:"",tasks:{daily:"",tg:false,goal50:false},cost:{p:500,s:1200,e:800}};
+try{const s=localStorage.getItem("gf_pro");if(s)d=Object.assign(d,JSON.parse(s));}catch(e){}
+let lk=false,actx=null;
 
-function nt(t){const el=document.getElementById("tst");el.innerText=t;el.style.opacity=1;setTimeout(()=>el.style.opacity=0,2000);}
-function sv(){try{localStorage.setItem("gf_v5",JSON.stringify(d));}catch(e){}}
+function beep(f,t,dur){
+if(!d.snd)return;
+try{
+if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+const o=actx.createOscillator(),g=actx.createGain();
+o.type=t;o.frequency.value=f;g.gain.value=0.12;
+g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);
+o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);
+}catch(e){}
+}
 
-document.getElementById("sb").onclick=function(){d.snd=!d.snd;this.innerText=d.snd?"🔊":"🔇";nt(d.snd?"Ses Açık":"Ses Kapalı");sv();};
-document.getElementById("setb").onclick=function(){nt("GOALFIESTA v5 Aktif!");};
-document.getElementById("wbtn").onclick=function(){nt(d.ton<5?"Minimum çekim 5.00 TON!":"Çekim talebi alındı!");};
-document.getElementById("invbtn").onclick=function(){try{navigator.clipboard.writeText("https://t.me");}catch(e){}nt("Davet linki kopyalandı!");};
-document.getElementById("rstbtn").onclick=function(){try{localStorage.removeItem("gf_v5");}catch(e){}location.reload();};
+function nt(t){const el=document.getElementById("tst");el.innerText=t;el.style.opacity=1;setTimeout(()=>el.style.opacity=0,2200);}
+function sv(){try{localStorage.setItem("gf_pro",JSON.stringify(d));}catch(e){}}
+
+document.getElementById("sb").onclick=function(){d.snd=!d.snd;this.innerText=d.snd?"🔊":"🔇";nt(d.snd?"Ses Efektleri Açık":"Ses Kapalı");sv();};
+document.getElementById("setb").onclick=function(){nt("GOALFIESTA Pro Edition • Tüm Sistemler Aktif");};
+document.getElementById("wbtn").onclick=function(){
+document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll(".nbtn").forEach(x=>x.classList.remove("active"));
+document.getElementById("t-profile").classList.add("active");
+document.querySelector('[data-tab="profile"]').classList.add("active");
+nt("💎 Çekim için TON cüzdan adresinizi girin");
+};
+
+document.getElementById("dailyBtn").onclick=function(){
+const today=new Date().toDateString();
+if(d.tasks.daily===today){nt("⏳ Bugünkü ödülü zaten aldın!");return;}
+d.tasks.daily=today;d.gfc+=10000;d.ton=+(d.ton+0.02).toFixed(2);
+beep(600,"sine",0.25);nt("🎉 +10.000 GFC ve +0.02 TON eklendi!");rn();sv();
+};
+
+document.getElementById("tgTaskBtn").onclick=function(){
+if(d.tasks.tg){nt("✅ Bu görev tamamlandı!");return;}
+d.tasks.tg=true;d.gfc+=25000;beep(650,"sine",0.25);nt("🎉 +25.000 GFC ödül alındı!");rn();sv();
+};
+
+document.getElementById("goalTaskBtn").onclick=function(){
+if(d.tasks.goal50){nt("✅ Bu görev tamamlandı!");return;}
+if(d.gol<50){nt("⚽ En az 50 gol atmalısın!");return;}
+d.tasks.goal50=true;d.gfc+=50000;beep(700,"sine",0.3);nt("🎉 +50.000 GFC başarı ödülü alındı!");rn();sv();
+};
+
+document.getElementById("saveWalletBtn").onclick=function(){
+const w=document.getElementById("walletInput").value.trim();
+if(w.length<10){nt("⚠️ Geçerli bir TON cüzdan adresi girin!");return;}
+d.wallet=w;sv();
+if(d.ton<5){nt("✅ Cüzdan kaydedildi! Çekim limiti: 5.00 TON");}
+else{nt("🚀 " + d.ton.toFixed(2) + " TON çekim talebiniz işleme alındı!");}
+};
+
+document.getElementById("invbtn").onclick=function(){try{navigator.clipboard.writeText("https://t.me");}catch(e){}nt("📋 Davet linki kopyalandı!");};
+document.getElementById("rstbtn").onclick=function(){try{localStorage.removeItem("gf_pro");}catch(e){}location.reload();};
 
 document.querySelectorAll(".nbtn").forEach(function(btn){
 btn.onclick=function(){
@@ -134,12 +201,44 @@ document.querySelectorAll(".sbtn").forEach(function(btn){
 btn.onclick=function(){
 const dir=btn.getAttribute("data-dir");
 if(lk)return;if(d.e<=0){nt("⚡ Enerjin bitti!");return;}
-lk=true;d.e--;
+lk=true;d.e--;beep(180,"triangle",0.12);
 const kd=["left","center","right"][Math.floor(Math.random()*3)];
-const b=document.getElementById("bll"),k=document.getElementById("kpr"),r=document.getElementById("bnr");
+const b=document.getElementById("bll"),k=document.getElementById("kpr"),r=document.getElementById("bnr"),gl=document.getElementById("gl");
 b.style.bottom="105px";b.style.left=dir==="left"?"25%":dir==="right"?"75%":"50%";
 k.style.left=kd==="left"?"20%":kd==="right"?"80%":"50%";
 setTimeout(function(){
-if(dir!==kd){d.c++;d.gol++;d.gfc+=(100*d.p)*Math.min(d.c,5);if(Math.random()<0.15)d.ton=+(d.ton+0.01).toFixed(2);r.innerText="GOOOL!";r.style.color="#00ff88";}
-else{d.c=0;r.innerText="KURTARDI!";r.style.color="#ff4757";}
+if(dir!==kd){
+d.c++;d.gol++;d.gfc+=(100*d.p)*Math.min(d.c,5);
+if(Math.random()<0.15)d.ton=+(d.ton+0.01).toFixed(2);
+r.innerText="GOOOL!";r.style.color="#00ff88";gl.classList.add("shake");
+if(d.c>=2)b.classList.add("fire");
+beep(520,"sine",0.2);setTimeout(()=>beep(680,"sine",0.25),90);
+}else{
+d.c=0;b.classList.remove("fire");r.innerText="KURTARDI!";r.style.color="#ff4757";
+beep(130,"sawtooth",0.25);
+}
 r.classList.add("show");rn();sv();
+setTimeout(function(){r.classList.remove("show");gl.classList.remove("shake");b.style.bottom="14px";b.style.left="50%";k.style.left="50%";lk=false;},550);
+},260);
+};
+});
+
+document.querySelectorAll("[data-up]").forEach(function(btn){
+btn.onclick=function(){
+const k=btn.getAttribute("data-up");
+if(d.gfc<d.cost[k]){nt("❌ Yetersiz GFC!");return;}
+d.gfc-=d.cost[k];
+if(k==="p"){d.p++;d.cost.p=Math.floor(d.cost.p*1.6);}
+if(k==="s"){d.pas+=600;d.cost.s=Math.floor(d.cost.s*1.5);}
+if(k==="e"){d.em+=20;d.e=d.em;d.cost.e=Math.floor(d.cost.e*1.7);}
+beep(580,"sine",0.18);nt("✅ Yükseltme alındı!");rn();sv();
+};
+});
+
+function rn(){
+document.getElementById("gfc").innerText=d.gfc.toLocaleString("tr-TR");
+document.getElementById("us").innerText=d.gfc.toLocaleString("tr-TR");
+document.getElementById("ton").innerText=d.ton.toFixed(2);
+document.getElementById("pwr").innerText="+"+d.p;
+document.getElementById("pas").innerText="+"+d.pas;
+document.getElementById("gol").innerText=d.gol;
