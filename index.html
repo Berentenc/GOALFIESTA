@@ -4,268 +4,198 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GOALFIESTA HD</title>
-  <script src="https://tailwindcss.com"></script>
-  <script crossorigin src="https://unpkg.com"></script>
-  <script crossorigin src="https://unpkg.com"></script>
-  <script src="https://unpkg.com"></script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    body { margin: 0; background-color: #020604; color: white; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #0a2f1c, #020604 70%);
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+    .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(0,0,0,0.55); padding: 10px 12px; border-radius: 16px;
+      border: 1px solid rgba(16,185,129,0.3);
+    }
+    .logo { font-size: 13px; font-weight: 900; letter-spacing: 2px; color: #34d399; }
+    .logo span { color: rgba(255,255,255,0.6); }
+    .badges { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
+    .badge-gold { background: rgba(251,191,36,0.15); color: #fcd34d; padding: 4px 8px; border-radius: 99px; border: 1px solid rgba(251,191,36,0.4); }
+    .badge-sky { background: rgba(56,189,248,0.15); color: #7dd3fc; padding: 4px 8px; border-radius: 99px; border: 1px solid rgba(56,189,248,0.4); }
+    .btn-sound { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 99px; padding: 3px 8px; color: #fff; cursor: pointer; }
+
+    /* Menu */
+    .menu-title { text-align: center; padding-top: 16px; }
+    .menu-title h1 {
+      font-size: 42px; font-weight: 900; letter-spacing: 3px;
+      background: linear-gradient(to bottom, #6ee7b7, #059669);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .menu-title p { font-size: 10px; font-weight: 700; letter-spacing: 4px; color: rgba(16,185,129,0.8); margin-top: 4px; }
+    .card { background: rgba(0,0,0,0.45); border: 1px solid rgba(16,185,129,0.3); border-radius: 18px; padding: 16px; text-align: center; }
+    .btn-primary {
+      width: 100%; background: #10b981; color: #000; font-size: 17px; font-weight: 900;
+      padding: 16px; border-radius: 16px; border: none; cursor: pointer;
+      box-shadow: 0 0 25px rgba(16,185,129,0.45);
+    }
+    .btn-primary:active, .btn-sec:active, .nav-btn:active { transform: scale(0.96); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-sec {
+      background: rgba(255,255,255,0.1); color: #fff; font-weight: 700; font-size: 14px;
+      padding: 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer;
+    }
+    .btn-ton { background: rgba(14,165,233,0.2); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
+    .info-box { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px; font-size: 11px; color: rgba(255,255,255,0.65); }
+
+    /* Game HUD & Pitch */
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(0,0,0,0.5); padding: 8px 14px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1); font-size: 12px; font-weight: 700;
+    }
+    .stadium {
+      position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 22px;
+      overflow: hidden; border: 2px solid rgba(16,185,129,0.45);
+      background: linear-gradient(to bottom, #0b1220 0%, #0f2f1d 45%, #14532d 60%, #166534 100%);
+    }
+    .stands {
+      position: absolute; top: 0; left: 0; right: 0; height: 22%;
+      background: repeating-linear-gradient(90deg, #1e293b 0 6px, #334155 6px 12px, #0f172a 12px 18px);
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px;
+    }
+    .stands span { font-size: 9px; font-weight: 900; letter-spacing: 3px; color: rgba(255,255,255,0.35); }
+    .ad-boards { position: absolute; top: 22%; left: 0; right: 0; height: 26px; display: flex; }
+    .ad { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 900; white-space: nowrap; }
+
+    /* Interactive Pitch */
+    .pitch {
+      position: absolute; top: calc(22% + 26px); left: 0; right: 0; bottom: 0;
+      background: repeating-linear-gradient(to bottom, #15803d 0 9%, #166534 9% 18%);
+      cursor: crosshair; touch-action: none;
+    }
+    .box-outer {
+      position: absolute; left: 8%; right: 8%; top: 8%; height: 74%;
+      border: 2px solid rgba(255,255,255,0.7); border-top: none; border-radius: 0 0 10px 10px; pointer-events: none;
+    }
+    .box-inner {
+      position: absolute; left: 25%; right: 25%; top: 8%; height: 42%;
+      border: 2px solid rgba(255,255,255,0.6); border-top: none; border-radius: 0 0 8px 8px; pointer-events: none;
+    }
+    .penalty-spot {
+      position: absolute; left: 50%; top: 76%; width: 9px; height: 9px;
+      background: rgba(255,255,255,0.9); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none;
+    }
+
+    /* Centered Goal */
+    .goal {
+      position: absolute; left: 12%; right: 12%; top: 8%; height: 34%; pointer-events: none;
+    }
+    .net {
+      position: relative; width: 100%; height: 100%;
+      border: 4px solid #fff; border-bottom: none; border-radius: 6px 6px 0 0;
+      box-shadow: 0 0 20px rgba(255,255,255,0.35);
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.14) 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.14) 0 6px, transparent 6px 12px),
+        rgba(10,20,15,0.55);
+    }
+    .goal-line { height: 3px; width: 100%; background: rgba(255,255,255,0.85); }
+    .keeper {
+      position: absolute; bottom: 4px; left: 50%; font-size: 34px;
+      transform: translateX(-50%); transition: transform 0.3s ease-out;
+      filter: drop-shadow(0 0 8px rgba(0,255,150,0.5));
+    }
+    .ball {
+      position: absolute; left: 50%; top: 74%; font-size: 30px;
+      transform: translate(-50%, -50%); pointer-events: none;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6));
+    }
+    .shot-mark {
+      position: absolute; font-size: 12px; opacity: 0.75; transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .flash {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
+    }
+    .flash-badge {
+      padding: 12px 24px; border-radius: 16px; font-size: 22px; font-weight: 900; letter-spacing: 2px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+
+    /* Bottom Nav */
+    .nav {
+      display: flex; justify-content: space-around; background: rgba(0,0,0,0.75);
+      padding: 8px 4px; border-radius: 22px; border: 1px solid rgba(16,185,129,0.3); margin-top: auto;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: rgba(255,255,255,0.65);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 10px; border-radius: 14px; cursor: pointer;
+    }
+    .nav-btn.active { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }
+    .nav-btn span:first-child { font-size: 18px; }
+    .nav-btn span:last-child { font-size: 10px; font-weight: 700; }
+
+    /* Modal / Panels */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50;
+      display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .modal-box {
+      width: 100%; max-width: 440px; background: #08131f; border-radius: 24px;
+      padding: 20px; border: 1px solid rgba(16,185,129,0.4); display: flex; flex-direction: column; gap: 10px;
+    }
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255,255,255,0.06); padding: 12px 14px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1); font-size: 13px; font-weight: 700;
+    }
+    .close-btn { background: none; border: none; color: rgba(255,255,255,0.5); padding: 8px; font-size: 13px; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div class="app">
+    <!-- SHARED HEADER -->
+    <div id="shared-header" class="header hidden">
+      <div class="logo">GOALFIESTA <span>HD</span></div>
+      <div class="badges">
+        <div class="badge-gold" id="hdr-lv">LV 1</div>
+        <div class="badge-gold" id="hdr-coins">🪙 170.434</div>
+        <div class="badge-sky" id="hdr-ton">💎 4.56</div>
+        <button class="btn-sound" id="btn-sound">🔊</button>
+      </div>
+    </div>
 
-  <script type="text/babel">
-    const { useRef, useState, useEffect, useCallback } = React;
+    <!-- MENU SCREEN -->
+    <div id="scr-menu" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="menu-title">
+        <h1>GOALFIESTA</h1>
+        <p>HD PRO EDITION · TON READY</p>
+      </div>
+      <div class="card">
+        <div style="font-size:54px;">⚽</div>
+        <p style="font-size:13px; color:rgba(255,255,255,0.75); margin-top:10px; line-height:1.5;">
+          Yön oku yok. Kaleye dokun, top oraya gider.<br/>9 kat gelişmiş arena, canlı skorlar, TON cüzdan.
+        </p>
+      </div>
+      <button class="btn-primary" onclick="startGame()">🏟️ ARENAYA GİR</button>
+      <div class="grid-2">
+        <button class="btn-sec" onclick="showScreen('lig')">🏆 Lig & Sıralama</button>
+        <button class="btn-sec btn-ton" onclick="showScreen('wallet')">💎 TON Cüzdan</button>
+      </div>
+      <div class="grid-2">
+        <div class="info-box">⚡ Seri bonusu: üst üste 5 gol = anthem + 3x kazanç</div>
+        <div class="info-box">🔊 UEFA tarzı maç sesleri, kaleci dalışı, kalabalık</div>
+      </div>
+    </div>
 
-    /* ============================== SOUND ENGINE (Web Audio) ============================== */
-    class SoundEngine {
-      constructor() {
-        this.ctx = null;
-        this.enabled = true;
-      }
-
-      init() {
-        if (this.ctx) return;
-        try {
-          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        } catch {
-          this.ctx = null;
-        }
-      }
-
-      env(g, t, peak = 0.5, dur = 0.3) {
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      }
-
-      tone(freq, dur = 0.3, type = "sine", peak = 0.4, slideTo) {
-        if (!this.enabled) return;
-        this.init();
-        const ctx = this.ctx;
-        if (!ctx) return;
-        if (ctx.state === "suspended") ctx.resume();
-        const t = ctx.currentTime;
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = type;
-        o.frequency.setValueAtTime(freq, t);
-        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-        this.env(g, t, peak, dur);
-        o.connect(g);
-        g.connect(ctx.destination);
-        o.start(t);
-        o.stop(t + dur + 0.05);
-      }
-
-      noise(dur = 0.5, peak = 0.3, filterFreq = 1200, sweepTo) {
-        if (!this.enabled) return;
-        this.init();
-        const ctx = this.ctx;
-        if (!ctx) return;
-        if (ctx.state === "suspended") ctx.resume();
-        const t = ctx.currentTime;
-        const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        const f = ctx.createBiquadFilter();
-        f.type = "bandpass";
-        f.frequency.setValueAtTime(filterFreq, t);
-        if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
-        const g = ctx.createGain();
-        this.env(g, t, peak, dur);
-        src.connect(f);
-        f.connect(g);
-        g.connect(ctx.destination);
-        src.start(t);
-      }
-
-      kick() {
-        this.tone(140, 0.12, "square", 0.5, 60);
-        this.noise(0.12, 0.35, 400);
-      }
-      goalHorn() {
-        [523, 659, 784, 1046].forEach((f, i) =>
-          setTimeout(() => this.tone(f, 0.5, "sawtooth", 0.18), i * 90)
-        );
-        this.crowd(2.2, 0.35);
-      }
-      save() {
-        this.tone(220, 0.35, "sawtooth", 0.3, 110);
-        this.noise(0.2, 0.2, 800);
-      }
-      whistle() {
-        this.tone(2100, 0.35, "square", 0.15, 2400);
-        setTimeout(() => this.tone(2100, 0.25, "square", 0.15, 2350), 420);
-      }
-      coin() {
-        this.tone(988, 0.08, "square", 0.25);
-        setTimeout(() => this.tone(1319, 0.15, "square", 0.25), 80);
-      }
-      anthem() {
-        const seq = [[392, 0], [523, 200], [659, 400], [784, 600], [659, 900], [784, 1150]];
-        seq.forEach(([f, d]) =>
-          setTimeout(() => {
-            this.tone(f, 0.45, "triangle", 0.22);
-            this.tone(f / 2, 0.45, "sine", 0.12);
-          }, d)
-        );
-      }
-      crowd(dur = 2, peak = 0.3) {
-        this.noise(dur, peak, 500, 300);
-      }
-      miss() {
-        this.tone(300, 0.4, "sine", 0.2, 120);
-      }
-    }
-
-    const SFX = new SoundEngine();
-
-    /* ============================== DATA ============================== */
-    const LEADERBOARD = [
-      { rank: 1, name: "GolMakinesi", flag: "🇹🇷", gfc: 48200 },
-      { rank: 2, name: "KralAlex", flag: "🇩🇪", gfc: 45100 },
-      { rank: 3, name: "TekJett", flag: "🇰🇷", gfc: 41800 },
-      { rank: 4, name: "AnatolianWolf", flag: "🇹🇷", gfc: 36900 },
-      { rank: 5, name: "BozkurtX", flag: "🇹🇷", gfc: 33100 },
-    ];
-
-    const AD_BOARDS = [
-      { text: "UEFA CHAMPIONS LEAGUE", color: "#0a0f2e", accent: "#4d7cff" },
-      { text: "GOALFIESTA PRO", color: "#062b16", accent: "#22ff88" },
-      { text: "TON PAYMENTS", color: "#0b1a33", accent: "#38bdf8" },
-      { text: "PSG 0 - 2 REAL", color: "#1a0a0a", accent: "#ff4d6d" },
-    ];
-
-    /* ============================== APP ============================== */
-    function App() {
-      const [screen, setScreen] = useState("menu");
-      const [panel, setPanel] = useState(null);
-      const [coins, setCoins] = useState(170434);
-      const [ton, setTon] = useState(4.56);
-      const [level, setLevel] = useState(1);
-      const [streak, setStreak] = useState(0);
-      const [best, setBest] = useState(0);
-      const [shots, setShots] = useState([]);
-      const [ballPos, setBallPos] = useState({ xPct: 50, yPct: 74 });
-      const [flying, setFlying] = useState(false);
-      const [resultFlash, setResultFlash] = useState(null);
-      const [keeperDive, setKeeperDive] = useState(0);
-      const [walletModal, setWalletModal] = useState(false);
-      const [walletConnected, setWalletConnected] = useState(false);
-      const [soundOn, setSoundOn] = useState(true);
-      const pitchRef = useRef(null);
-      const ballTimer = useRef(null);
-
-      useEffect(() => {
-        SFX.enabled = soundOn;
-      }, [soundOn]);
-
-      const shoot = useCallback((e) => {
-        if (flying) return;
-        const el = pitchRef.current;
-        if (!el) return;
-
-        const rect = el.getBoundingClientRect();
-        const cx = e.clientX - rect.left;
-        const cy = e.clientY - rect.top;
-
-        const xPct = Math.max(4, Math.min(96, (cx / rect.width) * 100));
-        const yPct = Math.max(4, Math.min(85, (cy / rect.height) * 100));
-
-        // Kale sınırları: Yatay %12 - %88 arası (tam ortalı), Dikey %8 - %42 arası
-        const inGoalX = xPct >= 13 && xPct <= 87;
-        const inGoalY = yPct >= 8 && yPct <= 42;
-        const inGoal = inGoalX && inGoalY;
-
-        const id = Date.now();
-        const dive = [-1, 1, 0][Math.floor(Math.random() * 3)];
-
-        const keeperTargetX = dive === -1 ? 28 : dive === 1 ? 72 : 50;
-        const covered = Math.abs(xPct - keeperTargetX) < 15 && yPct > 14;
-
-        const result = inGoal ? (covered ? "save" : "goal") : "miss";
-
-        SFX.kick();
-        setFlying(true);
-        setBallPos({ xPct, yPct });
-        setKeeperDive(dive);
-
-        ballTimer.current = window.setTimeout(() => {
-          if (result === "goal") {
-            const nextStreak = streak + 1;
-            if (nextStreak % 5 === 0) {
-              SFX.anthem();
-            } else {
-              SFX.goalHorn();
-            }
-            const gain = 100 + streak * 50;
-            setCoins((c) => {
-              const updated = c + gain;
-              setLevel(Math.floor(updated / 50000) + 1);
-              return updated;
-            });
-            if (!walletConnected) setTon((t) => +(t + 0.01).toFixed(2));
-            setResultFlash(`GOL! +${gain} GFC`);
-            setStreak(nextStreak);
-            setBest((b) => Math.max(b, nextStreak));
-          } else if (result === "save") {
-            SFX.save();
-            setResultFlash("KURTARIŞ!");
-            setStreak(0);
-          } else {
-            SFX.miss();
-            setResultFlash("AUT!");
-            setStreak(0);
-          }
-
-          setShots((s) => [{ id, xPct, yPct, result }, ...s].slice(0, 6));
-
-          window.setTimeout(() => {
-            setFlying(false);
-            setBallPos({ xPct: 50, yPct: 74 });
-            setKeeperDive(0);
-            setResultFlash(null);
-          }, 900);
-        }, 380);
-      }, [flying, streak, walletConnected]);
-
-      /* ---------------------------- shared bottom nav ---------------------------- */
-      const NAV = [
-        { id: "game", icon: "⚽", label: "Arena" },
-        { id: "lig", icon: "🏆", label: "Lig" },
-        { id: "market", icon: "🛒", label: "Market" },
-        { id: "gorev", icon: "🎯", label: "Görev" },
-        { id: "sohbet", icon: "💬", label: "Sohbet" },
-        { id: "wallet", icon: "👛", label: "Cüzdan" },
-      ];
-
-      const BottomNav = (
-        <div className="flex items-center justify-around rounded-3xl bg-black/70 px-2 py-2 ring-1 ring-emerald-500/30">
-          {NAV.map((n) => {
-            const active = screen === n.id;
-            return (
-              <button
-                key={n.id}
-                onClick={() => {
-                  SFX.coin();
-                  setPanel(null);
-                  if (n.id === "market" || n.id === "gorev" || n.id === "sohbet") {
-                    setPanel(n.id);
-                  } else {
-                    setScreen(n.id);
-                  }
-                }}
-                className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-2xl transition ${
-                  active ? "bg-emerald-500/20 ring-1 ring-emerald-400/50" : ""
-                }`}
-              >
-                <span className={`text-xl ${active ? "" : "opacity-80 grayscale-[30%]"}`}>{n.icon}</span>
-                <span className={`text-[10px] font-bold ${active ? "text-emerald-300" : "text-white/60"}`}>
-                  {n.label}
-                </span>
+    <!-- GAME SCREEN -->
+    <div id="scr-game" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="hud">
+        <span style="color:rgba(255,255,255,0.75)" id="hud-streak">🔥 Seri: 0</span>
