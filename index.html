@@ -37,7 +37,6 @@
             overflow-x: hidden;
         }
 
-        /* Üst Bar */
         .header {
             display: flex;
             justify-content: space-between;
@@ -71,7 +70,6 @@
             margin-left: 6px;
         }
 
-        /* Ana İçerik Alanı */
         .container {
             padding: 12px 16px;
             flex: 1;
@@ -83,7 +81,6 @@
             margin: 0 auto;
         }
 
-        /* Bakiye Kartları */
         .balance-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -137,7 +134,6 @@
             gap: 6px;
         }
 
-        /* İstatistik Şeridi */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -166,7 +162,6 @@
             margin-top: 2px;
         }
 
-        /* Stadyum ve Kale Sahnesi */
         .stadium-arena {
             position: relative;
             height: 195px;
@@ -184,7 +179,6 @@
             padding: 14px;
         }
 
-        /* Kale Çerçevesi */
         .goal-post {
             width: 78%;
             height: 95px;
@@ -198,7 +192,6 @@
             margin-top: 10px;
         }
 
-        /* Kaleci */
         .keeper {
             position: absolute;
             bottom: 0;
@@ -209,7 +202,6 @@
             filter: drop-shadow(0 4px 6px rgba(0,0,0,0.7));
         }
 
-        /* Futbol Topu */
         .ball {
             position: absolute;
             bottom: 14px;
@@ -225,7 +217,6 @@
             filter: drop-shadow(0 0 14px #ff5500) drop-shadow(0 0 25px #ffcc00);
         }
 
-        /* Sonuç Bannerı (GOOOL / KURTARDI) */
         .result-banner {
             position: absolute;
             top: 38%;
@@ -269,7 +260,6 @@
             display: none;
         }
 
-        /* Şut Yön Butonları */
         .controls-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -300,13 +290,6 @@
             background: rgba(0, 255, 136, 0.2);
         }
 
-        .shoot-btn:disabled {
-            opacity: 0.4;
-            border-color: #445;
-            cursor: not-allowed;
-        }
-
-        /* Enerji Barı */
         .energy-wrapper {
             display: flex;
             align-items: center;
@@ -323,3 +306,243 @@
             background: rgba(0, 0, 0, 0.6);
             border-radius: 10px;
             overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .energy-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #ff9900, #ffee00);
+            border-radius: 10px;
+            transition: width 0.25s ease;
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.6);
+        }
+
+        .energy-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+<body>
+
+    <div id="toast" class="toast">Bildirim</div>
+
+    <div class="header">
+        <div class="logo-area">
+            <span>⚽</span> GOALFIESTA
+        </div>
+        <div class="header-icons">
+            <button id="soundToggle" onclick="toggleSound()">🔊</button>
+            <button onclick="showToast('v1.0 Pro Edition • Telegram Mini App')">⚙️</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="balance-grid">
+            <div class="glass-card">
+                <div class="card-label">GFC BAKİYE</div>
+                <div class="card-value" style="color: var(--neon-green);">
+                    <span>🪙</span> <span id="gfcBalance">168.432</span>
+                </div>
+            </div>
+            <div class="glass-card ton-card">
+                <div class="card-label">
+                    <span>TON KAZANÇ</span>
+                    <button class="withdraw-btn" onclick="withdrawTon()">ÇEK</button>
+                </div>
+                <div class="card-value" style="color: var(--neon-blue);">
+                    <span>💎</span> <span id="tonBalance">3.56</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-arena" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div>⚡</div>
+                    <div class="stat-val" id="statPower">+1</div>
+                    <div class="stat-lbl">GÜÇ</div>
+                </div>
+                <div class="stat-box">
+                    <div>🤖</div>
+                    <div class="stat-val" id="statPassive">+2400</div>
+                    <div class="stat-lbl">PASİF/sa</div>
+                </div>
+                <div class="stat-box">
+                    <div>⚽</div>
+                    <div class="stat-val" id="statGoals">212</div>
+                    <div class="stat-lbl">GOL</div>
+                </div>
+                <div class="stat-box">
+                    <div>👑</div>
+                    <div class="stat-val" id="statLeague">PRO</div>
+                    <div class="stat-lbl">LİG</div>
+                </div>
+            </div>
+
+            <div class="stadium-arena">
+                <div id="comboBadge" class="combo-badge">🔥 2X COMBO</div>
+                <div id="resultBanner" class="result-banner">GOOOL!</div>
+                
+                <div class="goal-post">
+                    <div id="keeper" class="keeper">🧤</div>
+                </div>
+                
+                <div id="ball" class="ball">⚽</div>
+            </div>
+
+            <div class="controls-grid">
+                <button class="shoot-btn" id="btnLeft" onclick="shoot('left')">⬅️ SOL</button>
+                <button class="shoot-btn" id="btnCenter" onclick="shoot('center')">⬆️ ORTA</button>
+                <button class="shoot-btn" id="btnRight" onclick="shoot('right')">SAĞ ➡️</button>
+            </div>
+
+            <div class="energy-wrapper">
+                <span style="font-size: 1.2rem;">⚡</span>
+                <div class="energy-bar-bg">
+                    <div id="energyFill" class="energy-bar-fill"></div>
+                </div>
+                <div class="energy-text"><span id="energyCur">100</span>/<span id="energyMax">100</span></div>
+            </div>
+        </div>
+
+        <div id="tab-market" class="tab-content">
+            <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--neon-green);">🛒 YÜKSELTMELER</h3>
+            
+            <div class="list-item">
+                <div>
+                    <div style="font-weight: 700;">👟 Altın Krampon (+1 Güç)</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Her golde kazanılan GFC miktarını artırır</div>
+                </div>
+                <button class="buy-btn" id="buyPowerBtn" onclick="buyUpgrade('power')">500 GFC</button>
+            </div>
+
+            <div class="list-item">
+                <div>
+                    <div style="font-weight: 700;">🤖 Sponsorluk Botu (+600/sa)</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Oyunda değilken bile pasif GFC üretir</div>
+                </div>
+                <button class="buy-btn" id="buyPassiveBtn" onclick="buyUpgrade('passive')">1.200 GFC</button>
+            </div>
+
+            <div class="list-item">
+                <div>
+                    <div style="font-weight: 700;">🔋 Enerji Kapasitesi (+20)</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Maksimum şut enerjini artırır</div>
+                </div>
+                <button class="buy-btn" id="buyEnergyBtn" onclick="buyUpgrade('energy')">800 GFC</button>
+            </div>
+        </div>
+
+        <div id="tab-ranking" class="tab-content">
+            <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--neon-gold);">🏆 PRO LİG SIRALAMASI</h3>
+            <div class="list-item">
+                <div><strong>🥇 1. @KralGolcu</strong></div>
+                <div style="color: var(--neon-green); font-family: 'Orbitron';">1.450.200 GFC</div>
+            </div>
+            <div class="list-item">
+                <div><strong>🥈 2. @SniperTR</strong></div>
+                <div style="color: var(--neon-green); font-family: 'Orbitron';">980.500 GFC</div>
+            </div>
+            <div class="list-item">
+                <div><strong>🥉 3. @TonAvcisi</strong></div>
+                <div style="color: var(--neon-green); font-family: 'Orbitron';">640.120 GFC</div>
+            </div>
+            <div class="list-item" style="border-color: var(--neon-green);">
+                <div><strong>👤 Sen (<span id="rankUser">Oyuncu</span>)</strong></div>
+                <div style="color: var(--neon-gold); font-family: 'Orbitron';" id="rankMyScore">168.432 GFC</div>
+            </div>
+        </div>
+
+        <div id="tab-chat" class="tab-content">
+            <div class="glass-card" style="text-align: center; padding: 24px 16px;">
+                <div style="font-size: 2.5rem; margin-bottom: 10px;">🎁</div>
+                <h3 style="font-family: 'Orbitron'; margin-bottom: 8px;">ARKADAŞINI DAVET ET</h3>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+                    Davet ettiğin her arkadaşın için anında <strong>+5.000 GFC</strong> ve <strong>+0.05 TON</strong> bonus kazan!
+                </p>
+                <button class="buy-btn" style="width: 100%; padding: 12px;" onclick="inviteFriend()">🔗 DAVET LİNKİNİ KOPYALA</button>
+            </div>
+        </div>
+
+        <div id="tab-profile" class="tab-content">
+            <div class="glass-card">
+                <div style="font-size: 0.8rem; color: var(--text-muted);">TELEGRAM KULLANICISI</div>
+                <div style="font-size: 1.2rem; font-weight: 700; margin: 4px 0 12px;" id="profileName">Misafir Oyuncu</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">CÜZDAN DURUMU</div>
+                <div style="color: var(--neon-blue); font-weight: 600; margin-top: 4px;">TON Connect Hazır (Çekim Limiti: 5.00 TON)</div>
+            </div>
+            <button class="buy-btn" style="background: #ff4757; color: white;" onclick="resetGame()">İlerlemeyi Sıfırla</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('arena', this)">
+            <span class="nav-icon">⚽</span>
+            <span>Arena</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('market', this)">
+            <span class="nav-icon">🛒</span>
+            <span>Market</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('ranking', this)">
+            <span class="nav-icon">🏆</span>
+            <span>Sıralama</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('chat', this)">
+            <span class="nav-icon">💬</span>
+            <span>Davet</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('profile', this)">
+            <span class="nav-icon">👤</span>
+            <span>Profil</span>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+
+        let state = JSON.parse(localStorage.getItem('goalfiesta_save')) || {
+            gfc: 168432,
+            ton: 3.56,
+            power: 1,
+            passive: 2400,
+            goals: 212,
+            energy: 100,
+            maxEnergy: 100,
+            combo: 0,
+            sound: true,
+            costs: { power: 500, passive: 1200, energy: 800 }
+        };
+
+        let isShooting = false;
+
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const user = tg.initDataUnsafe.user;
+            const fullName = user.username ? '@' + user.username : user.first_name;
+            document.getElementById('profileName').innerText = fullName;
+            document.getElementById('rankUser').innerText = fullName;
+        }
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, duration) {
+            if (!state.sound) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function toggleSound() {
+            state.sound = !state.sound;
+            document.getElementById('soundToggle').innerText = state.sound ? '🔊' : '🔇';
+            saveState();
+        }
+
+        function shoot(direction) {
