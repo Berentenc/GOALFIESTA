@@ -662,3 +662,615 @@ Gerçek TON blockchain üzerinde çalışan, 40 dilde, HD grafikli penaltı düe
 # - Vercel (ücretsiz)
 # - GitHub Pages (ücretsiz)
 # - Kendi sunucun (nginx + SSL)
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GOALFIESTA ULTIMATE PRO</title>
+    
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            /* Gerçekçi Çim Arka Planı */
+            background: linear-gradient(to bottom, rgba(0,15,5,0.5), rgba(0,20,10,0.9)), 
+                        url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?q=80&w=1000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            touch-action: manipulation;
+        }
+
+        .glass-panel {
+            background: rgba(10, 30, 15, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.8);
+        }
+
+        /* GERÇEKÇİ TOP (Resimli) */
+        .football-img {
+            width: 100px;
+            height: 100px;
+            /* Yüksek çözünürlüklü şeffaf futbol topu */
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Soccerball.svg/1024px-Soccerball.svg.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: drop-shadow(0 20px 15px rgba(0,0,0,0.8));
+            cursor: pointer;
+            transition: transform 0.1s;
+            z-index: 50;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .football-img:active { transform: scale(0.85) translateY(5px); }
+
+        /* Şut Animasyonu */
+        .shoot-anim { animation: shoot 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        @keyframes shoot {
+            0% { transform: translateY(0) scale(1) rotate(0deg); }
+            40% { transform: translateY(-120px) scale(0.5) rotate(720deg); opacity: 1; } 
+            70% { transform: translateY(-50px) scale(0.8) rotate(1080deg); opacity: 0.8; } 
+            100% { transform: translateY(0) scale(1) rotate(1440deg); opacity: 1; }
+        }
+
+        /* Gerçekçi Kale */
+        .goal-frame {
+            width: 90%;
+            height: 140px;
+            border: 8px solid rgba(255, 255, 255, 0.9);
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            margin: 0 auto;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.5), 0 0 20px rgba(255,255,255,0.3);
+            /* File Görünümü */
+            background-image: 
+                linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1)), 
+                linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1));
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        /* Kaleci Eldiveni */
+        .goalkeeper {
+            font-size: 60px;
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: transform 0.25s ease-out;
+            filter: drop-shadow(0 0 15px rgba(0,255,255,0.8));
+            text-shadow: 0 0 10px #00d4ff;
+        }
+
+        /* GOL Yazısı */
+        #goal-text {
+            position: fixed; top: 35%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            font-size: 110px; font-weight: 900; color: #fff; font-style: italic;
+            text-shadow: 0 0 20px #00ff41, 0 0 50px #00ff41;
+            opacity: 0; pointer-events: none; z-index: 9999; letter-spacing: -2px;
+        }
+        .goal-active { animation: goalPop 0.8s ease-out forwards; }
+        @keyframes goalPop {
+            0% { transform: translate(-50%, -50%) scale(0) rotate(-15deg); opacity: 0; }
+            30% { transform: translate(-50%, -50%) scale(1.2) rotate(5deg); opacity: 1; }
+            70% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+
+        /* Uçan Puan */
+        .floating-text {
+            position: absolute; color: #00ff41; font-weight: 900; font-size: 32px; font-style: italic;
+            pointer-events: none; animation: floatUp 0.6s ease-out forwards;
+            text-shadow: 2px 2px 0px #000, 0 0 20px #00ff41; z-index: 100;
+        }
+        .critical-text { color: #ff8800; text-shadow: 2px 2px 0px #000, 0 0 20px #ff8800; font-size: 40px; }
+        
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            20% { opacity: 1; transform: translateY(-20px) scale(1.2); }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+
+        /* Parçacık Efekti */
+        .particle {
+            position: absolute; width: 6px; height: 6px; border-radius: 50%;
+            pointer-events: none; z-index: 100;
+            animation: pop 0.5s ease-out forwards;
+        }
+        @keyframes pop {
+            0% { transform: scale(1) translate(0, 0); opacity: 1; }
+            100% { transform: scale(0) translate(var(--x), var(--y)); opacity: 0; }
+        }
+
+        /* Toast (Bildirim) */
+        #toast-container {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 10000; display: flex; flex-direction: column; gap: 10px; align-items: center;
+            pointer-events: none; width: 90%; max-width: 350px;
+        }
+        .toast {
+            background: rgba(10, 30, 15, 0.95); border: 1px solid #00ff41;
+            color: white; padding: 12px 20px; border-radius: 50px; font-weight: bold; font-size: 14px;
+            box-shadow: 0 5px 20px rgba(0,255,65,0.3); backdrop-filter: blur(10px);
+            display: flex; align-items: center; gap: 10px;
+            transform: translateY(-20px); opacity: 0; transition: all 0.3s;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.error { border-color: #ff4444; box-shadow: 0 5px 20px rgba(255,68,68,0.3); }
+
+        /* Modallar */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+            display: flex; justify-content: center; align-items: flex-end;
+            z-index: 9999; opacity: 0; visibility: hidden; transition: all 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: #06210b; border-top: 2px solid #00ff41; border-radius: 30px 30px 0 0;
+            padding: 20px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto;
+            box-shadow: 0 -10px 40px rgba(0, 255, 65, 0.2);
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        
+        /* Menü */
+        .menu-btn {
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 8px 0; cursor: pointer; transition: all 0.2s; color: #777;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .menu-btn:active { transform: scale(0.9); }
+        .menu-btn.active { color: #00ff41; text-shadow: 0 0 10px rgba(0,255,65,0.5); }
+        .menu-btn i { font-size: 20px; margin-bottom: 4px; }
+
+        /* Chat Balonları */
+        .chat-bubble-left { background: #1a3c24; border-radius: 0 15px 15px 15px; }
+        .chat-bubble-right { background: #005bb5; border-radius: 15px 0 15px 15px; }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between pb-2">
+
+    <div id="toast-container"></div>
+    <div id="goal-text">GOOOL!</div>
+
+    <!-- ÜST PANEL -->
+    <div class="w-full px-3 pt-4 max-w-md z-50">
+        <div class="flex justify-between items-center mb-3">
+            <h1 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-green-600 drop-shadow-[0_0_15px_rgba(0,255,65,0.8)]">GOALFIESTA</h1>
+            <div id="custom-wallet-ui"></div>
+            <div id="ton-connect-wrapper" style="display: none;"></div>
+        </div>
+
+        <!-- İstatistikler -->
+        <div class="glass-panel p-3 rounded-2xl w-full flex flex-col gap-2 cursor-pointer" onclick="openModal('upgrade')">
+            <div class="flex justify-between items-center text-center">
+                <div class="flex-1">
+                    <div class="text-[10px] text-gray-400 font-bold tracking-widest">GFC BAKİYE</div>
+                    <div class="text-4xl text-green-400 font-black mt-1 drop-shadow-[0_0_8px_#00ff41]" id="gfc-balance">0</div>
+                </div>
+                <div class="w-px h-12 bg-green-900/50"></div>
+                <div class="flex-1 relative" onclick="event.stopPropagation(); openModal('withdraw')">
+                    <div class="text-[10px] text-gray-400 font-bold tracking-widest">TON KAZANÇ</div>
+                    <div class="text-4xl text-blue-400 font-black mt-1 flex justify-center items-center gap-1 drop-shadow-[0_0_8px_#00d4ff]">
+                        <span id="ton-balance">3.50</span> <i class="fa-solid fa-gem text-2xl"></i>
+                    </div>
+                    <div class="absolute -right-2 -bottom-3 bg-blue-600 text-white text-[9px] font-bold px-2 py-1 rounded-full border border-blue-400 active:scale-95 shadow-[0_0_10px_#2563eb]">ÇEK</div>
+                </div>
+            </div>
+            
+            <div class="flex justify-between text-xs mt-2 text-center border-t border-green-900/50 pt-2">
+                <div><span class="text-yellow-400 font-bold text-sm" id="stat-power">+1</span><br><span class="text-gray-500 text-[9px] font-bold">TIK GÜCÜ</span></div>
+                <div><span class="text-yellow-400 font-bold text-sm">+2400/sa</span><br><span class="text-gray-500 text-[9px] font-bold">PASİF</span></div>
+                <div><span class="text-yellow-400 font-bold text-sm" id="stat-goals">0</span><br><span class="text-gray-500 text-[9px] font-bold">GOL</span></div>
+                <div><span class="text-yellow-400 font-bold text-sm"><i class="fa-solid fa-crown text-[10px]"></i> PRO</span><br><span class="text-gray-500 text-[9px] font-bold">LİG</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORTA ALAN (SAHA) -->
+    <div class="flex-1 w-full max-w-md px-2 flex flex-col justify-end relative pb-4">
+        
+        <!-- Saha Çizgileri -->
+        <div class="absolute inset-0 border-l-2 border-r-2 border-white/10 flex justify-around items-center px-1 pointer-events-none">
+            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black text-xs">SOL</span></div>
+            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black text-xs">ORTA</span></div>
+            <div class="w-[30%] h-[70%] border border-dashed border-green-500/20 flex justify-center pt-4"><span class="text-green-500/20 font-black text-xs">SAĞ</span></div>
+        </div>
+
+        <!-- KALE VE KALECİ -->
+        <div class="relative w-full flex flex-col items-center mb-16 z-10 pointer-events-none">
+            <div class="goal-frame">
+                <div id="goalkeeper" class="goalkeeper">🧤</div>
+            </div>
+        </div>
+
+        <!-- TOP -->
+        <div class="w-full flex justify-center relative z-20 pb-6">
+            <div class="football-img" id="football"></div>
+        </div>
+    </div>
+
+    <!-- ALT PANEL -->
+    <div class="w-full max-w-md px-3 z-50 mb-2">
+        <!-- Enerji -->
+        <div class="flex items-center gap-3 mb-3 glass-panel p-2 rounded-full px-4">
+            <i class="fa-solid fa-bolt text-yellow-400 text-lg drop-shadow-[0_0_5px_#facc15] animate-pulse"></i>
+            <div class="flex-1 bg-black/60 rounded-full h-4 border border-yellow-900/50 overflow-hidden relative">
+                <div id="energy-bar" class="bg-gradient-to-r from-yellow-600 via-yellow-400 to-yellow-300 h-full rounded-full transition-all duration-300 shadow-[0_0_10px_#facc15]" style="width: 100%;"></div>
+            </div>
+            <span class="text-xs font-black text-gray-300"><span id="energy-text">100</span>/100</span>
+        </div>
+
+        <!-- Menü -->
+        <div class="glass-panel flex justify-between items-center py-1 px-1 rounded-3xl">
+            <div class="menu-btn active" onclick="openModal('arena')">
+                <i class="fa-solid fa-futbol"></i><span class="text-[9px] font-bold">Arena</span>
+            </div>
+            <div class="menu-btn" onclick="openModal('duel')">
+                <i class="fa-solid fa-khanda text-red-400"></i><span class="text-[9px] font-bold text-red-400">Düello</span>
+            </div>
+            <div class="menu-btn" onclick="openModal('shop')">
+                <i class="fa-solid fa-shop"></i><span class="text-[9px] font-bold">Mağaza</span>
+            </div>
+            <div class="menu-btn" onclick="openModal('cards')">
+                <i class="fa-solid fa-layer-group"></i><span class="text-[9px] font-bold">Ekipman</span>
+            </div>
+            <div class="menu-btn" onclick="openModal('chat')">
+                <i class="fa-solid fa-comments text-blue-400"></i><span class="text-[9px] font-bold text-blue-400">Chat</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div id="modal-overlay" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-4 border-b border-green-900/50 pb-2">
+                <h2 id="modal-title" class="text-xl text-green-400 font-black"><i class="fa-solid fa-star mr-2"></i>BAŞLIK</h2>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white bg-white/10 rounded-full w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="modal-content-body" class="text-sm text-gray-300 space-y-4">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SES MOTORU (Web Audio API) ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playSound(type) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'kick') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.exponentialRampToValueAtTime(40, now + 0.1);
+                gainNode.gain.setValueAtTime(0.5, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now); osc.stop(now + 0.1);
+            } else if (type === 'goal') {
+                // Gol Sevinç Sesi (Yükselen Arpej)
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.setValueAtTime(600, now + 0.1);
+                osc.frequency.setValueAtTime(800, now + 0.2);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.4);
+                osc.start(now); osc.stop(now + 0.4);
+            } else if (type === 'click') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(800, now);
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                osc.start(now); osc.stop(now + 0.05);
+            }
+        }
+
+        // --- TELEGRAM & CÜZDAN ---
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor('#000000');
+
+        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: 'https://ton-connect.github.io/demo-dapp-with-react-ui/tonconnect-manifest.json',
+            buttonRootId: 'ton-connect-wrapper'
+        });
+
+        const walletUi = document.getElementById('custom-wallet-ui');
+        tonConnectUI.onStatusChange(wallet => {
+            if (wallet) {
+                const address = wallet.account.address;
+                const shortAddress = `${address.slice(0, 4)}...${address.slice(-4)}`;
+                walletUi.innerHTML = `<div class="glass-panel text-white rounded-full px-3 py-1 text-xs font-bold flex items-center gap-2 border border-blue-500/50" onclick="tonConnectUI.disconnect()"><i class="fa-brands fa-bitcoin text-blue-400"></i> ${shortAddress}</div>`;
+            } else {
+                walletUi.innerHTML = `<button onclick="tonConnectUI.openModal()" class="bg-blue-600 text-white px-3 py-1 rounded-full font-bold text-xs shadow-[0_0_15px_rgba(37,99,235,0.6)]">Bağla</button>`;
+            }
+        });
+
+        // --- TOAST ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'error' ? 'error' : ''}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        // --- OYUN DURUMU ---
+        let gameState = {
+            balance: parseInt(localStorage.getItem('gfc_b')) || 20531,
+            energy: parseInt(localStorage.getItem('gfc_e')) || 100,
+            maxEnergy: 100,
+            power: parseInt(localStorage.getItem('gfc_p')) || 1,
+            goals: parseInt(localStorage.getItem('gfc_g')) || 175,
+            ton: parseFloat(localStorage.getItem('gfc_t')) || 3.50,
+            inventory: JSON.parse(localStorage.getItem('gfc_inv')) || []
+        };
+
+        function updateUI() {
+            document.getElementById('gfc-balance').innerText = gameState.balance.toLocaleString('tr-TR');
+            document.getElementById('energy-text').innerText = Math.floor(gameState.energy);
+            document.getElementById('energy-bar').style.width = `${(gameState.energy / gameState.maxEnergy) * 100}%`;
+            document.getElementById('stat-goals').innerText = gameState.goals;
+            document.getElementById('stat-power').innerText = `+${gameState.power}`;
+            document.getElementById('ton-balance').innerText = gameState.ton.toFixed(2);
+            
+            localStorage.setItem('gfc_b', gameState.balance);
+            localStorage.setItem('gfc_e', gameState.energy);
+            localStorage.setItem('gfc_p', gameState.power);
+            localStorage.setItem('gfc_g', gameState.goals);
+            localStorage.setItem('gfc_inv', JSON.stringify(gameState.inventory));
+        }
+
+        // --- TIKLAMA MANTIĞI ---
+        const football = document.getElementById('football');
+        const goalkeeper = document.getElementById('goalkeeper');
+        const goalText = document.getElementById('goal-text');
+        let isAnimating = false;
+
+        function handleTap(event) {
+            if (gameState.energy <= 0) { showToast("Enerjiniz tükendi!", "error"); return; }
+            if (isAnimating) return;
+
+            isAnimating = true;
+            playSound('kick');
+
+            // Değerleri güncelle
+            gameState.balance += gameState.power;
+            gameState.energy -= 1;
+            gameState.goals += 1;
+            updateUI();
+
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
+
+            // Animasyonlar
+            football.classList.add('shoot-anim');
+            const randomMove = Math.floor(Math.random() * 120) - 60; 
+            goalkeeper.style.transform = `translateX(calc(-50% + ${randomMove}px)) rotate(${randomMove > 0 ? '20deg' : '-20deg'})`;
+
+            // Efektler
+            let clientX = event.clientX || (event.touches && event.touches[0].clientX) || window.innerWidth / 2;
+            let clientY = event.clientY || (event.touches && event.touches[0].clientY) || window.innerHeight / 2;
+            
+            const floatText = document.createElement('div');
+            floatText.className = 'floating-text';
+            floatText.innerText = `+${gameState.power}`;
+            floatText.style.left = `${clientX - 20}px`;
+            floatText.style.top = `${clientY - 40}px`;
+            document.body.appendChild(floatText);
+            setTimeout(() => floatText.remove(), 600);
+
+            for (let i = 0; i < 5; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.background = '#00ff41';
+                particle.style.boxShadow = `0 0 10px #00ff41`;
+                particle.style.left = `${clientX}px`; particle.style.top = `${clientY}px`;
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 60 + 20;
+                particle.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
+                particle.style.setProperty('--y', `${Math.sin(angle) * distance}px`);
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 500);
+            }
+
+            setTimeout(() => {
+                goalText.classList.add('goal-active');
+                playSound('goal');
+                if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                setTimeout(() => goalText.classList.remove('goal-active'), 800);
+            }, 200);
+
+            setTimeout(() => {
+                football.classList.remove('shoot-anim');
+                goalkeeper.style.transform = 'translateX(-50%) rotate(0deg)';
+                isAnimating = false;
+            }, 600);
+        }
+
+        football.addEventListener('mousedown', handleTap);
+        football.addEventListener('touchstart', (e) => { e.preventDefault(); handleTap(e); }, {passive: false});
+
+        // --- PASİF GELİR & ENERJİ ---
+        setInterval(() => {
+            if (gameState.energy < gameState.maxEnergy) { gameState.energy += 1; updateUI(); }
+        }, 2000);
+
+        // --- MODAL SİSTEMİ ---
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-content-body');
+
+        function openModal(type) {
+            playSound('click');
+            if(tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            modalBody.innerHTML = ''; 
+
+            if (type === 'shop') {
+                modalTitle.innerHTML = '<i class="fa-solid fa-shop mr-2"></i>MAĞAZA';
+                modalBody.innerHTML = `
+                    <p class="text-xs text-gray-400 mb-4">Ekipmanlarını yükselt, daha güçlü vur!</p>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center glass-panel p-3 rounded-xl border border-gray-600">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-gray-200 p-2 rounded-lg text-black"><i class="fa-solid fa-shoe-prints text-xl"></i></div>
+                                <div><h3 class="font-bold text-white text-sm">Hız Kramponu</h3><p class="text-[10px] text-green-400">Tık Gücü: +5</p></div>
+                            </div>
+                            <button onclick="buyItem('Hız Kramponu', 'shoe-prints', 1000, 5)" class="bg-green-600 text-white text-xs font-bold py-2 px-4 rounded-lg shadow-[0_0_10px_#00ff41]">1000 GFC</button>
+                        </div>
+                        <div class="flex justify-between items-center glass-panel p-3 rounded-xl border border-gray-600">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-gray-200 p-2 rounded-lg text-black"><i class="fa-solid fa-mitten text-xl"></i></div>
+                                <div><h3 class="font-bold text-white text-sm">Pro Eldiven</h3><p class="text-[10px] text-green-400">Tık Gücü: +15</p></div>
+                            </div>
+                            <button onclick="buyItem('Pro Eldiven', 'mitten', 3000, 15)" class="bg-green-600 text-white text-xs font-bold py-2 px-4 rounded-lg shadow-[0_0_10px_#00ff41]">3000 GFC</button>
+                        </div>
+                        <div class="flex justify-between items-center glass-panel p-3 rounded-xl border border-gray-600">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-gray-200 p-2 rounded-lg text-black"><i class="fa-solid fa-tshirt text-xl"></i></div>
+                                <div><h3 class="font-bold text-white text-sm">Milli Forma</h3><p class="text-[10px] text-green-400">Tık Gücü: +30</p></div>
+                            </div>
+                            <button onclick="buyItem('Milli Forma', 'tshirt', 5000, 30)" class="bg-green-600 text-white text-xs font-bold py-2 px-4 rounded-lg shadow-[0_0_10px_#00ff41]">5000 GFC</button>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'cards') {
+                modalTitle.innerHTML = '<i class="fa-solid fa-layer-group mr-2"></i>EKİPMANLARIM';
+                if (gameState.inventory.length === 0) {
+                    modalBody.innerHTML = `<div class="text-center text-gray-400 py-10"><i class="fa-solid fa-box-open text-5xl mb-4 text-gray-600"></i><br>Henüz ekipmanın yok.<br><span class="text-xs">Mağazadan satın al!</span></div>`;
+                } else {
+                    let html = '<div class="grid grid-cols-2 gap-3">';
+                    gameState.inventory.forEach(item => {
+                        html += `
+                            <div class="glass-panel p-4 rounded-xl flex flex-col items-center border border-green-500/30">
+                                <i class="fa-solid fa-${item.icon} text-4xl text-green-400 mb-3 drop-shadow-[0_0_10px_#00ff41]"></i>
+                                <span class="text-xs font-bold text-white text-center">${item.name}</span>
+                                <span class="text-[10px] text-gray-400 mt-1">Güç: +${item.power}</span>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    modalBody.innerHTML = html;
+                }
+            } else if (type === 'duel') {
+                modalTitle.innerHTML = '<i class="fa-solid fa-khanda mr-2 text-red-500"></i>RAKİP DÜELLO';
+                modalBody.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="fa-solid fa-users-viewfinder text-6xl text-red-500 mb-4 animate-pulse"></i>
+                        <h3 class="text-xl font-bold mb-2">Rakip Aranıyor...</h3>
+                        <p class="text-xs text-gray-400 mb-6">Seninle aynı seviyede bir rakip bulunduğunda 5 saniyelik hızlı tıklama yarışı başlayacak. Kazanan 5000 GFC alır!</p>
+                        <button onclick="startDuel()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl shadow-[0_0_15px_#ef4444]">Eşleşmeyi Bul</button>
+                    </div>
+                `;
+            } else if (type === 'chat') {
+                modalTitle.innerHTML = '<i class="fa-solid fa-comments mr-2 text-blue-400"></i>GLOBAL SOHBET';
+                modalBody.innerHTML = `
+                    <div class="h-64 overflow-y-auto space-y-3 mb-4 p-2 bg-black/30 rounded-xl flex flex-col" id="chat-box">
+                        <div class="flex flex-col items-start"><span class="text-[10px] text-gray-500 ml-1">Messi_TR</span><div class="chat-bubble-left p-2 text-xs">Selam, düelloya var mısın? 😎</div></div>
+                        <div class="flex flex-col items-end"><span class="text-[10px] text-gray-500 mr-1">Sen</span><div class="chat-bubble-right p-2 text-xs">Şu an kasıyorum, sonra bakalım.</div></div>
+                        <div class="flex flex-col items-start"><span class="text-[10px] text-gray-500 ml-1">ProGamer</span><div class="chat-bubble-left p-2 text-xs">Yeni kramponları aldım, gücüm +50 oldu!</div></div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="chat-input" placeholder="Mesaj yaz..." class="flex-1 bg-black/50 border border-green-900 rounded-xl px-4 text-sm focus:outline-none focus:border-green-500">
+                        <button onclick="sendChat()" class="bg-blue-600 px-4 rounded-xl"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                `;
+            } else if (type === 'withdraw') {
+                modalTitle.innerHTML = '<i class="fa-solid fa-money-bill-transfer mr-2"></i>ÇEKİM';
+                modalBody.innerHTML = `
+                    <div class="text-center py-6">
+                        <i class="fa-brands fa-bitcoin text-7xl text-blue-500 mb-4 drop-shadow-[0_0_20px_#3b82f6]"></i>
+                        <h3 class="text-2xl font-black mb-2 text-white">${gameState.ton.toFixed(2)} TON</h3>
+                        <p class="text-xs text-gray-400 mb-6 px-4">Gerçek çekim için sunucu (backend) bağlantısı gereklidir.</p>
+                        <button onclick="showToast('Sunucu bağlı değil.', 'error')" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl shadow-[0_0_15px_#2563eb]">Cüzdana Çek</button>
+                    </div>
+                `;
+            } else {
+                modalTitle.innerHTML = '<i class="fa-solid fa-futbol mr-2"></i>ARENA';
+                modalBody.innerHTML = `<div class="text-center py-6"><p class="text-gray-400 mb-4">Topa tıklayarak gol at ve para kazan.</p><i class="fa-solid fa-futbol text-6xl text-green-500 animate-bounce"></i></div>`;
+            }
+
+            modalOverlay.classList.add('active');
+        }
+
+        function closeModal(event) {
+            if(event && event.target !== modalOverlay) return;
+            modalOverlay.classList.remove('active');
+        }
+
+        function buyItem(name, icon, cost, powerBonus) {
+            if (gameState.balance >= cost) {
+                gameState.balance -= cost;
+                gameState.power += powerBonus;
+                gameState.inventory.push({ name: name, power: powerBonus, icon: icon });
+                updateUI();
+                if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                showToast(`${name} Satın Alındı!`);
+                closeModal();
+            } else {
+                if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+                showToast("Yetersiz GFC Bakaryesi!", "error");
+            }
+        }
+
+        // --- DÜELLO SİMÜLASYONU ---
+        function startDuel() {
+            modalBody.innerHTML = `<div class="text-center py-10"><h3 class="text-xl font-bold text-red-500 animate-ping mb-4">EŞLEŞİLİYOR...</h3><p class="text-sm text-gray-400">Rakip bulundu! Hazır ol...</p></div>`;
+            setTimeout(() => {
+                modalBody.innerHTML = `<div class="text-center py-10"><h3 class="text-3xl font-black text-green-400 mb-4">KAZANDIN! 🏆</h3><p class="text-sm text-gray-400 mb-4">Rakibini 150-120 yendin.</p><button onclick="claimDuelReward()" class="bg-green-600 px-6 py-2 rounded-xl">Ödülü Al (5000 GFC)</button></div>`;
+            }, 3000);
+        }
+
+        function claimDuelReward() {
+            gameState.balance += 5000;
+            updateUI();
+            showToast("Düello Ödülü Alındı: +5000 GFC");
+            closeModal();
+        }
+
+        // --- CHAT SİMÜLASYONU ---
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            if(!input.value) return;
+            
+            const chatBox = document.getElementById('chat-box');
+            chatBox.innerHTML += `<div class="flex flex-col items-end"><span class="text-[10px] text-gray-500 mr-1">Sen</span><div class="chat-bubble-right p-2 text-xs">${input.value}</div></div>`;
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Bot Cevabı
+            setTimeout(() => {
+                chatBox.innerHTML += `<div class="flex flex-col items-start"><span class="text-[10px] text-gray-500 ml-1">ProGamer</span><div class="chat-bubble-left p-2 text-xs">Aynen kanka, arena çok kazandırıyor 💸</div></div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1500);
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
