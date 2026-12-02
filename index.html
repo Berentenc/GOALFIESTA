@@ -9,39 +9,40 @@
     body {
       background: radial-gradient(circle at top, #0a2f1c, #020604 70%);
       color: #fff; font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh; display: flex; justify-content: center; padding: 12px;
+      min-height: 100vh; display: flex; justify-content: center;
+      padding: 12px 12px 86px 12px;
     }
     .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
     .hidden { display: none !important; }
     .header {
       display: flex; align-items: center; justify-content: space-between;
-      background: rgba(0,0,0,0.55); padding: 10px 12px; border-radius: 16px;
+      background: rgba(0,0,0,0.6); padding: 10px 12px; border-radius: 16px;
       border: 1px solid rgba(16,185,129,0.3);
     }
     .logo { font-size: 13px; font-weight: 900; letter-spacing: 2px; color: #34d399; }
     .logo span { color: rgba(255,255,255,0.6); }
-    .badges { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
+    .badges { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; }
     .badge-gold { background: rgba(251,191,36,0.15); color: #fcd34d; padding: 4px 8px; border-radius: 99px; border: 1px solid rgba(251,191,36,0.4); }
     .badge-sky { background: rgba(56,189,248,0.15); color: #7dd3fc; padding: 4px 8px; border-radius: 99px; border: 1px solid rgba(56,189,248,0.4); }
     .btn-sound { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 99px; padding: 3px 8px; color: #fff; cursor: pointer; }
-    .menu-title { text-align: center; padding-top: 16px; }
+    .menu-title { text-align: center; padding-top: 10px; }
     .menu-title h1 {
-      font-size: 42px; font-weight: 900; letter-spacing: 3px;
+      font-size: 40px; font-weight: 900; letter-spacing: 3px;
       background: linear-gradient(to bottom, #6ee7b7, #059669);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .menu-title p { font-size: 10px; font-weight: 700; letter-spacing: 4px; color: rgba(16,185,129,0.8); margin-top: 4px; }
-    .card { background: rgba(0,0,0,0.45); border: 1px solid rgba(16,185,129,0.3); border-radius: 18px; padding: 16px; text-align: center; }
+    .card { background: rgba(0,0,0,0.45); border: 1px solid rgba(16,185,129,0.3); border-radius: 18px; padding: 14px; text-align: center; }
     .btn-primary {
       width: 100%; background: #10b981; color: #000; font-size: 17px; font-weight: 900;
-      padding: 16px; border-radius: 16px; border: none; cursor: pointer;
+      padding: 15px; border-radius: 16px; border: none; cursor: pointer;
       box-shadow: 0 0 25px rgba(16,185,129,0.45);
     }
-    .btn-primary:active, .btn-sec:active, .nav-btn:active { transform: scale(0.96); }
+    .btn-primary:active, .btn-sec:active, .nav-btn:active { transform: scale(0.95); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn-sec {
       background: rgba(255,255,255,0.1); color: #fff; font-weight: 700; font-size: 14px;
-      padding: 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer;
+      padding: 13px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer;
     }
     .btn-ton { background: rgba(14,165,233,0.2); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
     .info-box { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px; font-size: 11px; color: rgba(255,255,255,0.65); }
@@ -104,19 +105,31 @@
     .shot-mark { position: absolute; font-size: 12px; opacity: 0.75; transform: translate(-50%, -50%); pointer-events: none; }
     .flash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
     .flash-badge { padding: 12px 24px; border-radius: 16px; font-size: 22px; font-weight: 900; letter-spacing: 2px; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+
+    /* Fixed Bottom Nav */
+    .nav-wrap {
+      position: fixed; bottom: 10px; left: 12px; right: 12px; z-index: 40;
+      display: flex; justify-content: center;
+    }
     .nav {
-      display: flex; justify-content: space-around; background: rgba(0,0,0,0.75);
-      padding: 8px 4px; border-radius: 22px; border: 1px solid rgba(16,185,129,0.3); margin-top: auto;
+      width: 100%; max-width: 440px;
+      display: flex; justify-content: space-around;
+      background: rgba(5, 15, 10, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 7px 4px; border-radius: 22px;
+      border: 1px solid rgba(16,185,129,0.4);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.8);
     }
     .nav-btn {
       background: transparent; border: none; color: rgba(255,255,255,0.65);
       display: flex; flex-direction: column; align-items: center; gap: 2px;
-      padding: 6px 10px; border-radius: 14px; cursor: pointer;
+      padding: 6px 9px; border-radius: 14px; cursor: pointer; flex: 1;
     }
-    .nav-btn.active { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }
-    .nav-btn span:first-child { font-size: 18px; }
+    .nav-btn.active { background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }
+    .nav-btn span:first-child { font-size: 18px; line-height: 1.1; }
     .nav-btn span:last-child { font-size: 10px; font-weight: 700; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
     .modal-box { width: 100%; max-width: 440px; background: #08131f; border-radius: 24px; padding: 20px; border: 1px solid rgba(16,185,129,0.4); display: flex; flex-direction: column; gap: 10px; }
     .row-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); font-size: 13px; font-weight: 700; }
     .close-btn { background: none; border: none; color: rgba(255,255,255,0.5); padding: 8px; font-size: 13px; cursor: pointer; }
@@ -125,7 +138,7 @@
 <body>
   <div class="app">
     <div id="shared-header" class="header hidden">
-      <div class="logo">GOALFIESTA <span>HD</span></div>
+      <div class="logo" onclick="showScreen('menu')" style="cursor:pointer;">GOALFIESTA <span>HD</span></div>
       <div class="badges">
         <div class="badge-gold" id="hdr-lv">LV 1</div>
         <div class="badge-gold" id="hdr-coins">🪙 170.434</div>
@@ -133,11 +146,11 @@
         <button class="btn-sound" id="btn-sound">🔊</button>
       </div>
     </div>
-    <div id="scr-menu" style="display:flex; flex-direction:column; gap:14px;">
+    <div id="scr-menu" style="display:flex; flex-direction:column; gap:12px;">
       <div class="menu-title"><h1>GOALFIESTA</h1><p>HD PRO EDITION · TON READY</p></div>
       <div class="card">
-        <div style="font-size:54px;">⚽</div>
-        <p style="font-size:13px; color:rgba(255,255,255,0.75); margin-top:10px; line-height:1.5;">
+        <div style="font-size:50px;">⚽</div>
+        <p style="font-size:13px; color:rgba(255,255,255,0.75); margin-top:8px; line-height:1.45;">
           Yön oku yok. Kaleye dokun, top oraya gider.<br/>9 kat gelişmiş arena, canlı skorlar, TON cüzdan.
         </p>
       </div>
@@ -206,9 +219,12 @@
       </div>
       <div class="info-box">Her gol cüzdanına mikro ödül düşer. Haftalık top 10'a gir, TON havuzundan payını al.</div>
     </div>
+  </div>
 
+  <!-- FIXED BOTTOM NAV -->
+  <div class="nav-wrap">
     <div class="nav">
-      <button class="nav-btn" data-nav="game" onclick="showScreen('game')"><span>⚽</span><span>Arena</span></button>
+      <button class="nav-btn" data-nav="game" onclick="startGame()"><span>⚽</span><span>Arena</span></button>
       <button class="nav-btn" data-nav="lig" onclick="showScreen('lig')"><span>🏆</span><span>Lig</span></button>
       <button class="nav-btn" data-nav="market" onclick="openPanel('market')"><span>🛒</span><span>Market</span></button>
       <button class="nav-btn" data-nav="gorev" onclick="openPanel('gorev')"><span>🎯</span><span>Görev</span></button>
@@ -291,6 +307,7 @@
 
     function showScreen(id) {
       SFX.coin();
+      closeModal();
       ["menu", "game", "lig", "wallet"].forEach(s => document.getElementById("scr-" + s).classList.toggle("hidden", s !== id));
       document.getElementById("shared-header").classList.toggle("hidden", id === "menu");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === id));
@@ -303,4 +320,3 @@
     const pitch = document.getElementById("pitch"), ball = document.getElementById("ball"), keeper = document.getElementById("keeper");
     pitch.addEventListener("pointerdown", function(e) {
       if (flying) return;
-      const rect = pitch.getBoundingClientRect();
