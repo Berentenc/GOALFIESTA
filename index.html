@@ -24,12 +24,12 @@
     .badges { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; }
     .badge-gold { background: rgba(251,191,36,0.15); color: #fcd34d; padding: 4px 8px; border-radius: 99px; border: 1px solid rgba(251,191,36,0.4); }
     .badge-sky { background: rgba(56,189,248,0.15); color: #7dd3fc; padding: 4px 8px; border-radius: 99px; border: 1px solid rgba(56,189,248,0.4); }
-    .btn-sound { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 99px; padding: 3px 8px; color: #fff; cursor: pointer; }
+    .btn-sound { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 99px; padding: 3px 8px; color: #fff; cursor: pointer; font-size: 13px; }
     .menu-title { text-align: center; padding-top: 10px; }
     .menu-title h1 {
       font-size: 40px; font-weight: 900; letter-spacing: 3px;
       background: linear-gradient(to bottom, #6ee7b7, #059669);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     }
     .menu-title p { font-size: 10px; font-weight: 700; letter-spacing: 4px; color: rgba(16,185,129,0.8); margin-top: 4px; }
     .card { background: rgba(0,0,0,0.45); border: 1px solid rgba(16,185,129,0.3); border-radius: 18px; padding: 14px; text-align: center; }
@@ -43,8 +43,19 @@
     .btn-sec {
       background: rgba(255,255,255,0.1); color: #fff; font-weight: 700; font-size: 14px;
       padding: 13px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
     }
     .btn-ton { background: rgba(14,165,233,0.2); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
+    /* Sosyal ikon butonları (SVG ile — her yerde çalışır) */
+    .socials { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .social-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px; border-radius: 16px; font-weight: 700; font-size: 14px;
+      text-decoration: none; cursor: pointer; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .social-btn svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+    .social-gh { background: rgba(255,255,255,0.1); color: #fff; }
+    .social-tg { background: rgba(41,171,226,0.18); color: #54a9eb; border-color: rgba(41,171,226,0.4); }
     .info-box { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px; font-size: 11px; color: rgba(255,255,255,0.65); }
     .hud {
       display: flex; justify-content: space-between; align-items: center;
@@ -95,7 +106,6 @@
     .keeper {
       position: absolute; bottom: 4px; left: 50%; font-size: 34px;
       transform: translateX(-50%); transition: transform 0.3s ease-out;
-      filter: drop-shadow(0 0 8px rgba(0,255,150,0.5));
     }
     .ball {
       position: absolute; left: 50%; top: 74%; font-size: 30px;
@@ -106,18 +116,11 @@
     .flash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
     .flash-badge { padding: 12px 24px; border-radius: 16px; font-size: 22px; font-weight: 900; letter-spacing: 2px; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
 
-    /* Fixed Bottom Nav */
-    .nav-wrap {
-      position: fixed; bottom: 10px; left: 12px; right: 12px; z-index: 40;
-      display: flex; justify-content: center;
-    }
+    .nav-wrap { position: fixed; bottom: 10px; left: 12px; right: 12px; z-index: 40; display: flex; justify-content: center; }
     .nav {
-      width: 100%; max-width: 440px;
-      display: flex; justify-content: space-around;
-      background: rgba(5, 15, 10, 0.92);
-      backdrop-filter: blur(10px);
-      padding: 7px 4px; border-radius: 22px;
-      border: 1px solid rgba(16,185,129,0.4);
+      width: 100%; max-width: 440px; display: flex; justify-content: space-around;
+      background: rgba(5, 15, 10, 0.92); backdrop-filter: blur(10px);
+      padding: 7px 4px; border-radius: 22px; border: 1px solid rgba(16,185,129,0.4);
       box-shadow: 0 8px 25px rgba(0,0,0,0.8);
     }
     .nav-btn {
@@ -141,11 +144,12 @@
       <div class="logo" onclick="showScreen('menu')" style="cursor:pointer;">GOALFIESTA <span>HD</span></div>
       <div class="badges">
         <div class="badge-gold" id="hdr-lv">LV 1</div>
-        <div class="badge-gold" id="hdr-coins">🪙 170.434</div>
-        <div class="badge-sky" id="hdr-ton">💎 4.56</div>
+        <div class="badge-gold" id="hdr-coins">GFC 170.434</div>
+        <div class="badge-sky" id="hdr-ton">TON 4.56</div>
         <button class="btn-sound" id="btn-sound">🔊</button>
       </div>
     </div>
+
     <div id="scr-menu" style="display:flex; flex-direction:column; gap:12px;">
       <div class="menu-title"><h1>GOALFIESTA</h1><p>HD PRO EDITION · TON READY</p></div>
       <div class="card">
@@ -154,20 +158,32 @@
           Yön oku yok. Kaleye dokun, top oraya gider.<br/>9 kat gelişmiş arena, canlı skorlar, TON cüzdan.
         </p>
       </div>
-      <button class="btn-primary" onclick="startGame()">🏟️ ARENAYA GİR</button>
+      <button class="btn-primary" onclick="startGame()">ARENEYA GİR</button>
       <div class="grid-2">
-        <button class="btn-sec" onclick="showScreen('lig')">🏆 Lig & Sıralama</button>
-        <button class="btn-sec btn-ton" onclick="showScreen('wallet')">💎 TON Cüzdan</button>
+        <button class="btn-sec" onclick="showScreen('lig')">Lig &amp; Sıralama</button>
+        <button class="btn-sec btn-ton" onclick="showScreen('wallet')">TON Cüzdan</button>
+      </div>
+      <!-- GitHub + Telegram (SVG ikonlar — her tarayıcıda çalışır) -->
+      <div class="socials">
+        <a class="social-btn social-gh" id="btn-github" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+        <a class="social-btn social-tg" id="btn-telegram" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.91 3.79 20.3 20.84c-.25 1.21-.98 1.5-1.96.94l-5.4-3.99-2.6 2.5c-.29.29-.53.53-1.07.53l.38-5.43 10.05-9.08c.44-.39-.09-.6-.67-.22L6.32 13.2 1.09 11.6c-1.18-.37-1.2-1.18.25-1.75l16.31-6.3c.97-.36 1.83.23 1.51 1.68z"/></svg>
+          Telegram
+        </a>
       </div>
       <div class="grid-2">
-        <div class="info-box">⚡ Seri bonusu: üst üste 5 gol = anthem + 3x kazanç</div>
-        <div class="info-box">🔊 UEFA tarzı maç sesleri, kaleci dalışı, kalabalık</div>
+        <div class="info-box">Seri bonusu: üst üste 5 gol = anthem + 3x kazanç</div>
+        <div class="info-box">UEFA tarzı maç sesleri, kaleci dalışı, kalabalık</div>
       </div>
     </div>
+
     <div id="scr-game" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
       <div class="hud">
-        <span style="color:rgba(255,255,255,0.75)" id="hud-streak">🔥 Seri: 0</span>
-        <span style="color:#fcd34d" id="hud-best">🏆 En iyi: 0</span>
+        <span style="color:rgba(255,255,255,0.75)" id="hud-streak">Seri: 0</span>
+        <span style="color:#fcd34d" id="hud-best">En iyi: 0</span>
         <span style="color:rgba(255,255,255,0.75)" id="hud-shots">Son 6: —</span>
       </div>
       <div class="stadium">
@@ -191,26 +207,26 @@
         </div>
         <div class="flash hidden" id="flash"><div class="flash-badge" id="flash-text">GOL!</div></div>
       </div>
-      <p style="text-align:center; font-size:11px; color:rgba(255,255,255,0.5);">👆 Kaleye dokun → top oraya gider. Kaleci dalışını oku, köşeyi seç!</p>
+      <p style="text-align:center; font-size:11px; color:rgba(255,255,255,0.5);">Kaleye dokun, top oraya gider. Kaleci dalışını oku, köşeyi seç!</p>
     </div>
 
     <div id="scr-lig" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
-      <h2 style="text-align:center; font-size:16px; font-weight:900; color:#34d399; letter-spacing:2px;">🌍 HAFTALIK SÜPER LİG</h2>
+      <h2 style="text-align:center; font-size:16px; font-weight:900; color:#34d399; letter-spacing:2px;">HAFTALIK SÜPER LİG</h2>
       <div class="card" style="background:rgba(16,185,129,0.12);">
         <p style="font-size:11px; color:rgba(255,255,255,0.6);">HAFTALIK ÖDÜL HAVUZU</p>
-        <p style="font-size:15px; font-weight:900; margin-top:4px;">🥇 50.000 · 🥈 25.000 · 🥉 10.000 GFC</p>
+        <p style="font-size:15px; font-weight:900; margin-top:4px;">1. 50.000 · 2. 25.000 · 3. 10.000 GFC</p>
         <p style="font-size:10px; color:#7dd3fc; margin-top:4px;">İlk 10 haftalık TON ödülü kazanır</p>
       </div>
       <div id="lig-list" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
 
     <div id="scr-wallet" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
-      <h2 style="text-align:center; font-size:20px; font-weight:900; color:#38bdf8; letter-spacing:2px;">💎 TON CÜZDAN</h2>
+      <h2 style="text-align:center; font-size:20px; font-weight:900; color:#38bdf8; letter-spacing:2px;">TON CÜZDAN</h2>
       <div class="card" style="background:linear-gradient(to bottom, rgba(14,165,233,0.2), rgba(0,0,0,0.4)); border-color:rgba(56,189,248,0.4);">
         <div style="font-size:42px;" id="wal-icon">🔒</div>
         <p style="font-size:32px; font-weight:900; color:#7dd3fc; margin-top:8px;" id="wal-bal">4.56 TON</p>
         <p style="font-size:12px; color:rgba(255,255,255,0.5);" id="wal-usd">≈ $23.71</p>
-        <p id="wal-addr" class="hidden" style="font-family:monospace; font-size:10px; color:rgba(255,255,255,0.45); margin-top:6px;">UQBx…9f2a • TonConnect</p>
+        <p id="wal-addr" class="hidden" style="font-family:monospace; font-size:10px; color:rgba(255,255,255,0.45); margin-top:6px;">UQBx…9f2a · TonConnect</p>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
         <button class="btn-sec" onclick="openWalletModal()">Para Yatır</button>
@@ -221,7 +237,6 @@
     </div>
   </div>
 
-  <!-- FIXED BOTTOM NAV -->
   <div class="nav-wrap">
     <div class="nav">
       <button class="nav-btn" data-nav="game" onclick="startGame()"><span>⚽</span><span>Arena</span></button>
@@ -238,6 +253,12 @@
   </div>
 
   <script>
+    /* ===== AYARLAR: kendi linklerini buraya yaz ===== */
+    const GITHUB_URL = "https://github.com/kullanici-adi/goalfiesta";
+    const TELEGRAM_URL = "https://t.me/kullanici-adi";
+    document.getElementById("btn-github").href = GITHUB_URL;
+    document.getElementById("btn-telegram").href = TELEGRAM_URL;
+
     class SoundEngine {
       constructor() { this.ctx = null; this.enabled = true; }
       init() { if (!this.ctx) try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
@@ -288,25 +309,24 @@
 
     function updateUI() {
       document.getElementById("hdr-lv").textContent = "LV " + level;
-      document.getElementById("hdr-coins").textContent = "🪙 " + coins.toLocaleString("tr-TR");
-      document.getElementById("hdr-ton").textContent = "💎 " + ton.toFixed(2);
-      document.getElementById("hud-streak").textContent = "🔥 Seri: " + streak;
-      document.getElementById("hud-best").textContent = "🏆 En iyi: " + best;
-      document.getElementById("hud-shots").textContent = "Son 6: " + (shots.map(s => s.r === "goal" ? "⚽" : s.r === "save" ? "🧤" : "✖️").join(" ") || "—");
+      document.getElementById("hdr-coins").textContent = "GFC " + coins.toLocaleString("tr-TR");
+      document.getElementById("hdr-ton").textContent = "TON " + ton.toFixed(2);
+      document.getElementById("hud-streak").textContent = "Seri: " + streak;
+      document.getElementById("hud-best").textContent = "En iyi: " + best;
+      document.getElementById("hud-shots").textContent = "Son 6: " + (shots.map(s => s.r === "goal" ? "O" : s.r === "save" ? "K" : "X").join(" ") || "—");
       document.getElementById("wal-bal").textContent = ton.toFixed(2) + " TON";
-      document.getElementById("wal-usd").textContent = "≈ \$" + (ton * 5.2).toFixed(2);
-      const list = [{ name: "SEN (Berent)", flag: "🏆", gfc: coins, me: true }, ...LEADERBOARD];
+      document.getElementById("wal-usd").textContent = "≈ $" + (ton * 5.2).toFixed(2);
+      const list = [{ name: "SEN (Berent)", flag: "🏆", gfc: coins, me: true }, ...LEADERBOARD].sort((a,b)=>b.gfc-a.gfc);
       document.getElementById("lig-list").innerHTML = list.map((r, i) => `
         <div class="row-item" style="${r.me ? 'background:rgba(16,185,129,0.18); border-color:#34d399;' : ''}">
           <div style="display:flex; align-items:center; gap:8px;">
             <span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</span><span>${r.flag}</span><span>${r.name}</span>
           </div>
-          <span style="color:#34d399; font-weight:900;">🪙 ${r.gfc.toLocaleString("tr-TR")}</span>
+          <span style="color:#34d399; font-weight:900;">${r.gfc.toLocaleString("tr-TR")} GFC</span>
         </div>`).join("");
     }
 
     function showScreen(id) {
-      SFX.coin();
       closeModal();
       ["menu", "game", "lig", "wallet"].forEach(s => document.getElementById("scr-" + s).classList.toggle("hidden", s !== id));
       document.getElementById("shared-header").classList.toggle("hidden", id === "menu");
@@ -317,6 +337,126 @@
     function startGame() { SFX.init(); SFX.whistle(); showScreen("game"); }
     document.getElementById("btn-sound").onclick = function() { SFX.enabled = !SFX.enabled; this.textContent = SFX.enabled ? "🔊" : "🔇"; };
 
+    /* ===== OYUN MANTIGI ===== */
     const pitch = document.getElementById("pitch"), ball = document.getElementById("ball"), keeper = document.getElementById("keeper");
+    const marksLayer = document.getElementById("marks-layer"), flash = document.getElementById("flash"), flashText = document.getElementById("flash-text");
+
     pitch.addEventListener("pointerdown", function(e) {
       if (flying) return;
+      flying = true;
+      const rect = pitch.getBoundingClientRect();
+      const tx = Math.min(97, Math.max(3, ((e.clientX - rect.left) / rect.width) * 100));
+      const ty = Math.min(97, Math.max(3, ((e.clientY - rect.top) / rect.height) * 100));
+
+      SFX.kick();
+      keeper.style.transform = "translateX(calc(-50% + " + ((Math.floor(Math.random()*3)-1) * 55) + "px))";
+      ball.style.transition = "left 0.55s ease-out, top 0.55s ease-out";
+      ball.style.left = tx + "%";
+      ball.style.top = ty + "%";
+
+      setTimeout(() => resolveShot(tx, ty), 600);
+    });
+
+    function resolveShot(tx, ty) {
+      // Kale alanı: goal div'i pitch'in sol %12 — sağ %88, üst %8 — %42 aralığında
+      const inGoalX = tx >= 14 && tx <= 86;
+      const inGoalY = ty >= 9 && ty <= 40;
+      const keeperZoneX = Math.abs(tx - 50) < 22;
+      let result = "miss";
+      if (inGoalX && inGoalY) result = keeperZoneX ? "save" : "goal";
+      else if (inGoalX && ty < 9) result = "miss";
+
+      addMark(tx, ty, result);
+      shots.push({ r: result }); if (shots.length > 6) shots.shift();
+
+      if (result === "goal") {
+        streak++; best = Math.max(best, streak);
+        const mult = streak >= 5 ? 3 : 1;
+        coins += 250 * mult; ton += 0.01;
+        level = 1 + Math.floor(coins / 200000);
+        SFX.goalHorn();
+        if (streak === 5) SFX.anthem();
+        showFlash(streak >= 5 ? "GOL! x3 SERI!" : "GOL!", "#10b981");
+      } else if (result === "save") {
+        streak = 0; SFX.save(); showFlash("KURTARIŞ!", "#f59e0b");
+      } else {
+        streak = 0; SFX.miss(); showFlash("KAÇTI!", "#ef4444");
+      }
+
+      updateUI();
+      setTimeout(resetBall, 900);
+    }
+
+    function addMark(tx, ty, r) {
+      const m = document.createElement("div");
+      m.className = "shot-mark";
+      m.textContent = r === "goal" ? "✓" : "✗";
+      m.style.left = tx + "%"; m.style.top = ty + "%";
+      m.style.color = r === "goal" ? "#34d399" : "#f87171";
+      marksLayer.appendChild(m);
+      setTimeout(() => m.remove(), 2000);
+    }
+
+    function showFlash(text, color) {
+      flashText.textContent = text;
+      flashText.style.background = color; flashText.style.color = "#fff";
+      flash.classList.remove("hidden");
+      setTimeout(() => flash.classList.add("hidden"), 900);
+    }
+
+    function resetBall() {
+      ball.style.transition = "none";
+      ball.style.left = "50%"; ball.style.top = "74%";
+      keeper.style.transform = "translateX(-50%)";
+      flying = false;
+    }
+
+    /* ===== MODALLER ===== */
+    function openPanel(name) {
+      const titles = { market: "Market", gorev: "Görevler", sohbet: "Sohbet" };
+      const bodies = {
+        market: `<div class="row-item">Altı Şut Paketi<span style="color:#fcd34d">500 GFC</span></div>
+                 <div class="row-item">Kaleci Zayıflatma<span style="color:#fcd34d">1.200 GFC</span></div>
+                 <div class="row-item">2x Kazanç (24 saat)<span style="color:#fcd34d">3.000 GFC</span></div>`,
+        gorev: `<div class="row-item">10 gol at<span style="color:#34d399">+500 GFC ✓</span></div>
+                <div class="row-item">5'lik seri yap<span style="color:#fcd34d">+1.000 GFC</span></div>
+                <div class="row-item">Telegram'a katıl<span style="color:#fcd34d">+750 GFC</span></div>`,
+        sohbet: `<p style="font-size:13px; color:rgba(255,255,255,0.75); line-height:1.5;">Toplulukla sohbet etmek için Telegram grubumuza katıl:</p>
+                 <a class="social-btn social-tg" href="${TELEGRAM_URL}" target="_blank" rel="noopener" style="justify-content:center;">
+                   <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M23.91 3.79 20.3 20.84c-.25 1.21-.98 1.5-1.96.94l-5.4-3.99-2.6 2.5c-.29.29-.53.53-1.07.53l.38-5.43 10.05-9.08c.44-.39-.09-.6-.67-.22L6.32 13.2 1.09 11.6c-1.18-.37-1.2-1.18.25-1.75l16.31-6.3c.97-.36 1.83.23 1.51 1.68z"/></svg>
+                   Telegram Grubuna Katıl
+                 </a>`
+      };
+      document.getElementById("modal-content").innerHTML =
+        `<h3 style="font-size:16px; font-weight:900; color:#34d399;">${titles[name]}</h3>` + bodies[name] +
+        `<button class="close-btn" onclick="closeModal()">Kapat</button>`;
+      document.getElementById("modal-bg").classList.remove("hidden");
+      SFX.coin();
+    }
+
+    function openWalletModal() {
+      document.getElementById("modal-content").innerHTML = walletConnected
+        ? `<h3 style="font-size:16px; font-weight:900; color:#38bdf8;">Cüzdan Bağlı</h3>
+           <div class="row-item"><span>Adres</span><span style="font-family:monospace; font-size:11px;">UQBx…9f2a</span></div>
+           <button class="close-btn" onclick="closeModal()">Kapat</button>`
+        : `<h3 style="font-size:16px; font-weight:900; color:#38bdf8;">Cüzdan Bağla</h3>
+           <button class="btn-sec btn-ton" onclick="connectWallet()">TonConnect ile Bağla</button>
+           <button class="close-btn" onclick="closeModal()">Kapat</button>`;
+      document.getElementById("modal-bg").classList.remove("hidden");
+      SFX.coin();
+    }
+
+    function connectWallet() {
+      walletConnected = true;
+      document.getElementById("wal-icon").textContent = "💎";
+      document.getElementById("wal-addr").classList.remove("hidden");
+      closeModal();
+      updateUI();
+    }
+
+    function closeModal() { document.getElementById("modal-bg").classList.add("hidden"); }
+
+    updateUI();
+  </script>
+</body>
+</html>
