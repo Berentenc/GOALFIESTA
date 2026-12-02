@@ -3,335 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GOALFIESTA - Pro Penalty Arena</title>
+    <title>GOALFIESTA</title>
     <script src="https://telegram.org"></script>
     <style>
-        @import url('https://googleapis.com');
-
         :root {
             --bg-dark: #070d12;
-            --card-bg: rgba(16, 30, 38, 0.75);
+            --card-bg: rgba(16, 30, 38, 0.85);
             --neon-green: #00ff88;
             --neon-blue: #00d2ff;
             --neon-gold: #ffcc00;
             --text-main: #ffffff;
             --text-muted: #8fa3b0;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
         body {
-            background: radial-gradient(circle at top, #0f2936 0%, var(--bg-dark) 70%);
+            background: radial-gradient(circle at top, #0f2936 0%, var(--bg-dark) 75%);
             color: var(--text-main);
-            font-family: 'Inter', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            overflow-x: hidden;
         }
-
         .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 14px 18px;
-            background: rgba(7, 13, 18, 0.8);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(0, 255, 136, 0.15);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 18px; background: rgba(7, 13, 18, 0.9);
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
         }
-
-        .logo-area {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 900;
-            font-size: 1.2rem;
-            letter-spacing: 1px;
-            text-shadow: 0 0 10px rgba(0, 255, 136, 0.4);
-        }
-
+        .logo-area { font-weight: 900; font-size: 1.2rem; letter-spacing: 1px; color: var(--neon-green); }
         .header-icons button {
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: white;
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            margin-left: 6px;
+            background: var(--card-bg); border: 1px solid rgba(255,255,255,0.15);
+            color: white; width: 36px; height: 36px; border-radius: 10px; margin-left: 6px;
         }
-
-        .container {
-            padding: 12px 16px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            max-width: 480px;
-            width: 100%;
-            margin: 0 auto;
-        }
-
-        .balance-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
+        .container { padding: 12px 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; max-width: 480px; width: 100%; margin: 0 auto; }
+        .balance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .glass-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(0, 255, 136, 0.25);
-            border-radius: 16px;
-            padding: 12px;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(0, 255, 136, 0.05);
-            position: relative;
+            background: var(--card-bg); border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 16px; padding: 12px;
         }
-
-        .glass-card.ton-card {
-            border-color: rgba(0, 210, 255, 0.35);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(0, 210, 255, 0.08);
-        }
-
-        .card-label {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            margin-bottom: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .withdraw-btn {
-            background: linear-gradient(135deg, #00d2ff, #0077ff);
-            border: none;
-            color: white;
-            font-size: 0.65rem;
-            font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 6px;
-            cursor: pointer;
-            box-shadow: 0 0 8px rgba(0, 210, 255, 0.5);
-        }
-
-        .card-value {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.35rem;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-        }
-
-        .stat-box {
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 8px 4px;
-            text-align: center;
-        }
-
-        .stat-val {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--neon-gold);
-            margin-top: 2px;
-        }
-
-        .stat-lbl {
-            font-size: 0.62rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
+        .glass-card.ton-card { border-color: rgba(0, 210, 255, 0.4); }
+        .card-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+        .withdraw-btn { background: #0099ff; border: none; color: white; font-size: 0.65rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+        .card-value { font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .stat-box { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 8px 4px; text-align: center; }
+        .stat-val { font-size: 0.85rem; font-weight: 800; color: var(--neon-gold); margin-top: 2px; }
+        .stat-lbl { font-size: 0.62rem; color: var(--text-muted); }
         .stadium-arena {
-            position: relative;
-            height: 195px;
-            border-radius: 18px;
-            overflow: hidden;
-            border: 1px solid rgba(0, 255, 136, 0.3);
-            background: 
-                radial-gradient(ellipse at top, rgba(0, 210, 255, 0.25) 0%, transparent 60%),
-                linear-gradient(180deg, #091520 0%, #0d2b1d 55%, #134e2a 100%);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px;
+            position: relative; height: 190px; border-radius: 18px; overflow: hidden;
+            border: 1px solid rgba(0, 255, 136, 0.35);
+            background: linear-gradient(180deg, #091520 0%, #0d2b1d 55%, #134e2a 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px;
         }
-
         .goal-post {
-            width: 78%;
-            height: 95px;
-            border: 4px solid #ffffff;
-            border-bottom: none;
-            border-radius: 6px 6px 0 0;
-            position: relative;
-            background: repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 2px, transparent 2px, transparent 8px),
-                        repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 2px, transparent 2px, transparent 8px);
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
-            margin-top: 10px;
+            width: 78%; height: 95px; border: 4px solid #ffffff; border-bottom: none;
+            border-radius: 6px 6px 0 0; position: relative; margin-top: 8px;
+            background: rgba(255,255,255,0.05);
         }
-
-        .keeper {
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 2.6rem;
-            transition: all 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.7));
-        }
-
-        .ball {
-            position: absolute;
-            bottom: 14px;
-            left: 50%;
-            transform: translateX(-50%) scale(1);
-            font-size: 2.3rem;
-            transition: all 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            z-index: 5;
-            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.8));
-        }
-
-        .ball.fire {
-            filter: drop-shadow(0 0 14px #ff5500) drop-shadow(0 0 25px #ffcc00);
-        }
-
+        .keeper { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); font-size: 2.5rem; transition: all 0.25s ease; }
+        .ball { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 2.2rem; transition: all 0.28s ease; z-index: 5; }
         .result-banner {
-            position: absolute;
-            top: 38%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(0);
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 900;
-            font-size: 2.1rem;
-            letter-spacing: 2px;
-            z-index: 10;
-            pointer-events: none;
-            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            white-space: nowrap;
+            position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            font-weight: 900; font-size: 2rem; z-index: 10; transition: transform 0.2s ease;
         }
-
-        .result-banner.show {
-            transform: translate(-50%, -50%) scale(1);
-        }
-
-        .result-goal {
-            color: #00ff88;
-            text-shadow: 0 0 15px rgba(0, 255, 136, 0.8), 0 4px 10px #000;
-        }
-
-        .result-save {
-            color: #ff4757;
-            text-shadow: 0 0 15px rgba(255, 71, 87, 0.8), 0 4px 10px #000;
-        }
-
+        .result-banner.show { transform: translate(-50%, -50%) scale(1); }
+        .result-goal { color: #00ff88; text-shadow: 0 2px 10px #000; }
+        .result-save { color: #ff4757; text-shadow: 0 2px 10px #000; }
         .combo-badge {
-            position: absolute;
-            top: 10px;
-            right: 12px;
-            background: linear-gradient(135deg, #ff6b00, #ffcc00);
-            color: #000;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 900;
-            font-size: 0.75rem;
-            padding: 3px 8px;
-            border-radius: 8px;
-            display: none;
+            position: absolute; top: 10px; right: 12px; background: #ffcc00; color: #000;
+            font-weight: 900; font-size: 0.75rem; padding: 3px 8px; border-radius: 8px; display: none;
         }
-
-        .controls-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
-
+        .controls-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .shoot-btn {
-            background: linear-gradient(180deg, rgba(22, 48, 56, 0.9) 0%, rgba(11, 24, 30, 0.95) 100%);
-            border: 1.5px solid var(--neon-green);
-            border-radius: 14px;
-            padding: 14px 6px;
-            color: white;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 800;
-            font-size: 0.85rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.15);
-            transition: transform 0.1s, box-shadow 0.1s;
+            background: #132c36; border: 1.5px solid var(--neon-green); border-radius: 14px;
+            padding: 14px 6px; color: white; font-weight: 800; font-size: 0.85rem; cursor: pointer;
         }
-
-        .shoot-btn:active {
-            transform: scale(0.94);
-            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
-            background: rgba(0, 255, 136, 0.2);
-        }
-
+        .shoot-btn:active { transform: scale(0.95); background: rgba(0, 255, 136, 0.2); }
         .energy-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: var(--card-bg);
-            padding: 10px 14px;
-            border-radius: 14px;
-            border: 1px solid rgba(255, 204, 0, 0.25);
+            display: flex; align-items: center; gap: 10px; background: var(--card-bg);
+            padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255, 204, 0, 0.25);
         }
-
-        .energy-bar-bg {
-            flex: 1;
-            height: 12px;
-            background: rgba(0, 0, 0, 0.6);
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+        .energy-bar-bg { flex: 1; height: 12px; background: rgba(0,0,0,0.6); border-radius: 10px; overflow: hidden; }
+        .energy-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff9900, #ffee00); transition: width 0.25s; }
+        .energy-text { font-size: 0.85rem; font-weight: 700; min-width: 60px; text-align: right; }
+        .bottom-nav {
+            display: grid; grid-template-columns: repeat(5, 1fr); background: #091118;
+            border-top: 1px solid rgba(255,255,255,0.1); padding: 8px 4px 12px;
         }
-
-        .energy-bar-fill {
-            height: 100%;
-            width: 100%;
-            background: linear-gradient(90deg, #ff9900, #ffee00);
-            border-radius: 10px;
-            transition: width 0.25s ease;
-            box-shadow: 0 0 10px rgba(255, 204, 0, 0.6);
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted); font-size: 0.7rem; padding: 6px 0; border-radius: 10px; }
+        .nav-item.active { color: var(--neon-green); background: rgba(0, 255, 136, 0.1); }
+        .nav-icon { font-size: 1.2rem; }
+        .tab-content { display: none; flex-direction: column; gap: 12px; }
+        .tab-content.active { display: flex; }
+        .list-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); padding: 12px 14px; border-radius: 14px; }
+        .buy-btn { background: var(--neon-green); color: #05140c; border: none; font-weight: 800; font-size: 0.78rem; padding: 8px 12px; border-radius: 10px; }
+        .toast {
+            position: fixed; top: 65px; left: 50%; transform: translateX(-50%);
+            background: var(--neon-green); color: #04120a; font-weight: 700; font-size: 0.82rem;
+            padding: 8px 16px; border-radius: 20px; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.25s;
         }
-
-        .energy-text {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
+    </style>
+</head>
 <body>
-
     <div id="toast" class="toast">Bildirim</div>
 
     <div class="header">
-        <div class="logo-area">
-            <span>⚽</span> GOALFIESTA
-        </div>
+        <div class="logo-area">⚽ GOALFIESTA</div>
         <div class="header-icons">
             <button id="soundToggle" onclick="toggleSound()">🔊</button>
-            <button onclick="showToast('v1.0 Pro Edition • Telegram Mini App')">⚙️</button>
+            <button onclick="showToast('v1.1 Pro Edition')">⚙️</button>
         </div>
     </div>
 
@@ -339,399 +119,45 @@
         <div class="balance-grid">
             <div class="glass-card">
                 <div class="card-label">GFC BAKİYE</div>
-                <div class="card-value" style="color: var(--neon-green);">
-                    <span>🪙</span> <span id="gfcBalance">168.432</span>
-                </div>
+                <div class="card-value" style="color: var(--neon-green);">🪙 <span id="gfcBalance">168.432</span></div>
             </div>
             <div class="glass-card ton-card">
-                <div class="card-label">
-                    <span>TON KAZANÇ</span>
-                    <button class="withdraw-btn" onclick="withdrawTon()">ÇEK</button>
-                </div>
-                <div class="card-value" style="color: var(--neon-blue);">
-                    <span>💎</span> <span id="tonBalance">3.56</span>
-                </div>
+                <div class="card-label"><span>TON KAZANÇ</span><button class="withdraw-btn" onclick="withdrawTon()">ÇEK</button></div>
+                <div class="card-value" style="color: var(--neon-blue);">💎 <span id="tonBalance">3.56</span></div>
             </div>
         </div>
 
         <div id="tab-arena" class="tab-content active">
             <div class="stats-grid">
-                <div class="stat-box">
-                    <div>⚡</div>
-                    <div class="stat-val" id="statPower">+1</div>
-                    <div class="stat-lbl">GÜÇ</div>
-                </div>
-                <div class="stat-box">
-                    <div>🤖</div>
-                    <div class="stat-val" id="statPassive">+2400</div>
-                    <div class="stat-lbl">PASİF/sa</div>
-                </div>
-                <div class="stat-box">
-                    <div>⚽</div>
-                    <div class="stat-val" id="statGoals">212</div>
-                    <div class="stat-lbl">GOL</div>
-                </div>
-                <div class="stat-box">
-                    <div>👑</div>
-                    <div class="stat-val" id="statLeague">PRO</div>
-                    <div class="stat-lbl">LİG</div>
-                </div>
+                <div class="stat-box"><div>⚡</div><div class="stat-val" id="statPower">+1</div><div class="stat-lbl">GÜÇ</div></div>
+                <div class="stat-box"><div>🤖</div><div class="stat-val" id="statPassive">+2400</div><div class="stat-lbl">PASİF/sa</div></div>
+                <div class="stat-box"><div>⚽</div><div class="stat-val" id="statGoals">212</div><div class="stat-lbl">GOL</div></div>
+                <div class="stat-box"><div>👑</div><div class="stat-val" id="statLeague">PRO</div><div class="stat-lbl">LİG</div></div>
             </div>
 
             <div class="stadium-arena">
                 <div id="comboBadge" class="combo-badge">🔥 2X COMBO</div>
                 <div id="resultBanner" class="result-banner">GOOOL!</div>
-                
-                <div class="goal-post">
-                    <div id="keeper" class="keeper">🧤</div>
-                </div>
-                
+                <div class="goal-post"><div id="keeper" class="keeper">🧤</div></div>
                 <div id="ball" class="ball">⚽</div>
             </div>
 
             <div class="controls-grid">
-                <button class="shoot-btn" id="btnLeft" onclick="shoot('left')">⬅️ SOL</button>
-                <button class="shoot-btn" id="btnCenter" onclick="shoot('center')">⬆️ ORTA</button>
-                <button class="shoot-btn" id="btnRight" onclick="shoot('right')">SAĞ ➡️</button>
+                <button class="shoot-btn" onclick="shoot('left')">⬅️ SOL</button>
+                <button class="shoot-btn" onclick="shoot('center')">⬆️ ORTA</button>
+                <button class="shoot-btn" onclick="shoot('right')">SAĞ ➡️</button>
             </div>
 
             <div class="energy-wrapper">
-                <span style="font-size: 1.2rem;">⚡</span>
-                <div class="energy-bar-bg">
-                    <div id="energyFill" class="energy-bar-fill"></div>
-                </div>
+                <span>⚡</span>
+                <div class="energy-bar-bg"><div id="energyFill" class="energy-bar-fill"></div></div>
                 <div class="energy-text"><span id="energyCur">100</span>/<span id="energyMax">100</span></div>
             </div>
         </div>
 
         <div id="tab-market" class="tab-content">
-            <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--neon-green);">🛒 YÜKSELTMELER</h3>
-            
             <div class="list-item">
-                <div>
-                    <div style="font-weight: 700;">👟 Altın Krampon (+1 Güç)</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);">Her golde kazanılan GFC miktarını artırır</div>
-                </div>
+                <div><div style="font-weight:700;">👟 Altın Krampon (+1 Güç)</div><div style="font-size:0.75rem;color:var(--text-muted);">Gol kazancını artırır</div></div>
                 <button class="buy-btn" id="buyPowerBtn" onclick="buyUpgrade('power')">500 GFC</button>
             </div>
-
             <div class="list-item">
-                <div>
-                    <div style="font-weight: 700;">🤖 Sponsorluk Botu (+600/sa)</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);">Oyunda değilken bile pasif GFC üretir</div>
-                </div>
-                <button class="buy-btn" id="buyPassiveBtn" onclick="buyUpgrade('passive')">1.200 GFC</button>
-            </div>
-
-            <div class="list-item">
-                <div>
-                    <div style="font-weight: 700;">🔋 Enerji Kapasitesi (+20)</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);">Maksimum şut enerjini artırır</div>
-                </div>
-                <button class="buy-btn" id="buyEnergyBtn" onclick="buyUpgrade('energy')">800 GFC</button>
-            </div>
-        </div>
-
-        <div id="tab-ranking" class="tab-content">
-            <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--neon-gold);">🏆 PRO LİG SIRALAMASI</h3>
-            <div class="list-item">
-                <div><strong>🥇 1. @KralGolcu</strong></div>
-                <div style="color: var(--neon-green); font-family: 'Orbitron';">1.450.200 GFC</div>
-            </div>
-            <div class="list-item">
-                <div><strong>🥈 2. @SniperTR</strong></div>
-                <div style="color: var(--neon-green); font-family: 'Orbitron';">980.500 GFC</div>
-            </div>
-            <div class="list-item">
-                <div><strong>🥉 3. @TonAvcisi</strong></div>
-                <div style="color: var(--neon-green); font-family: 'Orbitron';">640.120 GFC</div>
-            </div>
-            <div class="list-item" style="border-color: var(--neon-green);">
-                <div><strong>👤 Sen (<span id="rankUser">Oyuncu</span>)</strong></div>
-                <div style="color: var(--neon-gold); font-family: 'Orbitron';" id="rankMyScore">168.432 GFC</div>
-            </div>
-        </div>
-
-        <div id="tab-chat" class="tab-content">
-            <div class="glass-card" style="text-align: center; padding: 24px 16px;">
-                <div style="font-size: 2.5rem; margin-bottom: 10px;">🎁</div>
-                <h3 style="font-family: 'Orbitron'; margin-bottom: 8px;">ARKADAŞINI DAVET ET</h3>
-                <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
-                    Davet ettiğin her arkadaşın için anında <strong>+5.000 GFC</strong> ve <strong>+0.05 TON</strong> bonus kazan!
-                </p>
-                <button class="buy-btn" style="width: 100%; padding: 12px;" onclick="inviteFriend()">🔗 DAVET LİNKİNİ KOPYALA</button>
-            </div>
-        </div>
-
-        <div id="tab-profile" class="tab-content">
-            <div class="glass-card">
-                <div style="font-size: 0.8rem; color: var(--text-muted);">TELEGRAM KULLANICISI</div>
-                <div style="font-size: 1.2rem; font-weight: 700; margin: 4px 0 12px;" id="profileName">Misafir Oyuncu</div>
-                <div style="font-size: 0.8rem; color: var(--text-muted);">CÜZDAN DURUMU</div>
-                <div style="color: var(--neon-blue); font-weight: 600; margin-top: 4px;">TON Connect Hazır (Çekim Limiti: 5.00 TON)</div>
-            </div>
-            <button class="buy-btn" style="background: #ff4757; color: white;" onclick="resetGame()">İlerlemeyi Sıfırla</button>
-        </div>
-    </div>
-
-    <div class="bottom-nav">
-        <div class="nav-item active" onclick="switchTab('arena', this)">
-            <span class="nav-icon">⚽</span>
-            <span>Arena</span>
-        </div>
-        <div class="nav-item" onclick="switchTab('market', this)">
-            <span class="nav-icon">🛒</span>
-            <span>Market</span>
-        </div>
-        <div class="nav-item" onclick="switchTab('ranking', this)">
-            <span class="nav-icon">🏆</span>
-            <span>Sıralama</span>
-        </div>
-        <div class="nav-item" onclick="switchTab('chat', this)">
-            <span class="nav-icon">💬</span>
-            <span>Davet</span>
-        </div>
-        <div class="nav-item" onclick="switchTab('profile', this)">
-            <span class="nav-icon">👤</span>
-            <span>Profil</span>
-        </div>
-    </div>
-
-    
-    <script>
-        const tg = window.Telegram?.WebApp || { expand:()=>{}, ready:()=>{} };
-        tg.expand();
-        tg.ready();
-
-        let state = JSON.parse(localStorage.getItem('goalfiesta_save')) || {
-            gfc: 168432,
-            ton: 3.56,
-            power: 1,
-            passive: 2400,
-            goals: 212,
-            energy: 100,
-            maxEnergy: 100,
-            combo: 0,
-            sound: true,
-            costs: { power: 500, passive: 1200, energy: 800 }
-        };
-
-        let isShooting = false;
-
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            const user = tg.initDataUnsafe.user;
-            const fullName = user.username ? '@' + user.username : user.first_name;
-            document.getElementById('profileName').innerText = fullName;
-            document.getElementById('rankUser').innerText = fullName;
-        }
-
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playTone(freq, type, duration) {
-            if (!state.sound) return;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + duration);
-        }
-
-        function toggleSound() {
-            state.sound = !state.sound;
-            document.getElementById('soundToggle').innerText = state.sound ? '🔊' : '🔇';
-            saveState();
-        }
-
-        function shoot(direction) {
-            if (isShooting) return;
-            if (state.energy <= 0) {
-                showToast('⚡ Enerjin bitti! Dolmasını bekle veya marketten artır.');
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-                return;
-            }
-
-            isShooting = true;
-            state.energy -= 1;
-            playTone(180, 'triangle', 0.15);
-
-            const directions = ['left', 'center', 'right'];
-            const keeperDir = directions[Math.floor(Math.random() * directions.length)];
-
-            const ball = document.getElementById('ball');
-            const keeper = document.getElementById('keeper');
-            const banner = document.getElementById('resultBanner');
-
-            let ballX = '50%';
-            if (direction === 'left') ballX = '24%';
-            if (direction === 'right') ballX = '76%';
-
-            let keeperX = '50%';
-            if (keeperDir === 'left') keeperX = '20%';
-            if (keeperDir === 'right') keeperX = '80%';
-
-            ball.style.bottom = '105px';
-            ball.style.left = ballX;
-            ball.style.transform = 'translateX(-50%) scale(0.65)';
-            keeper.style.left = keeperX;
-
-            setTimeout(() => {
-                const isGoal = direction !== keeperDir;
-
-                if (isGoal) {
-                    state.combo += 1;
-                    state.goals += 1;
-                    const multiplier = Math.min(state.combo, 5);
-                    const earnedGfc = (100 * state.power) * multiplier;
-                    state.gfc += earnedGfc;
-
-                    if (Math.random() < 0.15) {
-                        state.ton = +(state.ton + 0.01).toFixed(2);
-                    }
-
-                    banner.innerText = 'GOOOL!';
-                    banner.className = 'result-banner result-goal show';
-                    if (state.combo >= 2) ball.classList.add('fire');
-                    
-                    playTone(520, 'sine', 0.25);
-                    setTimeout(() => playTone(680, 'sine', 0.35), 100);
-                    if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
-                } else {
-                    state.combo = 0;
-                    ball.classList.remove('fire');
-                    banner.innerText = 'KURTARDI!';
-                    banner.className = 'result-banner result-save show';
-                    
-                    playTone(130, 'sawtooth', 0.3);
-                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
-                }
-
-                updateUI();
-                saveState();
-
-                setTimeout(() => {
-                    banner.classList.remove('show');
-                    ball.style.bottom = '14px';
-                    ball.style.left = '50%';
-                    ball.style.transform = 'translateX(-50%) scale(1)';
-                    keeper.style.left = '50%';
-                    isShooting = false;
-                }, 650);
-
-            }, 300);
-        }
-
-        function buyUpgrade(type) {
-            const cost = state.costs[type];
-            if (state.gfc < cost) {
-                showToast('❌ Yetersiz GFC Bakiyesi!');
-                return;
-            }
-
-            state.gfc -= cost;
-            if (type === 'power') {
-                state.power += 1;
-                state.costs.power = Math.floor(cost * 1.6);
-            } else if (type === 'passive') {
-                state.passive += 600;
-                state.costs.passive = Math.floor(cost * 1.5);
-            } else if (type === 'energy') {
-                state.maxEnergy += 20;
-                state.energy = state.maxEnergy;
-                state.costs.energy = Math.floor(cost * 1.7);
-            }
-
-            playTone(600, 'sine', 0.2);
-            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-            showToast('✅ Yükseltme Satın Alındı!');
-            updateUI();
-            saveState();
-        }
-
-        function switchTab(tabName, el) {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.getElementById('tab-' + tabName).classList.add('active');
-            el.classList.add('active');
-        }
-
-        function withdrawTon() {
-            if (state.ton < 5.0) {
-                showToast('💎 Minimum çekim tutarı 5.00 TON!');
-            } else {
-                showToast('🚀 TON Cüzdan bağlantı isteği gönderildi!');
-            }
-        }
-
-        function inviteFriend() {
-            const link = "https://t.me_" + Math.floor(Math.random() * 100000);
-            navigator.clipboard.writeText(link);
-            showToast('📋 Davet linki panoya kopyalandı!');
-        }
-
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.innerText = msg;
-            t.style.opacity = '1';
-            setTimeout(() => t.style.opacity = '0', 2200);
-        }
-
-        function updateUI() {
-            document.getElementById('gfcBalance').innerText = state.gfc.toLocaleString('tr-TR');
-            document.getElementById('rankMyScore').innerText = state.gfc.toLocaleString('tr-TR') + ' GFC';
-            document.getElementById('tonBalance').innerText = state.ton.toFixed(2);
-            
-            document.getElementById('statPower').innerText = '+' + state.power;
-            document.getElementById('statPassive').innerText = '+' + state.passive;
-            document.getElementById('statGoals').innerText = state.goals;
-
-            let league = 'AMATÖR';
-            if (state.goals >= 50) league = 'YARI PRO';
-            if (state.goals >= 150) league = 'PRO';
-            if (state.goals >= 500) league = 'EFSANE';
-            document.getElementById('statLeague').innerText = league;
-
-            document.getElementById('energyCur').innerText = state.energy;
-            document.getElementById('energyMax').innerText = state.maxEnergy;
-            const pct = (state.energy / state.maxEnergy) * 100;
-            document.getElementById('energyFill').style.width = pct + '%';
-
-            const comboBadge = document.getElementById('comboBadge');
-            if (state.combo >= 2) {
-                comboBadge.style.display = 'block';
-                comboBadge.innerText = `🔥 ${Math.min(state.combo, 5)}X COMBO`;
-            } else {
-                comboBadge.style.display = 'none';
-            }
-
-            document.getElementById('buyPowerBtn').innerText = state.costs.power.toLocaleString('tr-TR') + ' GFC';
-            document.getElementById('buyPassiveBtn').innerText = state.costs.passive.toLocaleString('tr-TR') + ' GFC';
-            document.getElementById('buyEnergyBtn').innerText = state.costs.energy.toLocaleString('tr-TR') + ' GFC';
-        }
-
-        function saveState() {
-            localStorage.setItem('goalfiesta_save', JSON.stringify(state));
-        }
-
-        function resetGame() {
-            localStorage.removeItem('goalfiesta_save');
-            location.reload();
-        }
-
-        setInterval(() => {
-            if (state.energy < state.maxEnergy) {
-                state.energy += 1;
-            }
-            const passiveTick = Math.max(1, Math.floor(state.passive / 1800));
-            state.gfc += passiveTick;
-            updateUI();
-            saveState();
-        }, 2000);
-
-        updateUI();
-    </script>
-</body>
-</html>
