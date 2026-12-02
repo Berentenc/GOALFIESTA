@@ -497,8 +497,9 @@
         </div>
     </div>
 
+    
     <script>
-        const tg = window.Telegram.WebApp;
+        const tg = window.Telegram?.WebApp || { expand:()=>{}, ready:()=>{} };
         tg.expand();
         tg.ready();
 
@@ -546,3 +547,191 @@
         }
 
         function shoot(direction) {
+            if (isShooting) return;
+            if (state.energy <= 0) {
+                showToast('⚡ Enerjin bitti! Dolmasını bekle veya marketten artır.');
+                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+                return;
+            }
+
+            isShooting = true;
+            state.energy -= 1;
+            playTone(180, 'triangle', 0.15);
+
+            const directions = ['left', 'center', 'right'];
+            const keeperDir = directions[Math.floor(Math.random() * directions.length)];
+
+            const ball = document.getElementById('ball');
+            const keeper = document.getElementById('keeper');
+            const banner = document.getElementById('resultBanner');
+
+            let ballX = '50%';
+            if (direction === 'left') ballX = '24%';
+            if (direction === 'right') ballX = '76%';
+
+            let keeperX = '50%';
+            if (keeperDir === 'left') keeperX = '20%';
+            if (keeperDir === 'right') keeperX = '80%';
+
+            ball.style.bottom = '105px';
+            ball.style.left = ballX;
+            ball.style.transform = 'translateX(-50%) scale(0.65)';
+            keeper.style.left = keeperX;
+
+            setTimeout(() => {
+                const isGoal = direction !== keeperDir;
+
+                if (isGoal) {
+                    state.combo += 1;
+                    state.goals += 1;
+                    const multiplier = Math.min(state.combo, 5);
+                    const earnedGfc = (100 * state.power) * multiplier;
+                    state.gfc += earnedGfc;
+
+                    if (Math.random() < 0.15) {
+                        state.ton = +(state.ton + 0.01).toFixed(2);
+                    }
+
+                    banner.innerText = 'GOOOL!';
+                    banner.className = 'result-banner result-goal show';
+                    if (state.combo >= 2) ball.classList.add('fire');
+                    
+                    playTone(520, 'sine', 0.25);
+                    setTimeout(() => playTone(680, 'sine', 0.35), 100);
+                    if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
+                } else {
+                    state.combo = 0;
+                    ball.classList.remove('fire');
+                    banner.innerText = 'KURTARDI!';
+                    banner.className = 'result-banner result-save show';
+                    
+                    playTone(130, 'sawtooth', 0.3);
+                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
+                }
+
+                updateUI();
+                saveState();
+
+                setTimeout(() => {
+                    banner.classList.remove('show');
+                    ball.style.bottom = '14px';
+                    ball.style.left = '50%';
+                    ball.style.transform = 'translateX(-50%) scale(1)';
+                    keeper.style.left = '50%';
+                    isShooting = false;
+                }, 650);
+
+            }, 300);
+        }
+
+        function buyUpgrade(type) {
+            const cost = state.costs[type];
+            if (state.gfc < cost) {
+                showToast('❌ Yetersiz GFC Bakiyesi!');
+                return;
+            }
+
+            state.gfc -= cost;
+            if (type === 'power') {
+                state.power += 1;
+                state.costs.power = Math.floor(cost * 1.6);
+            } else if (type === 'passive') {
+                state.passive += 600;
+                state.costs.passive = Math.floor(cost * 1.5);
+            } else if (type === 'energy') {
+                state.maxEnergy += 20;
+                state.energy = state.maxEnergy;
+                state.costs.energy = Math.floor(cost * 1.7);
+            }
+
+            playTone(600, 'sine', 0.2);
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            showToast('✅ Yükseltme Satın Alındı!');
+            updateUI();
+            saveState();
+        }
+
+        function switchTab(tabName, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function withdrawTon() {
+            if (state.ton < 5.0) {
+                showToast('💎 Minimum çekim tutarı 5.00 TON!');
+            } else {
+                showToast('🚀 TON Cüzdan bağlantı isteği gönderildi!');
+            }
+        }
+
+        function inviteFriend() {
+            const link = "https://t.me_" + Math.floor(Math.random() * 100000);
+            navigator.clipboard.writeText(link);
+            showToast('📋 Davet linki panoya kopyalandı!');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.opacity = '1';
+            setTimeout(() => t.style.opacity = '0', 2200);
+        }
+
+        function updateUI() {
+            document.getElementById('gfcBalance').innerText = state.gfc.toLocaleString('tr-TR');
+            document.getElementById('rankMyScore').innerText = state.gfc.toLocaleString('tr-TR') + ' GFC';
+            document.getElementById('tonBalance').innerText = state.ton.toFixed(2);
+            
+            document.getElementById('statPower').innerText = '+' + state.power;
+            document.getElementById('statPassive').innerText = '+' + state.passive;
+            document.getElementById('statGoals').innerText = state.goals;
+
+            let league = 'AMATÖR';
+            if (state.goals >= 50) league = 'YARI PRO';
+            if (state.goals >= 150) league = 'PRO';
+            if (state.goals >= 500) league = 'EFSANE';
+            document.getElementById('statLeague').innerText = league;
+
+            document.getElementById('energyCur').innerText = state.energy;
+            document.getElementById('energyMax').innerText = state.maxEnergy;
+            const pct = (state.energy / state.maxEnergy) * 100;
+            document.getElementById('energyFill').style.width = pct + '%';
+
+            const comboBadge = document.getElementById('comboBadge');
+            if (state.combo >= 2) {
+                comboBadge.style.display = 'block';
+                comboBadge.innerText = `🔥 ${Math.min(state.combo, 5)}X COMBO`;
+            } else {
+                comboBadge.style.display = 'none';
+            }
+
+            document.getElementById('buyPowerBtn').innerText = state.costs.power.toLocaleString('tr-TR') + ' GFC';
+            document.getElementById('buyPassiveBtn').innerText = state.costs.passive.toLocaleString('tr-TR') + ' GFC';
+            document.getElementById('buyEnergyBtn').innerText = state.costs.energy.toLocaleString('tr-TR') + ' GFC';
+        }
+
+        function saveState() {
+            localStorage.setItem('goalfiesta_save', JSON.stringify(state));
+        }
+
+        function resetGame() {
+            localStorage.removeItem('goalfiesta_save');
+            location.reload();
+        }
+
+        setInterval(() => {
+            if (state.energy < state.maxEnergy) {
+                state.energy += 1;
+            }
+            const passiveTick = Math.max(1, Math.floor(state.passive / 1800));
+            state.gfc += passiveTick;
+            updateUI();
+            saveState();
+        }, 2000);
+
+        updateUI();
+    </script>
+</body>
+</html>
