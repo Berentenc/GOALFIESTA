@@ -3,143 +3,175 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<meta name="theme-color" content="#05100b"/>
+<meta name="theme-color" content="#020604"/>
 <title>GOALFIESTA HD</title>
 <style>
   :root {
-    --green-dark: #0b2e1a;
-    --green-light: #1bbd5e;
+    --green-dark: #022b16;
+    --green-field: #1a4a2a;
     --grass-top: #2ecc71;
     --grass-bot: #1a5f2f;
     --gold: #fbbf24;
-    --gold-glow: #fef3c7;
-    --ton-blue: #3b82f6;
+    --gold-grad: linear-gradient(180deg, #fde68a, #b45309);
+    --ton-blue: #60a5fa;
     --text: #ffffff;
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --border-glow: rgba(255, 255, 255, 0.15);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; margin: 0; padding: 0; }
   body {
-    background-color: #05100b;
+    background-color: #020604;
     color: var(--text);
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    overflow: hidden; /* Чтобы не было скролла */
+    overflow: hidden;
     height: 100vh;
     display: flex;
-    justify-content: center;
-    align-items: center;
+    flex-direction: column;
   }
 
-  /* --- HEADER --- */
-  .header-bar {
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 90%;
-    max-width: 420px;
+  /* ===== ÜST BAR (Foto 2 Stili) ===== */
+  .top-bar {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 10px 12px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    background: rgba(10, 20, 15, 0.85);
+    justify-content: space-between;
+    background: rgba(10, 20, 15, 0.9);
+    border-bottom: 1px solid var(--border-glow);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    padding: 8px 16px;
-    box-shadow: var(--shadow);
+    position: relative;
     z-index: 10;
   }
-  .logo {
-    font-size: 22px;
+  .logo-area { display: flex; align-items: center; gap: 10px; }
+  .logo-text {
+    font-size: 24px;
     font-weight: 900;
     letter-spacing: 1px;
-    background: linear-gradient(to right, #fff, #a7f3d0);
+    background: linear-gradient(to right, #fff, #6ee7b7);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     text-transform: uppercase;
-    text-shadow: 0 0 10px rgba(167, 243, 208, 0.5);
   }
-  .stats-group { display: flex; gap: 10px; align-items: center; }
-  .stat-pill {
-    padding: 6px 12px;
-    border-radius: 50px;
-    font-size: 12px;
-    font-weight: 800;
+  .level-badge {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--gold-grad);
+    border: 2px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: #3b2200;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+  }
+  .stats-row { display: flex; align-items: center; gap: 8px; }
+  .stat-item {
     display: flex;
     align-items: center;
     gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 800;
   }
-  .pill-gold { background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.4); color: var(--gold); }
-  .pill-ton { background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); color: var(--ton-blue); }
-  .stat-val { font-size: 14px; font-weight: 900; }
-  .btn-mute { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.1); border: none; color: white; cursor: pointer; }
+  .stat-gold {
+    background: rgba(251, 191, 36, 0.15);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #fde68a;
+  }
+  .stat-ton {
+    background: rgba(96, 165, 250, 0.15);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    color: #60a5fa;
+  }
+  .mute-btn {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
 
-  /* --- MATCH INFO --- */
-  .match-banner {
-    position: absolute;
-    top: 70px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 90%;
-    max-width: 420px;
-    background: rgba(0, 0, 0, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 8px;
+  /* ===== MAÇ BİLGİSİ (Foto 2 Stili) ===== */
+  .match-info {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 8px 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    backdrop-filter: blur(4px);
-    z-index: 10;
+    background: rgba(0,0,0,0.4);
+    border-bottom: 1px solid var(--border-glow);
   }
-  .team-info { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; }
-  .difficulty { color: #ef4444; font-size: 11px; background: rgba(239, 68, 68, 0.2); padding: 2px 6px; border-radius: 4px; }
+  .match-left, .match-right { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; }
+  .difficulty-tag {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 900;
+  }
+  .streak-display {
+    display: flex;
+    gap: 4px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+  }
+  .dot.win {
+    background: #10b981;
+    box-shadow: 0 0 6px #10b981;
+  }
 
-  /* --- STADIUM CORE --- */
-  .stadium-container {
+  /* ===== STADYUM (Foto 2 Stili) ===== */
+  .stadium-wrapper {
     position: relative;
-    width: 95vw;
-    max-width: 420px;
+    width: 100%;
+    max-width: 460px;
     aspect-ratio: 16/9;
-    margin-top: 20px;
+    margin: 0 auto;
     overflow: hidden;
-    border-radius: 16px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.8);
-    border: 2px solid rgba(255,255,255,0.05);
+    background: #05100b;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    border: 2px solid #1a3a2a;
   }
   
-  /* Background Layers */
-  .bg-layer { position: absolute; inset: 0; z-index: 1; }
-  .bg-sky {
-    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-    z-index: 2;
-  }
-  .bg-lights {
+  /* Stadyum Işıkları ve Tribün Efekti */
+  .stadium-lights {
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 40%;
     background: 
-      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.15), transparent 40%),
-      radial-gradient(circle at 80% 20%, rgba(255,255,255,0.15), transparent 40%);
-    z-index: 3;
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.1), transparent 40%),
+      radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1), transparent 40%);
+    z-index: 2;
     pointer-events: none;
   }
-  
-  /* Crowd Effect (The "Better" part) */
-  .crowd {
+  .crowd-effect {
     position: absolute;
     top: 0; left: 0; right: 0; height: 35%;
     background: 
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 6px),
-      linear-gradient(180deg, rgba(20, 30, 20, 0.9) 0%, transparent 100%);
-    z-index: 4;
-    opacity: 0.8;
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 6px),
+      linear-gradient(180deg, rgba(20, 30, 20, 0.95) 0%, transparent 100%);
+    z-index: 3;
   }
-  .crowd::after {
+  .crowd-effect::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.6) 100%);
-    z-index: 5;
+    background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.7) 100%);
+    z-index: 4;
   }
 
-  /* Pitch */
+  /* Sahayı Oluşturma */
   .pitch {
     position: absolute;
     bottom: 0; left: 0; right: 0; height: 65%;
@@ -161,82 +193,83 @@
     position: absolute;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    width: 12%;
-    border: 2px solid rgba(255,255,255,0.3);
+    width: 15%;
+    border: 2px solid rgba(255,255,255,0.4);
     border-radius: 50%;
     z-index: 2;
   }
 
-  /* Goal Area */
-  .goal-box {
+  /* Kale Alanı */
+  .goal-area {
     position: absolute;
-    bottom: 35%; left: 22%; width: 56%; height: 30%;
-    border-top: 2px solid rgba(255,255,255,0.4);
-    border-left: 2px solid rgba(255,255,255,0.4);
-    border-right: 2px solid rgba(255,255,255,0.4);
-    border-radius: 0 0 20px 20px;
+    bottom: 30%; left: 20%; width: 60%; height: 35%;
     z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .goal-frame {
+    width: 100%;
+    height: 100%;
+    border-top: 4px solid #fff;
+    border-left: 4px solid #fff;
+    border-right: 4px solid #fff;
+    border-radius: 0 0 20px 20px;
+    position: relative;
+    background: rgba(0,0,0,0.3);
+    box-shadow: 0 0 20px rgba(255,255,255,0.1);
   }
   .goal-net {
     position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
+    inset: 10px;
     background-image: 
       linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
     background-size: 20px 20px;
-    border-radius: 0 0 20px 20px;
-    z-index: 7;
-    opacity: 0.6;
+    border-radius: 0 0 15px 15px;
+    z-index: 1;
   }
-  .goal-frame {
+  
+  /* Oyun Alanı (Grid) */
+  .game-grid {
     position: absolute;
-    top: -10px; left: -10px; right: -10px; bottom: -10px;
-    border: 4px solid #fff;
-    border-radius: 0 0 30px 30px;
-    z-index: 8;
-    box-shadow: 0 0 20px rgba(255,255,255,0.5);
-  }
-
-  /* Interactive Zones */
-  .zones {
-    position: absolute;
-    bottom: 35%; left: 22%; width: 56%; height: 30%;
+    bottom: 30%; left: 20%; width: 60%; height: 35%;
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     grid-template-rows: 1fr 1fr 1fr;
-    z-index: 9;
+    z-index: 7;
+    pointer-events: none; /* Tıklama için altındaki div'e geçer */
   }
-  .zone {
-    cursor: pointer;
-    transition: transform 0.1s, background-color 0.1s;
+  .grid-cell {
     border: 1px solid rgba(255,255,255,0.1);
+    pointer-events: auto; /* Hücre tıklanabilir */
+    cursor: pointer;
+    transition: transform 0.1s;
   }
-  .zone:active {
-    transform: scale(0.95);
-    background-color: rgba(255,255,255,0.1);
-  }
+  .grid-cell:active { transform: scale(0.95); }
 
-  /* Ball & Keeper */
+  /* Top ve Kaleci */
   .ball {
     position: absolute;
-    bottom: 12%; left: 50%;
+    bottom: 15%; left: 50%;
     transform: translate(-50%, 0);
-    font-size: 36px;
-    z-index: 10;
+    font-size: 32px;
+    z-index: 8;
     transition: all 0.4s cubic-bezier(0.17, 0.67, 0.12, 1);
     will-change: transform, top, left;
   }
   .ball.moving {
-    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Elastic effect */
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
   }
   .keeper {
     position: absolute;
-    bottom: 42%; left: 50%;
+    bottom: 45%; left: 50%;
     transform: translate(-50%, -50%);
     font-size: 40px;
-    z-index: 11;
+    z-index: 9;
     transition: all 0.2s ease-out;
-    will-change: transform, top, left;
+    will-change: transform;
   }
   .keeper.saving {
     animation: dive 0.4s forwards;
@@ -246,109 +279,116 @@
     100% { transform: translate(-50%, -50%) scale(0.8) rotate(-45deg); }
   }
 
-  /* UI Overlay */
-  .ui-overlay {
-    position: absolute;
-    bottom: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 90%;
-    max-width: 420px;
+  /* Alt Kontroller */
+  .controls-bar {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 10px;
     display: flex;
     justify-content: space-around;
-    z-index: 20;
-  }
-  .nav-btn {
-    background: rgba(0,0,0,0.6);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255,255,255,0.1);
-    color: white;
-    padding: 8px 16px;
-    border-radius: 50px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 4px;
+    background: rgba(0,0,0,0.6);
+    border-top: 1px solid var(--border-glow);
+    z-index: 10;
   }
-  .nav-btn.active { background: var(--green-light); color: #000; border-color: var(--green-light); }
+  .control-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .control-btn:active { background: rgba(255,255,255,0.2); }
 
   /* Feedback */
-  .feedback {
+  .feedback-msg {
     position: absolute;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 24px;
+    font-size: 28px;
     font-weight: 900;
     text-shadow: 0 0 15px rgba(0,0,0,0.8);
-    z-index: 100;
+    z-index: 20;
     opacity: 0;
     pointer-events: none;
+    text-align: center;
   }
-  .feedback.show { opacity: 1; animation: pop 0.5s forwards; }
+  .feedback-msg.show { opacity: 1; animation: pop 0.5s forwards; }
   @keyframes pop {
     0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
     50% { transform: translate(-50%, -50%) scale(1.2); }
     100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
   }
 
-  .hint {
+  .hint-text {
     position: absolute;
-    bottom: 60px;
+    bottom: 80px;
     left: 50%;
     transform: translateX(-50%);
     font-size: 11px;
-    color: rgba(255,255,255,0.6);
-    z-index: 20;
+    color: rgba(255,255,255,0.5);
+    z-index: 10;
     text-align: center;
+    background: rgba(0,0,0,0.5);
+    padding: 4px 12px;
+    border-radius: 20px;
   }
 </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <div class="header-bar">
-    <div class="logo">GOALFIESTA HD</div>
-    <div class="stats-group">
-      <div class="stat-pill pill-gold">
-        <span>🪙</span> <span class="stat-val" id="gfc">127,750</span>
+  <!-- Üst Bar -->
+  <div class="top-bar">
+    <div class="logo-area">
+      <div class="level-badge">LV</div>
+      <div class="logo-text">GOALFIESTA HD</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-item stat-gold">
+        <span>🪙</span> <span id="gfc">127,750</span>
       </div>
-      <div class="stat-pill pill-ton">
-        <span>💎</span> <span class="stat-val" id="ton">0.73</span>
+      <div class="stat-item stat-ton">
+        <span>💎</span> <span id="ton">0.73</span>
       </div>
-      <button class="btn-mute" id="muteBtn">🔊</button>
+      <button class="mute-btn" id="muteBtn">🔊</button>
     </div>
   </div>
 
-  <!-- Match Info -->
-  <div class="match-banner">
-    <div class="team-info">
+  <!-- Maç Bilgisi -->
+  <div class="match-info">
+    <div class="match-left">
       <span id="team1">Galatasaray</span> <span>🇹🇷</span>
     </div>
     <div style="font-weight: 900; color: #fff;">VS</div>
-    <div class="team-info">
+    <div class="match-right">
       <span>🇫🇷</span> <span id="team2">Monaco</span>
-      <span class="difficulty">zorluk <span id="diff">4</span></span>
+      <span class="difficulty-tag" id="diff">zorluk 4</span>
     </div>
   </div>
 
-  <!-- Stadium -->
-  <div class="stadium-container">
-    <div class="bg-layer bg-sky"></div>
-    <div class="bg-layer bg-lights"></div>
-    <div class="crowd"></div>
+  <!-- Stadyum -->
+  <div class="stadium-wrapper">
+    <div class="stadium-lights"></div>
+    <div class="crowd-effect"></div>
     
     <div class="pitch">
       <div class="center-circle"></div>
-      <div class="goal-box">
-        <div class="goal-net"></div>
-        <div class="goal-frame"></div>
-      </div>
       
-      <div class="zones" id="zones">
-        <!-- Zones generated by JS -->
+      <div class="goal-area">
+        <div class="goal-frame">
+          <div class="goal-net"></div>
+        </div>
+        
+        <!-- Tıklanabilir Alan -->
+        <div class="game-grid" id="grid">
+          <!-- JS ile oluşturulacak -->
+        </div>
       </div>
       
       <div class="ball" id="ball">⚽</div>
@@ -356,82 +396,62 @@
     </div>
   </div>
 
-  <div class="feedback" id="feedback"></div>
-  
-  <div class="hint">Kaleye dokun → top oraya gider. Köşeler 3x kazanç!</div>
+  <div class="feedback-msg" id="feedback"></div>
+  <div class="hint-text">Kaleye dokun → top oraya gider. Köşeler 3x kazanç!</div>
 
-  <!-- Bottom Nav -->
-  <div class="ui-overlay">
-    <button class="nav-btn active" data-tab="arena">⚽ Arena</button>
-    <button class="nav-btn" data-tab="cup">🏆 Kupa</button>
-    <button class="nav-btn" data-tab="league">📈 Lig</button>
-    <button class="nav-btn" data-tab="market">🛒 Market</button>
-    <button class="nav-btn" data-tab="chat">💬 Sohbet</button>
-    <button class="nav-btn" data-tab="profile">👤 Profil</button>
+  <!-- Alt Kontroller -->
+  <div class="controls-bar">
+    <button class="control-btn" onclick="restartGame()">🔄</button>
+    <button class="control-btn" onclick="alert('Market açılıyor...')">🛒</button>
+    <button class="control-btn" onclick="alert('Profil açılıyor...')">👤</button>
   </div>
 
 <script>
-  // Game State
   const state = {
     gfc: 127750,
     ton: 0.73,
-    streak: 0,
-    best: 42,
-    shotsLeft: 5,
     difficulty: 4,
+    shotsLeft: 5,
     muted: false
   };
 
-  // DOM Elements
   const els = {
     gfc: document.getElementById('gfc'),
     ton: document.getElementById('ton'),
     team1: document.getElementById('team1'),
     team2: document.getElementById('team2'),
     diff: document.getElementById('diff'),
-    zones: document.getElementById('zones'),
+    grid: document.getElementById('grid'),
     ball: document.getElementById('ball'),
     keeper: document.getElementById('keeper'),
     feedback: document.getElementById('feedback'),
     muteBtn: document.getElementById('muteBtn')
   };
 
-  // Teams Data
   const teams = [
     ['Galatasaray', '🇹🇷', 4], ['Fenerbahçe', '🇹🇷', 3], ['Beşiktaş', '🇹🇷', 4],
     ['Real Madrid', '🇪🇸', 5], ['Barcelona', '🇪🇸', 5], ['PSG', '🇫🇷', 4],
     ['Bayern Munich', '🇩🇪', 5], ['Manchester City', '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 5]
   ];
 
-  // Init
   function init() {
-    createZones();
+    createGrid();
     newMatch();
     updateUI();
     
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        if(btn.dataset.tab !== 'arena') {
-          alert('Bu bölüm şu anda geliştiriliyor!');
-        }
-      });
-    });
-
     els.muteBtn.addEventListener('click', () => {
       state.muted = !state.muted;
       els.muteBtn.textContent = state.muted ? '🔇' : '🔊';
     });
   }
 
-  function createZones() {
+  function createGrid() {
     for(let i=0; i<9; i++) {
-      const z = document.createElement('div');
-      z.className = 'zone';
-      z.dataset.id = i;
-      z.addEventListener('click', (e) => shoot(i, e.target));
-      els.zones.appendChild(z);
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell';
+      cell.dataset.id = i;
+      cell.addEventListener('click', (e) => shoot(i, e.target));
+      els.grid.appendChild(cell);
     }
   }
 
@@ -443,7 +463,7 @@
     els.team1.textContent = t1;
     els.team2.textContent = t2;
     state.difficulty = Math.max(t1, t2);
-    els.diff.textContent = state.difficulty;
+    els.diff.textContent = `zorluk \${state.difficulty}`;
     state.shotsLeft = 5;
   }
 
@@ -466,60 +486,52 @@
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + duration);
-    } catch(e) { console.log('Audio blocked'); }
+    } catch(e) { /* Audio blocked */ }
   }
 
   function shoot(zoneId, element) {
     if(state.shotsLeft <= 0) return;
     
-    // Calculate position of click relative to goal
     const rect = element.getBoundingClientRect();
-    const containerRect = els.zones.getBoundingClientRect();
+    const containerRect = els.grid.getBoundingClientRect();
     const x = (rect.left + rect.width/2 - containerRect.left) / containerRect.width;
     const y = (rect.top + rect.height/2 - containerRect.top) / containerRect.height;
 
-    // Determine if it's a corner (3x) or top-center (2x)
     const isCorner = (zoneId === 0 || zoneId === 2 || zoneId === 6 || zoneId === 8);
-    const isTopCenter = (zoneId === 1);
-    const multiplier = isCorner ? 3 : (isTopCenter ? 2 : 1);
+    const multiplier = isCorner ? 3 : 1;
 
     // Move Ball
     els.ball.classList.remove('moving');
-    void els.ball.offsetWidth; // Trigger reflow
+    void els.ball.offsetWidth;
     els.ball.style.left = (x * 100) + '%';
-    els.ball.style.bottom = (45 - (y * 30)) + '%'; // Adjust height based on Y
+    els.ball.style.bottom = (45 - (y * 30)) + '%';
     els.ball.classList.add('moving');
 
-    // Move Keeper (AI Logic)
-    const keeperX = Math.random() < (0.8 - (state.difficulty * 0.05)) ? x : Math.random();
+    // Move Keeper
+    const keeperX = Math.random() < (0.8 - (state.difficulty * 0.08)) ? x : Math.random();
     els.keeper.style.left = (keeperX * 100) + '%';
     els.keeper.classList.add('saving');
 
     setTimeout(() => {
-      const isGoal = (Math.random() > (state.difficulty * 0.1)); // Higher difficulty = lower chance
+      const isGoal = (Math.random() > (state.difficulty * 0.15));
       
       if(isGoal) {
-        // GOAL!
         playSound(800, 0.2);
         state.gfc += 100 * multiplier;
-        state.streak++;
         showFeedback('GOL! 🎉', '#fff');
         els.ball.style.transform = 'scale(1.2)';
         setTimeout(() => els.ball.style.transform = 'scale(1)', 300);
       } else {
-        // SAVED!
         playSound(200, 0.3);
         state.gfc = Math.max(0, state.gfc - 50);
-        state.streak = 0;
         showFeedback('KURTARILDI! 🧤', '#ff4444');
         els.ball.style.transform = 'scale(0.8) rotate(360deg)';
         setTimeout(() => els.ball.style.transform = 'scale(1)', 300);
       }
 
-      // Reset
       setTimeout(() => {
         els.ball.style.left = '50%';
-        els.ball.style.bottom = '12%';
+        els.ball.style.bottom = '15%';
         els.ball.classList.remove('moving');
         els.keeper.classList.remove('saving');
         els.keeper.style.left = '50%';
@@ -540,6 +552,11 @@
     els.feedback.style.color = color;
     els.feedback.classList.add('show');
     setTimeout(() => els.feedback.classList.remove('show'), 1000);
+  }
+
+  function restartGame() {
+    newMatch();
+    updateUI();
   }
 
   init();
