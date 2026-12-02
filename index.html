@@ -3,86 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GOALFIESTA PRO ⚽</title>
+<title>GOALFIESTA ⚽🔥</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-:root{--neon:#00ff41;--neon2:#00cc33;--gold:#ffd700;--cyan:#00e5ff;--bg:#000;--danger:#ff3366;--purple:#8338ec}
-html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
-#app{height:100vh;max-width:500px;margin:0 auto;display:flex;flex-direction:column;position:relative;background:#000}
+:root{--neon:#00ff41;--gold:#ffd700;--cyan:#00e5ff;--pink:#ff006e;--purple:#8338ec;--bg:#0a0a1a}
+html,body{height:100%;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden}
+#app{height:100vh;max-width:500px;margin:0 auto;display:flex;flex-direction:column;position:relative}
 
 /* HEADER */
-.hdr{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(0,0,0,.9),transparent);z-index:10;position:relative}
-.logo{font-weight:900;font-size:22px;letter-spacing:3px;background:linear-gradient(90deg,#fff,var(--neon));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 0 30px rgba(0,255,65,.5)}
-.logo small{font-size:10px;opacity:.6;-webkit-text-fill-color:#888}
-.hdr-right{display:flex;gap:8px;align-items:center}
-.hdr-btn{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(10px)}
-.hdr-btn:active{transform:scale(.92)}
-#tonconnect button{background:linear-gradient(135deg,var(--gold),#ff8c00)!important;color:#000!important;border:none!important;border-radius:10px!important;padding:8px 14px!important;font-weight:900!important;font-size:11px!important}
+.hdr{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(0,0,0,.8),transparent);z-index:10}
+.logo{font-size:24px;font-weight:900;display:flex;align-items:center;gap:8px}
+.logo-icon{font-size:28px;animation:bounce 1s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.logo-text{background:linear-gradient(90deg,var(--neon),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr-btns{display:flex;gap:8px}
+.hdr-btn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s}
+.hdr-btn:active{transform:scale(.9);background:rgba(255,255,255,.2)}
 
-/* GAME CANVAS */
-#gameCanvas{width:100%;flex:1;display:block;touch-action:none;background:#000}
+/* BALANCE CARD */
+.balance-card{margin:8px 12px;padding:16px;background:linear-gradient(135deg,rgba(0,255,65,.15),rgba(0,229,255,.1));border:2px solid var(--neon);border-radius:16px;box-shadow:0 0 30px rgba(0,255,65,.3);position:relative}
+.balance-row{display:flex;justify-content:space-between;margin-bottom:12px}
+.balance-item{flex:1;text-align:center}
+.balance-item:first-child{border-right:1px solid rgba(255,255,255,.2);padding-right:12px}
+.balance-icon{font-size:24px;margin-bottom:4px}
+.balance-label{font-size:10px;color:#88ff88;letter-spacing:1px;margin-bottom:4px}
+.balance-value{font-size:24px;font-weight:900}
+.balance-value.gfc{color:var(--neon);text-shadow:0 0 15px var(--neon)}
+.balance-value.ton{color:var(--cyan);text-shadow:0 0 15px var(--cyan)}
+.withdraw-btn{position:absolute;top:12px;right:12px;background:linear-gradient(135deg,#2196f3,#1976d2);border:none;padding:8px 14px;border-radius:20px;color:#fff;font-weight:900;font-size:11px;cursor:pointer;box-shadow:0 4px 15px rgba(33,150,243,.5)}
+.withdraw-btn:active{transform:scale(.95)}
+.stats-row{display:flex;justify-content:space-around;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2)}
+.stat{display:flex;flex-direction:column;align-items:center;gap:4px}
+.stat-icon{font-size:20px}
+.stat-value{font-size:16px;font-weight:900;color:var(--gold)}
+.stat-label{font-size:9px;color:#88ff88;letter-spacing:1px}
 
-/* OVERLAY UI */
-.overlay{position:absolute;inset:0;pointer-events:none;z-index:5}
-.overlay > *{pointer-events:auto}
+/* GAME AREA */
+.game-area{flex:1;display:flex;flex-direction:column;padding:12px;min-height:0}
+.field{flex:1;position:relative;background:linear-gradient(180deg,#1a5f1a 0%,#0d3d0d 100%);border-radius:16px;overflow:hidden;border:2px solid rgba(0,255,65,.3)}
 
-/* TOP STATS BAR */
-.top-stats{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;z-index:6}
-.stat-card{flex:1;background:rgba(0,0,0,.7);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
-.stat-label{font-size:9px;color:#888;letter-spacing:1.5px;text-transform:uppercase}
-.stat-value{font-size:18px;font-weight:900;margin-top:2px}
-.stat-value.gfc{color:var(--neon);text-shadow:0 0 15px rgba(0,255,65,.5)}
-.stat-value.ton{color:var(--cyan);text-shadow:0 0 15px rgba(0,229,255,.5)}
+/* Goal */
+.goal{position:absolute;top:10%;left:10%;right:10%;height:40%;background:rgba(0,0,0,.3);border:3px solid #fff;border-bottom:none;border-radius:8px 8px 0 0}
+.goal-net{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 19px,rgba(255,255,255,.3) 20px),repeating-linear-gradient(90deg,transparent,transparent 19px,rgba(255,255,255,.3) 20px);background-size:20px 20px}
+.goal-posts{position:absolute;bottom:0;left:0;right:0;height:8px;background:linear-gradient(90deg,#fff,var(--gold),#fff);border-radius:4px}
 
-/* COMBO */
-.combo-display{position:absolute;top:90px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(255,215,0,.2),rgba(255,140,0,.1));border:1px solid var(--gold);border-radius:12px;padding:6px 16px;font-weight:900;font-size:14px;color:var(--gold);opacity:0;transition:opacity .3s;z-index:7}
-.combo-display.show{opacity:1;animation:comboPulse .5s}
-@keyframes comboPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.1)}}
+/* Keeper */
+.keeper{position:absolute;top:20%;left:50%;transform:translateX(-50%);font-size:60px;transition:all .3s;z-index:5}
+.keeper.jump-left{left:25%;transform:translateX(-50%) rotate(-30deg)}
+.keeper.jump-center{left:50%}
+.keeper.jump-right{left:75%;transform:translateX(-50%) rotate(30deg)}
 
-/* POWER BAR */
-.power-container{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);width:80%;max-width:300px;z-index:7}
-.power-label{text-align:center;font-size:11px;color:#888;letter-spacing:2px;margin-bottom:6px;text-transform:uppercase}
-.power-track{height:14px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);border-radius:7px;overflow:hidden;position:relative;backdrop-filter:blur(10px)}
-.power-fill{height:100%;background:linear-gradient(90deg,#00ff41,#ffd700,#ff3366);border-radius:7px;width:0%;transition:none;box-shadow:0 0 20px rgba(0,255,65,.5)}
-.power-marker{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;border-radius:2px;box-shadow:0 0 10px #fff}
+/* Ball */
+.ball{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);font-size:70px;z-index:10;transition:all .5s cubic-bezier(.4,0,.2,1)}
+.ball.shoot-left{bottom:40%;left:25%;transform:translateX(-50%) rotate(-360deg) scale(.6)}
+.ball.shoot-center{bottom:45%;left:50%;transform:translateX(-50%) rotate(-360deg) scale(.6)}
+.ball.shoot-right{bottom:40%;left:75%;transform:translateX(-50%) rotate(-360deg) scale(.6)}
 
-/* SHOOT BUTTON */
-.shoot-btn-main{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--neon2));border:3px solid #fff;color:#000;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 0 40px rgba(0,255,65,.6),0 10px 30px rgba(0,0,0,.5);z-index:8;transition:all .2s;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
-.shoot-btn-main:active{transform:translateX(-50%) scale(.9)}
-.shoot-btn-main:disabled{opacity:.3;cursor:not-allowed}
-.shoot-btn-main.charging{animation:chargePulse .5s infinite}
-@keyframes chargePulse{0%,100%{box-shadow:0 0 40px rgba(0,255,65,.6),0 10px 30px rgba(0,0,0,.5)}50%{box-shadow:0 0 60px rgba(0,255,65,.9),0 10px 30px rgba(0,0,0,.5)}}
+/* Direction zones */
+.zone{position:absolute;bottom:0;width:33.33%;height:60%;display:flex;align-items:center;justify-content:center;font-size:40px;opacity:.3;transition:all .2s}
+.zone.left{left:0}
+.zone.center{left:33.33%}
+.zone.right{left:66.66%}
+.zone.active{opacity:1;background:rgba(255,215,0,.2)}
 
-/* ENERGY BAR */
-.energy-container{position:absolute;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,.7);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:7}
-.energy-icon{font-size:20px}
-.energy-track{flex:1;height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
-.energy-fill{height:100%;background:linear-gradient(90deg,#ffd700,#ff8c00);border-radius:4px;transition:width .3s;box-shadow:0 0 10px rgba(255,215,0,.5)}
-.energy-text{font-size:12px;font-weight:900;font-family:'SF Mono',monospace;min-width:50px;text-align:right}
+/* Result popup */
+.result{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:48px;font-weight:900;z-index:20;opacity:0;pointer-events:none;text-shadow:0 0 30px currentColor}
+.result.show{opacity:1;animation:popIn .6s}
+.result.goal{color:var(--gold)}
+.result.save{color:var(--pink)}
+.result.perfect{color:var(--neon)}
+@keyframes popIn{0%{transform:translate(-50%,-50%) scale(0) rotate(-20deg)}50%{transform:translate(-50%,-50%) scale(1.5) rotate(10deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
 
-/* RESULT POPUP */
-.result-popup{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-size:48px;font-weight:900;z-index:20;opacity:0;pointer-events:none;text-shadow:0 0 40px currentColor;letter-spacing:2px}
-.result-popup.show{opacity:1;animation:resultPop .8s}
-.result-popup.goal{color:var(--gold)}
-.result-popup.save{color:var(--danger)}
-.result-popup.perfect{color:var(--neon)}
-@keyframes resultPop{0%{transform:translate(-50%,-50%) scale(0) rotate(-30deg);opacity:0}30%{transform:translate(-50%,-50%) scale(1.5) rotate(10deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}}
+/* Combo */
+.combo{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold),#ff8c00);padding:8px 20px;border-radius:20px;font-weight:900;font-size:16px;color:#000;opacity:0;transition:opacity .3s;z-index:15;box-shadow:0 0 20px rgba(255,215,0,.5)}
+.combo.show{opacity:1;animation:pulse .5s}
+@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.1)}}
 
-/* ROUND INDICATOR */
-.round-indicator{position:absolute;top:90px;right:10px;background:rgba(0,0,0,.7);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 12px;z-index:7}
-.round-label{font-size:9px;color:#888;letter-spacing:1px}
-.round-value{font-size:20px;font-weight:900;color:var(--gold)}
+/* Shoot buttons */
+.shoot-btns{display:flex;gap:8px;padding:12px}
+.shoot-btn{flex:1;padding:16px 8px;border-radius:12px;border:2px solid var(--neon);background:rgba(0,0,0,.7);color:var(--neon);font-weight:900;font-size:14px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.shoot-btn:active{transform:scale(.95);background:rgba(0,255,65,.3)}
+.shoot-btn:disabled{opacity:.3;cursor:not-allowed}
+.shoot-btn .icon{font-size:24px}
 
-/* WITHDRAW BTN */
-.withdraw-btn{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,#2196f3,#1976d2);color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:900;font-size:11px;cursor:pointer;z-index:8;box-shadow:0 4px 15px rgba(33,150,243,.5)}
+/* Energy */
+.energy-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(0,0,0,.5);border-radius:12px;margin:0 12px 12px}
+.energy-icon{font-size:24px}
+.energy-track{flex:1;height:16px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden;position:relative}
+.energy-fill{height:100%;background:linear-gradient(90deg,var(--gold),#ff8c00);border-radius:8px;transition:width .3s;box-shadow:0 0 10px rgba(255,215,0,.5)}
+.energy-text{font-size:14px;font-weight:900;font-family:monospace;min-width:60px;text-align:right}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;gap:4px;padding:8px;background:rgba(0,0,0,.8);border-top:1px solid rgba(0,255,65,.3)}
+.nav-btn{flex:1;padding:8px 4px;border-radius:10px;background:transparent;border:none;color:#88ff88;font-size:10px;cursor:pointer;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .2s}
+.nav-btn.active{background:rgba(0,255,65,.2);color:var(--neon)}
+.nav-btn .icon{font-size:22px}
+
+/* SCREENS */
+.screen{flex:1;display:none;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+
+/* SHOP */
+.shop-header{padding:16px;font-size:22px;font-weight:900;color:var(--neon);display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(0,255,65,.3)}
+.shop-list{flex:1;overflow-y:auto;padding:12px}
+.shop-item{background:linear-gradient(135deg,rgba(0,255,65,.1),rgba(0,229,255,.05));border:1px solid rgba(0,255,65,.3);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.shop-icon{font-size:40px}
+.shop-info{flex:1}
+.shop-name{font-weight:900;font-size:14px;margin-bottom:4px}
+.shop-desc{font-size:11px;color:#88ff88}
+.shop-price{font-weight:900;color:var(--gold);font-size:14px;display:flex;align-items:center;gap:4px}
+.buy-btn{background:var(--neon);color:#000;border:none;padding:8px 14px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer}
+.buy-btn:disabled{opacity:.3}
+
+/* RANKING */
+.rank-header{padding:16px;font-size:22px;font-weight:900;color:var(--neon);display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(0,255,65,.3)}
+.rank-list{flex:1;overflow-y:auto;padding:12px}
+.rank-item{display:flex;align-items:center;gap:10px;background:rgba(0,255,65,.08);border-radius:10px;padding:10px;margin-bottom:6px;border:1px solid rgba(0,255,65,.2)}
+.rank-item.me{border-color:var(--gold);background:rgba(255,215,0,.1)}
+.rank-num{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+.rank-num.gold{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#000}
+.rank-num.silver{background:linear-gradient(135deg,#c0c0c0,#808080);color:#000}
+.rank-num.bronze{background:linear-gradient(135deg,#cd7f32,#8b4513);color:#fff}
+.rank-avatar{font-size:28px}
+.rank-info{flex:1}
+.rank-name{font-weight:900;font-size:13px}
+.rank-sub{font-size:10px;color:#88ff88}
+.rank-earn{font-weight:900;color:var(--gold);font-size:13px}
+
+/* CHAT */
+.chat-header{padding:16px;font-size:22px;font-weight:900;color:var(--neon);display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(0,255,65,.3)}
+.chat-list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.chat-msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:13px}
+.chat-msg.other{background:rgba(0,255,65,.15);border:1px solid rgba(0,255,65,.3);align-self:flex-start}
+.chat-msg.me{background:rgba(0,229,255,.15);border:1px solid rgba(0,229,255,.3);align-self:flex-end}
+.chat-user{font-size:10px;color:var(--neon);font-weight:700;margin-bottom:3px}
+.chat-text{line-height:1.4}
+.chat-input-area{padding:10px;background:rgba(0,0,0,.6);border-top:1px solid rgba(0,255,65,.3);display:flex;gap:8px}
+.chat-input{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(0,255,65,.3);border-radius:20px;padding:10px 14px;color:#fff;font-size:13px}
+.chat-send{background:var(--neon);color:#000;border:none;padding:10px 20px;border-radius:20px;font-weight:900;cursor:pointer}
+
+/* PROFILE */
+.profile-header{padding:20px;text-align:center;background:linear-gradient(180deg,rgba(0,255,65,.2),transparent);border-bottom:1px solid rgba(0,255,65,.3)}
+.profile-avatar{font-size:60px;margin-bottom:10px}
+.profile-name{font-weight:900;font-size:18px}
+.profile-league{color:var(--gold);font-size:12px;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px}
+.profile-stat{background:rgba(0,255,65,.1);border:1px solid rgba(0,255,65,.3);border-radius:10px;padding:12px;text-align:center}
+.profile-stat-icon{font-size:24px;margin-bottom:4px}
+.profile-stat-val{font-size:18px;font-weight:900;color:var(--gold)}
+.profile-stat-lbl{font-size:10px;color:#88ff88;margin-top:2px}
+.profile-menu{padding:12px;flex:1;overflow-y:auto}
+.profile-item{background:rgba(0,255,65,.08);border:1px solid rgba(0,255,65,.2);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.profile-item:active{background:rgba(0,255,65,.2)}
+.profile-item-icon{font-size:22px}
+.profile-item-text{flex:1;font-weight:700;font-size:13px}
+.profile-item-arrow{color:#88ff88;font-size:18px}
 
 /* MODAL */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.95);backdrop-filter:blur(20px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
 .modal.show{display:flex}
-.modal-box{background:linear-gradient(135deg,rgba(20,20,30,.9),rgba(10,10,20,.9));border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px;max-width:340px;width:100%;text-align:center}
+.modal-box{background:linear-gradient(135deg,rgba(20,20,30,.95),rgba(10,10,20,.95));border:2px solid var(--neon);border-radius:20px;padding:24px;max-width:340px;width:100%;text-align:center}
 .modal-box h3{color:var(--neon);font-size:20px;margin-bottom:16px;font-weight:900}
-.modal-box p{margin-bottom:16px;color:#888;font-size:13px}
+.modal-box p{margin-bottom:16px;color:#88ff88;font-size:13px}
 .modal-box button{width:100%;padding:12px;border-radius:12px;border:none;font-weight:900;font-size:14px;cursor:pointer;margin-bottom:8px}
 .btn-primary{background:var(--neon);color:#000}
 .btn-secondary{background:rgba(255,255,255,.1);color:#fff}
@@ -91,66 +174,227 @@ html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,Blink
 .notification{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--neon);color:#000;padding:12px 24px;border-radius:12px;font-weight:900;font-size:13px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px rgba(0,255,65,.5)}
 .notification.show{opacity:1}
 
-/* INSTRUCTIONS */
-.instructions{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:8px 16px;font-size:11px;color:#888;z-index:7;text-align:center;opacity:0;transition:opacity .3s}
-.instructions.show{opacity:1}
+/* ACHIEVEMENT */
+.achievement{position:fixed;top:100px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold),#ff8c00);color:#000;padding:16px 24px;border-radius:16px;font-weight:900;font-size:14px;z-index:200;opacity:0;transition:opacity .3s;box-shadow:0 10px 30px rgba(255,215,0,.5);display:flex;align-items:center;gap:12px}
+.achievement.show{opacity:1;animation:slideIn .5s}
+@keyframes slideIn{0%{transform:translateX(-50%) translateY(-50px)}100%{transform:translateX(-50%) translateY(0)}}
+.achievement-icon{font-size:32px}
 </style>
 </head>
 <body>
 <div id="app">
+  <!-- HEADER -->
   <div class="hdr">
-    <div class="logo">GOALFIESTA <small>PRO</small></div>
-    <div class="hdr-right">
+    <div class="logo">
+      <span class="logo-icon">⚽</span>
+      <span class="logo-text">GOALFIESTA</span>
+    </div>
+    <div class="hdr-btns">
       <div class="hdr-btn" id="btnSound">🔊</div>
-      <div id="tonconnect"></div>
+      <div class="hdr-btn" id="btnSettings">⚙️</div>
     </div>
   </div>
 
-  <canvas id="gameCanvas"></canvas>
-
-  <div class="overlay">
-    <div class="top-stats">
-      <div class="stat-card">
-        <div class="stat-label">GFC Bakiye</div>
-        <div class="stat-value gfc" id="gfcBal">20.432</div>
+  <!-- ARENA SCREEN -->
+  <div class="screen active" id="arena">
+    <!-- BALANCE CARD -->
+    <div class="balance-card">
+      <div class="balance-row">
+        <div class="balance-item">
+          <div class="balance-icon">💰</div>
+          <div class="balance-label">GFC BAKİYE</div>
+          <div class="balance-value gfc" id="gfcBal">20.432</div>
+        </div>
+        <div class="balance-item">
+          <div class="balance-icon">💎</div>
+          <div class="balance-label">TON KAZANÇ</div>
+          <div class="balance-value ton" id="tonBal">3.50</div>
+        </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">TON Kazanç</div>
-        <div class="stat-value ton" id="tonBal">3.50 💎</div>
+      <button class="withdraw-btn" id="withdrawBtn">💸 ÇEK</button>
+      <div class="stats-row">
+        <div class="stat">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-value" id="statPower">+1</div>
+          <div class="stat-label">GÜÇ</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">🤖</div>
+          <div class="stat-value" id="statPassive">+2400</div>
+          <div class="stat-label">PASİF/sa</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">⚽</div>
+          <div class="stat-value" id="statGoals">206</div>
+          <div class="stat-label">GOL</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">👑</div>
+          <div class="stat-value" id="statLeague">PRO</div>
+          <div class="stat-label">LİG</div>
+        </div>
       </div>
     </div>
 
-    <button class="withdraw-btn" id="withdrawBtn">💎 ÇEK</button>
-
-    <div class="combo-display" id="comboDisplay">🔥 3x COMBO</div>
-
-    <div class="round-indicator">
-      <div class="round-label">TUR</div>
-      <div class="round-value" id="roundValue">1/5</div>
-    </div>
-
-    <div class="power-container" id="powerContainer" style="display:none">
-      <div class="power-label">ŞUT GÜCÜ</div>
-      <div class="power-track">
-        <div class="power-fill" id="powerFill"></div>
-        <div class="power-marker" id="powerMarker" style="left:0%"></div>
+    <!-- GAME AREA -->
+    <div class="game-area">
+      <div class="field" id="field">
+        <div class="goal">
+          <div class="goal-net"></div>
+          <div class="goal-posts"></div>
+        </div>
+        <div class="keeper" id="keeper">🧤</div>
+        <div class="ball" id="ball">⚽</div>
+        <div class="zone left" data-dir="left">⬅️</div>
+        <div class="zone center" data-dir="center">⬆️</div>
+        <div class="zone right" data-dir="right">➡️</div>
+        <div class="combo" id="combo">🔥 3x COMBO</div>
+        <div class="result" id="result"></div>
       </div>
     </div>
 
-    <div class="instructions" id="instructions">Hedefi izle • Doğru anda tıkla</div>
+    <!-- SHOOT BUTTONS -->
+    <div class="shoot-btns">
+      <button class="shoot-btn" data-dir="left">
+        <span class="icon">⬅️</span>
+        <span>SOL</span>
+      </button>
+      <button class="shoot-btn" data-dir="center">
+        <span class="icon">⬆️</span>
+        <span>ORTA</span>
+      </button>
+      <button class="shoot-btn" data-dir="right">
+        <span class="icon">➡️</span>
+        <span>SAĞ</span>
+      </button>
+    </div>
 
-    <button class="shoot-btn-main" id="shootBtn">ŞUT</button>
-
-    <div class="energy-container">
+    <!-- ENERGY -->
+    <div class="energy-bar">
       <div class="energy-icon">⚡</div>
       <div class="energy-track"><div class="energy-fill" id="energyFill" style="width:51%"></div></div>
       <div class="energy-text" id="energyText">51/100</div>
     </div>
+  </div>
 
-    <div class="result-popup" id="resultPopup"></div>
+  <!-- SHOP SCREEN -->
+  <div class="screen" id="shop">
+    <div class="shop-header">
+      <span>🏪</span>
+      <span>Transfer Marketi</span>
+    </div>
+    <div class="shop-list" id="shopList"></div>
+  </div>
+
+  <!-- RANKING SCREEN -->
+  <div class="screen" id="ranking">
+    <div class="rank-header">
+      <span>🏆</span>
+      <span>Sıralamalar</span>
+    </div>
+    <div class="rank-list" id="rankList"></div>
+  </div>
+
+  <!-- CHAT SCREEN -->
+  <div class="screen" id="chat">
+    <div class="chat-header">
+      <span>💬</span>
+      <span>Sohbet</span>
+    </div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="chat-input-area">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Mesaj yaz...">
+      <button class="chat-send" id="chatSend">➤</button>
+    </div>
+  </div>
+
+  <!-- PROFILE SCREEN -->
+  <div class="screen" id="profile">
+    <div class="profile-header">
+      <div class="profile-avatar">⚽</div>
+      <div class="profile-name" id="profileName">Player_2847</div>
+      <div class="profile-league">
+        <span>👑</span>
+        <span>PRO LİG • Seviye 24</span>
+      </div>
+    </div>
+    <div class="profile-stats">
+      <div class="profile-stat">
+        <div class="profile-stat-icon">🎮</div>
+        <div class="profile-stat-val" id="pGames">142</div>
+        <div class="profile-stat-lbl">Maç</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-icon">🏆</div>
+        <div class="profile-stat-val" id="pWins">89</div>
+        <div class="profile-stat-lbl">Galibiyet</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-icon">💎</div>
+        <div class="profile-stat-val" id="pEarned">3.50</div>
+        <div class="profile-stat-lbl">TON</div>
+      </div>
+    </div>
+    <div class="profile-menu">
+      <div class="profile-item">
+        <span class="profile-item-icon">💎</span>
+        <span class="profile-item-text">Cüzdanım</span>
+        <span class="profile-item-arrow">›</span>
+      </div>
+      <div class="profile-item">
+        <span class="profile-item-icon">🎁</span>
+        <span class="profile-item-text">Günlük Bonus</span>
+        <span class="profile-item-arrow">›</span>
+      </div>
+      <div class="profile-item">
+        <span class="profile-item-icon">🏅</span>
+        <span class="profile-item-text">Başarımlar</span>
+        <span class="profile-item-arrow">›</span>
+      </div>
+      <div class="profile-item">
+        <span class="profile-item-icon">⚙️</span>
+        <span class="profile-item-text">Ayarlar</span>
+        <span class="profile-item-arrow">›</span>
+      </div>
+      <div class="profile-item">
+        <span class="profile-item-icon">📢</span>
+        <span class="profile-item-text">Arkadaş Davet Et</span>
+        <span class="profile-item-arrow">›</span>
+      </div>
+      <div class="profile-item">
+        <span class="profile-item-icon">❓</span>
+        <span class="profile-item-text">Yardım & Destek</span>
+        <span class="profile-item-arrow">›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-screen="arena">
+      <span class="icon">⚽</span>
+      <span>Arena</span>
+    </button>
+    <button class="nav-btn" data-screen="shop">
+      <span class="icon">🏪</span>
+      <span>Market</span>
+    </button>
+    <button class="nav-btn" data-screen="ranking">
+      <span class="icon">🏆</span>
+      <span>Sıralama</span>
+    </button>
+    <button class="nav-btn" data-screen="chat">
+      <span class="icon">💬</span>
+      <span>Sohbet</span>
+    </button>
+    <button class="nav-btn" data-screen="profile">
+      <span class="icon">👤</span>
+      <span>Profil</span>
+    </button>
   </div>
 </div>
 
+<!-- WITHDRAW MODAL -->
 <div class="modal" id="withdrawModal">
   <div class="modal-box">
     <h3>💎 TON Çek</h3>
@@ -161,6 +405,12 @@ html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,Blink
   </div>
 </div>
 
+<!-- ACHIEVEMENT -->
+<div class="achievement" id="achievement">
+  <span class="achievement-icon" id="achieveIcon">🏆</span>
+  <span id="achieveText">İlk Gol!</span>
+</div>
+
 <div class="notification" id="notification"></div>
 
 <script>
@@ -168,656 +418,33 @@ html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,Blink
 const tg = window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
-// ============ TON CONNECT ============
-let userWallet = null;
-try{
-  const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-    manifestUrl: 'https://raw.githubusercontent.com/yourusername/goalfiesta/main/manifest.json',
-    buttonRootId: 'tonconnect'
-  });
-  tonConnectUI.onStatusChange(w => {
-    userWallet = w;
-    if(w && tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-  });
-}catch(e){console.log('TON Connect yüklenemedi');}
-
 // ============ GAME STATE ============
 let state = {
   gfc: 20.432, ton: 3.50, energy: 51, maxEnergy: 100,
   goals: 206, power: 1, passiveRate: 2400, league: 'PRO',
   games: 142, wins: 89, sound: true, combo: 0,
-  lastPassive: Date.now(), lastEnergy: Date.now()
+  lastPassive: Date.now(), lastEnergy: Date.now(),
+  achievements: []
 };
-const saved = localStorage.getItem('goalfiesta_pro_v2');
+const saved = localStorage.getItem('goalfiesta_fun');
 if(saved){try{state = {...state, ...JSON.parse(saved)};}catch(e){}}
 
-// ============ CANVAS SETUP ============
-const cvs = document.getElementById('gameCanvas');
-const ctx = cvs.getContext('2d');
-let W, H;
-function resize(){
-  const r = cvs.getBoundingClientRect();
-  W = cvs.width = r.width * 2;
-  H = cvs.height = r.height * 2;
-}
-addEventListener('resize', resize);
-
-// ============ 3D PROJECTION ============
-const CAM = {
-  fov: 800,
-  dist: 600,
-  height: 200,
-  goalWidth: 280,
-  goalHeight: 180,
-  fieldLength: 800
-};
-
-function project3D(x, y, z){
-  // x: left-right (-1 to 1), y: up-down (-1 to 1), z: depth (0=far, 1=near)
-  const scale = CAM.fov / (CAM.dist + z * CAM.fieldLength);
-  const screenX = W/2 + x * CAM.goalWidth * scale * 2;
-  const screenY = H * 0.75 - y * CAM.goalHeight * scale - (1-z) * 100;
-  return {x: screenX, y: screenY, scale: scale};
+// ============ UI UPDATES ============
+function updateUI(){
+  document.getElementById('gfcBal').textContent = state.gfc.toFixed(3);
+  document.getElementById('tonBal').textContent = state.ton.toFixed(2);
+  document.getElementById('statPower').textContent = '+' + state.power;
+  document.getElementById('statPassive').textContent = '+' + state.passiveRate;
+  document.getElementById('statGoals').textContent = state.goals;
+  document.getElementById('energyFill').style.width = (state.energy/state.maxEnergy*100) + '%';
+  document.getElementById('energyText').textContent = Math.floor(state.energy) + '/' + state.maxEnergy;
+  document.getElementById('pGames').textContent = state.games;
+  document.getElementById('pWins').textContent = state.wins;
+  document.getElementById('pEarned').textContent = state.ton.toFixed(2);
+  localStorage.setItem('goalfiesta_fun', JSON.stringify(state));
 }
 
-// ============ GAME OBJECTS ============
-// Moving target (crosshair)
-const target = {
-  x: 0, y: 0, // -1 to 1 range
-  vx: 0.8, vy: 0.6, // speed
-  radius: 0.15,
-  active: false,
-  phase: 'idle' // idle, aiming, shooting, result
-};
-
-// Power bar
-const powerBar = {
-  value: 0,
-  speed: 1.5,
-  direction: 1,
-  active: false
-};
-
-// Ball
-const ball = {
-  x: 0, y: -0.8, z: 1, // start position
-  vx: 0, vy: 0, vz: 0,
-  rotation: 0,
-  trail: [],
-  animating: false
-};
-
-// Keeper
-const keeper = {
-  x: 0, y: 0,
-  targetX: 0,
-  jumpY: 0,
-  animating: false,
-  reactionTime: 0
-};
-
-// Particles
-let particles = [];
-
-// Round
-let currentRound = 1;
-const maxRounds = 5;
-
-// ============ DRAW FUNCTIONS ============
-function drawStadium(){
-  // Sky gradient
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.5);
-  skyGrad.addColorStop(0, '#000814');
-  skyGrad.addColorStop(0.5, '#001d3d');
-  skyGrad.addColorStop(1, '#003566');
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, W, H * 0.5);
-  
-  // Stadium lights
-  for(let i = 0; i < 4; i++){
-    const lx = W * 0.15 + i * W * 0.23;
-    const ly = H * 0.08;
-    const grad = ctx.createRadialGradient(lx, ly, 0, lx, ly, 80);
-    grad.addColorStop(0, 'rgba(255,255,200,0.3)');
-    grad.addColorStop(1, 'rgba(255,255,200,0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(lx-80, ly-80, 160, 160);
-  }
-  
-  // Crowd (animated dots)
-  const time = Date.now() / 1000;
-  ctx.fillStyle = 'rgba(255,255,255,0.2)';
-  for(let i = 0; i < 300; i++){
-    const x = (i * 37 + Math.sin(time + i) * 2) % W;
-    const y = H*0.05 + ((i * 23) % (H*0.25));
-    const size = 1 + Math.sin(time * 2 + i) * 0.5;
-    ctx.fillRect(x, y, size, size);
-  }
-  
-  // Advertising boards
-  const boardY = H * 0.32;
-  const boardH = 35;
-  ctx.fillStyle = 'rgba(0,0,0,0.8)';
-  ctx.fillRect(0, boardY, W, boardH);
-  ctx.strokeStyle = 'rgba(0,255,65,0.5)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(0, boardY, W, boardH);
-  
-  // Scrolling ads
-  const ads = ['⚽ GOALFIESTA PRO', '💎 TON CRYPTO', '🏆 WIN BIG', '⚡ PLAY NOW', '🔥 EARN REAL MONEY', '👑 PRO LEAGUE'];
-  ctx.font = 'bold 18px sans-serif';
-  ctx.fillStyle = '#00ff41';
-  ctx.textAlign = 'center';
-  const offset = (time * 60) % (W + 600);
-  for(let i = 0; i < ads.length; i++){
-    const x = (i * 250 - offset + W + 600) % (W + 600) - 300;
-    ctx.fillText(ads[i], x, boardY + 23);
-  }
-  
-  // Field (grass with perspective)
-  const fieldGrad = ctx.createLinearGradient(0, H*0.35, 0, H);
-  fieldGrad.addColorStop(0, '#0a3d0a');
-  fieldGrad.addColorStop(1, '#1a5f1a');
-  ctx.fillStyle = fieldGrad;
-  ctx.fillRect(0, H*0.35, W, H*0.65);
-  
-  // Grass stripes
-  ctx.fillStyle = 'rgba(255,255,255,0.03)';
-  for(let i = 0; i < 12; i++){
-    const y = H*0.35 + i * (H*0.65) / 12;
-    if(i % 2 === 0){
-      ctx.fillRect(0, y, W, (H*0.65)/12);
-    }
-  }
-  
-  // Field lines
-  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(W*0.1, H*0.35);
-  ctx.lineTo(W*0.05, H);
-  ctx.moveTo(W*0.9, H*0.35);
-  ctx.lineTo(W*0.95, H);
-  ctx.stroke();
-}
-
-function drawGoal(){
-  const goalLeft = project3D(-1, 0, 0);
-  const goalRight = project3D(1, 0, 0);
-  const goalTopLeft = project3D(-1, 1, 0);
-  const goalTopRight = project3D(1, 1, 0);
-  
-  // Net background
-  ctx.fillStyle = 'rgba(0,0,0,0.6)';
-  ctx.beginPath();
-  ctx.moveTo(goalLeft.x, goalLeft.y);
-  ctx.lineTo(goalRight.x, goalRight.y);
-  ctx.lineTo(goalTopRight.x, goalTopRight.y);
-  ctx.lineTo(goalTopLeft.x, goalTopLeft.y);
-  ctx.closePath();
-  ctx.fill();
-  
-  // Net pattern
-  ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-  ctx.lineWidth = 1;
-  const cells = 10;
-  for(let i = 0; i <= cells; i++){
-    const t = i / cells;
-    const bx = goalLeft.x + (goalRight.x - goalLeft.x) * t;
-    const by = goalLeft.y + (goalRight.y - goalLeft.y) * t;
-    const tx = goalTopLeft.x + (goalTopRight.x - goalTopLeft.x) * t;
-    const ty = goalTopLeft.y + (goalTopRight.y - goalTopLeft.y) * t;
-    ctx.beginPath();
-    ctx.moveTo(bx, by);
-    ctx.lineTo(tx, ty);
-    ctx.stroke();
-  }
-  for(let i = 0; i <= 5; i++){
-    const t = i / 5;
-    const lx = goalLeft.x + (goalTopLeft.x - goalLeft.x) * t;
-    const ly = goalLeft.y + (goalTopLeft.y - goalLeft.y) * t;
-    const rx = goalRight.x + (goalTopRight.x - goalRight.x) * t;
-    const ry = goalRight.y + (goalTopRight.y - goalRight.y) * t;
-    ctx.beginPath();
-    ctx.moveTo(lx, ly);
-    ctx.lineTo(rx, ry);
-    ctx.stroke();
-  }
-  
-  // Goal posts (glowing)
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 8;
-  ctx.lineCap = 'round';
-  ctx.shadowColor = '#ffd700';
-  ctx.shadowBlur = 20;
-  ctx.beginPath();
-  ctx.moveTo(goalLeft.x, goalLeft.y);
-  ctx.lineTo(goalTopLeft.x, goalTopLeft.y);
-  ctx.lineTo(goalTopRight.x, goalTopRight.y);
-  ctx.lineTo(goalRight.x, goalRight.y);
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-}
-
-function drawTarget(){
-  if(!target.active) return;
-  
-  const pos = project3D(target.x, target.y, 0);
-  const r = target.radius * 100 * pos.scale;
-  
-  // Outer ring
-  ctx.strokeStyle = 'rgba(255,215,0,0.8)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(pos.x, pos.y, r, 0, 7);
-  ctx.stroke();
-  
-  // Inner ring
-  ctx.strokeStyle = '#ffd700';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(pos.x, pos.y, r * 0.6, 0, 7);
-  ctx.stroke();
-  
-  // Center dot
-  ctx.fillStyle = '#ffd700';
-  ctx.beginPath();
-  ctx.arc(pos.x, pos.y, r * 0.2, 0, 7);
-  ctx.fill();
-  
-  // Glow
-  const glow = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, r * 1.5);
-  glow.addColorStop(0, 'rgba(255,215,0,0.3)');
-  glow.addColorStop(1, 'rgba(255,215,0,0)');
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(pos.x, pos.y, r * 1.5, 0, 7);
-  ctx.fill();
-}
-
-function drawKeeper(){
-  const pos = project3D(keeper.x, keeper.y, 0);
-  const size = 80 * pos.scale;
-  const jumpOffset = keeper.jumpY * 50;
-  
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  ctx.beginPath();
-  ctx.ellipse(pos.x, pos.y + 5, size*0.4, size*0.1, 0, 0, 7);
-  ctx.fill();
-  
-  ctx.save();
-  ctx.translate(pos.x, pos.y - jumpOffset);
-  
-  // Legs
-  ctx.fillStyle = '#000';
-  ctx.fillRect(-size*0.2, 0, size*0.12, size*0.35);
-  ctx.fillRect(size*0.08, 0, size*0.12, size*0.35);
-  
-  // Body (jersey)
-  const jerseyGrad = ctx.createLinearGradient(0, -size*0.5, 0, 0);
-  jerseyGrad.addColorStop(0, '#ff006e');
-  jerseyGrad.addColorStop(1, '#8338ec');
-  ctx.fillStyle = jerseyGrad;
-  ctx.fillRect(-size*0.25, -size*0.5, size*0.5, size*0.5);
-  
-  // Number
-  ctx.fillStyle = '#fff';
-  ctx.font = `bold ${size*0.25}px sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.fillText('1', 0, -size*0.15);
-  
-  // Head
-  ctx.fillStyle = '#ffd4a3';
-  ctx.beginPath();
-  ctx.arc(0, -size*0.65, size*0.18, 0, 7);
-  ctx.fill();
-  
-  // Gloves
-  ctx.fillStyle = '#ffd700';
-  const gloveSpread = keeper.animating ? size*0.4 : size*0.3;
-  ctx.fillRect(-size*0.45, -size*0.35, size*0.18, size*0.22);
-  ctx.fillRect(size*0.27, -size*0.35, size*0.18, size*0.22);
-  
-  ctx.restore();
-}
-
-function drawBall(){
-  // Trail
-  ball.trail.forEach((p, i) => {
-    const pos = project3D(p.x, p.y, p.z);
-    const alpha = i / ball.trail.length * 0.4;
-    const r = 0.08 * 100 * pos.scale * (i/ball.trail.length);
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y, r, 0, 7);
-    ctx.fillStyle = `rgba(255,215,0,${alpha})`;
-    ctx.fill();
-  });
-  
-  const pos = project3D(ball.x, ball.y, ball.z);
-  const r = 0.1 * 100 * pos.scale;
-  
-  // Shadow
-  const shadowPos = project3D(ball.x, -0.8, ball.z);
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  ctx.beginPath();
-  ctx.ellipse(shadowPos.x, shadowPos.y, r*0.7, r*0.25, 0, 0, 7);
-  ctx.fill();
-  
-  // Ball
-  const ballGrad = ctx.createRadialGradient(pos.x - r*0.3, pos.y - r*0.3, 0, pos.x, pos.y, r);
-  ballGrad.addColorStop(0, '#fff');
-  ballGrad.addColorStop(1, '#ccc');
-  ctx.beginPath();
-  ctx.arc(pos.x, pos.y, r, 0, 7);
-  ctx.fillStyle = ballGrad;
-  ctx.fill();
-  ctx.strokeStyle = '#333';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  
-  // Pentagon pattern (rotating)
-  ctx.save();
-  ctx.translate(pos.x, pos.y);
-  ctx.rotate(ball.rotation);
-  ctx.fillStyle = '#222';
-  for(let i = 0; i < 5; i++){
-    const a = i * Math.PI * 2 / 5;
-    ctx.beginPath();
-    ctx.arc(Math.cos(a)*r*0.5, Math.sin(a)*r*0.5, r*0.22, 0, 7);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawParticles(){
-  particles.forEach(p => {
-    const pos = project3D(p.x, p.y, p.z);
-    const r = p.size * pos.scale * p.life;
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y, r, 0, 7);
-    ctx.fillStyle = p.color;
-    ctx.globalAlpha = p.life;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  });
-}
-
-function createExplosion(x, y, z, color, count=40){
-  for(let i = 0; i < count; i++){
-    const a = Math.random() * Math.PI * 2;
-    const s = 0.1 + Math.random() * 0.3;
-    particles.push({
-      x, y, z: z || 0,
-      vx: Math.cos(a) * s,
-      vy: Math.sin(a) * s,
-      vz: Math.random() * 0.3,
-      life: 1,
-      color,
-      size: 4 + Math.random() * 6
-    });
-  }
-}
-
-// ============ GAME LOGIC ============
-function updateTarget(){
-  if(!target.active) return;
-  
-  target.x += target.vx * 0.016;
-  target.y += target.vy * 0.016;
-  
-  // Bounce off walls
-  if(target.x < -0.9 || target.x > 0.9) target.vx *= -1;
-  if(target.y < -0.7 || target.y > 0.7) target.vy *= -1;
-  
-  // Keep in bounds
-  target.x = Math.max(-0.9, Math.min(0.9, target.x));
-  target.y = Math.max(-0.7, Math.min(0.7, target.y));
-}
-
-function updatePowerBar(){
-  if(!powerBar.active) return;
-  
-  powerBar.value += powerBar.speed * powerBar.direction * 0.016;
-  if(powerBar.value >= 1){
-    powerBar.value = 1;
-    powerBar.direction = -1;
-  } else if(powerBar.value <= 0){
-    powerBar.value = 0;
-    powerBar.direction = 1;
-  }
-  
-  document.getElementById('powerFill').style.width = (powerBar.value * 100) + '%';
-  document.getElementById('powerMarker').style.left = (powerBar.value * 100) + '%';
-}
-
-function shoot(){
-  if(state.energy < 5){
-    showNotification('⚡ Yeterli enerji yok!');
-    return;
-  }
-  if(ball.animating) return;
-  
-  state.energy -= 5;
-  updateUI();
-  
-  document.getElementById('shootBtn').disabled = true;
-  document.getElementById('powerContainer').style.display = 'block';
-  document.getElementById('instructions').classList.remove('show');
-  
-  // Start power bar
-  powerBar.active = true;
-  powerBar.value = 0;
-  powerBar.direction = 1;
-  
-  // Wait for second click to lock power
-  const shootBtn = document.getElementById('shootBtn');
-  shootBtn.textContent = 'GÜÇ';
-  shootBtn.classList.add('charging');
-  
-  let powerLocked = false;
-  const lockPower = () => {
-    if(powerLocked) return;
-    powerLocked = true;
-    powerBar.active = false;
-    shootBtn.classList.remove('charging');
-    shootBtn.textContent = 'ŞUT';
-    
-    // Execute shot
-    executeShot(powerBar.value);
-  };
-  
-  shootBtn.onclick = lockPower;
-  
-  // Auto-lock after 2 seconds if player doesn't click
-  setTimeout(() => {
-    if(!powerLocked) lockPower();
-  }, 2000);
-}
-
-function executeShot(power){
-  target.active = false;
-  ball.animating = true;
-  ball.trail = [];
-  
-  // Ball trajectory based on target position and power
-  const targetX = target.x;
-  const targetY = target.y;
-  const duration = 800 + (1 - power) * 400; // stronger = faster
-  
-  // AI keeper reaction
-  const reactionDelay = 200 + Math.random() * 300;
-  const keeperTargetX = targetX + (Math.random() - 0.5) * 0.3; // imperfect reaction
-  const keeperTargetY = targetY + (Math.random() - 0.5) * 0.2;
-  
-  setTimeout(() => {
-    keeper.animating = true;
-    keeper.targetX = keeperTargetX;
-    keeper.targetY = keeperTargetY;
-  }, reactionDelay);
-  
-  const start = performance.now();
-  const startX = 0, startY = -0.8, startZ = 1;
-  
-  function animate(ts){
-    const t = Math.min(1, (ts - start) / duration);
-    const ease = 1 - Math.pow(1 - t, 3);
-    
-    // Ball movement
-    ball.x = startX + (targetX - startX) * ease;
-    ball.y = startY + (targetY - startY) * ease;
-    ball.z = startZ + (0 - startZ) * ease;
-    ball.rotation += 0.3;
-    
-    // Arc trajectory
-    ball.y += Math.sin(t * Math.PI) * 0.3;
-    
-    ball.trail.push({x: ball.x, y: ball.y, z: ball.z});
-    if(ball.trail.length > 15) ball.trail.shift();
-    
-    // Keeper movement
-    if(keeper.animating){
-      const kt = Math.min(1, (ts - start - reactionDelay) / 500);
-      if(kt > 0){
-        const kease = 1 - Math.pow(1 - kt, 2);
-        keeper.x = keeper.targetX * kease;
-        keeper.y = keeper.targetY * kease;
-        keeper.jumpY = Math.sin(kt * Math.PI) * 0.5;
-      }
-    }
-    
-    if(t < 1){
-      requestAnimationFrame(animate);
-    } else {
-      // Check result
-      const distance = Math.sqrt(
-        Math.pow(targetX - keeper.x, 2) + 
-        Math.pow(targetY - keeper.y, 2)
-      );
-      const isGoal = distance > 0.25;
-      
-      ball.animating = false;
-      keeper.animating = false;
-      keeper.x = 0;
-      keeper.y = 0;
-      keeper.jumpY = 0;
-      
-      if(isGoal){
-        const perfect = distance > 0.5;
-        resultText = perfect ? '🎯 MÜKEMMEL!' : '⚽ GOOOL!';
-        resultType = perfect ? 'perfect' : 'goal';
-        createExplosion(ball.x, ball.y, ball.z, '#ffd700', 60);
-        
-        const multiplier = perfect ? 3 : 1;
-        state.gfc += 10 * state.power * multiplier;
-        state.ton += 0.01 * state.power * multiplier;
-        state.goals++;
-        state.combo++;
-        
-        showNotification(`+${(10*state.power*multiplier).toFixed(0)} GFC, +${(0.01*state.power*multiplier).toFixed(3)} TON`);
-        if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      } else {
-        resultText = '🧤 KURTARDI!';
-        resultType = 'save';
-        createExplosion(keeper.x, keeper.y, 0, '#ff3366', 30);
-        state.combo = 0;
-        if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-      }
-      
-      showResult(resultText, resultType);
-      updateUI();
-      
-      setTimeout(() => {
-        nextRound();
-      }, 2000);
-    }
-  }
-  requestAnimationFrame(animate);
-}
-
-function showResult(text, type){
-  const popup = document.getElementById('resultPopup');
-  popup.textContent = text;
-  popup.className = `result-popup ${type} show`;
-  setTimeout(() => popup.className = 'result-popup', 1500);
-  
-  // Update combo display
-  if(state.combo > 1){
-    const combo = document.getElementById('comboDisplay');
-    combo.textContent = `🔥 ${state.combo}x COMBO`;
-    combo.classList.add('show');
-    setTimeout(() => combo.classList.remove('show'), 2000);
-  }
-}
-
-function nextRound(){
-  currentRound++;
-  if(currentRound > maxRounds){
-    endMatch();
-    return;
-  }
-  
-  document.getElementById('roundValue').textContent = `${currentRound}/${maxRounds}`;
-  document.getElementById('shootBtn').disabled = false;
-  document.getElementById('powerContainer').style.display = 'none';
-  document.getElementById('instructions').classList.add('show');
-  
-  // Reset target with new speed
-  target.x = (Math.random() - 0.5) * 1.5;
-  target.y = (Math.random() - 0.5) * 1;
-  target.vx = (0.6 + Math.random() * 0.4) * (Math.random() < 0.5 ? 1 : -1);
-  target.vy = (0.4 + Math.random() * 0.3) * (Math.random() < 0.5 ? 1 : -1);
-  target.active = true;
-}
-
-function endMatch(){
-  state.games++;
-  if(state.combo >= 3) state.wins++;
-  updateUI();
-  showNotification(`🏆 Maç bitti! ${state.combo} gol attın!`);
-  setTimeout(() => {
-    currentRound = 1;
-    document.getElementById('roundValue').textContent = '1/5';
-    nextRound();
-  }, 3000);
-}
-
-// ============ MAIN LOOP ============
-function draw(){
-  ctx.clearRect(0, 0, W, H);
-  drawStadium();
-  drawGoal();
-  drawKeeper();
-  drawTarget();
-  drawBall();
-  drawParticles();
-  
-  updateTarget();
-  updatePowerBar();
-  
-  // Update particles
-  particles = particles.filter(p => {
-    p.x += p.vx * 0.016;
-    p.y += p.vy * 0.016;
-    p.z = (p.z || 0) + p.vz * 0.016;
-    p.vz -= 0.015;
-    p.life -= 0.02;
-    return p.life > 0;
-  });
-  
-  requestAnimationFrame(draw);
-}
-
-// ============ EVENT HANDLERS ============
-document.getElementById('shootBtn').onclick = shoot;
-
-cvs.addEventListener('click', () => {
-  if(target.active && !ball.animating){
-    shoot();
-  }
-});
-
-// ============ PASSIVE INCOME & ENERGY ============
+// ============ PASSIVE INCOME ============
 function updatePassive(){
   const now = Date.now();
   const elapsed = (now - state.lastPassive) / 1000;
@@ -827,6 +454,7 @@ function updatePassive(){
 }
 setInterval(updatePassive, 1000);
 
+// ============ ENERGY REGEN ============
 function updateEnergy(){
   const now = Date.now();
   const elapsed = (now - state.lastEnergy) / 1000;
@@ -838,15 +466,101 @@ function updateEnergy(){
 }
 setInterval(updateEnergy, 1000);
 
-// ============ UI ============
-function updateUI(){
-  document.getElementById('gfcBal').textContent = state.gfc.toFixed(3);
-  document.getElementById('tonBal').textContent = state.ton.toFixed(2) + ' 💎';
-  document.getElementById('energyFill').style.width = (state.energy/state.maxEnergy*100) + '%';
-  document.getElementById('energyText').textContent = Math.floor(state.energy) + '/' + state.maxEnergy;
-  localStorage.setItem('goalfiesta_pro_v2', JSON.stringify(state));
+// ============ SHOOT MECHANIC ============
+const keeper = document.getElementById('keeper');
+const ball = document.getElementById('ball');
+const result = document.getElementById('result');
+const combo = document.getElementById('combo');
+const shootBtns = document.querySelectorAll('.shoot-btn');
+const zones = document.querySelectorAll('.zone');
+
+function shoot(direction){
+  if(state.energy < 5){
+    showNotification('⚡ Yeterli enerji yok!');
+    return;
+  }
+  
+  state.energy -= 5;
+  updateUI();
+  shootBtns.forEach(b => b.disabled = true);
+  zones.forEach(z => z.classList.remove('active'));
+  
+  // Highlight chosen zone
+  document.querySelector(`.zone.${direction}`).classList.add('active');
+  
+  // Reset animations
+  ball.className = 'ball';
+  keeper.className = 'keeper';
+  result.className = 'result';
+  
+  // AI keeper choice
+  const dirs = ['left', 'center', 'right'];
+  const keeperDir = dirs[Math.floor(Math.random() * 3)];
+  
+  // Animate
+  setTimeout(() => {
+    ball.classList.add('shoot-' + direction);
+  }, 50);
+  
+  setTimeout(() => {
+    keeper.classList.add('jump-' + keeperDir);
+  }, 200);
+  
+  setTimeout(() => {
+    const isGoal = direction !== keeperDir;
+    
+    if(isGoal){
+      result.textContent = '⚽ GOOOL!';
+      result.className = 'result goal show';
+      
+      state.gfc += 10 * state.power;
+      state.ton += 0.01 * state.power;
+      state.goals++;
+      state.combo++;
+      
+      showNotification(`+${(10*state.power).toFixed(0)} 💰 GFC, +${(0.01*state.power).toFixed(3)} 💎 TON`);
+      
+      // Check achievements
+      if(state.goals === 1 && !state.achievements.includes('first_goal')){
+        state.achievements.push('first_goal');
+        showAchievement('🏆', 'İlk Gol!');
+      }
+      if(state.combo === 5 && !state.achievements.includes('combo_5')){
+        state.achievements.push('combo_5');
+        showAchievement('🔥', '5x Combo!');
+      }
+      if(state.goals === 100 && !state.achievements.includes('goals_100')){
+        state.achievements.push('goals_100');
+        showAchievement('💯', '100 Gol!');
+      }
+      
+      if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    } else {
+      result.textContent = '🧤 KURTARDI!';
+      result.className = 'result save show';
+      state.combo = 0;
+      if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+    }
+    
+    // Show combo
+    if(state.combo > 1){
+      combo.textContent = `🔥 ${state.combo}x COMBO`;
+      combo.classList.add('show');
+      setTimeout(() => combo.classList.remove('show'), 2000);
+    }
+    
+    updateUI();
+    
+    setTimeout(() => {
+      shootBtns.forEach(b => b.disabled = false);
+      zones.forEach(z => z.classList.remove('active'));
+    }, 1000);
+  }, 700);
 }
 
+shootBtns.forEach(btn => btn.onclick = () => shoot(btn.dataset.dir));
+
+// ============ NOTIFICATIONS ============
 function showNotification(msg){
   const el = document.getElementById('notification');
   el.textContent = msg;
@@ -854,13 +568,155 @@ function showNotification(msg){
   setTimeout(() => el.classList.remove('show'), 2000);
 }
 
+function showAchievement(icon, text){
+  const el = document.getElementById('achievement');
+  document.getElementById('achieveIcon').textContent = icon;
+  document.getElementById('achieveText').textContent = text;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+  if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+}
+
+// ============ NAVIGATION ============
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(btn.dataset.screen).classList.add('active');
+  };
+});
+
+// ============ SHOP ============
+const shopItems = [
+  {icon:'⚡', name:'Hız Botu', desc:'+20% şut hızı', price:500},
+  {icon:'🎯', name:'İsabet Lazeri', desc:'+15% gol şansı', price:800},
+  {icon:'🔥', name:'Ateş Topu', desc:'2x GFC kazancı', price:1500},
+  {icon:'💎', name:'Elmas Ayakkabı', desc:'2x TON kazancı', price:2500},
+  {icon:'👑', name:'Kral Tacı', desc:'PRO Lig erişimi', price:5000},
+  {icon:'🛡️', name:'Kaleci Eldiveni', desc:'AI kaleci zayıflar', price:1200},
+  {icon:'⚽', name:'Altın Top', desc:'+50 GFC/gol', price:2000},
+  {icon:'🎪', name:'Stadyum Upgrade', desc:'Pasif gelir +500/sa', price:3000},
+];
+
+function renderShop(){
+  const list = document.getElementById('shopList');
+  list.innerHTML = '';
+  shopItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    div.innerHTML = `
+      <div class="shop-icon">${item.icon}</div>
+      <div class="shop-info">
+        <div class="shop-name">${item.name}</div>
+        <div class="shop-desc">${item.desc}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="shop-price">💰 ${item.price}</div>
+        <button class="buy-btn" ${state.gfc<item.price?'disabled':''}>Satın Al</button>
+      </div>
+    `;
+    div.querySelector('.buy-btn').onclick = () => {
+      if(state.gfc >= item.price){
+        state.gfc -= item.price;
+        if(item.name.includes('Stadyum')) state.passiveRate += 500;
+        if(item.name.includes('Hız') || item.name.includes('İsabet')) state.power++;
+        updateUI();
+        renderShop();
+        showNotification(`✅ ${item.name} satın alındı!`);
+        if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      }
+    };
+    list.appendChild(div);
+  });
+}
+renderShop();
+
+// ============ RANKING ============
+const fakePlayers = [
+  {name:'CryptoKing_99', avatar:'👑', goals:1847, earn:284.5},
+  {name:'PenaltyPro', avatar:'🎯', goals:1523, earn:256.2},
+  {name:'GoalMachine', avatar:'⚽', goals:1398, earn:230.8},
+  {name:'TONMaster', avatar:'💎', goals:1201, earn:196.4},
+  {name:'KickAss_X', avatar:'🔥', goals:1087, earn:174.1},
+  {name:'StrikerPro', avatar:'⚡', goals:945, earn:152.3},
+  {name:'NetBuster', avatar:'🥅', goals:823, earn:134.7},
+  {name:'Sen', avatar:'⚽', goals:state.goals, earn:state.ton, me:true},
+];
+
+function renderRanking(){
+  const list = document.getElementById('rankList');
+  list.innerHTML = '';
+  const sorted = [...fakePlayers].sort((a,b) => b.earn - a.earn);
+  sorted.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'rank-item' + (p.me ? ' me' : '');
+    const rankClass = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    div.innerHTML = `
+      <div class="rank-num ${rankClass}">${i+1}</div>
+      <div class="rank-avatar">${p.avatar}</div>
+      <div class="rank-info">
+        <div class="rank-name">${p.name}${p.me?' (Sen)':''}</div>
+        <div class="rank-sub">⚽ ${p.goals} gol</div>
+      </div>
+      <div class="rank-earn">💎 ${p.earn.toFixed(2)}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+renderRanking();
+
+// ============ CHAT ============
+const chatMessages = [
+  {user:'CryptoKing_99', text:'Az önce 50 TON kazandım! 🏆', time:'14:23'},
+  {user:'PenaltyPro', text:'Bu oyun çok bağımlılık yapıyor 😅', time:'14:24'},
+  {user:'GoalMachine', text:'PRO ligde kim var?', time:'14:25'},
+  {user:'TONMaster', text:'Yeni market öğeleri harika! 🔥', time:'14:26'},
+];
+
+function renderChat(){
+  const list = document.getElementById('chatList');
+  list.innerHTML = '';
+  chatMessages.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'chat-msg ' + (m.user === 'Sen' ? 'me' : 'other');
+    div.innerHTML = `
+      <div class="chat-user">${m.user}</div>
+      <div class="chat-text">${m.text}</div>
+    `;
+    list.appendChild(div);
+  });
+  list.scrollTop = list.scrollHeight;
+}
+renderChat();
+
+document.getElementById('chatSend').onclick = () => {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(text){
+    const now = new Date();
+    chatMessages.push({user:'Sen', text, time:`${now.getHours()}:${now.getMinutes().toString().padStart(2,'0')}`});
+    input.value = '';
+    renderChat();
+    if(tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    setTimeout(() => {
+      const replies = ['Harika! 🔥','Katılıyorum','GG!','👏','Aynen!','⚽⚽⚽'];
+      chatMessages.push({user:'CryptoKing_99', text:replies[Math.floor(Math.random()*replies.length)], time:`${now.getHours()}:${(now.getMinutes()+1).toString().padStart(2,'0')}`});
+      renderChat();
+    }, 1500);
+  }
+};
+
+document.getElementById('chatInput').addEventListener('keypress', e => {
+  if(e.key === 'Enter') document.getElementById('chatSend').click();
+});
+
 // ============ WITHDRAW ============
 document.getElementById('withdrawBtn').onclick = () => {
   document.getElementById('modalTon').textContent = state.ton.toFixed(2);
   document.getElementById('withdrawModal').classList.add('show');
 };
 document.getElementById('confirmWithdraw').onclick = () => {
-  if(!userWallet){showNotification('❌ Önce cüzdan bağla!');return;}
   if(state.ton < 5){showNotification('❌ Min 5.00 TON!');return;}
   state.ton = 0;
   updateUI();
@@ -876,10 +732,7 @@ document.getElementById('btnSound').onclick = e => {
 };
 
 // ============ INIT ============
-resize();
 updateUI();
-nextRound();
-requestAnimationFrame(draw);
 </script>
 </body>
 </html>
