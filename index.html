@@ -5,284 +5,156 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>GOALFIESTA PRO ⚽</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-:root{--neon:#00ff41;--neon2:#00cc33;--gold:#ffd700;--cyan:#00e5ff;--bg:#001a00;--bg2:#002200;--danger:#ff3366}
-html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow:hidden}
-#app{height:100vh;max-width:500px;margin:0 auto;display:flex;flex-direction:column;position:relative;background:linear-gradient(180deg,#001a00,#000)}
+:root{--neon:#00ff41;--neon2:#00cc33;--gold:#ffd700;--cyan:#00e5ff;--bg:#000;--danger:#ff3366;--purple:#8338ec}
+html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{height:100vh;max-width:500px;margin:0 auto;display:flex;flex-direction:column;position:relative;background:#000}
 
 /* HEADER */
-.hdr{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,255,65,.3);z-index:10}
-.logo{font-weight:900;font-size:20px;color:var(--neon);text-shadow:0 0 15px var(--neon);letter-spacing:2px}
+.hdr{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(0,0,0,.9),transparent);z-index:10;position:relative}
+.logo{font-weight:900;font-size:22px;letter-spacing:3px;background:linear-gradient(90deg,#fff,var(--neon));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 0 30px rgba(0,255,65,.5)}
+.logo small{font-size:10px;opacity:.6;-webkit-text-fill-color:#888}
 .hdr-right{display:flex;gap:8px;align-items:center}
-.hdr-btn{width:36px;height:36px;border-radius:10px;background:rgba(0,255,65,.15);border:1px solid rgba(0,255,65,.4);color:var(--neon);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-#tonconnect button{background:linear-gradient(135deg,var(--gold),#ff8c00)!important;color:#000!important;border:none!important;border-radius:10px!important;padding:6px 12px!important;font-weight:900!important;font-size:11px!important}
+.hdr-btn{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(10px)}
+.hdr-btn:active{transform:scale(.92)}
+#tonconnect button{background:linear-gradient(135deg,var(--gold),#ff8c00)!important;color:#000!important;border:none!important;border-radius:10px!important;padding:8px 14px!important;font-weight:900!important;font-size:11px!important}
 
-/* SCREENS */
-.screen{flex:1;display:none;flex-direction:column;overflow:hidden}
-.screen.active{display:flex}
+/* GAME CANVAS */
+#gameCanvas{width:100%;flex:1;display:block;touch-action:none;background:#000}
 
-/* ARENA */
-#arena{position:relative}
-#fieldCanvas{width:100%;flex:1;display:block;touch-action:none}
+/* OVERLAY UI */
+.overlay{position:absolute;inset:0;pointer-events:none;z-index:5}
+.overlay > *{pointer-events:auto}
 
-/* BALANCE OVERLAY */
-.balance-overlay{position:absolute;top:10px;left:10px;right:10px;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);border:1px solid rgba(0,255,65,.4);border-radius:12px;padding:10px;z-index:5}
-.balance-row{display:flex;justify-content:space-between;margin-bottom:6px}
-.balance-item{flex:1;text-align:center}
-.balance-item:first-child{border-right:1px solid rgba(0,255,65,.3);padding-right:8px}
-.balance-lbl{font-size:9px;color:#88ff88;letter-spacing:1px}
-.balance-val{font-size:20px;font-weight:900}
-.balance-val.gfc{color:var(--neon);text-shadow:0 0 10px var(--neon)}
-.balance-val.ton{color:var(--cyan);text-shadow:0 0 10px var(--cyan)}
-.mini-stats{display:flex;justify-content:space-around;font-size:10px;color:#88ff88}
-.mini-stats span b{color:var(--gold);display:block;font-size:12px}
+/* TOP STATS BAR */
+.top-stats{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;z-index:6}
+.stat-card{flex:1;background:rgba(0,0,0,.7);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
+.stat-label{font-size:9px;color:#888;letter-spacing:1.5px;text-transform:uppercase}
+.stat-value{font-size:18px;font-weight:900;margin-top:2px}
+.stat-value.gfc{color:var(--neon);text-shadow:0 0 15px rgba(0,255,65,.5)}
+.stat-value.ton{color:var(--cyan);text-shadow:0 0 15px rgba(0,229,255,.5)}
 
-/* SHOOT CONTROLS */
-.shoot-controls{position:absolute;bottom:80px;left:0;right:0;display:flex;gap:8px;padding:0 12px;z-index:5}
-.shoot-btn{flex:1;padding:14px 8px;border-radius:12px;border:2px solid var(--neon);background:rgba(0,0,0,.7);backdrop-filter:blur(10px);color:var(--neon);font-weight:900;font-size:13px;cursor:pointer;transition:all .2s;text-align:center}
-.shoot-btn:active{transform:scale(.95);background:rgba(0,255,65,.3)}
-.shoot-btn:disabled{opacity:.3}
+/* COMBO */
+.combo-display{position:absolute;top:90px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(255,215,0,.2),rgba(255,140,0,.1));border:1px solid var(--gold);border-radius:12px;padding:6px 16px;font-weight:900;font-size:14px;color:var(--gold);opacity:0;transition:opacity .3s;z-index:7}
+.combo-display.show{opacity:1;animation:comboPulse .5s}
+@keyframes comboPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.1)}}
+
+/* POWER BAR */
+.power-container{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);width:80%;max-width:300px;z-index:7}
+.power-label{text-align:center;font-size:11px;color:#888;letter-spacing:2px;margin-bottom:6px;text-transform:uppercase}
+.power-track{height:14px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);border-radius:7px;overflow:hidden;position:relative;backdrop-filter:blur(10px)}
+.power-fill{height:100%;background:linear-gradient(90deg,#00ff41,#ffd700,#ff3366);border-radius:7px;width:0%;transition:none;box-shadow:0 0 20px rgba(0,255,65,.5)}
+.power-marker{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;border-radius:2px;box-shadow:0 0 10px #fff}
+
+/* SHOOT BUTTON */
+.shoot-btn-main{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--neon2));border:3px solid #fff;color:#000;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 0 40px rgba(0,255,65,.6),0 10px 30px rgba(0,0,0,.5);z-index:8;transition:all .2s;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+.shoot-btn-main:active{transform:translateX(-50%) scale(.9)}
+.shoot-btn-main:disabled{opacity:.3;cursor:not-allowed}
+.shoot-btn-main.charging{animation:chargePulse .5s infinite}
+@keyframes chargePulse{0%,100%{box-shadow:0 0 40px rgba(0,255,65,.6),0 10px 30px rgba(0,0,0,.5)}50%{box-shadow:0 0 60px rgba(0,255,65,.9),0 10px 30px rgba(0,0,0,.5)}}
 
 /* ENERGY BAR */
-.energy-bar{position:absolute;bottom:10px;left:12px;right:12px;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);border:1px solid rgba(0,255,65,.3);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px;z-index:5}
-.energy-fill-track{flex:1;height:12px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden}
-.energy-fill{height:100%;background:linear-gradient(90deg,#ffd700,#ff8c00);border-radius:6px;transition:width .3s;box-shadow:0 0 10px rgba(255,215,0,.5)}
-.energy-text{font-size:12px;font-weight:900;font-family:monospace;min-width:50px;text-align:right}
+.energy-container{position:absolute;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,.7);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:7}
+.energy-icon{font-size:20px}
+.energy-track{flex:1;height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.energy-fill{height:100%;background:linear-gradient(90deg,#ffd700,#ff8c00);border-radius:4px;transition:width .3s;box-shadow:0 0 10px rgba(255,215,0,.5)}
+.energy-text{font-size:12px;font-weight:900;font-family:'SF Mono',monospace;min-width:50px;text-align:right}
 
 /* RESULT POPUP */
-.result-popup{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:42px;font-weight:900;z-index:20;opacity:0;pointer-events:none;text-shadow:0 0 30px currentColor}
-.result-popup.show{opacity:1;animation:popIn .6s}
+.result-popup{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-size:48px;font-weight:900;z-index:20;opacity:0;pointer-events:none;text-shadow:0 0 40px currentColor;letter-spacing:2px}
+.result-popup.show{opacity:1;animation:resultPop .8s}
 .result-popup.goal{color:var(--gold)}
 .result-popup.save{color:var(--danger)}
-@keyframes popIn{0%{transform:translate(-50%,-50%) scale(0) rotate(-20deg)}50%{transform:translate(-50%,-50%) scale(1.4) rotate(5deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
+.result-popup.perfect{color:var(--neon)}
+@keyframes resultPop{0%{transform:translate(-50%,-50%) scale(0) rotate(-30deg);opacity:0}30%{transform:translate(-50%,-50%) scale(1.5) rotate(10deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}}
 
-/* MARKET */
-.market-header{padding:14px;font-size:20px;font-weight:900;color:var(--neon);border-bottom:1px solid rgba(0,255,65,.3)}
-.market-list{flex:1;overflow-y:auto;padding:12px}
-.market-item{background:linear-gradient(135deg,rgba(0,255,65,.1),rgba(0,204,51,.05));border:1px solid rgba(0,255,65,.3);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
-.market-icon{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--neon),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:28px}
-.market-info{flex:1}
-.market-name{font-weight:900;font-size:14px}
-.market-desc{font-size:11px;color:#88ff88;margin-top:2px}
-.market-price{font-weight:900;color:var(--gold);font-size:14px}
-.buy-btn{background:var(--neon);color:#000;border:none;padding:8px 14px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer}
-.buy-btn:disabled{opacity:.3}
+/* ROUND INDICATOR */
+.round-indicator{position:absolute;top:90px;right:10px;background:rgba(0,0,0,.7);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 12px;z-index:7}
+.round-label{font-size:9px;color:#888;letter-spacing:1px}
+.round-value{font-size:20px;font-weight:900;color:var(--gold)}
 
-/* RANKING */
-.rank-header{padding:14px;font-size:20px;font-weight:900;color:var(--neon);border-bottom:1px solid rgba(0,255,65,.3);display:flex;justify-content:space-between;align-items:center}
-.rank-tabs{display:flex;gap:6px}
-.rank-tab{padding:4px 10px;border-radius:8px;background:rgba(0,255,65,.1);color:#88ff88;font-size:11px;font-weight:700;cursor:pointer;border:1px solid transparent}
-.rank-tab.active{background:var(--neon);color:#000;border-color:var(--neon)}
-.rank-list{flex:1;overflow-y:auto;padding:12px}
-.rank-item{display:flex;align-items:center;gap:10px;background:rgba(0,255,65,.08);border-radius:10px;padding:10px;margin-bottom:6px;border:1px solid rgba(0,255,65,.2)}
-.rank-item.me{border-color:var(--gold);background:rgba(255,215,0,.1)}
-.rank-num{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
-.rank-num.gold{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#000}
-.rank-num.silver{background:linear-gradient(135deg,#c0c0c0,#808080);color:#000}
-.rank-num.bronze{background:linear-gradient(135deg,#cd7f32,#8b4513);color:#fff}
-.rank-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:18px}
-.rank-info{flex:1}
-.rank-name{font-weight:900;font-size:13px}
-.rank-sub{font-size:10px;color:#88ff88}
-.rank-earn{font-weight:900;color:var(--gold);font-size:13px}
-
-/* CHAT */
-.chat-header{padding:14px;font-size:20px;font-weight:900;color:var(--neon);border-bottom:1px solid rgba(0,255,65,.3);display:flex;justify-content:space-between;align-items:center}
-.chat-tabs{display:flex;gap:6px}
-.chat-tab{padding:4px 10px;border-radius:8px;background:rgba(0,255,65,.1);color:#88ff88;font-size:11px;font-weight:700;cursor:pointer}
-.chat-tab.active{background:var(--neon);color:#000}
-.chat-list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.chat-msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:13px;position:relative}
-.chat-msg.other{background:rgba(0,255,65,.15);border:1px solid rgba(0,255,65,.3);align-self:flex-start;border-bottom-left-radius:4px}
-.chat-msg.me{background:rgba(0,229,255,.15);border:1px solid rgba(0,229,255,.3);align-self:flex-end;border-bottom-right-radius:4px}
-.chat-user{font-size:10px;color:var(--neon);font-weight:700;margin-bottom:3px}
-.chat-text{line-height:1.4}
-.chat-time{font-size:9px;color:#88ff88;margin-top:3px;text-align:right}
-.voice-msg{display:flex;align-items:center;gap:8px}
-.voice-play{width:32px;height:32px;border-radius:50%;background:var(--neon);color:#000;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.voice-wave{flex:1;height:20px;display:flex;align-items:center;gap:2px}
-.voice-bar{width:3px;background:var(--neon);border-radius:2px;animation:wave 1s ease-in-out infinite}
-@keyframes wave{0%,100%{height:4px}50%{height:16px}}
-.voice-duration{font-size:11px;color:#88ff88}
-.chat-input-area{padding:10px;background:rgba(0,0,0,.6);border-top:1px solid rgba(0,255,65,.3);display:flex;gap:8px;align-items:center}
-.chat-input{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(0,255,65,.3);border-radius:20px;padding:10px 14px;color:#fff;font-size:13px}
-.chat-input:focus{outline:none;border-color:var(--neon)}
-.voice-btn,.send-btn{width:40px;height:40px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
-.voice-btn{background:var(--danger);color:#fff}
-.voice-btn.recording{animation:pulse 1s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,51,102,.7)}50%{box-shadow:0 0 0 10px rgba(255,51,102,0)}}
-.send-btn{background:var(--neon);color:#000}
-.online-users{padding:8px 12px;font-size:11px;color:#88ff88;background:rgba(0,255,65,.05);border-bottom:1px solid rgba(0,255,65,.2)}
-.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--neon);margin-right:6px;animation:blink 1.5s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-
-/* PROFILE */
-.profile-header{padding:20px;text-align:center;background:linear-gradient(180deg,rgba(0,255,65,.2),transparent);border-bottom:1px solid rgba(0,255,65,.3)}
-.profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--cyan));margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:36px;border:3px solid var(--neon);box-shadow:0 0 20px var(--neon)}
-.profile-name{font-weight:900;font-size:18px}
-.profile-league{color:var(--gold);font-size:12px;margin-top:4px}
-.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px}
-.profile-stat{background:rgba(0,255,65,.1);border:1px solid rgba(0,255,65,.3);border-radius:10px;padding:12px;text-align:center}
-.profile-stat-val{font-size:20px;font-weight:900;color:var(--gold)}
-.profile-stat-lbl{font-size:10px;color:#88ff88;margin-top:2px}
-.profile-menu{padding:12px;flex:1;overflow-y:auto}
-.profile-item{background:rgba(0,255,65,.08);border:1px solid rgba(0,255,65,.2);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer}
-.profile-item:active{background:rgba(0,255,65,.2)}
-.profile-item-icon{font-size:20px}
-.profile-item-text{flex:1;font-weight:700;font-size:13px}
-.profile-item-arrow{color:#88ff88}
-
-/* BOTTOM NAV */
-.bottom-nav{display:flex;gap:2px;padding:6px;background:rgba(0,0,0,.8);border-top:1px solid rgba(0,255,65,.3)}
-.nav-btn{flex:1;padding:8px 4px;border-radius:10px;background:transparent;border:none;color:#88ff88;font-size:10px;cursor:pointer;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
-.nav-btn.active{background:rgba(0,255,65,.2);color:var(--neon)}
-.nav-btn .ic{font-size:20px}
+/* WITHDRAW BTN */
+.withdraw-btn{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,#2196f3,#1976d2);color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:900;font-size:11px;cursor:pointer;z-index:8;box-shadow:0 4px 15px rgba(33,150,243,.5)}
 
 /* MODAL */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.9);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.95);backdrop-filter:blur(20px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
 .modal.show{display:flex}
-.modal-box{background:var(--bg2);border:2px solid var(--neon);border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center}
-.modal-box h3{color:var(--neon);font-size:18px;margin-bottom:12px}
-.modal-box p{margin-bottom:12px;color:#88ff88;font-size:13px}
-.modal-box button{width:100%;padding:10px;border-radius:10px;border:none;font-weight:900;font-size:13px;cursor:pointer;margin-bottom:6px}
+.modal-box{background:linear-gradient(135deg,rgba(20,20,30,.9),rgba(10,10,20,.9));border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px;max-width:340px;width:100%;text-align:center}
+.modal-box h3{color:var(--neon);font-size:20px;margin-bottom:16px;font-weight:900}
+.modal-box p{margin-bottom:16px;color:#888;font-size:13px}
+.modal-box button{width:100%;padding:12px;border-radius:12px;border:none;font-weight:900;font-size:14px;cursor:pointer;margin-bottom:8px}
 .btn-primary{background:var(--neon);color:#000}
 .btn-secondary{background:rgba(255,255,255,.1);color:#fff}
 
 /* NOTIFICATION */
-.notification{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--neon);color:#000;padding:10px 20px;border-radius:10px;font-weight:900;font-size:13px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.notification{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--neon);color:#000;padding:12px 24px;border-radius:12px;font-weight:900;font-size:13px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px rgba(0,255,65,.5)}
 .notification.show{opacity:1}
 
-/* WITHDRAW BTN */
-.withdraw-btn{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,#2196f3,#1976d2);color:#fff;border:none;padding:6px 12px;border-radius:16px;font-weight:900;font-size:11px;cursor:pointer;z-index:6;box-shadow:0 4px 12px rgba(33,150,243,.5)}
+/* INSTRUCTIONS */
+.instructions{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:8px 16px;font-size:11px;color:#888;z-index:7;text-align:center;opacity:0;transition:opacity .3s}
+.instructions.show{opacity:1}
 </style>
 </head>
 <body>
 <div id="app">
-  <!-- HEADER -->
   <div class="hdr">
-    <div class="logo">GOALFIESTA</div>
+    <div class="logo">GOALFIESTA <small>PRO</small></div>
     <div class="hdr-right">
       <div class="hdr-btn" id="btnSound">🔊</div>
       <div id="tonconnect"></div>
     </div>
   </div>
 
-  <!-- ARENA SCREEN -->
-  <div class="screen active" id="arena">
-    <canvas id="fieldCanvas"></canvas>
-    
-    <div class="balance-overlay">
-      <div class="balance-row">
-        <div class="balance-item">
-          <div class="balance-lbl">GFC BAKİYE</div>
-          <div class="balance-val gfc" id="gfcBal">20.432</div>
-        </div>
-        <div class="balance-item">
-          <div class="balance-lbl">TON KAZANÇ</div>
-          <div class="balance-val ton" id="tonBal">3.50 💎</div>
-        </div>
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="overlay">
+    <div class="top-stats">
+      <div class="stat-card">
+        <div class="stat-label">GFC Bakiye</div>
+        <div class="stat-value gfc" id="gfcBal">20.432</div>
       </div>
-      <div class="mini-stats">
-        <span><b id="statPower">+1</b>GÜÇ</span>
-        <span><b id="statPassive">+2400</b>/sa</span>
-        <span><b id="statGoals">206</b>GOL</span>
-        <span><b id="statLeague">👑PRO</b>LİG</span>
+      <div class="stat-card">
+        <div class="stat-label">TON Kazanç</div>
+        <div class="stat-value ton" id="tonBal">3.50 💎</div>
       </div>
     </div>
-    
+
     <button class="withdraw-btn" id="withdrawBtn">💎 ÇEK</button>
-    
-    <div class="result-popup" id="resultPopup"></div>
-    
-    <div class="shoot-controls">
-      <button class="shoot-btn" data-dir="left">⬅️ SOL</button>
-      <button class="shoot-btn" data-dir="center">⬆️ ORTA</button>
-      <button class="shoot-btn" data-dir="right">➡️ SAĞ</button>
+
+    <div class="combo-display" id="comboDisplay">🔥 3x COMBO</div>
+
+    <div class="round-indicator">
+      <div class="round-label">TUR</div>
+      <div class="round-value" id="roundValue">1/5</div>
     </div>
-    
-    <div class="energy-bar">
-      <span style="font-size:18px">⚡</span>
-      <div class="energy-fill-track"><div class="energy-fill" id="energyFill" style="width:51%"></div></div>
+
+    <div class="power-container" id="powerContainer" style="display:none">
+      <div class="power-label">ŞUT GÜCÜ</div>
+      <div class="power-track">
+        <div class="power-fill" id="powerFill"></div>
+        <div class="power-marker" id="powerMarker" style="left:0%"></div>
+      </div>
+    </div>
+
+    <div class="instructions" id="instructions">Hedefi izle • Doğru anda tıkla</div>
+
+    <button class="shoot-btn-main" id="shootBtn">ŞUT</button>
+
+    <div class="energy-container">
+      <div class="energy-icon">⚡</div>
+      <div class="energy-track"><div class="energy-fill" id="energyFill" style="width:51%"></div></div>
       <div class="energy-text" id="energyText">51/100</div>
     </div>
-  </div>
 
-  <!-- MARKET SCREEN -->
-  <div class="screen" id="market">
-    <div class="market-header">🏪 Transfer Marketi</div>
-    <div class="market-list" id="marketList"></div>
-  </div>
-
-  <!-- RANKING SCREEN -->
-  <div class="screen" id="ranking">
-    <div class="rank-header">
-      <div>🏆 Sıralamalar</div>
-      <div class="rank-tabs">
-        <div class="rank-tab active" data-tab="global">Global</div>
-        <div class="rank-tab" data-tab="friends">Arkadaş</div>
-        <div class="rank-tab" data-tab="weekly">Haftalık</div>
-      </div>
-    </div>
-    <div class="rank-list" id="rankList"></div>
-  </div>
-
-  <!-- CHAT SCREEN -->
-  <div class="screen" id="chat">
-    <div class="chat-header">
-      <div>💬 Sohbet</div>
-      <div class="chat-tabs">
-        <div class="chat-tab active" data-tab="text">Yazılı</div>
-        <div class="chat-tab" data-tab="voice">Sesli</div>
-      </div>
-    </div>
-    <div class="online-users"><span class="online-dot"></span><span id="onlineCount">1,247</span> oyuncu çevrimiçi</div>
-    <div class="chat-list" id="chatList"></div>
-    <div class="chat-input-area">
-      <button class="voice-btn" id="voiceBtn">🎤</button>
-      <input type="text" class="chat-input" id="chatInput" placeholder="Mesaj yaz...">
-      <button class="send-btn" id="sendBtn">➤</button>
-    </div>
-  </div>
-
-  <!-- PROFILE SCREEN -->
-  <div class="screen" id="profile">
-    <div class="profile-header">
-      <div class="profile-avatar">⚽</div>
-      <div class="profile-name" id="profileName">Player_2847</div>
-      <div class="profile-league">👑 PRO LİG • Seviye 24</div>
-    </div>
-    <div class="profile-stats">
-      <div class="profile-stat"><div class="profile-stat-val" id="pGames">142</div><div class="profile-stat-lbl">Maç</div></div>
-      <div class="profile-stat"><div class="profile-stat-val" id="pWins">89</div><div class="profile-stat-lbl">Galibiyet</div></div>
-      <div class="profile-stat"><div class="profile-stat-val" id="pEarned">3.50</div><div class="profile-stat-lbl">TON Kazanç</div></div>
-    </div>
-    <div class="profile-menu">
-      <div class="profile-item"><span class="profile-item-icon">💎</span><span class="profile-item-text">Cüzdanım</span><span class="profile-item-arrow">›</span></div>
-      <div class="profile-item"><span class="profile-item-icon">🎁</span><span class="profile-item-text">Günlük Bonus</span><span class="profile-item-arrow">›</span></div>
-      <div class="profile-item"><span class="profile-item-icon">🏆</span><span class="profile-item-text">Başarımlar</span><span class="profile-item-arrow">›</span></div>
-      <div class="profile-item"><span class="profile-item-icon">⚙️</span><span class="profile-item-text">Ayarlar</span><span class="profile-item-arrow">›</span></div>
-      <div class="profile-item"><span class="profile-item-icon">📢</span><span class="profile-item-text">Arkadaş Davet Et</span><span class="profile-item-arrow">›</span></div>
-      <div class="profile-item"><span class="profile-item-icon">❓</span><span class="profile-item-text">Yardım & Destek</span><span class="profile-item-arrow">›</span></div>
-    </div>
-  </div>
-
-  <!-- BOTTOM NAV -->
-  <div class="bottom-nav">
-    <button class="nav-btn active" data-screen="arena"><span class="ic">⚽</span>Arena</button>
-    <button class="nav-btn" data-screen="market"><span class="ic">🏪</span>Market</button>
-    <button class="nav-btn" data-screen="ranking"><span class="ic">🏆</span>Sıralama</button>
-    <button class="nav-btn" data-screen="chat"><span class="ic">💬</span>Sohbet</button>
-    <button class="nav-btn" data-screen="profile"><span class="ic">👤</span>Profil</button>
+    <div class="result-popup" id="resultPopup"></div>
   </div>
 </div>
 
-<!-- WITHDRAW MODAL -->
 <div class="modal" id="withdrawModal">
   <div class="modal-box">
     <h3>💎 TON Çek</h3>
-    <p>Mevcut: <b id="modalTon">3.50</b> TON</p>
+    <p>Mevcut: <b id="modalTon" style="color:var(--cyan)">3.50</b> TON</p>
     <p style="font-size:11px">Min: 5.00 TON • Fee: %2.5</p>
     <button class="btn-primary" id="confirmWithdraw">Cüzdana Gönder</button>
     <button class="btn-secondary" onclick="document.getElementById('withdrawModal').classList.remove('show')">İptal</button>
@@ -313,14 +185,14 @@ try{
 let state = {
   gfc: 20.432, ton: 3.50, energy: 51, maxEnergy: 100,
   goals: 206, power: 1, passiveRate: 2400, league: 'PRO',
-  games: 142, wins: 89, sound: true,
+  games: 142, wins: 89, sound: true, combo: 0,
   lastPassive: Date.now(), lastEnergy: Date.now()
 };
-const saved = localStorage.getItem('goalfiesta_pro');
+const saved = localStorage.getItem('goalfiesta_pro_v2');
 if(saved){try{state = {...state, ...JSON.parse(saved)};}catch(e){}}
 
-// ============ CANVAS 3D FIELD ============
-const cvs = document.getElementById('fieldCanvas');
+// ============ CANVAS SETUP ============
+const cvs = document.getElementById('gameCanvas');
 const ctx = cvs.getContext('2d');
 let W, H;
 function resize(){
@@ -330,151 +202,153 @@ function resize(){
 }
 addEventListener('resize', resize);
 
-// 3D perspective parameters
-const PERSPECTIVE = {
-  horizonY: 0.25, // horizon at 25% from top
-  goalWidth: 0.5, // goal width ratio
-  goalHeight: 0.35,
-  fieldBottom: 0.95
+// ============ 3D PROJECTION ============
+const CAM = {
+  fov: 800,
+  dist: 600,
+  height: 200,
+  goalWidth: 280,
+  goalHeight: 180,
+  fieldLength: 800
 };
 
-// Ball & Keeper state
-const ball = {x: 0.5, y: 0.85, z: 0, vx: 0, vy: 0, vz: 0, radius: 0.04, trail: [], animating: false, targetX: 0, targetY: 0};
-const keeper = {x: 0.5, y: 0.35, targetX: 0.5, dir: 'center', jumpProgress: 0, animating: false};
-let particles = [];
-let resultTimer = 0;
-let resultText = '';
-let resultType = '';
-
-// Project 3D to 2D
-function project(x, y, z){
-  // x: 0-1 horizontal, y: 0-1 depth (0=far/goal, 1=near/player), z: height
-  const horizonY = H * PERSPECTIVE.horizonY;
-  const bottomY = H * PERSPECTIVE.fieldBottom;
-  const depthScale = 1 - y * 0.7; // things get smaller as they go back
-  const screenY = horizonY + (bottomY - horizonY) * y;
-  const screenX = W/2 + (x - 0.5) * W * PERSPECTIVE.goalWidth * depthScale * 2.5;
-  const scale = 0.3 + 0.7 * y;
+function project3D(x, y, z){
+  // x: left-right (-1 to 1), y: up-down (-1 to 1), z: depth (0=far, 1=near)
+  const scale = CAM.fov / (CAM.dist + z * CAM.fieldLength);
+  const screenX = W/2 + x * CAM.goalWidth * scale * 2;
+  const screenY = H * 0.75 - y * CAM.goalHeight * scale - (1-z) * 100;
   return {x: screenX, y: screenY, scale: scale};
 }
 
+// ============ GAME OBJECTS ============
+// Moving target (crosshair)
+const target = {
+  x: 0, y: 0, // -1 to 1 range
+  vx: 0.8, vy: 0.6, // speed
+  radius: 0.15,
+  active: false,
+  phase: 'idle' // idle, aiming, shooting, result
+};
+
+// Power bar
+const powerBar = {
+  value: 0,
+  speed: 1.5,
+  direction: 1,
+  active: false
+};
+
+// Ball
+const ball = {
+  x: 0, y: -0.8, z: 1, // start position
+  vx: 0, vy: 0, vz: 0,
+  rotation: 0,
+  trail: [],
+  animating: false
+};
+
+// Keeper
+const keeper = {
+  x: 0, y: 0,
+  targetX: 0,
+  jumpY: 0,
+  animating: false,
+  reactionTime: 0
+};
+
+// Particles
+let particles = [];
+
+// Round
+let currentRound = 1;
+const maxRounds = 5;
+
+// ============ DRAW FUNCTIONS ============
 function drawStadium(){
   // Sky gradient
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, H * PERSPECTIVE.horizonY);
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.5);
   skyGrad.addColorStop(0, '#000814');
-  skyGrad.addColorStop(1, '#001d3d');
+  skyGrad.addColorStop(0.5, '#001d3d');
+  skyGrad.addColorStop(1, '#003566');
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, W, H * PERSPECTIVE.horizonY + 20);
+  ctx.fillRect(0, 0, W, H * 0.5);
   
-  // Stadium lights glow
-  ctx.fillStyle = 'rgba(255,255,200,0.1)';
-  ctx.beginPath();
-  ctx.arc(W*0.2, H*0.1, 60, 0, 7);
-  ctx.arc(W*0.8, H*0.1, 60, 0, 7);
-  ctx.fill();
-  
-  // Crowd (dots)
-  ctx.fillStyle = 'rgba(255,255,255,0.15)';
-  for(let i = 0; i < 200; i++){
-    const x = (i * 37) % W;
-    const y = H*0.05 + ((i * 23) % (H*0.2));
-    ctx.fillRect(x, y, 2, 2);
+  // Stadium lights
+  for(let i = 0; i < 4; i++){
+    const lx = W * 0.15 + i * W * 0.23;
+    const ly = H * 0.08;
+    const grad = ctx.createRadialGradient(lx, ly, 0, lx, ly, 80);
+    grad.addColorStop(0, 'rgba(255,255,200,0.3)');
+    grad.addColorStop(1, 'rgba(255,255,200,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(lx-80, ly-80, 160, 160);
   }
   
-  // Advertising boards around field
-  const ads = ['⚽ GOALFIESTA', '💎 TON CRYPTO', '🏆 PRO LEAGUE', '⚡ PLAY NOW', '🔥 WIN BIG', '💰 EARN TON'];
-  const boardY = H * PERSPECTIVE.horizonY + 10;
-  const boardH = 30;
-  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  // Crowd (animated dots)
+  const time = Date.now() / 1000;
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  for(let i = 0; i < 300; i++){
+    const x = (i * 37 + Math.sin(time + i) * 2) % W;
+    const y = H*0.05 + ((i * 23) % (H*0.25));
+    const size = 1 + Math.sin(time * 2 + i) * 0.5;
+    ctx.fillRect(x, y, size, size);
+  }
+  
+  // Advertising boards
+  const boardY = H * 0.32;
+  const boardH = 35;
+  ctx.fillStyle = 'rgba(0,0,0,0.8)';
   ctx.fillRect(0, boardY, W, boardH);
-  ctx.strokeStyle = 'rgba(0,255,65,0.4)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(0,255,65,0.5)';
+  ctx.lineWidth = 2;
   ctx.strokeRect(0, boardY, W, boardH);
   
-  // Scrolling ad text
-  ctx.font = 'bold 16px sans-serif';
+  // Scrolling ads
+  const ads = ['⚽ GOALFIESTA PRO', '💎 TON CRYPTO', '🏆 WIN BIG', '⚡ PLAY NOW', '🔥 EARN REAL MONEY', '👑 PRO LEAGUE'];
+  ctx.font = 'bold 18px sans-serif';
   ctx.fillStyle = '#00ff41';
   ctx.textAlign = 'center';
-  const time = Date.now() / 1000;
-  const offset = (time * 50) % (W + 400);
+  const offset = (time * 60) % (W + 600);
   for(let i = 0; i < ads.length; i++){
-    const x = (i * 200 - offset + W + 400) % (W + 400) - 200;
-    ctx.fillText(ads[i], x, boardY + 20);
+    const x = (i * 250 - offset + W + 600) % (W + 600) - 300;
+    ctx.fillText(ads[i], x, boardY + 23);
   }
   
   // Field (grass with perspective)
-  const fieldGrad = ctx.createLinearGradient(0, H*PERSPECTIVE.horizonY, 0, H);
+  const fieldGrad = ctx.createLinearGradient(0, H*0.35, 0, H);
   fieldGrad.addColorStop(0, '#0a3d0a');
   fieldGrad.addColorStop(1, '#1a5f1a');
   ctx.fillStyle = fieldGrad;
-  ctx.fillRect(0, H*PERSPECTIVE.horizonY + 40, W, H);
+  ctx.fillRect(0, H*0.35, W, H*0.65);
   
-  // Grass stripes (perspective)
-  ctx.fillStyle = 'rgba(255,255,255,0.04)';
-  for(let i = 0; i < 10; i++){
-    const y1 = H*PERSPECTIVE.horizonY + 40 + i * (H - H*PERSPECTIVE.horizonY - 40) / 10;
-    const y2 = y1 + (H - H*PERSPECTIVE.horizonY - 40) / 20;
+  // Grass stripes
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  for(let i = 0; i < 12; i++){
+    const y = H*0.35 + i * (H*0.65) / 12;
     if(i % 2 === 0){
-      ctx.beginPath();
-      ctx.moveTo(0, y1);
-      ctx.lineTo(W, y1);
-      ctx.lineTo(W, y2);
-      ctx.lineTo(0, y2);
-      ctx.fill();
+      ctx.fillRect(0, y, W, (H*0.65)/12);
     }
   }
   
-  // Field lines (perspective)
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  // Field lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
   ctx.lineWidth = 3;
-  
-  // Side lines
-  const leftTop = project(0.15, 0, 0);
-  const leftBot = project(0.05, 1, 0);
-  const rightTop = project(0.85, 0, 0);
-  const rightBot = project(0.95, 1, 0);
   ctx.beginPath();
-  ctx.moveTo(leftTop.x, leftTop.y);
-  ctx.lineTo(leftBot.x, leftBot.y);
-  ctx.moveTo(rightTop.x, rightTop.y);
-  ctx.lineTo(rightBot.x, rightBot.y);
-  ctx.stroke();
-  
-  // Goal line (far)
-  const gl1 = project(0.15, 0, 0);
-  const gl2 = project(0.85, 0, 0);
-  ctx.beginPath();
-  ctx.moveTo(gl1.x, gl1.y);
-  ctx.lineTo(gl2.x, gl2.y);
-  ctx.stroke();
-  
-  // Center circle (perspective ellipse)
-  const cc = project(0.5, 0.5, 0);
-  ctx.beginPath();
-  ctx.ellipse(cc.x, cc.y, 40 * cc.scale, 15 * cc.scale, 0, 0, 7);
-  ctx.stroke();
-  
-  // Penalty box
-  const pb1 = project(0.25, 0, 0);
-  const pb2 = project(0.75, 0, 0);
-  const pb3 = project(0.2, 0.2, 0);
-  const pb4 = project(0.8, 0.2, 0);
-  ctx.beginPath();
-  ctx.moveTo(pb1.x, pb1.y);
-  ctx.lineTo(pb3.x, pb3.y);
-  ctx.lineTo(pb4.x, pb4.y);
-  ctx.lineTo(pb2.x, pb2.y);
+  ctx.moveTo(W*0.1, H*0.35);
+  ctx.lineTo(W*0.05, H);
+  ctx.moveTo(W*0.9, H*0.35);
+  ctx.lineTo(W*0.95, H);
   ctx.stroke();
 }
 
 function drawGoal(){
-  const goalLeft = project(0.2, 0, 0);
-  const goalRight = project(0.8, 0, 0);
-  const goalTopLeft = project(0.2, 0, 0.4);
-  const goalTopRight = project(0.8, 0, 0.4);
+  const goalLeft = project3D(-1, 0, 0);
+  const goalRight = project3D(1, 0, 0);
+  const goalTopLeft = project3D(-1, 1, 0);
+  const goalTopRight = project3D(1, 1, 0);
   
   // Net background
-  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
   ctx.beginPath();
   ctx.moveTo(goalLeft.x, goalLeft.y);
   ctx.lineTo(goalRight.x, goalRight.y);
@@ -484,9 +358,9 @@ function drawGoal(){
   ctx.fill();
   
   // Net pattern
-  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.25)';
   ctx.lineWidth = 1;
-  const cells = 8;
+  const cells = 10;
   for(let i = 0; i <= cells; i++){
     const t = i / cells;
     const bx = goalLeft.x + (goalRight.x - goalLeft.x) * t;
@@ -498,8 +372,8 @@ function drawGoal(){
     ctx.lineTo(tx, ty);
     ctx.stroke();
   }
-  for(let i = 0; i <= 4; i++){
-    const t = i / 4;
+  for(let i = 0; i <= 5; i++){
+    const t = i / 5;
     const lx = goalLeft.x + (goalTopLeft.x - goalLeft.x) * t;
     const ly = goalLeft.y + (goalTopLeft.y - goalLeft.y) * t;
     const rx = goalRight.x + (goalTopRight.x - goalRight.x) * t;
@@ -512,10 +386,10 @@ function drawGoal(){
   
   // Goal posts (glowing)
   ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 8;
   ctx.lineCap = 'round';
   ctx.shadowColor = '#ffd700';
-  ctx.shadowBlur = 15;
+  ctx.shadowBlur = 20;
   ctx.beginPath();
   ctx.moveTo(goalLeft.x, goalLeft.y);
   ctx.lineTo(goalTopLeft.x, goalTopLeft.y);
@@ -525,107 +399,143 @@ function drawGoal(){
   ctx.shadowBlur = 0;
 }
 
-function drawKeeper3D(){
-  const kx = keeper.x;
-  const ky = keeper.y;
-  const pos = project(kx, ky, 0);
-  const jumpOffset = Math.sin(keeper.jumpProgress * Math.PI) * 30;
-  const lean = keeper.dir === 'left' ? -0.3 : keeper.dir === 'right' ? 0.3 : 0;
+function drawTarget(){
+  if(!target.active) return;
   
-  const size = 50 * pos.scale;
+  const pos = project3D(target.x, target.y, 0);
+  const r = target.radius * 100 * pos.scale;
+  
+  // Outer ring
+  ctx.strokeStyle = 'rgba(255,215,0,0.8)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, r, 0, 7);
+  ctx.stroke();
+  
+  // Inner ring
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, r * 0.6, 0, 7);
+  ctx.stroke();
+  
+  // Center dot
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, r * 0.2, 0, 7);
+  ctx.fill();
+  
+  // Glow
+  const glow = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, r * 1.5);
+  glow.addColorStop(0, 'rgba(255,215,0,0.3)');
+  glow.addColorStop(1, 'rgba(255,215,0,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, r * 1.5, 0, 7);
+  ctx.fill();
+}
+
+function drawKeeper(){
+  const pos = project3D(keeper.x, keeper.y, 0);
+  const size = 80 * pos.scale;
+  const jumpOffset = keeper.jumpY * 50;
   
   // Shadow
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.beginPath();
-  ctx.ellipse(pos.x, pos.y + 5, size*0.5, size*0.15, 0, 0, 7);
+  ctx.ellipse(pos.x, pos.y + 5, size*0.4, size*0.1, 0, 0, 7);
   ctx.fill();
   
-  // Body
   ctx.save();
   ctx.translate(pos.x, pos.y - jumpOffset);
-  ctx.rotate(lean);
   
   // Legs
   ctx.fillStyle = '#000';
-  ctx.fillRect(-size*0.25, 0, size*0.15, size*0.4);
-  ctx.fillRect(size*0.1, 0, size*0.15, size*0.4);
+  ctx.fillRect(-size*0.2, 0, size*0.12, size*0.35);
+  ctx.fillRect(size*0.08, 0, size*0.12, size*0.35);
   
   // Body (jersey)
   const jerseyGrad = ctx.createLinearGradient(0, -size*0.5, 0, 0);
   jerseyGrad.addColorStop(0, '#ff006e');
   jerseyGrad.addColorStop(1, '#8338ec');
   ctx.fillStyle = jerseyGrad;
-  ctx.fillRect(-size*0.3, -size*0.5, size*0.6, size*0.5);
+  ctx.fillRect(-size*0.25, -size*0.5, size*0.5, size*0.5);
   
   // Number
   ctx.fillStyle = '#fff';
-  ctx.font = `bold ${size*0.3}px sans-serif`;
+  ctx.font = `bold ${size*0.25}px sans-serif`;
   ctx.textAlign = 'center';
-  ctx.fillText('1', 0, -size*0.1);
+  ctx.fillText('1', 0, -size*0.15);
   
   // Head
   ctx.fillStyle = '#ffd4a3';
   ctx.beginPath();
-  ctx.arc(0, -size*0.65, size*0.2, 0, 7);
+  ctx.arc(0, -size*0.65, size*0.18, 0, 7);
   ctx.fill();
   
-  // Gloves (big, animated)
+  // Gloves
   ctx.fillStyle = '#ffd700';
-  const gloveSpread = keeper.animating ? size*0.5 : size*0.35;
-  ctx.fillRect(-size*0.5, -size*0.4, size*0.2, size*0.25);
-  ctx.fillRect(size*0.3, -size*0.4, size*0.2, size*0.25);
+  const gloveSpread = keeper.animating ? size*0.4 : size*0.3;
+  ctx.fillRect(-size*0.45, -size*0.35, size*0.18, size*0.22);
+  ctx.fillRect(size*0.27, -size*0.35, size*0.18, size*0.22);
   
   ctx.restore();
 }
 
-function drawBall3D(){
+function drawBall(){
   // Trail
   ball.trail.forEach((p, i) => {
-    const pos = project(p.x, p.y, p.z || 0);
-    const alpha = i / ball.trail.length * 0.5;
+    const pos = project3D(p.x, p.y, p.z);
+    const alpha = i / ball.trail.length * 0.4;
+    const r = 0.08 * 100 * pos.scale * (i/ball.trail.length);
     ctx.beginPath();
-    ctx.arc(pos.x, pos.y - 10, ball.radius * W * 0.5 * pos.scale * (i/ball.trail.length), 0, 7);
+    ctx.arc(pos.x, pos.y, r, 0, 7);
     ctx.fillStyle = `rgba(255,215,0,${alpha})`;
     ctx.fill();
   });
   
-  const pos = project(ball.x, ball.y, ball.z);
-  const r = ball.radius * W * pos.scale;
+  const pos = project3D(ball.x, ball.y, ball.z);
+  const r = 0.1 * 100 * pos.scale;
   
   // Shadow
-  const shadowPos = project(ball.x, ball.y, 0);
+  const shadowPos = project3D(ball.x, -0.8, ball.z);
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.beginPath();
-  ctx.ellipse(shadowPos.x, shadowPos.y, r*0.8, r*0.3, 0, 0, 7);
+  ctx.ellipse(shadowPos.x, shadowPos.y, r*0.7, r*0.25, 0, 0, 7);
   ctx.fill();
   
   // Ball
-  const ballGrad = ctx.createRadialGradient(pos.x - r*0.3, pos.y - r*0.3 - ball.z*H*0.3, 0, pos.x, pos.y - ball.z*H*0.3, r);
+  const ballGrad = ctx.createRadialGradient(pos.x - r*0.3, pos.y - r*0.3, 0, pos.x, pos.y, r);
   ballGrad.addColorStop(0, '#fff');
   ballGrad.addColorStop(1, '#ccc');
   ctx.beginPath();
-  ctx.arc(pos.x, pos.y - ball.z*H*0.3, r, 0, 7);
+  ctx.arc(pos.x, pos.y, r, 0, 7);
   ctx.fillStyle = ballGrad;
   ctx.fill();
   ctx.strokeStyle = '#333';
   ctx.lineWidth = 2;
   ctx.stroke();
   
-  // Pentagon pattern
+  // Pentagon pattern (rotating)
+  ctx.save();
+  ctx.translate(pos.x, pos.y);
+  ctx.rotate(ball.rotation);
   ctx.fillStyle = '#222';
   for(let i = 0; i < 5; i++){
-    const a = i * Math.PI * 2 / 5 - Math.PI/2;
+    const a = i * Math.PI * 2 / 5;
     ctx.beginPath();
-    ctx.arc(pos.x + Math.cos(a)*r*0.5, pos.y - ball.z*H*0.3 + Math.sin(a)*r*0.5, r*0.25, 0, 7);
+    ctx.arc(Math.cos(a)*r*0.5, Math.sin(a)*r*0.5, r*0.22, 0, 7);
     ctx.fill();
   }
+  ctx.restore();
 }
 
-function drawParticles3D(){
+function drawParticles(){
   particles.forEach(p => {
-    const pos = project(p.x, p.y, p.z);
+    const pos = project3D(p.x, p.y, p.z);
+    const r = p.size * pos.scale * p.life;
     ctx.beginPath();
-    ctx.arc(pos.x, pos.y - (p.z||0)*H*0.3, p.size * pos.scale * p.life, 0, 7);
+    ctx.arc(pos.x, pos.y, r, 0, 7);
     ctx.fillStyle = p.color;
     ctx.globalAlpha = p.life;
     ctx.fill();
@@ -633,27 +543,55 @@ function drawParticles3D(){
   });
 }
 
-function createExplosion(x, y, z, color, count=30){
+function createExplosion(x, y, z, color, count=40){
   for(let i = 0; i < count; i++){
     const a = Math.random() * Math.PI * 2;
-    const s = 0.05 + Math.random() * 0.15;
+    const s = 0.1 + Math.random() * 0.3;
     particles.push({
       x, y, z: z || 0,
       vx: Math.cos(a) * s,
-      vy: -Math.abs(Math.sin(a)) * s * 0.5,
-      vz: Math.random() * 0.2,
+      vy: Math.sin(a) * s,
+      vz: Math.random() * 0.3,
       life: 1,
       color,
-      size: 3 + Math.random() * 5
+      size: 4 + Math.random() * 6
     });
   }
 }
 
-// ============ SHOOT MECHANIC ============
-const shootBtns = document.querySelectorAll('.shoot-btn');
-const resultPopup = document.getElementById('resultPopup');
+// ============ GAME LOGIC ============
+function updateTarget(){
+  if(!target.active) return;
+  
+  target.x += target.vx * 0.016;
+  target.y += target.vy * 0.016;
+  
+  // Bounce off walls
+  if(target.x < -0.9 || target.x > 0.9) target.vx *= -1;
+  if(target.y < -0.7 || target.y > 0.7) target.vy *= -1;
+  
+  // Keep in bounds
+  target.x = Math.max(-0.9, Math.min(0.9, target.x));
+  target.y = Math.max(-0.7, Math.min(0.7, target.y));
+}
 
-function shoot(direction){
+function updatePowerBar(){
+  if(!powerBar.active) return;
+  
+  powerBar.value += powerBar.speed * powerBar.direction * 0.016;
+  if(powerBar.value >= 1){
+    powerBar.value = 1;
+    powerBar.direction = -1;
+  } else if(powerBar.value <= 0){
+    powerBar.value = 0;
+    powerBar.direction = 1;
+  }
+  
+  document.getElementById('powerFill').style.width = (powerBar.value * 100) + '%';
+  document.getElementById('powerMarker').style.left = (powerBar.value * 100) + '%';
+}
+
+function shoot(){
   if(state.energy < 5){
     showNotification('⚡ Yeterli enerji yok!');
     return;
@@ -662,105 +600,222 @@ function shoot(direction){
   
   state.energy -= 5;
   updateUI();
-  shootBtns.forEach(b => b.disabled = true);
   
-  // Reset
-  ball.trail = [];
+  document.getElementById('shootBtn').disabled = true;
+  document.getElementById('powerContainer').style.display = 'block';
+  document.getElementById('instructions').classList.remove('show');
+  
+  // Start power bar
+  powerBar.active = true;
+  powerBar.value = 0;
+  powerBar.direction = 1;
+  
+  // Wait for second click to lock power
+  const shootBtn = document.getElementById('shootBtn');
+  shootBtn.textContent = 'GÜÇ';
+  shootBtn.classList.add('charging');
+  
+  let powerLocked = false;
+  const lockPower = () => {
+    if(powerLocked) return;
+    powerLocked = true;
+    powerBar.active = false;
+    shootBtn.classList.remove('charging');
+    shootBtn.textContent = 'ŞUT';
+    
+    // Execute shot
+    executeShot(powerBar.value);
+  };
+  
+  shootBtn.onclick = lockPower;
+  
+  // Auto-lock after 2 seconds if player doesn't click
+  setTimeout(() => {
+    if(!powerLocked) lockPower();
+  }, 2000);
+}
+
+function executeShot(power){
+  target.active = false;
   ball.animating = true;
-  ball.startX = 0.5;
-  ball.startY = 0.85;
-  ball.startZ = 0;
+  ball.trail = [];
   
-  const targetX = direction === 'left' ? 0.3 : direction === 'center' ? 0.5 : 0.7;
-  const targetY = 0.05;
-  const targetZ = 0.15 + Math.random() * 0.1;
+  // Ball trajectory based on target position and power
+  const targetX = target.x;
+  const targetY = target.y;
+  const duration = 800 + (1 - power) * 400; // stronger = faster
   
-  // AI keeper
-  const dirs = ['left', 'center', 'right'];
-  const keeperDir = dirs[Math.floor(Math.random() * 3)];
-  const keeperTargetX = keeperDir === 'left' ? 0.3 : keeperDir === 'center' ? 0.5 : 0.7;
+  // AI keeper reaction
+  const reactionDelay = 200 + Math.random() * 300;
+  const keeperTargetX = targetX + (Math.random() - 0.5) * 0.3; // imperfect reaction
+  const keeperTargetY = targetY + (Math.random() - 0.5) * 0.2;
   
-  keeper.dir = keeperDir;
-  keeper.animating = true;
-  keeper.jumpProgress = 0;
+  setTimeout(() => {
+    keeper.animating = true;
+    keeper.targetX = keeperTargetX;
+    keeper.targetY = keeperTargetY;
+  }, reactionDelay);
   
-  const duration = 900;
   const start = performance.now();
+  const startX = 0, startY = -0.8, startZ = 1;
   
   function animate(ts){
     const t = Math.min(1, (ts - start) / duration);
     const ease = 1 - Math.pow(1 - t, 3);
     
-    // Ball trajectory (arc)
-    ball.x = ball.startX + (targetX - ball.startX) * ease;
-    ball.y = ball.startY + (targetY - ball.startY) * ease;
-    ball.z = Math.sin(t * Math.PI) * 0.3;
+    // Ball movement
+    ball.x = startX + (targetX - startX) * ease;
+    ball.y = startY + (targetY - startY) * ease;
+    ball.z = startZ + (0 - startZ) * ease;
+    ball.rotation += 0.3;
+    
+    // Arc trajectory
+    ball.y += Math.sin(t * Math.PI) * 0.3;
     
     ball.trail.push({x: ball.x, y: ball.y, z: ball.z});
-    if(ball.trail.length > 12) ball.trail.shift();
+    if(ball.trail.length > 15) ball.trail.shift();
     
-    // Keeper jump
-    keeper.x = 0.5 + (keeperTargetX - 0.5) * ease;
-    keeper.jumpProgress = Math.sin(t * Math.PI);
+    // Keeper movement
+    if(keeper.animating){
+      const kt = Math.min(1, (ts - start - reactionDelay) / 500);
+      if(kt > 0){
+        const kease = 1 - Math.pow(1 - kt, 2);
+        keeper.x = keeper.targetX * kease;
+        keeper.y = keeper.targetY * kease;
+        keeper.jumpY = Math.sin(kt * Math.PI) * 0.5;
+      }
+    }
     
     if(t < 1){
       requestAnimationFrame(animate);
     } else {
-      // Result
-      const isGoal = Math.abs(targetX - keeperTargetX) > 0.15;
+      // Check result
+      const distance = Math.sqrt(
+        Math.pow(targetX - keeper.x, 2) + 
+        Math.pow(targetY - keeper.y, 2)
+      );
+      const isGoal = distance > 0.25;
+      
       ball.animating = false;
       keeper.animating = false;
+      keeper.x = 0;
+      keeper.y = 0;
+      keeper.jumpY = 0;
       
       if(isGoal){
-        resultText = '⚽ GOOOL!';
-        resultType = 'goal';
-        createExplosion(ball.x, ball.y, ball.z, '#ffd700', 50);
-        state.gfc += 10 * state.power;
-        state.ton += 0.01 * state.power;
+        const perfect = distance > 0.5;
+        resultText = perfect ? '🎯 MÜKEMMEL!' : '⚽ GOOOL!';
+        resultType = perfect ? 'perfect' : 'goal';
+        createExplosion(ball.x, ball.y, ball.z, '#ffd700', 60);
+        
+        const multiplier = perfect ? 3 : 1;
+        state.gfc += 10 * state.power * multiplier;
+        state.ton += 0.01 * state.power * multiplier;
         state.goals++;
-        showNotification(`+${(10*state.power).toFixed(0)} GFC, +${(0.01*state.power).toFixed(3)} TON`);
+        state.combo++;
+        
+        showNotification(`+${(10*state.power*multiplier).toFixed(0)} GFC, +${(0.01*state.power*multiplier).toFixed(3)} TON`);
         if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       } else {
         resultText = '🧤 KURTARDI!';
         resultType = 'save';
-        createExplosion(keeper.x, 0.1, 0, '#ff3366', 25);
+        createExplosion(keeper.x, keeper.y, 0, '#ff3366', 30);
+        state.combo = 0;
         if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
       }
       
-      resultPopup.textContent = resultText;
-      resultPopup.className = `result-popup ${resultType} show`;
-      setTimeout(() => resultPopup.className = 'result-popup', 1500);
-      
+      showResult(resultText, resultType);
       updateUI();
-      setTimeout(() => shootBtns.forEach(b => b.disabled = false), 800);
+      
+      setTimeout(() => {
+        nextRound();
+      }, 2000);
     }
   }
   requestAnimationFrame(animate);
 }
 
-shootBtns.forEach(btn => btn.onclick = () => shoot(btn.dataset.dir));
+function showResult(text, type){
+  const popup = document.getElementById('resultPopup');
+  popup.textContent = text;
+  popup.className = `result-popup ${type} show`;
+  setTimeout(() => popup.className = 'result-popup', 1500);
+  
+  // Update combo display
+  if(state.combo > 1){
+    const combo = document.getElementById('comboDisplay');
+    combo.textContent = `🔥 ${state.combo}x COMBO`;
+    combo.classList.add('show');
+    setTimeout(() => combo.classList.remove('show'), 2000);
+  }
+}
 
-// ============ MAIN DRAW LOOP ============
+function nextRound(){
+  currentRound++;
+  if(currentRound > maxRounds){
+    endMatch();
+    return;
+  }
+  
+  document.getElementById('roundValue').textContent = `${currentRound}/${maxRounds}`;
+  document.getElementById('shootBtn').disabled = false;
+  document.getElementById('powerContainer').style.display = 'none';
+  document.getElementById('instructions').classList.add('show');
+  
+  // Reset target with new speed
+  target.x = (Math.random() - 0.5) * 1.5;
+  target.y = (Math.random() - 0.5) * 1;
+  target.vx = (0.6 + Math.random() * 0.4) * (Math.random() < 0.5 ? 1 : -1);
+  target.vy = (0.4 + Math.random() * 0.3) * (Math.random() < 0.5 ? 1 : -1);
+  target.active = true;
+}
+
+function endMatch(){
+  state.games++;
+  if(state.combo >= 3) state.wins++;
+  updateUI();
+  showNotification(`🏆 Maç bitti! ${state.combo} gol attın!`);
+  setTimeout(() => {
+    currentRound = 1;
+    document.getElementById('roundValue').textContent = '1/5';
+    nextRound();
+  }, 3000);
+}
+
+// ============ MAIN LOOP ============
 function draw(){
   ctx.clearRect(0, 0, W, H);
   drawStadium();
   drawGoal();
-  drawKeeper3D();
-  drawBall3D();
-  drawParticles3D();
+  drawKeeper();
+  drawTarget();
+  drawBall();
+  drawParticles();
+  
+  updateTarget();
+  updatePowerBar();
   
   // Update particles
   particles = particles.filter(p => {
     p.x += p.vx * 0.016;
     p.y += p.vy * 0.016;
     p.z = (p.z || 0) + p.vz * 0.016;
-    p.vz -= 0.01;
-    p.life -= 0.025;
+    p.vz -= 0.015;
+    p.life -= 0.02;
     return p.life > 0;
   });
   
   requestAnimationFrame(draw);
 }
+
+// ============ EVENT HANDLERS ============
+document.getElementById('shootBtn').onclick = shoot;
+
+cvs.addEventListener('click', () => {
+  if(target.active && !ball.animating){
+    shoot();
+  }
+});
 
 // ============ PASSIVE INCOME & ENERGY ============
 function updatePassive(){
@@ -787,15 +842,9 @@ setInterval(updateEnergy, 1000);
 function updateUI(){
   document.getElementById('gfcBal').textContent = state.gfc.toFixed(3);
   document.getElementById('tonBal').textContent = state.ton.toFixed(2) + ' 💎';
-  document.getElementById('statPower').textContent = '+' + state.power;
-  document.getElementById('statPassive').textContent = '+' + state.passiveRate;
-  document.getElementById('statGoals').textContent = state.goals;
   document.getElementById('energyFill').style.width = (state.energy/state.maxEnergy*100) + '%';
   document.getElementById('energyText').textContent = Math.floor(state.energy) + '/' + state.maxEnergy;
-  document.getElementById('pGames').textContent = state.games;
-  document.getElementById('pWins').textContent = state.wins;
-  document.getElementById('pEarned').textContent = state.ton.toFixed(2);
-  localStorage.setItem('goalfiesta_pro', JSON.stringify(state));
+  localStorage.setItem('goalfiesta_pro_v2', JSON.stringify(state));
 }
 
 function showNotification(msg){
@@ -804,204 +853,6 @@ function showNotification(msg){
   el.classList.add('show');
   setTimeout(() => el.classList.remove('show'), 2000);
 }
-
-// ============ NAVIGATION ============
-document.querySelectorAll('.nav-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(btn.dataset.screen).classList.add('active');
-  };
-});
-
-// ============ MARKET ============
-const marketItems = [
-  {icon:'⚡', name:'Hız Botu', desc:'+20% şut hızı', price:500, type:'power'},
-  {icon:'🎯', name:'İsabet Lazeri', desc:'+15% gol şansı', price:800, type:'accuracy'},
-  {icon:'🔥', name:'Ateş Topu', desc:'2x GFC kazancı', price:1500, type:'multiplier'},
-  {icon:'💎', name:'Elmas Ayakkabı', desc:'2x TON kazancı', price:2500, type:'tonmult'},
-  {icon:'👑', name:'Kral Tacı', desc:'PRO Lig erişimi', price:5000, type:'league'},
-  {icon:'🛡️', name:'Kaleci Eldiveni', desc:'AI kaleci zayıflar', price:1200, type:'debuff'},
-  {icon:'⚽', name:'Altın Top', desc:'+50 GFC/gol', price:2000, type:'gfcboost'},
-  {icon:'🎪', name:'Stadyum Upgrade', desc:'Pasif gelir +500/sa', price:3000, type:'passive'},
-];
-
-function renderMarket(){
-  const list = document.getElementById('marketList');
-  list.innerHTML = '';
-  marketItems.forEach((item, i) => {
-    const div = document.createElement('div');
-    div.className = 'market-item';
-    div.innerHTML = `
-      <div class="market-icon">${item.icon}</div>
-      <div class="market-info">
-        <div class="market-name">${item.name}</div>
-        <div class="market-desc">${item.desc}</div>
-      </div>
-      <div style="text-align:right">
-        <div class="market-price">${item.price} GFC</div>
-        <button class="buy-btn" ${state.gfc<item.price?'disabled':''}>Satın Al</button>
-      </div>
-    `;
-    div.querySelector('.buy-btn').onclick = () => {
-      if(state.gfc >= item.price){
-        state.gfc -= item.price;
-        if(item.type === 'power') state.power++;
-        if(item.type === 'passive') state.passiveRate += 500;
-        if(item.type === 'gfcboost') state.passiveRate += 100;
-        updateUI();
-        renderMarket();
-        showNotification(`✅ ${item.name} satın alındı!`);
-        if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      }
-    };
-    list.appendChild(div);
-  });
-}
-renderMarket();
-
-// ============ RANKING ============
-const fakePlayers = [
-  {name:'CryptoKing_99', avatar:'👑', goals:1847, earn:284.5},
-  {name:'PenaltyPro', avatar:'🎯', goals:1523, earn:256.2},
-  {name:'GoalMachine', avatar:'⚽', goals:1398, earn:230.8},
-  {name:'TONMaster', avatar:'💎', goals:1201, earn:196.4},
-  {name:'KickAss_X', avatar:'🔥', goals:1087, earn:174.1},
-  {name:'StrikerPro', avatar:'⚡', goals:945, earn:152.3},
-  {name:'NetBuster', avatar:'🥅', goals:823, earn:134.7},
-  {name:'You', avatar:'⚽', goals:state.goals, earn:state.ton, me:true},
-];
-
-function renderRanking(tab='global'){
-  const list = document.getElementById('rankList');
-  list.innerHTML = '';
-  const sorted = [...fakePlayers].sort((a,b) => b.earn - a.earn);
-  sorted.forEach((p, i) => {
-    const div = document.createElement('div');
-    div.className = 'rank-item' + (p.me ? ' me' : '');
-    const rankClass = i===0?'gold':i===1?'silver':i===2?'bronze':'';
-    div.innerHTML = `
-      <div class="rank-num ${rankClass}">${i+1}</div>
-      <div class="rank-avatar">${p.avatar}</div>
-      <div class="rank-info">
-        <div class="rank-name">${p.name}${p.me?' (Sen)':''}</div>
-        <div class="rank-sub">${p.goals} gol</div>
-      </div>
-      <div class="rank-earn">${p.earn.toFixed(2)} TON</div>
-    `;
-    list.appendChild(div);
-  });
-}
-renderRanking();
-
-document.querySelectorAll('.rank-tab').forEach(tab => {
-  tab.onclick = () => {
-    document.querySelectorAll('.rank-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    renderRanking(tab.dataset.tab);
-  };
-});
-
-// ============ CHAT ============
-const chatMessages = [
-  {user:'CryptoKing_99', text:'Az önce 50 TON kazandım! 🏆', time:'14:23', me:false},
-  {user:'PenaltyPro', text:'Bu oyun çok bağımlılık yapıyor 😅', time:'14:24', me:false},
-  {user:'GoalMachine', text:'PRO ligde kim var?', time:'14:25', me:false},
-  {user:'TONMaster', text:'Yeni market öğeleri harika!', time:'14:26', me:false},
-];
-
-const voiceMessages = [
-  {user:'CryptoKing_99', duration:'0:12', time:'14:20', me:false},
-  {user:'Sen', duration:'0:08', time:'14:22', me:true},
-  {user:'PenaltyPro', duration:'0:24', time:'14:25', me:false},
-];
-
-function renderChat(type='text'){
-  const list = document.getElementById('chatList');
-  list.innerHTML = '';
-  const msgs = type === 'text' ? chatMessages : voiceMessages;
-  msgs.forEach(m => {
-    const div = document.createElement('div');
-    div.className = 'chat-msg ' + (m.me ? 'me' : 'other');
-    if(type === 'text'){
-      div.innerHTML = `<div class="chat-user">${m.user}</div><div class="chat-text">${m.text}</div><div class="chat-time">${m.time}</div>`;
-    } else {
-      const bars = Array.from({length:20}, () => Math.random()*16+4);
-      div.innerHTML = `
-        <div class="chat-user">${m.user}</div>
-        <div class="voice-msg">
-          <div class="voice-play">▶</div>
-          <div class="voice-wave">${bars.map(h => `<div class="voice-bar" style="height:${h}px"></div>`).join('')}</div>
-          <div class="voice-duration">${m.duration}</div>
-        </div>
-        <div class="chat-time">${m.time}</div>
-      `;
-      div.querySelector('.voice-play').onclick = () => {
-        showNotification('🔊 Ses çalınıyor...');
-        if(tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
-      };
-    }
-    list.appendChild(div);
-  });
-  list.scrollTop = list.scrollHeight;
-}
-renderChat('text');
-
-document.querySelectorAll('.chat-tab').forEach(tab => {
-  tab.onclick = () => {
-    document.querySelectorAll('.chat-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    renderChat(tab.dataset.tab);
-  };
-});
-
-document.getElementById('sendBtn').onclick = () => {
-  const input = document.getElementById('chatInput');
-  const text = input.value.trim();
-  if(text){
-    const now = new Date();
-    chatMessages.push({user:'Sen', text, time:`${now.getHours()}:${now.getMinutes().toString().padStart(2,'0')}`, me:true});
-    input.value = '';
-    renderChat('text');
-    if(tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
-    // Simulate reply
-    setTimeout(() => {
-      const replies = ['Harika! 🔥','Katılıyorum','GG!','👏','Aynen!'];
-      chatMessages.push({user:'CryptoKing_99', text:replies[Math.floor(Math.random()*replies.length)], time:`${now.getHours()}:${(now.getMinutes()+1).toString().padStart(2,'0')}`, me:false});
-      renderChat('text');
-    }, 1500);
-  }
-};
-
-document.getElementById('chatInput').addEventListener('keypress', e => {
-  if(e.key === 'Enter') document.getElementById('sendBtn').click();
-});
-
-// Voice recording simulation
-let recording = false;
-document.getElementById('voiceBtn').onclick = () => {
-  recording = !recording;
-  const btn = document.getElementById('voiceBtn');
-  btn.classList.toggle('recording', recording);
-  btn.textContent = recording ? '⏹' : '🎤';
-  if(recording){
-    showNotification('🎤 Kayıt başladı...');
-    if(tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-    setTimeout(() => {
-      if(recording){
-        recording = false;
-        btn.classList.remove('recording');
-        btn.textContent = '🎤';
-        const now = new Date();
-        voiceMessages.push({user:'Sen', duration:'0:' + Math.floor(Math.random()*20+5), time:`${now.getHours()}:${now.getMinutes().toString().padStart(2,'0')}`, me:true});
-        renderChat('voice');
-        showNotification('✅ Ses mesajı gönderildi!');
-        if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      }
-    }, 3000);
-  }
-};
 
 // ============ WITHDRAW ============
 document.getElementById('withdrawBtn').onclick = () => {
@@ -1027,13 +878,8 @@ document.getElementById('btnSound').onclick = e => {
 // ============ INIT ============
 resize();
 updateUI();
+nextRound();
 requestAnimationFrame(draw);
-
-// Simulate online count changes
-setInterval(() => {
-  const count = 1200 + Math.floor(Math.random() * 100);
-  document.getElementById('onlineCount').textContent = count.toLocaleString();
-}, 5000);
 </script>
 </body>
 </html>
