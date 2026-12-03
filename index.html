@@ -1,355 +1,136 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GOALFIESTA HD 2070 | Quantum Football</title>
-    <style>
-        :root {
-            --bg-dark: #020305;
-            --neon-green: #00ff9d;
-            --neon-yellow: #ffd700;
-            --neon-blue: #00f3ff;
-            --panel-bg: rgba(10, 15, 25, 0.85);
-            --border-glow: 0 0 10px rgba(0, 255, 157, 0.5);
-            --font-main: 'Courier New', Courier, monospace;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-
-        body {
-            background-color: var(--bg-dark);
-            color: white;
-            font-family: var(--font-main);
-            overflow: hidden;
-            height: 100vh;
-            width: 100vw;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-        }
-
-        /* HUD & UI PANELS */
-        .hud-panel {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            width: 240px;
-            background: var(--panel-bg);
-            border: 1px solid rgba(255,255,255,0.1);
-            padding: 15px;
-            border-radius: 4px;
-            box-shadow: var(--border-glow);
-            z-index: 10;
-            backdrop-filter: blur(5px);
-        }
-
-        .status-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            font-size: 12px;
-            text-transform: uppercase;
-        }
-
-        .value { color: var(--neon-green); font-weight: bold; }
-
-        .arena-container {
-            width: 600px;
-            height: 400px;
-            background: #0a1f10;
-            border: 2px solid rgba(255,255,255,0.1);
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 0 30px rgba(0, 255, 157, 0.2);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* PITCH GRID */
-        .pitch-grid {
-            width: 100%;
-            height: 100%;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            position: relative;
-        }
-
-        .zone {
-            border: 1px dashed rgba(255,255,255,0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            color: rgba(255,255,255,0.5);
-            position: relative;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .zone:hover { border-color: var(--neon-green); color: var(--neon-green); }
-        .zone.active { border-color: var(--neon-yellow); box-shadow: 0 0 15px var(--neon-yellow); }
-        .zone.multiplier::after { content: attr(data-mult); position: absolute; top: 5px; right: 5px; color: var(--neon-yellow); font-weight: bold; }
-
-        /* BALL */
-        .ball {
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            background: white;
-            border-radius: 50%;
-            box-shadow: 0 0 15px white;
-            transform: translate(-50%, -50%);
-            z-index: 5;
-            animation: float 3s infinite ease-in-out;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translate(-50%, -50%) translateY(0); }
-            50% { transform: translate(-50%, -50%) translateY(-15px); }
-        }
-
-        /* GOAL LINE */
-        .goal-line {
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            height: 10px;
-            background: rgba(255,255,255,0.1);
-            border-top: 2px solid var(--neon-green);
-            z-index: 2;
-        }
-
-        /* NFT & WALLET PANEL */
-        .wallet-panel {
-            position: absolute;
-            bottom: 20px;
-            right: 20px;
-            width: 200px;
-            background: var(--panel-bg);
-            border: 1px solid rgba(255,255,255,0.1);
-            padding: 15px;
-            border-radius: 4px;
-            box-shadow: var(--border-glow);
-            z-index: 10;
-            text-align: right;
-        }
-
-        .nft-badge {
-            font-size: 10px;
-            background: var(--neon-blue);
-            color: black;
-            padding: 2px 4px;
-            border-radius: 4px;
-            margin-top: 5px;
-            display: inline-block;
-        }
-
-        /* BUTTONS */
-        button {
-            background: rgba(0, 255, 157, 0.2);
-            border: 1px solid var(--neon-green);
-            color: white;
-            padding: 8px 16px;
-            font-family: var(--font-main);
-            cursor: pointer;
-            text-transform: uppercase;
-            font-size: 10px;
-            margin-top: 10px;
-        }
-
-        button:hover { background: var(--neon-green); color: black; }
-
-        /* VR MODE OVERLAY (SIMULATION) */
-        .vr-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0,0,0,0.3);
-            backdrop-filter: blur(2px);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            z-index: 20;
-        }
-        .vr-overlay.active { display: flex; }
-        .vr-text { font-size: 24px; color: var(--neon-blue); font-weight: bold; letter-spacing: 2px; }
-        .vr-sub { color: rgba(255,255,255,0.5); margin-top: 10px; }
-
-        /* SCANNER EFFECT */
-        .scanner-line {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: linear-gradient(90deg, transparent, rgba(0,255,157,0.8), transparent);
-            animation: scan 2s infinite;
-            z-index: 30;
-        }
-
-        @keyframes scan { 0% { left: -100%; } 100% { left: 100%; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GOALFIESTA 2070</title>
+<style>
+:root{--bg:#020805;--grn:#00ff9d;--yel:#ffd700;--cyan:#00f3ff;--pan:rgba(8,14,20,.92);--bd:rgba(0,255,157,.25)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:#eafff4;font-family:'Courier New',monospace}
+.app{max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;position:relative}
+/* üst şerit — ince, alanı kapatmaz */
+.top{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--pan);border-bottom:1px solid var(--bd);font-size:11px;font-weight:700;flex:0 0 auto}
+.logo{color:var(--grn);font-weight:900;letter-spacing:1px;flex:1;white-space:nowrap;overflow:hidden}
+.st{padding:3px 8px;border:1px solid var(--bd);border-radius:8px;background:#000;white-space:nowrap}
+.st b{color:var(--grn)}
+/* oyun alanı — kalan yeri tamamen kaplar */
+.wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:6px;min-height:0}
+.arena{position:relative;width:100%;max-width:420px;aspect-ratio:3/4;border:2px solid var(--bd);border-radius:14px;overflow:hidden;background:#06140c;box-shadow:0 0 30px rgba(0,255,157,.15)}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.zone{position:relative;border:1px dashed rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+.zone:hover,.zone:active{background:rgba(0,255,157,.08);border-color:var(--grn)}
+.zone em{font-style:normal;color:rgba(255,255,255,.5);font-size:12px;font-weight:700}
+.zone.hi3 em{color:var(--yel)}.zone.hi2 em{color:var(--grn)}
+.zone.hit{background:rgba(255,215,0,.25)!important;border-color:var(--yel)!important}
+.gline{position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,transparent,var(--grn),transparent)}
+.ball{position:absolute;left:50%;top:50%;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 16px #fff;transform:translate(-50%,-50%);pointer-events:none;z-index:5;transition:left .45s cubic-bezier(.2,.8,.3,1),top .45s cubic-bezier(.2,.8,.3,1),transform .2s}
+.scan{position:absolute;left:0;height:3px;width:100%;background:linear-gradient(90deg,transparent,rgba(0,255,157,.7),transparent);animation:sc 3s infinite;z-index:9;pointer-events:none}
+@keyframes sc{0%{top:-5%}100%{top:105%}}
+.fx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .2s;z-index:20}
+.fx.on{opacity:1}
+.fxt{padding:10px 20px;border-radius:12px;font-size:22px;font-weight:900;animation:pop .35s}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+/* alt bar — kompakt */
+.bot{flex:0 0 auto;display:flex;gap:8px;padding:8px 10px;background:var(--pan);border-top:1px solid var(--bd)}
+.btn{flex:1;padding:11px;border:1px solid var(--bd);background:rgba(0,255,157,.12);color:#fff;font:700 12px 'Courier New';border-radius:10px;cursor:pointer;text-transform:uppercase}
+.btn:active{transform:scale(.97)}
+.btn.g{background:rgba(255,215,0,.15);border-color:rgba(255,215,0,.4);color:var(--yel)}
+/* toast */
+.toast{position:fixed;top:18%;left:50%;transform:translateX(-50%);background:var(--pan);border:1px solid var(--grn);color:var(--grn);padding:12px 20px;border-radius:10px;font:700 14px 'Courier New';z-index:200;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+.toast.on{opacity:1}
+.vr{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.vr.on{display:flex}
+.pw{width:220px;height:5px;background:#222;border:1px solid #444}.pw i{display:block;height:100%;background:var(--grn);width:0;transition:width .2s}
+</style>
 </head>
 <body>
+<div class="app">
+  <div class="top">
+    <div class="logo">GOALFIESTA 2070</div>
+    <div class="st">LV <b id="ul">1</b></div>
+    <div class="st">🪙 <b id="uc">0</b></div>
+    <div class="st">🔥 <b id="us">0</b></div>
+  </div>
 
-    <!-- HUD -->
-    <div class="hud-panel">
-        <h3 style="color:var(--neon-green); margin-bottom:10px;">GOALFIESTA 2070</h3>
-        <div class="status-row"><span>LEVEL</span><span class="value" id="lvl">1</span></div>
-        <div class="status-row"><span>COINS</span><span class="value" id="coins">0</span></div>
-        <div class="status-row"><span>SERİ</span><span class="value" id="streak">0</span></div>
-        <div class="status-row"><span>BEST</span><span class="value" id="best">0</span></div>
-        <button onclick="toggleVR()">VR MODE</button>
+  <div class="wrap">
+    <div class="arena">
+      <div class="scan"></div>
+      <div class="grid" id="grid"></div>
+      <div class="gline"></div>
+      <div class="ball" id="ball"></div>
+      <div class="fx" id="fx"><div class="fxt" id="fxt"></div></div>
     </div>
+  </div>
 
-    <!-- ARENA -->
-    <div class="arena-container">
-        <div class="scanner-line"></div>
-        <div class="pitch-grid" id="pitch">
-            <!-- Zones generated by JS -->
-        </div>
-        <div class="goal-line"></div>
-        <div class="ball" id="ball"></div>
-    </div>
+  <div class="bot">
+    <button class="btn" onclick="toggleVR()">🥽 VR</button>
+    <button class="btn g" onclick="claim()">🎁 CLAIM</button>
+  </div>
+</div>
 
-    <!-- WALLET / NFT -->
-    <div class="wallet-panel">
-        <div style="text-align:left; margin-bottom:10px;">
-            <div style="font-size:10px; color:#666;">NFT BALANCE</div>
-            <div style="font-size:14px; font-weight:bold;">0.00 TON</div>
-        </div>
-        <div class="nft-badge">GENESIS PASS</div>
-        <button onclick="claimReward()">CLAIM REWARD</button>
-    </div>
+<div class="toast" id="toast"></div>
+<div class="vr" id="vr">
+  <div style="color:var(--cyan);font-size:20px;font-weight:900;letter-spacing:2px" id="vrt">INITIALIZING QUANTUM VR</div>
+  <div class="pw"><i id="vrp"></i></div>
+  <button class="btn" style="max-width:220px" onclick="toggleVR()">EXIT</button>
+</div>
 
-    <!-- VR OVERLAY -->
-    <div class="vr-overlay" id="vrMode">
-        <div class="vr-text">INITIALIZING QUANTUM VR</div>
-        <div class="vr-sub">Syncing with Metaverse Node...</div>
-        <div style="margin-top:20px; width: 200px; height: 4px; background: #333; border: 1px solid #555;">
-            <div id="vrProgress" style="width: 0%; height: 100%; background: var(--neon-green); transition: width 0.5s;"></div>
-        </div>
-    </div>
+<script>
+const K='gf2070';
+const DEF={lv:1,xp:0,coins:0,streak:0,best:0};
+let S;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(K))||{})}catch(e){S={...DEF}}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
 
-    <script>
-        // STATE
-        const state = {
-            level: 1,
-            coins: 0,
-            streak: 0,
-            best: 0,
-            vrActive: false
-        };
+/* ses */
+let AC;function tone(f,d,ty,p){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(p||.12,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sGoal=()=>[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.25,'sawtooth',.14),i*80));
+const sMiss=()=>tone(220,.3,'sine',.15);
 
-        // DOM ELEMENTS
-        const pitchEl = document.getElementById('pitch');
-        const ballEl = document.getElementById('ball');
-        const vrModeEl = document.getElementById('vrMode');
-        const vrProgress = document.getElementById('vrProgress');
-        const uiElements = {
-            lvl: document.getElementById('lvl'),
-            coins: document.getElementById('coins'),
-            streak: document.getElementById('streak'),
-            best: document.getElementById('best')
-        };
+const MULT=['3x','3x','2x','2x','1x','2x','3x','2x','3x'];
+function buildGrid(){const g=$('grid');g.innerHTML='';MULT.forEach((m,i)=>{const d=document.createElement('div');d.className='zone '+(m==='3x'?'hi3':m==='2x'?'hi2':'');d.innerHTML='<em>'+m+'</em>';d.onclick=()=>shoot(i,m);g.appendChild(d)})}
 
-        // INIT
-        function init() {
-            createZones();
-            updateUI();
-        }
+function shoot(i,m){
+  if(ball.busy)return;ball.busy=true;
+  const zones=$('grid').children, z=zones[i];
+  const mult=parseInt(m)||1;
+  const isGoal=Math.random()<.65; /* %65 gol şansı */
+  /* top hedef bölgeye uçar */
+  const b=$('ball');
+  requestAnimationFrame(()=>{
+    const zr=z.getBoundingClientRect(), ar=$('ball').parentElement.getBoundingClientRect();
+    b.style.left=((zr.left-ar.left)/ar.width*100+50/zr.width/ar.width*100)+'%';
+    b.style.left=(((zr.left-ar.left)+zr.width/2)/ar.width*100)+'%';
+    b.style.top=(((zr.top-ar.top)+zr.height/2)/ar.height*100)+'%';
+  });
+  setTimeout(()=>{
+    z.classList.add('hit');setTimeout(()=>z.classList.remove('hit'),350);
+    if(isGoal){
+      const g=mult*10;S.coins+=g;S.streak++;if(S.streak>S.best)S.best=S.streak;
+      S.xp+=mult*2;
+      sGoal();showFx('GOAL! +'+g,'var(--grn)');
+      while(S.xp>=S.lv*10){S.xp-=S.lv*10;S.lv++;toast('⬆ LEVEL '+S.lv+'!')}
+    }else{
+      S.streak=0;sMiss();showFx('SAVED!','var(--yel)');
+    }
+    b.style.left='50%';b.style.top='50%';
+    save();updUI();
+    setTimeout(()=>ball.busy=false,500);
+  },480);
+}
+let ball={busy:false};
 
-        // CREATE GRID
-        function createZones() {
-            pitchEl.innerHTML = '';
-            const multipliers = [
-                { m: '3x', c: 'var(--neon-yellow)' },
-                { m: '3x', c: 'var(--neon-yellow)' },
-                { m: '2x', c: 'var(--neon-green)' },
-                { m: '2x', c: 'var(--neon-green)' },
-                { m: '1x', c: '#666' },
-                { m: '2x', c: 'var(--neon-green)' },
-                { m: '3x', c: 'var(--neon-yellow)' },
-                { m: '2x', c: 'var(--neon-green)' },
-                { m: '3x', c: 'var(--neon-yellow)' }
-            ];
+function showFx(t,c){const f=$('fx'),x=$('fxt');x.textContent=t;x.style.background=c;x.style.color='#020805';f.classList.add('on');setTimeout(()=>f.classList.remove('on'),800)}
+function toast(t){const d=$('toast');d.textContent=t;d.classList.add('on');setTimeout(()=>d.classList.remove('on'),1500)}
+function updUI(){$('ul').textContent=S.lv;$('uc').textContent=S.coins;$('us').textContent=S.streak}
+function claim(){if(S.coins<50){toast('Min 50 🪙');return}const t=Math.floor(S.coins/50)*0.01;toast('+'+t.toFixed(2)+' TON ✓');S.coins=S.coins%50;save();updUI()}
 
-            multipliers.forEach((zone, index) => {
-                const div = document.createElement('div');
-                div.className = 'zone';
-                div.dataset.mult = zone.m;
-                div.innerHTML = `<span style="color:${zone.c}">${zone.m}</span>`;
-                div.onclick = () => handleHit(zone.m);
-                pitchEl.appendChild(div);
-            });
-        }
+function toggleVR(){const v=$('vr');if(v.classList.contains('on')){v.classList.remove('on');$('vrp').style.width='0';return}
+ v.classList.add('on');let w=0;const iv=setInterval(()=>{w+=10;$('vrp').style.width=w+'%';if(w>=100){clearInterval(iv);$('vrt').textContent='VR ACTIVE';setTimeout(()=>{$('vrt').textContent='INITIALIZING QUANTUM VR';v.classList.remove('on');$('vrp').style.width='0'},2000)}},180)}
 
-        // GAME LOGIC
-        function handleHit(multStr) {
-            const multiplier = parseInt(multStr) || 1;
-            const earned = multiplier * 10;
-            
-            state.coins += earned;
-            state.streak++;
-            if (state.streak > state.best) state.best = state.streak;
-
-            // Visual Feedback
-            ballEl.style.transform = 'translate(-50%, -50%) scale(1.5)';
-            setTimeout(() => ballEl.style.transform = 'translate(-50%, -50%)', 200);
-            
-            updateUI();
-            
-            // Quantum RNG for next level
-            if(state.coins >= 100) {
-                state.level++;
-                state.coins = 0;
-                alert(`LEVEL UP! Quantum Field Stabilized.`);
-                updateUI();
-            }
-        }
-
-        function updateUI() {
-            uiElements.lvl.innerText = state.level;
-            uiElements.coins.innerText = state.coins;
-            uiElements.streak.innerText = state.streak;
-            uiElements.best.innerText = state.best;
-        }
-
-        // VR MODE SIMULATION
-        function toggleVR() {
-            if (state.vrActive) {
-                vrModeEl.classList.remove('active');
-                setTimeout(() => {
-                    state.vrActive = false;
-                    alert("VR Mode Deactivated. Returning to Standard Interface.");
-                }, 1000);
-            } else {
-                vrModeEl.classList.add('active');
-                let width = 0;
-                const interval = setInterval(() => {
-                    width += 10;
-                    vrProgress.style.width = width + '%';
-                    if (width >= 100) {
-                        clearInterval(interval);
-                        vrModeEl.querySelector('.vr-text').innerText = "VR MODE ACTIVE";
-                        vrModeEl.querySelector('.vr-text').style.color = "var(--neon-green)";
-                        vrModeEl.querySelector('.vr-sub').innerText = "Quantum Entanglement Complete";
-                        state.vrActive = true;
-                        setTimeout(() => vrModeEl.classList.remove('active'), 3000);
-                    }
-                }, 200);
-            }
-        }
-
-        function claimReward() {
-            alert("NFT Reward Claimed! Check your wallet.");
-        }
-
-        init();
-    </script>
+buildGrid();updUI();
+</script>
 </body>
 </html>
