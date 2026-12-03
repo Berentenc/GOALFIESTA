@@ -1,9 +1,11 @@
+<!-- goalfiesta_hd.html -->
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GOALFIESTA HD 2070</title>
+    
     <style>
         :root {
             --bg: #04120a;
@@ -17,77 +19,91 @@
             --tx: #eafff4;
             --t3: rgba(255,255,255,0.45);
         }
-        /* Quantum UI Styling */
+        
+        /* GLOBAL STYLES */
         body {
-            background: linear-gradient(45deg, var(--bg), var(--em2));
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: var(--bg);
             color: var(--tx);
-            font-family: 'Quantum Sans', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
         
-        /* VR Mode Styling */
-        .vr-mode {
-            transform: scale(1.5);
-            filter: blur(2px);
-        }
-        
-        /* AR Overlay Styling */
-        .ar-overlay {
-            position: fixed;
-            inset: 0;
-            backdrop-filter: blur(10px);
+        .app-container {
+            max-width: 1200px;
+            width: 100%;
+            height: 100%;
+            margin: auto;
         }
     </style>
 </head>
 <body>
-    <div class="app">
-        <!-- Quantum Navigation -->
-        <header class="hdr">
-            <div class="logo">GOALFIESTA 2070</div>
-            <div class="chip">LV <b id="hl">1</b></div>
-            <div class="chip g">🪙 <span id="hc">0</span></div>
-            <div class="chip t">💎 <span id="ht">0</span></div>
+    <div class="app-container">
+        <!-- HEADER SECTION -->
+        <header class="app-header">
+            <div class="logo-section">
+                <h1>GOALFIESTA HD 2070</h1>
+                <span class="version-text">v3.0</span>
+            </div>
+            
+            <div class="user-stats">
+                <div class="stat-chip">
+                    <span>LEVEL</span>
+                    <b>1</b>
+                </div>
+                <div class="stat-chip gold">
+                    <span>🪙</span>
+                    <b>0</b>
+                </div>
+                <div class="stat-chip trophy">
+                    <span>💎</span>
+                    <b>0</b>
+                </div>
+            </div>
+            
+            <button class="settings-button">
+                <i class="fas fa-cog"></i>
+            </button>
         </header>
         
-        <!-- Main Content -->
-        <main class="main">
-            <!-- Quantum Arena -->
-            <div class="scr on" id="s-arena">
-                <div class="hud">
-                    <span style="color: var(--rd)">SERİ: <b id="as">0</b></span>
-                    <span style="color: var(--gd)">EN İYİ: <b id="ab">0</b></span>
-                </div>
-                
-                <!-- VR/AR Compatible Arena -->
-                <div class="arena">
-                    <div class="sky"></div>
-                    <div class="pitch">
-                        <div class="goal">
-                            <div class="net">
-                                <!-- Quantum Zones -->
-                                <div class="zone" style="left:0;top:0;width:22%;height:60%">3x</div>
-                                <div class="zone" style="right:0;top:0;width:22%;height:60%">3x</div>
-                                <div class="zone" style="left:22%;top:0;right:22%;height:60%">2x</div>
-                            </div>
+        <!-- MAIN GAME AREA -->
+        <main class="game-area">
+            <!-- ARENA SECTION -->
+            <section class="playing-arena">
+                <div class="sky-layer"></div>
+                <div class="pitch-area">
+                    <div class="goal-structure">
+                        <div class="net-system">
+                            <!-- ZONE INDICATORS -->
+                            <div class="zone-indicator top-left">3x</div>
+                            <div class="zone-indicator top-right">3x</div>
+                            <div class="zone-indicator center">2x</div>
                         </div>
-                        <div class="ball">⚽</div>
+                    </div>
+                    
+                    <div class="game-ball">
+                        <i class="fas fa-futbol-ball"></i>
                     </div>
                 </div>
-            </div>
+            </section>
             
-            <!-- NFT Wallet Section -->
-            <div class="scr" id="s-wallet">
-                <div class="card">
-                    <div class="ct">NFT CÜZDANI</div>
-                    <div class="wallet-balance">
-                        <span>TON: <b id="ton-balance">0.00</b></span>
-                        <span>GFC: <b id="gfc-balance">0</b></span>
-                    </div>
+            <!-- HUD DISPLAY -->
+            <div class="head-up-display">
+                <div class="streak-info">
+                    <span>SERİ:</span>
+                    <b>0</b>
+                </div>
+                <div class="best-score">
+                    <span>EN İYİ:</span>
+                    <b>0</b>
                 </div>
             </div>
-            
-            <!-- Quantum Settings -->
-            <div class="scr" id="s-settings">
-                <div class="settings">
-                    <div class="setting">
-                        <label>VR Modu</label>
-                        <input type="checkbox" id="vr-mode">
+        </main>
+        
+        <!-- FOOTER SECTION -->
+        <footer class="app-footer">
+            <div class="copyright-info">
+                ©
