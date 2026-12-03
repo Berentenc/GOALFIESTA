@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="theme-color" content="#010403"/><title>GOALFIESTA 2070 · Quantum League</title>
 <style>
-:root{--bg:#010403;--bd:rgba(0,255,157,.3);--b2:rgba(0,255,157,.12);--gd:#ffd700;--em:#00ff9d;--em2:#00ff9d;--sky:#00f3ff;--rd:#ff3860;--tx:#d8fff0;--t3:rgba(200,255,230,.4)}
+:root{--bg:#010403;--bd:rgba(0,255,157,.3);--b2:rgba(0,255,157,.12);--gd:#ffd700;--em:#00ff9d;--sky:#00f3ff;--rd:#ff3860;--tx:#d8fff0;--t3:rgba(200,255,230,.4)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#000;color:#d8fff0;font-family:'Courier New',ui-monospace,monospace}
 button,.nb,.tab,.cr{user-select:none}
@@ -11,7 +11,7 @@ button,.nb,.tab,.cr{user-select:none}
 .app:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,255,157,.02) 0 2px,transparent 2px 4px)}
 .hdr{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--bd);background:rgba(1,10,7,.8)}
 .logo{font-weight:900;font-size:17px;color:var(--em);cursor:pointer;flex:1;letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,157,.7);white-space:nowrap}
-.chip{padding:4px 9px;border-radius:6px;font-size:11px;font-weight:800;background:#000;border:1px solid var(--bd);box-shadow:0 0 8px rgba(0,255,157,.2);white-space:nowrap}
+.chip{padding:4px 9px;border-radius:6px;font-size:11px;font-weight:800;background:#000;border:1px solid var(--bd);white-space:nowrap}
 .chip.g{color:#ffe27a;border-color:rgba(255,215,0,.5)}.chip.t{color:var(--sky);border-color:rgba(0,243,255,.5)}
 .hb{width:30px;height:30px;border-radius:6px;border:1px solid var(--bd);background:#000;color:var(--em);font-size:14px}
 .main{flex:1;overflow-y:auto;padding:12px 12px 90px}
@@ -32,17 +32,57 @@ button,.nb,.tab,.cr{user-select:none}
 .hud{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;background:#000;border:1px solid var(--bd);font-size:12px;font-weight:900}
 .ld{display:inline-block;width:10px;height:10px;border-radius:50%;background:#0a1a12;border:1px solid #0ff3;margin-left:3px}.ld.g{background:var(--em)}.ld.a{background:var(--gd)}.ld.r{background:var(--rd)}
 .opp{text-align:center;font-size:11px;font-weight:800;color:var(--gd);padding:8px;border:1px solid rgba(255,215,0,.4);border-radius:8px;background:#000}
+/* ================= STADIUM ================= */
 .arena{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:2px solid rgba(0,255,157,.45);box-shadow:0 0 30px rgba(0,255,157,.2)}
-.sky{position:absolute;inset:0 0 70% 0;background:linear-gradient(#010b12,#04202c)}
-.pitch{position:absolute;inset:24% 0 0 0;background:repeating-linear-gradient(180deg,#023a22 0 8%,#022a18 8% 16%);touch-action:none;cursor:crosshair}
-.goal{position:absolute;left:12%;right:12%;top:8%;height:32%;pointer-events:none}
-.net{position:relative;height:100%;border:4px solid var(--em);border-bottom:0;border-radius:4px 4px 0 0;background:repeating-linear-gradient(0deg,rgba(0,255,157,.15) 0 5px,transparent 5px 11px),repeating-linear-gradient(90deg,rgba(0,255,157,.15) 0 5px,transparent 5px 11px),rgba(0,20,12,.6)}
-.net.sh{animation:sh .4s}@keyframes sh{30%{transform:translate(4px,2px)}60%{transform:translate(-4px,-2px)}}
-.kp{position:absolute;bottom:2px;left:50%;font-size:34px;transition:left .3s,transform .3s;transform:translateX(-50%)}
-.ball{position:absolute;left:50%;top:72%;width:32px;height:32px;font-size:28px;line-height:32px;text-align:center;transform:translate(-50%,-50%);pointer-events:none;z-index:5;filter:drop-shadow(0 0 10px #fff)}
-.zone{position:absolute;pointer-events:none;border:1px dashed rgba(0,255,157,.3);border-radius:4px;font-size:10px;color:rgba(0,255,157,.6);display:flex;align-items:center;justify-content:center;font-weight:900}
-.flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .2s;z-index:9}.flash.on{opacity:1}
-.fb{padding:12px 22px;border-radius:8px;font-size:20px;font-weight:900;animation:pop .4s;text-shadow:0 0 15px currentColor}@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.arena.shake{animation:shk .5s}@keyframes shk{20%{transform:translate(3px,-2px)}40%{transform:translate(-3px,2px)}60%{transform:translate(2px,1px)}80%{transform:translate(-2px,-1px)}}
+/* gökyüzü + jeneratör ışıkları */
+.skyx{position:absolute;inset:0 0 74% 0;background:linear-gradient(#010b12 0%,#062418 70%,#0b3a22 100%)}
+.flood{position:absolute;top:0;width:34%;height:80%;filter:blur(6px);opacity:.5;pointer-events:none}
+.fl1{left:-8%;background:linear-gradient(115deg,rgba(200,255,230,.5),transparent 55%)}
+.fl2{right:-8%;background:linear-gradient(-115deg,rgba(200,255,230,.5),transparent 55%)}
+.flpole{position:absolute;top:0;width:14px;height:6%;background:#0a2a1c;border:1px solid rgba(255,255,255,.25);border-bottom:0}
+.fp1{left:6%}.fp2{right:6%}
+/* tribün */
+.stands{position:absolute;inset:0 0 74% 0;overflow:hidden}
+.crowd{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.4) 1px,transparent 1.7px);background-size:9px 7px;opacity:.45;animation:crowd 5s infinite}
+@keyframes crowd{50%{opacity:.28}}
+.stands.glow .crowd{opacity:.85;filter:brightness(1.6);transition:opacity .2s}
+.tierline{position:absolute;left:0;right:0;height:2px;background:rgba(0,0,0,.5)}
+.tl1{top:33%}.tl2{top:66%}
+.banner{position:absolute;left:0;right:0;top:70%;height:12%;background:repeating-linear-gradient(90deg,#013a22 0 26px,#052 26px 52px);display:flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:4px;color:rgba(0,255,157,.55);font-weight:900;border-top:1px solid rgba(0,255,157,.3);border-bottom:1px solid #000}
+/* saha */
+.pitch{position:absolute;inset:26% 0 0 0;overflow:hidden;background:repeating-linear-gradient(180deg,#0d5a33 0 6.5%,#0a4a29 6.5% 13%);touch-action:none;cursor:crosshair}
+.pitch:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,transparent 40%,rgba(0,0,0,.35));pointer-events:none}
+.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* kale */
+.gwrap{position:absolute;left:13%;right:13%;top:3%;height:42%;pointer-events:none}
+.gdepth{position:absolute;inset:0;background:#02120a;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%);opacity:.9}
+.gnet{position:absolute;top:6%;left:5%;right:5%;bottom:7%;background:repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 2px,transparent 2px 10px),repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 2px,transparent 2px 10px);overflow:visible}
+.gnet.sh{animation:nsh .4s}@keyframes nsh{30%{transform:translate(4px,2px) skewX(1deg)}60%{transform:translate(-4px,-2px)}}
+.gpost{position:absolute;top:0;bottom:0;width:4.5%;background:linear-gradient(90deg,#e8ffe8,#9fb8a8);border-radius:3px;box-shadow:0 0 8px rgba(255,255,255,.4);z-index:3}
+.gpL{left:0}.gpR{right:0}
+.gcross{position:absolute;top:0;left:-2%;right:-2%;height:6%;background:linear-gradient(#f2fff2,#b8d0c0);border-radius:4px;z-index:4;box-shadow:0 3px 6px rgba(0,0,0,.5)}
+.zone{position:absolute;top:6%;bottom:7%;border:1px dashed rgba(0,255,157,.35);border-radius:4px;font-size:10px;color:rgba(0,255,157,.7);display:flex;align-items:flex-start;justify-content:center;padding-top:4px;font-weight:900;pointer-events:none;z-index:2}
+/* kaleci — CSS karakter */
+.kpr{position:absolute;bottom:4%;left:50%;width:40px;height:52px;transform:translateX(-50%);transition:left .35s cubic-bezier(.3,1.4,.4,1),transform .35s;z-index:5}
+.kpr .kh{width:14px;height:14px;background:#e8b98a;border-radius:50%;margin:0 auto -3px;box-shadow:inset -2px -2px 3px rgba(0,0,0,.3)}
+.kpr .kb{width:26px;height:26px;background:linear-gradient(#ffd200,#e09b00);border-radius:7px 7px 4px 4px;margin:0 auto;position:relative;box-shadow:inset 0 -4px 6px rgba(0,0,0,.25)}
+.kpr .kb:after{content:"";position:absolute;left:8px;top:7px;width:10px;height:10px;background:#111;border-radius:2px;transform:rotate(45deg)}
+.kpr .kg{position:absolute;bottom:0;width:12px;height:12px;background:#f2fff2;border:2px solid #9fb8a8;border-radius:50%}
+.kgl{left:-8px}.kgr{right:-8px}
+.kpr.diveL{transform:translateX(-50%) rotate(-38deg) translateY(-4px)}
+.kpr.diveR{transform:translateX(-50%) rotate(38deg) translateY(-4px)}
+.kpr.up{transform:translateX(-50%) translateY(-10px) scale(1.05)}
+/* top + gölge */
+.spot{position:absolute;left:50%;top:64%;width:5px;height:5px;background:rgba(255,255,255,.7);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.ball{position:absolute;left:50%;top:80%;width:34px;height:34px;font-size:30px;line-height:34px;text-align:center;transform:translate(-50%,-50%);pointer-events:none;z-index:7;filter:drop-shadow(0 0 8px rgba(255,255,255,.35))}
+.ball.golden{filter:sepia(1) saturate(6) hue-rotate(-15deg) drop-shadow(0 0 12px #ffd700)}
+.bsh{position:absolute;left:50%;top:82.5%;width:26px;height:7px;background:rgba(0,0,0,.4);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:6;filter:blur(2px)}
+/* konfeti */
+.cf{position:absolute;top:-12px;width:6px;height:11px;border-radius:1px;z-index:9;animation:cfall 1.3s linear forwards;pointer-events:none}
+@keyframes cfall{to{transform:translateY(115vh) rotate(560deg);opacity:.1}}
+.flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .2s;z-index:20}.flash.on{opacity:1}
+.fb{padding:12px 22px;border-radius:8px;font-size:20px;font-weight:900;animation:pop .4s;text-shadow:0 0 15px currentColor;background:rgba(0,10,6,.7)}@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
 .nav{position:absolute;bottom:0;left:0;right:0;display:flex;padding:8px;background:linear-gradient(transparent,#010403f2 40%);z-index:30}
 .nav>div{flex:1;display:flex;background:#010a06f5;border:1px solid var(--bd);border-radius:14px;padding:5px}
 .nb{flex:1;background:0;border:1px solid transparent;color:#9fffd9;border-radius:8px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:800;position:relative;cursor:pointer}
@@ -55,7 +95,6 @@ button,.nb,.tab,.cr{user-select:none}
 .tog{width:44px;height:24px;border-radius:99px;background:#0a2a1c;position:relative;cursor:pointer}.tog.on{background:var(--em)}.tog:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}.tog.on:after{transform:translateX(20px)}
 .tabs{display:flex;gap:6px}.tab{flex:1;padding:8px;border-radius:8px;border:1px solid var(--b2);font-size:11px;font-weight:800;text-align:center;cursor:pointer;color:#9fffd9aa}.tab.on{border-color:var(--em);color:var(--em);background:rgba(0,255,157,.12)}
 .pass{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.pn{flex:0 0 62px;padding:8px 4px;border-radius:8px;text-align:center;border:1px solid var(--b2);font-size:10px;font-weight:800;cursor:pointer}.pn.on{border-color:var(--gd);color:var(--gd);background:rgba(255,215,0,.12)}.pn.cl{opacity:.4}
-/* ---- CHAT ---- */
 .chat{display:flex;flex-direction:column;height:calc(100dvh - 178px)}
 .msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:4px 2px}
 .m{max-width:85%;padding:9px 13px;border-radius:12px;background:rgba(0,255,157,.07);border:1px solid var(--b2);font-size:13px;word-break:break-word;align-self:flex-start;cursor:pointer;position:relative}
@@ -64,13 +103,12 @@ button,.nb,.tab,.cr{user-select:none}
 .m.sys{align-self:center;background:0;border:0;color:var(--t3);font-size:11px;cursor:default}
 .m.hot{background:rgba(255,215,0,.2);border-color:var(--gd);font-size:16px;font-weight:900;color:#ffe27a;animation:hotp .6s}
 @keyframes hotp{0%{transform:scale(.5)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-.m.lol{animation:wig .5s}
-@keyframes wig{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.m.lol{animation:wig .5s}@keyframes wig{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
 .m .rx{position:absolute;bottom:-10px;right:8px;background:#01140c;border:1px solid var(--gd);border-radius:99px;font-size:11px;padding:1px 7px;color:#ffe27a}
 .popin{animation:popin .3s cubic-bezier(.2,.9,.3,1.4)}@keyframes popin{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .emo{display:flex;gap:6px;margin-top:6px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
 .emo span{font-size:22px;cursor:pointer;padding:4px 6px;border-radius:10px;background:rgba(0,255,157,.08);border:1px solid var(--b2)}
-.emo span:active{transform:scale(.85);background:rgba(0,255,157,.3)}
+.emo span:active{transform:scale(.85)}
 .cin{display:flex;gap:6px;margin-top:6px}.cin input{flex:1;padding:11px}
 .wb{font-size:28px;font-weight:900;color:var(--sky);text-align:center;margin:8px 0}
 .giftbtn{padding:11px;border-radius:8px;background:rgba(255,215,0,.15);border:1px solid rgba(255,215,0,.5);font-size:18px;cursor:pointer}
@@ -87,7 +125,36 @@ button,.nb,.tab,.cr{user-select:none}
 
 <div class="scr" id="s-arena"><div class="hud"><span style="color:var(--rd)"><span data-i="streak"></span>: <b id="as">0</b></span><span style="color:var(--gd)"><span data-i="best"></span>: <b id="ab">0</b></span><span id="ad"></span></div>
 <div class="opp" id="ao">—</div>
-<div class="arena"><div class="sky"></div><div class="pitch" id="pitch"><div class="goal"><div class="net" id="net"><div class="zone" style="left:0;top:0;width:22%;height:60%">3x</div><div class="zone" style="right:0;top:0;width:22%;height:60%">3x</div><div class="zone" style="left:22%;top:0;right:22%;height:60%">2x</div><div class="kp" id="kp">🧤</div></div></div><div class="ball" id="ball">⚽</div></div><div class="flash" id="fl"><div class="fb" id="ft"></div></div></div>
+<div class="arena" id="ar">
+  <div class="skyx"></div>
+  <div class="flood fl1"></div><div class="flood fl2"></div>
+  <div class="flpole fp1"></div><div class="flpole fp2"></div>
+  <div class="stands" id="stands"><div class="crowd"></div><div class="tierline tl1"></div><div class="tierline tl2"></div></div>
+  <div class="banner">★ GOALFIESTA · QUANTUM ARENA · 2070 ★</div>
+  <div class="pitch" id="pitch">
+    <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M18 42 L24 84 L76 84 L82 42" fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".7"/>
+      <path d="M32 42 L35.5 66 L64.5 66 L68 42" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".6"/>
+      <path d="M41 84 A 10 14 0 0 1 59 84" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".6"/>
+      <circle cx="50" cy="76" r=".9" fill="rgba(255,255,255,.55)"/>
+      <path d="M0 42 L100 42" stroke="rgba(255,255,255,.35)" stroke-width=".5"/>
+    </svg>
+    <div class="gwrap">
+      <div class="gdepth"></div>
+      <div class="gnet" id="net">
+        <div class="zone" style="left:0;width:26%">3x</div>
+        <div class="zone" style="left:37%;width:26%">2x</div>
+        <div class="zone" style="right:0;width:26%">3x</div>
+        <div class="kpr" id="kp"><div class="kh"></div><div class="kb"></div><div class="kg kgl"></div><div class="kg kgr"></div></div>
+      </div>
+      <div class="gpost gpL"></div><div class="gpost gpR"></div><div class="gcross"></div>
+    </div>
+    <div class="spot"></div>
+    <div class="bsh" id="bsh"></div>
+    <div class="ball" id="ball">⚽</div>
+    <div class="flash" id="fl"><div class="fb" id="ft"></div></div>
+  </div>
+</div>
 <p class="c dim" data-i="hint"></p>
 <div class="card c"><div class="dim" data-i="combo"></div><div class="bar"><i id="pw" style="width:0"></i></div></div></div>
 
@@ -100,7 +167,7 @@ button,.nb,.tab,.cr{user-select:none}
 <div class="scr" id="s-chat"><div class="tabs" id="rooms"></div>
 <div class="chat"><div class="msgs" id="msgs"></div>
 <div class="emo" id="emo"></div>
-<div class="cin"><button class="giftbtn" onclick="gift()" title="Hediye">🎁</button><input id="ci" maxlength="140" autocomplete="off" onkeydown="if(event.key==='Enter')sendChat()"/><button class="btn pri sm" style="padding:11px 14px" onclick="sendChat()">➤</button></div>
+<div class="cin"><button class="giftbtn" onclick="gift()">🎁</button><input id="ci" maxlength="140" autocomplete="off" onkeydown="if(event.key==='Enter')sendChat()"/><button class="btn pri sm" style="padding:11px 14px" onclick="sendChat()">➤</button></div>
 <div class="dim c" style="margin-top:4px" id="cs"></div></div></div>
 
 <div class="scr" id="s-wallet"><div class="card" style="border-color:rgba(0,243,255,.4)"><div class="c" style="font-size:40px" id="wi">🔒</div><div class="wb" id="wb">—</div><div class="c dim" id="wu"></div><div class="dim c" id="wa" style="word-break:break-all;margin-top:6px"></div></div>
@@ -125,8 +192,8 @@ button,.nb,.tab,.cr{user-select:none}
 const CFG={manifest:'https://berentenc.github.io/GOALFIESTA/tonconnect-manifest.json',dest:'',chatWS:''};
 const LANGS=[['en','🇬🇧','English'],['tr','🇹🇷','Türkçe'],['es','🇪🇸','Español'],['de','🇩🇪','Deutsch'],['fr','🇫🇷','Français'],['ru','🇷🇺','Русский'],['ar','🇸🇦','العربية']];
 const I={
-en:{arena:'Arena',league:'League',missions:'Missions',market:'Market',wallet:'Wallet',chat:'Chat',profile:'Profile',settings:'Settings',language:'Language',sound:'Sound',haptics:'Haptics',filter:'Chat filter',reset:'Reset',play:'PLAY',daily:'Daily',weekly:'Weekly',season:'Season',trophies:'Trophies',streak:'Streak',best:'Best',goal:'GOAL!',saved:'SAVED',missed:'MISSED',post:'POST!',claim:'Claim',tier:'Your Tier',rank:'Rankings',refresh:'Refresh',send:'Send',convert:'Convert 10,000 GFC → 0.1 TON',gfch:'Earn GFC by scoring. Max 3 conversions/day.',hint:'Tap the goal to shoot. Corners 3x · top middle 2x · 5-streak 3x.',combo:'Streak power',editn:'Edit name',country:'Country / Team',msg:'Message…',slow:'Slow down!',online:'online',offline:'Local chat',g10:'Score 10 goals',s5:'5-goal streak',p1:'Play 1 match',w50:'Score 50 goals',w10:'Play 20 shots',wc:'Earn 10,000 GFC'},
-tr:{arena:'Arena',league:'Lig',missions:'Görev',market:'Market',wallet:'Cüzdan',chat:'Sohbet',profile:'Profil',settings:'Ayarlar',language:'Dil',sound:'Ses',haptics:'Titreşim',filter:'Sohbet filtresi',reset:'Sıfırla',play:'OYNA',daily:'Günlük',weekly:'Haftalık',season:'Sezon',trophies:'Kupa',streak:'Seri',best:'En iyi',goal:'GOL!',saved:'KURTARIŞ',missed:'KAÇTI',post:'DİREK!',claim:'Al',tier:'Seviyen',rank:'Sıralama',refresh:'Yenile',send:'Gönder',convert:'10.000 GFC → 0.1 TON',gfch:'Gol atarak GFC kazan. Günde en fazla 3 dönüşüm.',hint:'Kaleye dokun. Köşe 3x · üst orta 2x · 5 seri 3x.',combo:'Seri gücü',editn:'İsmi değiştir',country:'Ülke / Takım',msg:'Mesaj…',slow:'Yavaş ol!',online:'çevrimiçi',offline:'Yerel sohbet',g10:'10 gol at',s5:'5 gollük seri',p1:'1 maç oyna',w50:'50 gol at',w10:'20 şut at',wc:'10.000 GFC kazan'},
+en:{arena:'Arena',league:'League',missions:'Missions',market:'Market',wallet:'Wallet',chat:'Chat',profile:'Profile',settings:'Settings',language:'Language',sound:'Sound',haptics:'Haptics',filter:'Chat filter',reset:'Reset',play:'PLAY',daily:'Daily',weekly:'Weekly',season:'Season',trophies:'Trophies',streak:'Streak',best:'Best',goal:'GOAL!',saved:'SAVED',missed:'MISSED',post:'POST!',claim:'Claim',tier:'Your Tier',rank:'Rankings',refresh:'Refresh',send:'Send',convert:'Convert 10,000 GFC → 0.1 TON',gfch:'Earn GFC by scoring. Max 3 conversions/day.',hint:'Tap the goal to shoot. Corners 3x · center 2x · 5-streak 3x.',combo:'Streak power',editn:'Edit name',country:'Country / Team',msg:'Message…',slow:'Slow down!',online:'online',offline:'Local chat',g10:'Score 10 goals',s5:'5-goal streak',p1:'Play 1 match',w50:'Score 50 goals',w10:'Play 20 shots',wc:'Earn 10,000 GFC'},
+tr:{arena:'Arena',league:'Lig',missions:'Görev',market:'Market',wallet:'Cüzdan',chat:'Sohbet',profile:'Profil',settings:'Ayarlar',language:'Dil',sound:'Ses',haptics:'Titreşim',filter:'Sohbet filtresi',reset:'Sıfırla',play:'OYNA',daily:'Günlük',weekly:'Haftalık',season:'Sezon',trophies:'Kupa',streak:'Seri',best:'En iyi',goal:'GOL!',saved:'KURTARIŞ',missed:'KAÇTI',post:'DİREK!',claim:'Al',tier:'Seviyen',rank:'Sıralama',refresh:'Yenile',send:'Gönder',convert:'10.000 GFC → 0.1 TON',gfch:'Gol atarak GFC kazan. Günde en fazla 3 dönüşüm.',hint:'Kaleye dokun. Köşe 3x · orta 2x · 5 seri 3x.',combo:'Seri gücü',editn:'İsmi değiştir',country:'Ülke / Takım',msg:'Mesaj…',slow:'Yavaş ol!',online:'çevrimiçi',offline:'Yerel sohbet',g10:'10 gol at',s5:'5 gollük seri',p1:'1 maç oyna',w50:'50 gol at',w10:'20 şut at',wc:'10.000 GFC kazan'},
 es:{arena:'Arena',league:'Liga',missions:'Misiones',market:'Tienda',wallet:'Cartera',chat:'Chat',profile:'Perfil',settings:'Ajustes',language:'Idioma',sound:'Sonido',haptics:'Vibración',filter:'Filtro',reset:'Reiniciar',play:'JUGAR',daily:'Diario',weekly:'Semanal',season:'Temporada',trophies:'Trofeos',streak:'Racha',best:'Mejor',goal:'¡GOL!',saved:'¡ATAJADA!',missed:'¡FALLÓ!',post:'¡PALO!',claim:'Reclamar',tier:'Tu Nivel',rank:'Clasificación',refresh:'Actualizar',send:'Enviar',convert:'10.000 GFC → 0.1 TON',gfch:'Gana GFC anotando.',hint:'Toca la portería. Esquinas 3x · centro 2x.',combo:'Poder de racha',editn:'Editar nombre',country:'País / Equipo',msg:'Mensaje…',slow:'¡Más despacio!',online:'en línea',offline:'Chat local',g10:'Marca 10 goles',s5:'Racha de 5',p1:'Juega 1 partido',w50:'Marca 50 goles',w10:'20 tiros',wc:'Gana 10.000 GFC'},
 de:{arena:'Arena',league:'Liga',missions:'Missionen',market:'Markt',wallet:'Wallet',chat:'Chat',profile:'Profil',settings:'Einstellungen',language:'Sprache',sound:'Ton',haptics:'Vibration',filter:'Filter',reset:'Zurücksetzen',play:'SPIELEN',daily:'Täglich',weekly:'Wöchentlich',season:'Saison',trophies:'Trophäen',streak:'Serie',best:'Rekord',goal:'TOR!',saved:'GEHALTEN!',missed:'DANEBEN!',post:'PFOSTEN!',claim:'Abholen',tier:'Dein Rang',rank:'Rangliste',refresh:'Aktualisieren',send:'Senden',convert:'10.000 GFC → 0.1 TON',gfch:'Verdiene GFC durch Tore.',hint:'Tippe aufs Tor. Ecken 3x · Mitte 2x.',combo:'Serienkraft',editn:'Name ändern',country:'Land / Team',msg:'Nachricht…',slow:'Langsamer!',online:'online',offline:'Lokaler Chat',g10:'10 Tore',s5:'5er-Serie',p1:'1 Spiel',w50:'50 Tore',w10:'20 Schüsse',wc:'10.000 GFC'},
 fr:{arena:'Arène',league:'Ligue',missions:'Missions',market:'Boutique',wallet:'Portefeuille',chat:'Chat',profile:'Profil',settings:'Réglages',language:'Langue',sound:'Son',haptics:'Vibration',filter:'Filtre',reset:'Réinit.',play:'JOUER',daily:'Quotidien',weekly:'Hebdo',season:'Saison',trophies:'Trophées',streak:'Série',best:'Record',goal:'BUT!',saved:'ARRÊT!',missed:'RATÉ!',post:'POTEAU!',claim:'Récupérer',tier:'Ton Niveau',rank:'Classement',refresh:'Actualiser',send:'Envoyer',convert:'10.000 GFC → 0.1 TON',gfch:'Gagne des GFC en marquant.',hint:'Touche le but. Coins 3x · centre 2x.',combo:'Puissance',editn:'Modifier nom',country:'Pays / Équipe',msg:'Message…',slow:'Doucement!',online:'en ligne',offline:'Chat local',g10:'10 buts',s5:'Série de 5',p1:'1 match',w50:'50 buts',w10:'20 tirs',wc:'10.000 GFC'},
@@ -135,12 +202,11 @@ ar:{arena:'الساحة',league:'الدوري',missions:'المهام',market:'�
 const TIERS=[['bronze','🥉','#b45309',0],['silver','🥈','#94a3b8',500],['gold','🥇','#fbbf24',1500],['platinum','💎','#00f3ff',3000],['diamond','💠','#38bdf8',5000],['master','👑','#a78bfa',8000],['legend','🔥','#f472b6',12000],['goat','🐐','#ffe27a',20000]];
 const CTY=[['tr','🇹🇷','Türkiye',['Galatasaray','Fenerbahçe','Beşiktaş','Trabzonspor'],1],['ru','🇷🇺','Россия',['Zenit','Spartak','CSKA'],2],['en','🇬🇧','England',['Man City','Arsenal','Liverpool'],3],['es','🇪🇸','España',['Real Madrid','Barcelona','Atlético'],3],['it','🇮🇹','Italia',['Inter','Milan','Juventus'],3],['de','🇩🇪','Deutschland',['Bayern','Dortmund','Leipzig'],4],['fr','🇫🇷','France',['PSG','Marseille','Lyon'],4],['br','🇧🇷','Brasil',['Flamengo','Palmeiras','Santos'],2],['ar','🇦🇷','Argentina',['Boca','River','Racing'],2],['jp','🇯🇵','日本',['Urawa','Kashima','Yokohama'],1]];
 const BOTS=[['GolMakinesi','🇹🇷'],['KralAlex','🇩🇪'],['TekJett','🇰🇷'],['AnatolianWolf','🇹🇷'],['RedStarRU','🇷🇺'],['LosBlancos','🇪🇸'],['Tifosi88','🇮🇹'],['SaoPauloKid','🇧🇷'],['TokyoGoal','🇯🇵'],['Cules','🇪🇸'],['BavariaKing','🇩🇪'],['ParisMagic','🇫🇷'],['KopEnd','🇬🇧'],['Selecao10','🇧🇷'],['BozkurtX','🇹🇷'],['AzzurriX','🇮🇹'],['LaAlbiceleste','🇦🇷'],['Sakura9','🇯🇵'],['Volga7','🇷🇺']];
-const SAY=['GG! 🔥','Kim oynar? ⚽','Köşe 3x 😎','What a goal!','Vamos! 🇪🇸','5 seri yaptım 🔥','Kaleci çok iyi 😅','Anyone in Platinum?','Das war knapp!','Gol gol gol!','Nice shot 👏','Lig için kasıyorum 🏆','Direk dönmedi 😭','Привет всем!','Bom dia, craques!','Top 3 hedef! 🥇'];
-/* bot cevap havuzları */
-const R_GOAL=['GOOOLLL! 🔥🔥🔥','Aman tanrım! 😱','Bu ne böyle! 🤯','Efsane vurmuşsun 👏','Kaleci uçtu kaldı yerinde 😂','GOL GOL GOL! ⚽'];
+const SAY=['GG! 🔥','Kim oynar? ⚽','Köşe 3x 😎','What a goal!','Vamos! 🇪🇸','5 seri yaptım 🔥','Kaleci uçtu 😅','Anyone in Platinum?','Das war knapp!','Gol gol gol!','Nice shot 👏','Lig için kasıyorum 🏆','Direk dönmedi 😭','Привет всем!','Bom dia, craques!','Top 3 hedef! 🥇'];
+const R_GOAL=['GOOOLLL! 🔥🔥🔥','Aman tanrım! 😱','Bu ne böyle! 🤯','Efsane vurmuşsun 👏','Kaleci uçtu kaldı 😂','GOL GOL GOL! ⚽'];
 const R_HI=['Selam! 👋','Hey, hoş geldin! 🤝','Merhaba craque! ⚽','¡Hola! 🇪🇸','Привет! 🇷🇺'];
-const R_Q=['Bence köşe şutu dene, 3x! 😎','Seri yap, x3 çarpanı kap! 🔥','Marketten Power Boots al, kaleci yakalayamıyor ⚡','Günde 3 dönüşüm hakkın var, unutma! 💎','Bugün formdayım, gel 1v1! 💪'];
-const R_GEN=['Hahaha 😂','Aynen katılıyorum 🤝','Vay be! 👀','Devam et, lig sizi bekliyor 🏆','Kahve molası? ☕','Bu gece stadyum dolu! 📢'];
+const R_Q=['Köşe şutu dene, 3x! 😎','Seri yap, x3 çarpanı kap! 🔥','Power Boots al, kaleci yetişemiyor ⚡','Günde 3 dönüşüm hakkın var 💎','Bugün formdayım, gel 1v1! 💪'];
+const R_GEN=['Hahaha 😂','Aynen katılıyorum 🤝','Vay be! 👀','Devam et, lig bekliyor 🏆','Stadyum dolu bu gece! 📢'];
 const DEF={name:'',country:'tr',team:'Galatasaray',lang:'en',sound:true,haptics:true,filter:true,level:1,xp:0,coins:5000,ton:0,trophies:0,streak:0,best:0,log:[],goals:0,shots:0,earn:0,lastDaily:0,dailyStreak:0,seed:Math.floor(Math.random()*1e9),sStart:Date.now(),sTr:0,passCl:[],d:{date:'',goals:0,played:0,s5:0,cl:{}},w:{week:'',goals:0,shots:0,earn:0,cl:{}},up:{power:0,prec:0,x2:0,golden:false},conv:{date:'',n:0},room:'global'};
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function load(){try{const d=JSON.parse(localStorage.getItem('gf2070'));if(d){const m=Object.assign(clone(DEF),d);['up','d','w','conv'].forEach(k=>m[k]=Object.assign(clone(DEF[k]),d[k]||{}));return m}}catch(e){}return clone(DEF)}
@@ -174,14 +240,21 @@ function claimDaily(){const el=Date.now()-S.lastDaily;if(el<864e5){toast('⏳ '+
 function gain(n){const m=Date.now()<S.up.x2?2:1;n*=m;S.coins+=n;S.earn+=n;S.w.earn+=n;return n}
 const MATCHES=[['PSG','Real','0-2'],['Bayern','Inter','3-1'],['Arsenal','Zenit','1-1'],['GS','FB','2-0'],['Flamengo','Palmeiras','2-2'],['Roma','Napoli','1-0'],['BVB','Leipzig','4-0'],['Boca','River','3-2']];
 function rLive(){$('live').innerHTML=MATCHES.slice().sort(()=>Math.random()-.5).slice(0,4).map(m=>`<div class="row"><span style="color:var(--em)">●</span><span class="nm">${m[0]} <b>${m[2]}</b> ${m[1]}</span></div>`).join('')}
-let opp=null,fly=false;const ball=$('ball'),kp=$('kp'),pitch=$('pitch');
+/* ================= ARENA ================= */
+let opp=null,fly=false;const ball=$('ball'),kp=$('kp'),pitch=$('pitch'),bsh=$('bsh');
 function pick(){const c=CTY[Math.random()*CTY.length|0],b=BOTS[Math.random()*BOTS.length|0];opp={n:b[0],f:b[1],d:c[4]};$('ao').textContent=`${ctyOf()[1]} ${S.team} vs ${b[1]} ${b[0]}`}
 function startArena(){sfx.kick();pick();go('arena')}
-function rArena(){$('as').textContent=S.streak;$('ab').textContent=S.best;$('ad').innerHTML=S.log.slice(-6).map(r=>`<i class="ld ${r==='goal'?'g':r==='save'?'a':'r'}"></i>`).join('');$('pw').style.width=Math.min(100,S.streak*20)+'%'}
+function rArena(){$('as').textContent=S.streak;$('ab').textContent=S.best;$('ad').innerHTML=S.log.slice(-6).map(r=>`<i class="ld ${r==='goal'?'g':r==='save'?'a':'r'}"></i>`).join('');$('pw').style.width=Math.min(100,S.streak*20)+'%';ball.classList.toggle('golden',!!S.up.golden)}
+function dive(kx){kp.classList.remove('diveL','diveR','up');kp.style.left=kx+'%';
+ if(kx<42)kp.classList.add('diveL');else if(kx>58)kp.classList.add('diveR');else kp.classList.add('up')}
+function resetKeeper(){kp.classList.remove('diveL','diveR','up');kp.style.left='50%'}
 pitch.addEventListener('pointerdown',e=>{if(fly||!opp)return;fly=true;const r=pitch.getBoundingClientRect(),tx=Math.min(97,Math.max(3,(e.clientX-r.left)/r.width*100)),ty=Math.min(97,Math.max(3,(e.clientY-r.top)/r.height*100));
  sfx.kick();hap(30);const sk=Math.min(35,14+S.level*1.2+opp.d*4-S.up.prec*3),kx=50+(Math.random()*2-1)*sk;
- kp.style.left=kx+'%';kp.style.transform=`translateX(-50%) rotate(${kx>50?18:-18}deg)`;
- ball.style.transition='left .5s ease-out,top .5s ease-out,transform .5s';ball.style.left=tx+'%';ball.style.top=ty+'%';ball.style.transform='translate(-50%,-50%) rotate(540deg) scale(.7)';
+ dive(kx);
+ const sc=(100-ty)/100*.4+.6;
+ ball.style.transition='left .5s ease-out,top .5s ease-out,transform .5s';
+ ball.style.left=tx+'%';ball.style.top=ty+'%';ball.style.transform=`translate(-50%,-50%) scale(${sc}) rotate(540deg)`;
+ bsh.style.transition='left .5s,top .5s,opacity .5s';bsh.style.left=tx+'%';bsh.style.top=(ty+3)+'%';bsh.style.opacity='.2';
  setTimeout(()=>shot(tx,ty,kx),520)});
 function shot(tx,ty,kx){
  const inG=tx>=15&&tx<=85&&ty>=8&&ty<=40,corner=(tx<33||tx>67)&&ty<24,top=ty<24;let res='miss',z=corner?3:top?2:1;
@@ -190,10 +263,13 @@ function shot(tx,ty,kx){
  if(res==='goal'){S.streak++;S.best=Math.max(S.best,S.streak);S.goals++;S.d.goals++;S.w.goals++;if(S.streak>=5)S.d.s5=1;
   const m=z*(S.streak>=5?3:1),g=gain(250*m);S.xp+=10*z;S.trophies+=3*z;S.sTr+=3*z;
   while(S.xp>=S.level*100){S.xp-=S.level*100;S.level++;gain(1000);sfx.lvl();toast('LV '+S.level+' +1000','#a78bfa')}
-  sfx.goal();$('net').classList.add('sh');flash(t('goal')+' x'+m+' +'+g,'#00ff9d')}
+  sfx.goal();$('net').classList.add('sh');$('ar').classList.add('shake');$('stands').classList.add('glow');confetti();flash(t('goal')+' x'+m+' +'+g,'#00ff9d')}
  else{S.streak=0;S.trophies=Math.max(0,S.trophies-1);(res==='save'?sfx.save:sfx.miss)();flash(t(res==='save'?'saved':res==='post'?'post':'missed'),res==='save'?'#ffd700':'#ff3860')}
- save();rAll();setTimeout(()=>{ball.style.transition='none';ball.style.left='50%';ball.style.top='72%';ball.style.transform='translate(-50%,-50%)';kp.style.left='50%';kp.style.transform='translateX(-50%)';$('net').classList.remove('sh');pick();fly=false},900)}
+ save();rAll();
+ setTimeout(()=>{ball.style.transition='none';bsh.style.transition='none';ball.style.left='50%';ball.style.top='80%';ball.style.transform='translate(-50%,-50%)';bsh.style.left='50%';bsh.style.top='82.5%';bsh.style.opacity='1';$('net').classList.remove('sh');$('ar').classList.remove('shake');$('stands').classList.remove('glow');resetKeeper();pick();fly=false},1000)}
 function flash(x,c){$('ft').textContent=x;$('ft').style.border='2px solid '+c;$('ft').style.color=c;$('fl').classList.add('on');setTimeout(()=>$('fl').classList.remove('on'),900)}
+function confetti(){const cols=['#00ff9d','#ffd700','#00f3ff','#ffffff','#ff3860'];for(let i=0;i<26;i++){const s=document.createElement('span');s.className='cf';s.style.left=(Math.random()*100)+'%';s.style.background=cols[i%5];s.style.animationDelay=(Math.random()*.35)+'s';$('ar').appendChild(s);setTimeout(()=>s.remove(),1800)}}
+/* ================= LEAGUE ================= */
 function rLeague(){const i=tierOf(S.trophies),T=TIERS[i],N=TIERS[i+1];$('lt').innerHTML=`<span style="color:${T[2]}">${T[1]} ${T[0].toUpperCase()}</span>`;$('ltr').textContent=fmt(S.trophies);
  $('lp').style.width=(N?Math.min(100,(S.trophies-T[3])/(N[3]-T[3])*100):100)+'%';$('lpl').textContent=N?`${S.trophies}/${N[3]} → ${N[1]} ${N[0]}`:'🐐 MAX';
  const R=rng(S.seed+i*77+new Date().getDate()),span=N?N[3]-T[3]:1000,rows=BOTS.map(b=>({n:b[0],f:b[1],v:T[3]+Math.floor(R()*span)}));rows.push({n:S.name||'You',f:ctyOf()[1],v:S.trophies,me:1});rows.sort((a,b)=>b.v-a.v);
@@ -216,11 +292,9 @@ function pushMsg(r,m){const h=hist(r);if(h.some(x=>x.id===m.id))return false;h.p
  if(cur==='chat'&&S.room===r)addBubble(m);else if(!m.me){unread++;rNav()}
  if(!m.me)sfx.msg();return true}
 function bubble(m){if(m.sys)return `<div class="m sys">${esc(m.text)}</div>`;
- const hot=m.cls==='hot',lol=m.cls==='lol';
  return `<div class="m ${m.u===uid()?'me':''} ${m.cls||''}" onclick="react(this)" data-id="${esc(m.id)}"><b>${m.f||''} ${esc(m.n)}</b>${esc(m.text)}<small>${new Date(m.ts).toTimeString().slice(0,5)}</small>${m.rx?`<span class="rx">❤️ ${m.rx}</span>`:''}</div>`}
 function addBubble(m){const el=$('msgs'),nb=el.scrollTop+el.clientHeight>=el.scrollHeight-40;const tmp=document.createElement('div');tmp.innerHTML=bubble(m);const node=tmp.firstElementChild;node.classList.add('popin');el.appendChild(node);if(nb||m.u===uid())el.scrollTop=el.scrollHeight}
 function uid(){if(!S.uid){S.uid='u'+Math.random().toString(36).slice(2,10);save()}return S.uid}
-/* mesaja dokun → ❤️ */
 function react(el){if(el.classList.contains('sys'))return;const id=el.dataset.id;if(el.dataset.rx)return;el.dataset.rx='1';
  const h=hist(S.room),x=h.find(m=>m.id===id);if(x){x.rx=(x.rx||0)+1;try{localStorage.setItem('gfc_'+roomKey(S.room),JSON.stringify(h))}catch(e){}}
  const old=el.querySelector('.rx');const n=old?parseInt(old.textContent.replace('❤️ ',''))+1:1;
@@ -231,11 +305,9 @@ function rChat(){$('rooms').innerHTML=ROOMS.map(r=>`<div class="tab ${S.room===r
  $('msgs').innerHTML=h.map(bubble).join('');$('msgs').scrollTop=$('msgs').scrollHeight;
  $('cs').textContent=(ws&&ws.readyState===1?'🟢 '+t('online'):t('offline'))}
 function setRoom(r){S.room=r;save();rChat()}
-function quick(e){/* hızlı tepki: direkt gönder */
- if(Date.now()-lastSend<800){toast(t('slow'),'#ff3860');return}lastSend=Date.now();
- sendRaw(e)}
+function quick(e){if(Date.now()-lastSend<800){toast(t('slow'),'#ff3860');return}lastSend=Date.now();sendRaw(e)}
 function classify(x){const l=x.toLowerCase();
- if(/gol|goal|goool|goooool/.test(l))return 'hot';
+ if(/gol|goal|goool/.test(l))return 'hot';
  if(/haha|lol|xd|🤣|😂/.test(l))return 'lol';
  return ''}
 function sendRaw(txt){const x=txt.slice(0,140);
@@ -252,14 +324,14 @@ function botReact(userTxt){if(Date.now()-lastBot<1200)return;lastBot=Date.now();
  if(/gol|goal/.test(l)){pool=R_GOAL;delay=500+Math.random()*900;n=2+(Math.random()<.4?1:0)}
  else if(/selam|merhaba|hi|hello|hey|привет|hola/.test(l)){pool=R_HI;delay=700+Math.random()*800}
  else if(/\?$/.test(userTxt)){pool=R_Q;delay=900+Math.random()*1200}
- else if(/haha|lol|😂|🤣/.test(l)){pool=['😂😂','🤣🤣','Kahkahayı bastın 😆','You crack me up 😂'];delay=600}
+ else if(/haha|lol|😂|🤣/.test(l)){pool=['😂😂','🤣🤣','Kahkahayı bastın 😆'];delay=600}
  for(let i=0;i<n;i++)setTimeout(()=>botSay(S.room,pool),delay+i*1100)}
 function botSay(r,forced){const b=BOTS[Math.random()*BOTS.length|0];
  pushMsg(r,{id:'b'+Math.random(),u:'bot'+b[0],n:b[0],f:b[1],text:forced||(Math.random()<.25?['⚽','🔥','👏','😂','🥅','GG'][Math.random()*6|0]:SAY[Math.random()*SAY.length|0]),ts:Date.now()})}
 function gift(){if(S.coins<100){toast('100 GFC gerek','#ff3860');return}
  S.coins-=100;save();rAll();sfx.coin();
  const b=BOTS[Math.random()*BOTS.length|0];
- pushMsg(S.room,{id:'g'+Date.now(),u:'bot'+b[0],n:b[0],f:b[1],text:'🎁 '+S.name+' bana 100 GFC hediye etti! Sağol kanka! 🤝🔥',ts:Date.now()});
+ pushMsg(S.room,{id:'g'+Date.now(),u:'bot'+b[0],n:b[0],f:b[1],text:'🎁 '+S.name+' bana 100 GFC hediye etti! Sağol! 🤝🔥',ts:Date.now()});
  toast('🎁 '+b[0]+' teşekkür etti!','#ffd700')}
 function initChat(){try{bc=new BroadcastChannel('gf-chat');bc.onmessage=e=>{const m=e.data;if(m&&m.rk){const r=m.rk.startsWith('team:')?'team':m.rk;pushMsg(r,Object.assign({},m,{me:0}))}}}catch(e){}
  if(CFG.chatWS){const c=()=>{try{ws=new WebSocket(CFG.chatWS);ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m&&m.text&&m.rk){m.text=String(m.text).slice(0,140);const r=m.rk.startsWith('team:')?'team':m.rk;pushMsg(r,Object.assign({},m,{me:0}))}}catch(x){}};ws.onclose=()=>setTimeout(c,4000)}catch(e){}};c()}
@@ -288,7 +360,6 @@ function askName(){om(`<h3>✏️ ${t('editn')}</h3><input id="nm" maxlength="16
 function saveName(){const v=$('nm').value.trim().replace(BAD,'***');if(v.length<2){toast('min 2','#ff3860');return}S.name=v.slice(0,16);save();cm();rAll()}
 function resetP(){if(!confirm('Reset?'))return;try{localStorage.clear()}catch(e){}location.reload()}
 function om(h){$('mb').innerHTML=h;$('modal').classList.add('on')}function cm(){$('modal').classList.remove('on')}
-/* ================= BOOT ================= */
 try{const tgw=window.Telegram&&Telegram.WebApp;if(tgw&&tgw.initData){tgw.ready();tgw.expand();const u=tgw.initDataUnsafe&&tgw.initDataUnsafe.user;if(u&&u.first_name&&!S.name){S.name=u.first_name.slice(0,16);save()}}}catch(e){}
 initChat();applyLang();setInterval(()=>{if(cur==='menu')rLive()},8000);if(!S.name)setTimeout(askName,700);
 </script></body></html>
