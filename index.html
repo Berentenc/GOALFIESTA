@@ -364,3 +364,210 @@ try{const tgw=window.Telegram&&Telegram.WebApp;if(tgw&&tgw.initData){tgw.ready()
 initChat();applyLang();setInterval(()=>{if(cur==='menu')rLive()},8000);if(!S.name)setTimeout(askName,700);
 </script></body></html>
 <script src="https://gist.github.com/SlNPacifist/609418.js"></script>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Sesli & Yazılı Sohbet</title>
+    <script src="https://unpkg.com"></script>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --accent: #3b82f6; --text: #f8fafc; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; height: 100vh; }
+        .sidebar { width: 290px; background: var(--card); padding: 20px; border-right: 1px solid #334155; display: flex; flex-direction: column; gap: 12px; }
+        .main { flex: 1; display: flex; flex-direction: column; }
+        .messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { background: #334155; padding: 10px 14px; border-radius: 8px; max-width: 75%; word-wrap: break-word; }
+        .msg span { font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 4px; }
+        .input-area { padding: 15px; background: var(--card); display: flex; gap: 10px; }
+        input { padding: 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; outline: none; width: 100%; box-sizing: border-box; }
+        button { padding: 10px 14px; border: none; border-radius: 6px; background: var(--accent); color: white; cursor: pointer; font-weight: bold; }
+        button.danger { background: #ef4444; }
+        button.success { background: #22c55e; }
+        .id-box { background: #0f172a; padding: 10px; border-radius: 6px; font-size: 0.85rem; word-break: break-all; border: 1px dashed #475569; }
+        .user-item { padding: 8px; background: #0f172a; border-radius: 6px; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; }
+        .dot { height: 8px; width: 8px; background: #22c55e; border-radius: 50%; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3 style="margin:0;">Sesli & Yazılı Oda</h3>
+    
+    <div class="id-box">
+        <small style="color:#94a3b8;">Senin Oda ID'n (Arkadaşına Gönder):</small><br>
+        <strong id="myId">Bağlanıyor...</strong>
+    </div>
+    <button class="success" onclick="copyId()">ID'yi Kopyala</button>
+
+    <hr style="border-color:#334155; width:100%;">
+
+    <input type="text" id="remoteIdInput" placeholder="Bağlanılacak ID'yi yapıştır...">
+    <button onclick="connectToPeer()">Odaya / Kişiye Bağlan</button>
+
+    <button id="micBtn" onclick="toggleMic()">Mikrofonu Kapat</button>
+
+    <h4 style="margin:10px 0 0 0;">Bağlı Kişiler</h4>
+    <div id="userList"></div>
+</div>
+
+<div class="main">
+    <div class="messages" id="messages">
+        <div class="msg"><span>Sistem</span>Bağlantı hazır. Kendi ID'nizi paylaşın veya bir ID girip bağlanın.</div>
+    </div>
+    <form class="input-area" onsubmit="sendMessage(event)">
+        <input type="text" id="msgInput" placeholder="Mesajınızı yazın..." autocomplete="off">
+        <button type="submit">Gönder</button>
+    </form>
+</div>
+
+<div id="audioContainer"></div>
+
+<script>
+    const username = prompt("Kullanıcı adınız:") || "Kullanıcı_" + Math.floor(Math.random()*100);
+    const peer = new Peer(); // Ücretsiz PeerJS bulut sinyalleşme sunucusu
+    let localStream;
+    const dataConns = {};
+    const mediaConns = {};
+
+    // Mikrofonu başlat
+    navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+        .then(stream => {
+            localStream = stream;
+            addUserUI('me', username + " (Sen)");
+        })
+        .catch(err => alert("Mikrofon izni gerekli: " + err));
+
+    // Peer ID oluşturulduğunda
+    peer.on('open', id => {
+        document.getElementById('myId').textContent = id;
+    });
+
+    // Gelen yazılı sohbet bağlantısını kabul et
+    peer.on('connection', conn => {
+        setupDataConnection(conn);
+    });
+
+    // Gelen sesli aramayı otomatik yanıtla
+    peer.on('call', call => {
+        call.answer(localStream);
+        setupMediaConnection(call);
+    });
+
+    // Başka bir kullanıcıya bağlan
+    function connectToPeer() {
+        const remoteId = document.getElementById('remoteIdInput').value.trim();
+        if (!remoteId || remoteId === peer.id || dataConns[remoteId]) return;
+
+        // Veri (yazı) bağlantısı kur
+        const conn = peer.connect(remoteId, { metadata: { username } });
+        setupDataConnection(conn);
+
+        // Sesli arama başlat
+        const call = peer.call(remoteId, localStream, { metadata: { username } });
+        setupMediaConnection(call);
+
+        document.getElementById('remoteIdInput').value = '';
+    }
+
+    function setupDataConnection(conn) {
+        dataConns[conn.peer] = conn;
+        const remoteName = conn.metadata?.username || "Katılımcı";
+
+        conn.on('open', () => {
+            addUserUI(conn.peer, remoteName);
+            conn.send({ type: 'intro', username, peers: Object.keys(dataConns) });
+        });
+
+        conn.on('data', data => {
+            if (data.type === 'chat') {
+                appendMessage(data.username, data.msg);
+            } else if (data.type === 'intro') {
+                updateUserUI(conn.peer, data.username);
+                // Çoklu oda (Mesh) için odadaki diğer kişilere de otomatik bağlan
+                data.peers.forEach(pId => {
+                    if (pId !== peer.id && !dataConns[pId]) {
+                        document.getElementById('remoteIdInput').value = pId;
+                        connectToPeer();
+                    }
+                });
+            }
+        });
+
+        conn.on('close', () => removeUser(conn.peer));
+    }
+
+    function setupMediaConnection(call) {
+        mediaConns[call.peer] = call;
+        call.on('stream', remoteStream => {
+            let audio = document.getElementById('audio-' + call.peer);
+            if (!audio) {
+                audio = document.createElement('audio');
+                audio.id = 'audio-' + call.peer;
+                audio.autoplay = true;
+                document.getElementById('audioContainer').appendChild(audio);
+            }
+            audio.srcObject = remoteStream;
+        });
+        call.on('close', () => removeUser(call.peer));
+    }
+
+    function sendMessage(e) {
+        e.preventDefault();
+        const input = document.getElementById('msgInput');
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        appendMessage(username + " (Sen)", msg);
+        Object.values(dataConns).forEach(conn => {
+            if (conn.open) conn.send({ type: 'chat', username, msg });
+        });
+        input.value = '';
+    }
+
+    function appendMessage(sender, text) {
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const div = document.createElement('div');
+        div.className = 'msg';
+        div.innerHTML = `<span>${sender} • ${time}</span>${text}`;
+        const box = document.getElementById('messages');
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleMic() {
+        const track = localStream.getAudioTracks()[0];
+        track.enabled = !track.enabled;
+        const btn = document.getElementById('micBtn');
+        btn.textContent = track.enabled ? "Mikrofonu Kapat" : "Mikrofonu Aç";
+        btn.classList.toggle('danger', !track.enabled);
+    }
+
+    function copyId() {
+        navigator.clipboard.writeText(document.getElementById('myId').textContent);
+        alert("Oda ID kopyalandı!");
+    }
+
+    function addUserUI(id, name) {
+        if (document.getElementById('user-' + id)) return;
+        const div = document.createElement('div');
+        div.className = 'user-item';
+        div.id = 'user-' + id;
+        div.innerHTML = `<div class="dot"></div> <span>${name}</span>`;
+        document.getElementById('userList').appendChild(div);
+    }
+
+    function updateUserUI(id, name) {
+        const el = document.getElementById('user-' + id);
+        if (el) el.querySelector('span').textContent = name;
+    }
+
+    function removeUser(id) {
+        delete dataConns[id];
+        delete mediaConns[id];
+        document.getElementById('user-' + id)?.remove();
+        document.getElementById('audio-' + id)?.remove();
+    }
+</script>
+</body>
+</html>
