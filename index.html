@@ -1,1045 +1,257 @@
 <!DOCTYPE html>
-<html lang="tr" dir="ltr">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
-<meta name="theme-color" content="#04120a"/>
-<title>GOALFIESTA HD · World League</title>
+<html lang="tr"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#04120a"/><title>GOALFIESTA HD · World League v3</title>
 <style>
-:root{--bg:#04120a;--pnl:#0b1f14;--pnl2:#0f2a1a;--bdr:rgba(16,185,129,.28);--bdr2:rgba(255,255,255,.08);
---gd:#fbbf24;--gd2:#f59e0b;--em:#10b981;--em2:#34d399;--sky:#38bdf8;--rd:#f87171;--pu:#a78bfa;--pk:#f472b6;
---tx:#eafff4;--tx2:rgba(255,255,255,.62);--tx3:rgba(255,255,255,.38)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;margin:0;padding:0}
-html,body{height:100%;overflow:hidden}
-body{background:#000;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:'tnum'}
-.app{width:100%;max-width:480px;height:100vh;height:100dvh;margin:0 auto;
-background:radial-gradient(ellipse at 50% 0,#0d3520 0%,#04120a 55%,#020805 100%);
-display:flex;flex-direction:column;position:relative;overflow:hidden}
-
-/* ===== HEADER ===== */
-.hdr{display:flex;align-items:center;gap:6px;padding:10px 12px;flex-shrink:0;
-background:linear-gradient(180deg,rgba(13,59,38,.85),rgba(4,18,10,.6));
-border-bottom:1px solid var(--bdr);backdrop-filter:blur(10px)}
-.logo{font-size:18px;font-weight:900;font-style:italic;letter-spacing:.5px;line-height:1;cursor:pointer;
-background:linear-gradient(180deg,#eafff4,#6ee7b7 45%,#10b981);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-filter:drop-shadow(0 0 8px rgba(16,185,129,.55))}
-.logo small{font-size:9px;-webkit-text-fill-color:#fbbf24;background:none;font-style:normal;
-padding:1px 4px;border:1px solid #fbbf24;border-radius:4px;vertical-align:middle;margin-left:3px}
-.hdr-sp{flex:1}
-.chip{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(0,0,0,.5);border:1px solid var(--bdr2)}
-.chip.gold{background:linear-gradient(180deg,rgba(120,53,15,.85),rgba(69,26,3,.85));border-color:rgba(251,191,36,.55);color:#fde68a}
-.chip.ton{background:linear-gradient(180deg,rgba(8,51,68,.9),rgba(4,28,38,.9));border-color:rgba(56,189,248,.55);color:#7dd3fc}
-.hbtn{background:rgba(255,255,255,.08);border:1px solid var(--bdr2);border-radius:50%;width:30px;height:30px;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.hbtn:active{transform:scale(.92)}
-.lv{width:32px;height:32px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-background:radial-gradient(circle at 35% 30%,#fde68a,#b45309 75%);color:#3b2200;
-box-shadow:0 0 10px rgba(251,191,36,.6),inset 0 -2px 4px rgba(0,0,0,.35);font-size:8px;font-weight:900;line-height:1}
-.lv b{font-size:12px}
-
-/* ===== SCREENS ===== */
-.main{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 12px 88px;-webkit-overflow-scrolling:touch}
-.scr{display:none;flex-direction:column;gap:10px}
-.scr.on{display:flex;animation:fade .28s ease-out}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-
-/* ===== CARDS / BTNS ===== */
-.card{background:linear-gradient(180deg,rgba(15,42,26,.9),rgba(5,18,10,.7));border:1px solid var(--bdr);border-radius:16px;padding:14px}
-.card.gold{background:linear-gradient(180deg,rgba(251,191,36,.14),rgba(120,53,15,.1));border-color:rgba(251,191,36,.4)}
-.card.sky{background:linear-gradient(180deg,rgba(56,189,248,.12),rgba(8,51,68,.2));border-color:rgba(56,189,248,.4)}
-.card.em{background:linear-gradient(180deg,rgba(16,185,129,.14),rgba(4,40,26,.2));border-color:rgba(52,211,153,.45)}
-.card-title{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--em2);margin-bottom:8px}
-.sec-title{font-size:14px;font-weight:900;letter-spacing:1.5px;text-align:center;color:var(--em2);padding:4px 0;text-transform:uppercase}
-.btn{width:100%;padding:14px;border-radius:14px;border:none;font-family:inherit;font-size:14px;font-weight:900;letter-spacing:.5px;cursor:pointer;transition:transform .1s;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn:active{transform:scale(.97)}
-.btn.pri{background:linear-gradient(180deg,#34d399,#059669);color:#01210f;box-shadow:0 0 22px rgba(16,185,129,.4),inset 0 1px 0 rgba(255,255,255,.35)}
-.btn.gold{background:linear-gradient(180deg,#fde68a,#d97706);color:#3b2200;box-shadow:0 0 18px rgba(251,191,36,.4)}
-.btn.grey{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--bdr2);font-weight:700;font-size:12px;padding:11px}
-.btn.small{padding:8px 14px;font-size:12px;width:auto}
-.btn.off{opacity:.4;pointer-events:none}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-
-/* ===== MENU ===== */
-.hero{text-align:center;padding:22px 8px 12px}
-.hero h1{font-size:34px;font-weight:900;font-style:italic;letter-spacing:2px;line-height:1;margin-bottom:6px;
-background:linear-gradient(180deg,#fef3c7,#6ee7b7 45%,#059669);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.hero p{font-size:10px;font-weight:800;letter-spacing:4px;color:rgba(16,185,129,.9)}
-.hero .tier{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:8px 16px;border-radius:99px;background:rgba(0,0,0,.5);border:1px solid var(--bdr);font-size:12px;font-weight:800}
-
-/* ===== TIER BADGE ===== */
-.tier-badge{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:12px}
-.tier-badge .ic{font-size:16px;filter:drop-shadow(0 0 6px currentColor)}
-
-/* ===== LEADERBOARD ===== */
-.lb-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--bdr2);font-size:12px;font-weight:700;margin-bottom:6px}
-.lb-row.me{background:linear-gradient(90deg,rgba(16,185,129,.22),rgba(16,185,129,.06));border-color:var(--em);box-shadow:0 0 14px rgba(16,185,129,.3)}
-.lb-row.promo{border-left:3px solid var(--em2)}
-.lb-row.demo{border-left:3px solid var(--rd)}
-.lb-row .rank{width:26px;font-weight:900;text-align:center;font-size:13px}
-.lb-row .nm{flex:1;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lb-row .trophy{color:var(--gd);font-weight:900;font-size:12px}
-.lb-zone{display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 12px 8px;opacity:.7}
-.lb-zone .p{color:var(--em2)}
-.lb-zone .d{color:var(--rd)}
-
-/* ===== MISSIONS ===== */
-.m-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--bdr2);font-size:12px;margin-bottom:6px}
-.m-row.done{border-color:var(--em);background:rgba(16,185,129,.1)}
-.m-ic{font-size:18px;width:28px;text-align:center;flex-shrink:0}
-.m-info{flex:1;min-width:0}
-.m-info b{font-size:12px;font-weight:800;display:block;margin-bottom:3px}
-.m-info small{color:var(--tx3);font-size:10px}
-.m-prog{height:4px;background:rgba(255,255,255,.08);border-radius:99px;margin-top:5px;overflow:hidden}
-.m-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--em2),var(--gd));border-radius:99px;transition:width .4s}
-
-/* ===== SEASON PASS ===== */
-.pass-strip{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
-.pass-strip::-webkit-scrollbar{display:none}
-.pass-node{flex-shrink:0;width:64px;padding:8px 4px;border-radius:10px;text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--bdr2);font-size:9px;font-weight:800}
-.pass-node.on{background:linear-gradient(180deg,rgba(251,191,36,.3),rgba(251,191,36,.08));border-color:var(--gd);color:var(--gd);box-shadow:0 0 12px rgba(251,191,36,.3)}
-.pass-node .r{font-size:16px;margin-bottom:2px}
-.pass-node .t{font-size:10px;opacity:.7}
-
-/* ===== ARENA ===== */
-.arena-wrap{position:relative;width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;border:2px solid rgba(110,231,183,.4);box-shadow:0 12px 40px rgba(0,0,0,.7),inset 0 0 60px rgba(0,0,0,.4)}
-.stadium{position:absolute;inset:0;background:linear-gradient(180deg,#1a2630 0%,#2a3a48 22%,#0d3a20 32%,#1a5c34 45%,#2a9c56 100%)}
-.floods{position:absolute;inset:0;pointer-events:none;background:
-radial-gradient(ellipse 25% 18% at 8% -2%,rgba(255,255,255,.4),transparent 70%),
-radial-gradient(ellipse 25% 18% at 92% -2%,rgba(255,255,255,.4),transparent 70%),
-radial-gradient(ellipse 50% 25% at 50% -6%,rgba(190,235,255,.28),transparent 70%)}
-.stands{position:absolute;top:0;left:0;right:0;height:24%;background:
-repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,transparent 2px 7px),
-linear-gradient(180deg,#3a4a56,#22313c);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;overflow:hidden}
-.stands::before{content:"";position:absolute;inset:0;background:
-radial-gradient(circle,rgba(255,255,240,.5) 0 1px,transparent 2px),
-radial-gradient(circle,rgba(180,220,255,.4) 0 1px,transparent 2px);
-background-size:9px 7px,13px 11px;background-position:0 0,4px 3px;opacity:.5}
-.stands span{font-size:9px;font-weight:900;letter-spacing:4px;color:rgba(255,255,255,.85);text-shadow:0 0 10px rgba(255,255,255,.6);z-index:1}
-.pitch{position:absolute;top:24%;left:0;right:0;bottom:0;cursor:crosshair;touch-action:none;
-background:repeating-linear-gradient(180deg,#1f9a52 0 8%,#177343 8% 16%)}
-.box-outer{position:absolute;left:8%;right:8%;top:12%;height:72%;border:2px solid rgba(255,255,255,.6);border-top:none;border-radius:0 0 10px 10px;pointer-events:none}
-.penalty{position:absolute;left:50%;top:70%;width:8px;height:8px;background:rgba(255,255,255,.9);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+:root{--bg:#04120a;--bd:rgba(16,185,129,.28);--b2:rgba(255,255,255,.08);--gd:#fbbf24;--em:#10b981;--em2:#34d399;--sky:#38bdf8;--rd:#f87171;--tx:#eafff4;--t3:rgba(255,255,255,.45)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,.nb,.tab,.cr{user-select:none}
+.app{max-width:480px;height:100dvh;margin:0 auto;background:radial-gradient(ellipse at 50% 0,#0d3520,#04120a 55%,#020805);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.hdr{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--bd);background:rgba(4,18,10,.7)}
+.logo{font-weight:900;font-style:italic;font-size:18px;color:var(--em2);cursor:pointer;flex:1;text-shadow:0 0 10px rgba(16,185,129,.6)}
+.chip{padding:4px 9px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(0,0,0,.5);border:1px solid var(--b2)}
+.chip.g{color:#fde68a;border-color:rgba(251,191,36,.5)}.chip.t{color:#7dd3fc;border-color:rgba(56,189,248,.5)}
+.hb{width:30px;height:30px;border-radius:50%;border:1px solid var(--b2);background:rgba(255,255,255,.08);color:#fff;font-size:14px}
+.main{flex:1;overflow-y:auto;padding:12px 12px 90px}
+.scr{display:none;flex-direction:column;gap:10px}.scr.on{display:flex}
+.card{background:rgba(15,42,26,.8);border:1px solid var(--bd);border-radius:16px;padding:14px}
+.card.gold{border-color:rgba(251,191,36,.4);background:rgba(120,53,15,.18)}
+.ct{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--em2);margin-bottom:8px;text-transform:uppercase}
+.btn{width:100%;padding:14px;border:0;border-radius:14px;font:900 14px inherit;font-family:inherit;color:#fff;cursor:pointer;background:rgba(255,255,255,.08);border:1px solid var(--b2)}
+.btn:active{transform:scale(.97)}.btn.pri{background:linear-gradient(#34d399,#059669);color:#01210f;border:0}
+.btn.gd{background:linear-gradient(#fde68a,#d97706);color:#3b2200;border:0}.btn.sm{width:auto;padding:7px 12px;font-size:12px}.btn.off{opacity:.4;pointer-events:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hero{text-align:center;padding:18px 0 6px}.hero h1{font-size:34px;font-style:italic;font-weight:900;color:var(--em2);text-shadow:0 0 20px rgba(16,185,129,.5)}
+.dim{color:var(--t3);font-size:11px}.c{text-align:center}.hid{display:none!important}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--b2);font-size:12px;font-weight:700;margin-bottom:6px}
+.row.me{border-color:var(--em);background:rgba(16,185,129,.18)}.row.done{border-color:var(--em)}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:5px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--em2),var(--gd));transition:width .4s}
+.hud{display:flex;justify-content:space-between;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.55);border:1px solid var(--b2);font-size:12px;font-weight:900}
+.ld{display:inline-block;width:10px;height:10px;border-radius:50%;background:#111a14;border:1px solid #fff3;margin-left:3px}.ld.g{background:#22c55e}.ld.a{background:#f59e0b}.ld.r{background:#ef4444}
+.opp{text-align:center;font-size:11px;font-weight:800;color:var(--gd);padding:8px;border:1px solid rgba(251,191,36,.4);border-radius:12px}
+.arena{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;border:2px solid rgba(110,231,183,.4)}
+.sky{position:absolute;inset:0 0 70% 0;background:linear-gradient(#1a2630,#2a3a48)}
+.pitch{position:absolute;inset:24% 0 0 0;background:repeating-linear-gradient(180deg,#1f9a52 0 8%,#177343 8% 16%);touch-action:none;cursor:crosshair}
 .goal{position:absolute;left:12%;right:12%;top:8%;height:32%;pointer-events:none}
-.net{position:relative;width:100%;height:100%;border:5px solid #fff;border-bottom:none;border-radius:6px 6px 0 0;box-shadow:0 0 20px rgba(255,255,255,.4);
-background:linear-gradient(rgba(30,200,120,.18),rgba(10,40,25,.55)),
-repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 5px,transparent 5px 11px),
-repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 5px,transparent 5px 11px)}
-.net.shake{animation:shake .4s}
-@keyframes shake{0%,100%{transform:translate(0)}30%{transform:translate(4px,2px)}60%{transform:translate(-4px,-2px)}}
-.keeper{position:absolute;bottom:2px;left:50%;font-size:34px;transform:translateX(-50%);transition:transform .3s ease-out;filter:drop-shadow(0 0 8px rgba(0,255,150,.5))}
-.ball{position:absolute;left:50%;top:72%;width:32px;height:32px;transform:translate(-50%,-50%);pointer-events:none;z-index:5;
-filter:drop-shadow(0 6px 8px rgba(0,0,0,.65))}
-.ball.spin{animation:spin .55s linear}
-@keyframes spin{to{transform:translate(-50%,-50%) rotate(540deg)}}
-.trail{position:absolute;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.85);transform:translate(-50%,-50%);pointer-events:none;animation:tfade .6s forwards}
-@keyframes tfade{to{opacity:0;transform:translate(-50%,-90%) scale(.3)}}
-.flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:9;opacity:0;transition:opacity .2s}
-.flash.on{opacity:1}
-.flash-badge{padding:12px 22px;border-radius:14px;font-size:20px;font-weight:900;letter-spacing:2px;
-box-shadow:0 10px 25px rgba(0,0,0,.6);animation:pop .45s}
-@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
-.match-hud{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.55);border:1px solid var(--bdr2);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:900}
-.match-hud .s-s{color:var(--rd);text-shadow:0 0 8px rgba(248,113,113,.5)}
-.match-hud .s-b{color:var(--gd);text-shadow:0 0 8px rgba(251,191,36,.5)}
-.ldot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#111a14;border:1px solid rgba(255,255,255,.15);margin-left:3px;vertical-align:middle}
-.ldot.g{background:radial-gradient(circle at 35% 30%,#bbf7d0,#16a34a 70%);border-color:#86efac;box-shadow:0 0 6px rgba(34,197,94,.9)}
-.ldot.a{background:radial-gradient(circle at 35% 30%,#fde68a,#b45309 70%);border-color:#fcd34d;box-shadow:0 0 6px rgba(251,191,36,.8)}
-.opp-bar{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:800;color:var(--gd);
-background:linear-gradient(90deg,rgba(2,6,4,.7),rgba(251,191,36,.12),rgba(2,6,4,.7));border:1px solid rgba(251,191,36,.4);border-radius:12px;padding:8px;text-align:center}
+.net{position:relative;height:100%;border:5px solid #fff;border-bottom:0;border-radius:6px 6px 0 0;background:repeating-linear-gradient(0deg,#fff3 0 5px,transparent 5px 11px),repeating-linear-gradient(90deg,#fff3 0 5px,transparent 5px 11px),rgba(10,40,25,.5)}
+.net.sh{animation:sh .4s}@keyframes sh{30%{transform:translate(4px,2px)}60%{transform:translate(-4px,-2px)}}
+.kp{position:absolute;bottom:2px;left:50%;font-size:34px;transition:left .3s,transform .3s;transform:translateX(-50%)}
+.ball{position:absolute;left:50%;top:72%;width:32px;height:32px;font-size:28px;line-height:32px;text-align:center;transform:translate(-50%,-50%);pointer-events:none;z-index:5;filter:drop-shadow(0 6px 6px #000a)}
+.ball.golden{filter:sepia(1) saturate(5) hue-rotate(-10deg) drop-shadow(0 0 10px #fbbf24)}
+.zone{position:absolute;pointer-events:none;border:1px dashed #fff4;border-radius:6px;font-size:9px;color:#fff8;display:flex;align-items:center;justify-content:center}
+.flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .2s;z-index:9}.flash.on{opacity:1}
+.fb{padding:12px 22px;border-radius:14px;font-size:20px;font-weight:900;color:#fff;animation:pop .4s}@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.nav{position:absolute;bottom:0;left:0;right:0;display:flex;padding:8px;background:linear-gradient(transparent,#04120af2 40%);z-index:30}
+.nav>div{flex:1;display:flex;background:#050f0af5;border:1px solid var(--bd);border-radius:20px;padding:5px}
+.nb{flex:1;background:0;border:1px solid transparent;color:#fff9;border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:800;position:relative}
+.nb i{font-style:normal;font-size:16px}.nb.on{background:rgba(16,185,129,.22);color:var(--em2);border-color:rgba(52,211,153,.45)}
+.nb u{position:absolute;top:2px;right:8px;min-width:14px;height:14px;border-radius:7px;background:#ef4444;color:#fff;font-size:9px;text-decoration:none;line-height:14px}
+.modal{position:fixed;inset:0;background:#000d;z-index:100;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal.on{display:flex}
+.mb{width:100%;max-width:460px;background:#0d281a;border:1px solid var(--bd);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;max-height:78vh;overflow:auto}
+.mb h3{color:var(--em2)}input,select{background:#0008;border:1px solid var(--b2);border-radius:12px;padding:12px;color:#fff;font:700 14px inherit;width:100%;outline:none;user-select:text}
+.lang{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lang div{padding:10px;border-radius:10px;border:1px solid var(--b2);font-size:12px;font-weight:700;cursor:pointer}.lang .on{border-color:var(--em);color:var(--em2)}
+.tog{width:44px;height:24px;border-radius:99px;background:#fff3;position:relative;cursor:pointer}.tog.on{background:var(--em)}.tog:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}.tog.on:after{transform:translateX(20px)}
+.tabs{display:flex;gap:6px}.tab{flex:1;padding:8px;border-radius:10px;border:1px solid var(--b2);font-size:11px;font-weight:800;text-align:center;cursor:pointer;color:#fffa}.tab.on{border-color:var(--em);color:var(--em2);background:rgba(16,185,129,.18)}
+.pass{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.pn{flex:0 0 62px;padding:8px 4px;border-radius:10px;text-align:center;border:1px solid var(--b2);font-size:10px;font-weight:800;cursor:pointer}.pn.on{border-color:var(--gd);color:var(--gd);background:rgba(251,191,36,.18)}.pn.cl{opacity:.45}
+/* chat */
+.chat{display:flex;flex-direction:column;height:calc(100dvh - 170px)}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px}
+.m{max-width:84%;padding:7px 11px;border-radius:14px;background:rgba(255,255,255,.07);font-size:13px;word-break:break-word;align-self:flex-start;border-top-left-radius:4px}
+.m.me{align-self:flex-end;background:rgba(16,185,129,.3);border-radius:14px;border-top-right-radius:4px}
+.m b{display:block;font-size:10px;color:var(--em2);margin-bottom:1px}.m.me b{display:none}.m small{font-size:9px;color:var(--t3);margin-left:6px}
+.m.sys{align-self:center;background:0;color:var(--t3);font-size:11px}
+.cin{display:flex;gap:6px;margin-top:8px}.cin input{flex:1;padding:11px}
+.emo{display:flex;gap:6px;margin-top:6px;overflow-x:auto}.emo span{font-size:20px;cursor:pointer;padding:2px 4px}
+.wb{font-size:30px;font-weight:900;color:#7dd3fc;text-align:center;margin:8px 0}
+</style></head><body><div class="app">
+<header class="hdr"><div class="logo" onclick="go('menu')">GOALFIESTA <span style="font-size:9px;color:var(--gd)">v3</span></div>
+<div class="chip">LV <b id="hl">1</b></div><div class="chip g">🪙 <span id="hc">0</span></div><div class="chip t">💎 <span id="ht">0</span></div><button class="hb" onclick="openLang()">🌐</button></header>
+<main class="main">
+<div class="scr on" id="s-menu"><div class="hero"><h1>GOALFIESTA</h1><div class="dim" style="letter-spacing:4px">WORLD LEAGUE · TON READY</div><div id="mt" style="margin-top:10px;font-weight:800"></div></div>
+<button class="btn pri" onclick="startArena()">⚽ <span data-i="play"></span></button>
+<div class="g2"><button class="btn" onclick="go('league')">🏆 <span data-i="league"></span></button><button class="btn" onclick="go('chat')">💬 <span data-i="chat"></span></button></div>
+<div class="g2"><button class="btn gd" onclick="claimDaily()">🎁 <span data-i="daily"></span></button><button class="btn" onclick="go('profile')">👤 <span data-i="profile"></span></button></div>
+<div class="card gold"><div class="ct" style="color:var(--gd)">📅 <span data-i="season"></span> <span id="sd"></span></div><div class="pass" id="pass"></div></div>
+<div class="card"><div class="ct">🌍 World Live</div><div id="live"></div></div></div>
 
-/* ===== WALLET ===== */
-.wal-bal{font-size:36px;font-weight:900;color:#7dd3fc;text-align:center;margin:8px 0;
-text-shadow:0 0 24px rgba(56,189,248,.5);letter-spacing:-1px}
-.wal-addr{font-family:ui-monospace,monospace;font-size:10px;color:var(--tx2);word-break:break-all;
-background:rgba(0,0,0,.4);border-radius:8px;padding:8px;margin-top:8px}
+<div class="scr" id="s-arena"><div class="hud"><span style="color:var(--rd)"><span data-i="streak"></span>: <b id="as">0</b></span><span style="color:var(--gd)"><span data-i="best"></span>: <b id="ab">0</b></span><span id="ad"></span></div>
+<div class="opp" id="ao">—</div>
+<div class="arena"><div class="sky"></div><div class="pitch" id="pitch"><div class="goal"><div class="net" id="net"><div class="zone" style="left:0;top:0;width:22%;height:60%">3x</div><div class="zone" style="right:0;top:0;width:22%;height:60%">3x</div><div class="zone" style="left:22%;top:0;right:22%;height:60%">2x</div><div class="kp" id="kp">🧤</div></div></div><div class="ball" id="ball">⚽</div></div><div class="flash" id="fl"><div class="fb" id="ft"></div></div></div>
+<p class="c dim" data-i="hint"></p>
+<div class="card c"><div class="dim" data-i="combo"></div><div class="bar"><i id="pw" style="width:0"></i></div></div></div>
 
-/* ===== SETTINGS ===== */
-.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;
-background:rgba(255,255,255,.04);border:1px solid var(--bdr2);margin-bottom:8px;font-size:13px;font-weight:700}
-.setting-row select,.setting-row input{background:rgba(0,0,0,.5);border:1px solid var(--bdr2);border-radius:8px;color:#fff;
-padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;outline:none}
-.toggle{position:relative;width:44px;height:24px;background:rgba(255,255,255,.15);border-radius:99px;cursor:pointer;transition:background .2s}
-.toggle.on{background:var(--em)}
-.toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .2s}
-.toggle.on::after{transform:translateX(20px)}
+<div class="scr" id="s-league"><div class="card gold"><div style="display:flex;justify-content:space-between"><div><div class="dim" data-i="tier"></div><div id="lt" style="font-weight:900;font-size:16px"></div></div><div style="text-align:right"><div class="dim" data-i="trophies"></div><div id="ltr" style="font-size:22px;font-weight:900;color:var(--gd)"></div></div></div><div class="bar"><i id="lp"></i></div><div class="dim c" id="lpl" style="margin-top:6px"></div></div>
+<div class="card"><div class="ct">🌍 <span data-i="rank"></span></div><div id="ll"></div></div></div>
 
-/* ===== LIVE FEED ===== */
-.live-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--bdr2);
-font-size:11px;font-weight:700;margin-bottom:5px;animation:slidein .4s}
-@keyframes slidein{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
-.live-dot{width:6px;height:6px;border-radius:50%;background:#ff4757;box-shadow:0 0 8px #ff4757;animation:lp 1.4s infinite;flex-shrink:0}
-@keyframes lp{50%{opacity:.3}}
+<div class="scr" id="s-missions"><div class="tabs"><div class="tab on" data-t="d" onclick="mt_('d')" data-i="daily"></div><div class="tab" data-t="w" onclick="mt_('w')" data-i="weekly"></div></div><div id="ml"></div></div>
+<div class="scr" id="s-market"><div id="kl"></div></div>
 
-/* ===== NAV ===== */
-.nav-wrap{position:absolute;bottom:0;left:0;right:0;padding:8px 12px 12px;background:linear-gradient(180deg,transparent,rgba(4,18,10,.95) 40%);
-display:flex;justify-content:center;z-index:30}
-.nav{width:100%;display:flex;justify-content:space-around;background:rgba(5,15,10,.96);backdrop-filter:blur(12px);
-padding:6px 4px;border-radius:20px;border:1px solid var(--bdr);box-shadow:0 8px 25px rgba(0,0,0,.8)}
-.nav-btn{background:transparent;border:none;color:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;gap:2px;
-padding:6px 4px;border-radius:12px;cursor:pointer;flex:1;min-width:0}
-.nav-btn.on{background:rgba(16,185,129,.22);color:var(--em2);border:1px solid rgba(52,211,153,.45)}
-.nav-btn i{font-size:16px;font-style:normal;line-height:1}
-.nav-btn span{font-size:9px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+<div class="scr" id="s-chat"><div class="tabs" id="rooms"></div><div class="chat"><div class="msgs" id="msgs"></div>
+<div class="emo" id="emo"></div><div class="cin"><input id="ci" maxlength="140" autocomplete="off" onkeydown="if(event.key==='Enter')sendChat()"/><button class="btn pri sm" onclick="sendChat()">➤</button></div><div class="dim c" style="margin-top:4px" id="cs"></div></div></div>
 
-/* ===== MODAL ===== */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:12px}
-.modal.on{display:flex}
-.modal-box{width:100%;max-width:460px;background:linear-gradient(180deg,#0d281a,#051410);border-radius:22px;padding:18px;
-border:1px solid var(--bdr);display:flex;flex-direction:column;gap:10px;max-height:78vh;overflow:auto;
-animation:up .3s ease-out}
-@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
-.modal h3{font-size:16px;font-weight:900;color:var(--em2)}
-.modal .x{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--tx3);font-size:22px;cursor:pointer}
+<div class="scr" id="s-wallet"><div class="card" style="border-color:rgba(56,189,248,.4)"><div class="c" style="font-size:40px" id="wi">🔒</div><div class="wb" id="wb">—</div><div class="c dim" id="wu"></div><div class="dim c" id="wa" style="word-break:break-all;margin-top:6px"></div></div>
+<div id="tc"></div><div class="g2"><button class="btn" onclick="tonRefresh()">🔄 <span data-i="refresh"></span></button><button class="btn" onclick="tonSend()">💸 <span data-i="send"></span></button></div>
+<div class="card"><div class="ct">🪙 GFC</div><div class="c" style="font-size:28px;font-weight:900;color:var(--gd)" id="wg"></div><div class="dim c" data-i="gfch"></div><button class="btn gd" style="margin-top:10px" onclick="convertGfc()">💎 <span data-i="convert"></span></button></div></div>
 
-/* ===== LANG PICKER ===== */
-.lang-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.lang-item{padding:10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--bdr2);
-display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;font-weight:700}
-.lang-item.on{background:rgba(16,185,129,.18);border-color:var(--em);color:var(--em2)}
-.lang-item .fl{font-size:16px}
+<div class="scr" id="s-profile"><div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:36px" id="pf">🌍</div><div style="flex:1"><div style="font-weight:900;font-size:15px" id="pn">—</div><div class="dim" id="pt">—</div></div><button class="btn sm" onclick="askName()">✏️</button></div><div class="bar"><i id="px"></i></div><div class="dim c" id="pxl" style="margin-top:6px"></div></div>
+<div class="g3" id="ps"></div><div class="card"><div class="ct">🌍 <span data-i="country"></span></div><select id="cty" onchange="setCountry(this.value)"></select><select id="tm" style="margin-top:8px" onchange="S.team=this.value;save();rAll()"></select></div>
+<button class="btn" onclick="go('settings')">⚙️ <span data-i="settings"></span></button></div>
 
-/* ===== MISC ===== */
-.dim{color:var(--tx3);font-size:11px}
-.center{text-align:center}
-.hidden{display:none!important}
-.tab-bar{display:flex;gap:6px;margin-bottom:8px}
-.tab{flex:1;padding:8px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--bdr2);
-font-size:11px;font-weight:800;color:var(--tx2);cursor:pointer;text-align:center;text-transform:uppercase;letter-spacing:.5px}
-.tab.on{background:rgba(16,185,129,.18);border-color:var(--em);color:var(--em2)}
-</style>
-</head>
-<body>
-<div class="app">
-
-  <!-- HEADER -->
-  <header class="hdr">
-    <div class="logo" onclick="go('menu')">GOALFIESTA<small>HD</small></div>
-    <div class="hdr-sp"></div>
-    <div class="lv"><span data-i18n="lv">LV</span><b id="h-lv">1</b></div>
-    <div class="chip gold">🪙 <span id="h-coins">0</span></div>
-    <div class="chip ton">💎 <span id="h-ton">0.00</span></div>
-    <button class="hbtn" id="btn-lang" onclick="openLang()">🌐</button>
-  </header>
-
-  <main class="main">
-
-    <!-- MENU -->
-    <div class="scr on" id="s-menu">
-      <div class="hero">
-        <h1>GOALFIESTA</h1>
-        <p>WORLD LEAGUE · HD · TON READY</p>
-        <div class="tier" id="menu-tier"></div>
-      </div>
-      <button class="btn pri" onclick="startArena()">⚽ <span data-i18n="play">PLAY</span></button>
-      <div class="grid-2">
-        <button class="btn grey" onclick="go('league')">🏆 <span data-i18n="league">League</span></button>
-        <button class="btn grey" onclick="go('missions')">🎯 <span data-i18n="missions">Missions</span></button>
-      </div>
-      <div class="grid-2">
-        <button class="btn gold" onclick="claimDaily()">🎁 <span data-i18n="daily">Daily</span></button>
-        <button class="btn grey" onclick="go('wallet')">💎 <span data-i18n="wallet">Wallet</span></button>
-      </div>
-
-      <div class="card">
-        <div class="card-title">🌍 World Live</div>
-        <div id="live-feed"></div>
-      </div>
-
-      <div class="card gold">
-        <div class="card-title" style="color:var(--gd)">📅 <span data-i18n="season">Season</span> <span id="season-days"></span></div>
-        <div id="season-pass" class="pass-strip"></div>
-      </div>
-    </div>
-
-    <!-- ARENA -->
-    <div class="scr" id="s-arena">
-      <div class="match-hud">
-        <span class="s-s"><span data-i18n="streak">Streak</span>: <span id="a-streak">0</span></span>
-        <span class="s-b"><span data-i18n="best">Best</span>: <span id="a-best">0</span></span>
-        <span id="a-dots"></span>
-      </div>
-      <div class="opp-bar" id="a-opp">—</div>
-      <div class="arena-wrap">
-        <div class="stadium"></div>
-        <div class="floods"></div>
-        <div class="stands"><span>H D   A R E N A</span></div>
-        <div class="pitch" id="pitch">
-          <div class="box-outer"></div>
-          <div class="penalty"></div>
-          <div class="goal">
-            <div class="net" id="net"><div class="keeper" id="keeper">🧤</div></div>
-          </div>
-          <div id="fx"></div>
-          <div class="ball" id="ball">
-            <svg viewBox="0 0 64 64" width="100%" height="100%">
-              <defs>
-                <radialGradient id="bg1" cx="35%" cy="28%" r="80%">
-                  <stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#e8ebee"/>
-                  <stop offset="85%" stop-color="#aab1b8"/><stop offset="100%" stop-color="#848b93"/>
-                </radialGradient>
-                <clipPath id="bc"><circle cx="32" cy="32" r="30"/></clipPath>
-              </defs>
-              <circle cx="32" cy="32" r="30" fill="url(#bg1)" stroke="#4a5057" stroke-width="1.5"/>
-              <g fill="#1e242b" clip-path="url(#bc)">
-                <polygon points="32,23 40.5,29.3 37.2,39.2 26.8,39.2 23.5,29.3"/>
-                <polygon points="10,22 20,20 22,30 13,34 6,29"/>
-                <polygon points="54,22 58,29 51,34 42,30 44,20"/>
-                <polygon points="16,52 14,42 22,40 27,48"/>
-                <polygon points="48,52 37,48 42,40 50,42"/>
-                <polygon points="32,58 25,54 27,46 37,46 39,54"/>
-              </g>
-              <ellipse cx="22" cy="20" rx="12" ry="7" fill="rgba(255,255,255,.45)" clip-path="url(#bc)"/>
-            </svg>
-          </div>
-        </div>
-        <div class="flash" id="flash"><div class="flash-badge" id="flash-text">GOL!</div></div>
-      </div>
-      <p class="center dim" style="margin-top:4px" data-i18n="tap_hint">Tap the goal to shoot. Corners = 3x, top middle = 2x!</p>
-    </div>
-
-    <!-- LEAGUE -->
-    <div class="scr" id="s-league">
-      <div class="sec-title">🏆 <span data-i18n="league">League</span></div>
-      <div class="card gold">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div>
-            <div class="dim" data-i18n="your_tier">Your Tier</div>
-            <div id="lg-tier" class="tier-badge" style="margin-top:4px"></div>
-          </div>
-          <div style="text-align:right">
-            <div class="dim" data-i18n="trophies">Trophies</div>
-            <div style="font-size:22px;font-weight:900;color:var(--gd)" id="lg-trophy">0</div>
-          </div>
-        </div>
-        <div style="height:6px;background:rgba(0,0,0,.4);border-radius:99px;margin-top:10px;overflow:hidden">
-          <div id="lg-prog" style="height:100%;background:linear-gradient(90deg,var(--em2),var(--gd));border-radius:99px;width:0%;transition:width .5s"></div>
-        </div>
-        <div class="dim center" style="margin-top:6px" id="lg-prog-label"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">🌍 <span data-i18n="rankings">Rankings</span></div>
-        <div class="lb-zone"><span class="p">▲ <span data-i18n="promote">Promotion</span></span><span class="d"><span data-i18n="relegate">Relegation</span> ▼</span></div>
-        <div id="lg-list"></div>
-      </div>
-    </div>
-
-    <!-- MISSIONS -->
-    <div class="scr" id="s-missions">
-      <div class="sec-title">🎯 <span data-i18n="missions">Missions</span></div>
-      <div class="tab-bar">
-        <div class="tab on" data-tab="daily" onclick="setMTab('daily')"><span data-i18n="daily">Daily</span></div>
-        <div class="tab" data-tab="weekly" onclick="setMTab('weekly')"><span data-i18n="weekly">Weekly</span></div>
-        <div class="tab" data-tab="season" onclick="setMTab('season')"><span data-i18n="season">Season</span></div>
-      </div>
-      <div id="m-list"></div>
-    </div>
-
-    <!-- MARKET -->
-    <div class="scr" id="s-market">
-      <div class="sec-title">🛒 <span data-i18n="market">Market</span></div>
-      <div id="mk-list"></div>
-    </div>
-
-    <!-- WALLET -->
-    <div class="scr" id="s-wallet">
-      <div class="sec-title" style="color:var(--sky)">💎 TON Wallet</div>
-      <div class="card sky">
-        <div class="center" style="font-size:44px" id="wal-icon">🔒</div>
-        <div class="wal-bal" id="wal-bal">—</div>
-        <div class="center dim" id="wal-usd" data-i18n="connect">Connect Wallet</div>
-        <div class="wal-addr hidden" id="wal-addr"></div>
-      </div>
-      <div id="tc-root"></div>
-      <div class="grid-2">
-        <button class="btn grey" onclick="tonRefresh()">🔄 <span data-i18n="refresh">Refresh</span></button>
-        <button class="btn grey" onclick="tonSend()">💸 <span data-i18n="send">Send</span></button>
-      </div>
-      <div class="card">
-        <div class="card-title">🪙 GFC <span data-i18n="balance">Balance</span></div>
-        <div style="font-size:28px;font-weight:900;color:var(--gd);text-align:center;margin:8px 0" id="wal-gfc">0</div>
-        <div class="dim center" data-i18n="gfc_hint">Earn GFC by scoring. Convert 10,000 GFC → 0.1 TON when connected.</div>
-        <button class="btn gold" style="margin-top:10px" onclick="convertGfc()">💎 <span data-i18n="convert">Convert to TON</span></button>
-      </div>
-    </div>
-
-    <!-- PROFILE -->
-    <div class="scr" id="s-profile">
-      <div class="sec-title">👤 <span data-i18n="profile">Profile</span></div>
-      <div class="card">
-        <div style="display:flex;align-items:center;gap:10px">
-          <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#34d399,#059669);display:flex;align-items:center;justify-content:center;font-size:26px" id="pr-flag">🌍</div>
-          <div style="flex:1">
-            <div style="font-size:15px;font-weight:900" id="pr-name">—</div>
-            <div class="dim" id="pr-team">—</div>
-          </div>
-          <button class="btn grey small" onclick="askName()">✏️</button>
-        </div>
-        <div style="height:6px;background:rgba(0,0,0,.4);border-radius:99px;margin-top:12px;overflow:hidden">
-          <div id="pr-xp" style="height:100%;background:linear-gradient(90deg,#34d399,#fcd34d);width:0%;transition:width .5s"></div>
-        </div>
-        <div class="dim center" style="margin-top:6px" id="pr-xp-label"></div>
-      </div>
-      <div class="grid-3" id="pr-stats"></div>
-      <button class="btn grey" onclick="go('settings')">⚙️ <span data-i18n="settings">Settings</span></button>
-    </div>
-
-    <!-- SETTINGS -->
-    <div class="scr" id="s-settings">
-      <div class="sec-title">⚙️ <span data-i18n="settings">Settings</span></div>
-      <div class="setting-row">
-        <span>🌐 <span data-i18n="language">Language</span></span>
-        <button class="btn grey small" onclick="openLang()" id="lang-current">English</button>
-      </div>
-      <div class="setting-row">
-        <span>🔊 <span data-i18n="sound">Sound</span></span>
-        <div class="toggle on" id="tg-sound" onclick="toggleSet('sound')"></div>
-      </div>
-      <div class="setting-row">
-        <span>📳 <span data-i18n="haptics">Haptics</span></span>
-        <div class="toggle on" id="tg-haptics" onclick="toggleSet('haptics')"></div>
-      </div>
-      <button class="btn grey" onclick="askName()">✏️ <span data-i18n="edit_name">Edit Name</span></button>
-      <button class="btn grey" style="color:var(--rd);border-color:rgba(248,113,113,.4)" onclick="resetProgress()">↺ <span data-i18n="reset">Reset Progress</span></button>
-      <div class="dim center" style="margin-top:8px" id="ver">v2.0 · World Edition</div>
-    </div>
-
-  </main>
-
-  <!-- NAV -->
-  <div class="nav-wrap">
-    <div class="nav">
-      <button class="nav-btn on" data-nav="menu" onclick="go('menu')"><i>⚽</i><span data-i18n="arena">Arena</span></button>
-      <button class="nav-btn" data-nav="league" onclick="go('league')"><i>🏆</i><span data-i18n="league">League</span></button>
-      <button class="nav-btn" data-nav="missions" onclick="go('missions')"><i>🎯</i><span data-i18n="missions">Missions</span></button>
-      <button class="nav-btn" data-nav="market" onclick="go('market')"><i>🛒</i><span data-i18n="market">Market</span></button>
-      <button class="nav-btn" data-nav="wallet" onclick="go('wallet')"><i>💎</i><span data-i18n="wallet">Wallet</span></button>
-    </div>
-  </div>
-
-</div>
-
-<!-- MODAL -->
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
-  <div class="modal-box" id="modal-box" onclick="event.stopPropagation()"></div>
-</div>
-
+<div class="scr" id="s-settings"><div class="row"><span class="nm">🌐 <span data-i="language"></span></span><button class="btn sm" onclick="openLang()">…</button></div>
+<div class="row"><span class="nm">🔊 <span data-i="sound"></span></span><div class="tog" id="tgs" onclick="tg('sound')"></div></div>
+<div class="row"><span class="nm">📳 <span data-i="haptics"></span></span><div class="tog" id="tgh" onclick="tg('haptics')"></div></div>
+<div class="row"><span class="nm">🛡️ <span data-i="filter"></span></span><div class="tog" id="tgf" onclick="tg('filter')"></div></div>
+<button class="btn" onclick="askName()">✏️ <span data-i="editn"></span></button><button class="btn" style="color:var(--rd)" onclick="resetP()">↺ <span data-i="reset"></span></button></div>
+</main>
+<div class="nav"><div id="nav"></div></div></div>
+<div class="modal" id="modal" onclick="if(event.target===this)cm()"><div class="mb" id="mb"></div></div>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tonconnect/ui@2/dist/tonconnect-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <script>
-/* ============================================================
-   I18N · 21 LANGUAGES
-   ============================================================ */
-const LANGS = [
-  {id:'en',fl:'🇬🇧',nm:'English'},{id:'tr',fl:'🇹🇷',nm:'Türkçe'},{id:'es',fl:'🇪🇸',nm:'Español'},
-  {id:'pt',fl:'🇧🇷',nm:'Português'},{id:'fr',fl:'🇫🇷',nm:'Français'},{id:'de',fl:'🇩🇪',nm:'Deutsch'},
-  {id:'it',fl:'🇮🇹',nm:'Italiano'},{id:'ru',fl:'🇷🇺',nm:'Русский'},{id:'ar',fl:'🇸🇦',nm:'العربية'},
-  {id:'hi',fl:'🇮🇳',nm:'हिन्दी'},{id:'ja',fl:'🇯🇵',nm:'日本語'},{id:'ko',fl:'🇰🇷',nm:'한국어'},
-  {id:'zh',fl:'🇨🇳',nm:'中文'},{id:'id',fl:'🇮🇩',nm:'Indonesia'},{id:'vi',fl:'🇻🇳',nm:'Tiếng Việt'},
-  {id:'th',fl:'🇹🇭',nm:'ไทย'},{id:'nl',fl:'🇳🇱',nm:'Nederlands'},{id:'pl',fl:'🇵🇱',nm:'Polski'},
-  {id:'uk',fl:'🇺🇦',nm:'Українська'},{id:'fa',fl:'🇮🇷',nm:'فارسی'},{id:'ms',fl:'🇲🇾',nm:'Melayu'}
-];
-
-const I18N = {
-  en:{arena:"Arena",league:"League",missions:"Missions",market:"Market",wallet:"Wallet",profile:"Profile",settings:"Settings",language:"Language",sound:"Sound",haptics:"Haptics",reset:"Reset",play:"PLAY",daily:"Daily",weekly:"Weekly",season:"Season",trophies:"Trophies",streak:"Streak",best:"Best",goal:"GOAL!",saved:"SAVED",missed:"MISSED",post:"POST!",lv:"LV",claim:"Claim",done:"Done",reward:"Reward",promote:"Promotion",relegate:"Relegation",rankings:"Rankings",your_tier:"Your Tier",connect:"Connect Wallet",refresh:"Refresh",send:"Send",balance:"Balance",convert:"Convert to TON",gfc_hint:"Earn GFC by scoring. Convert 10,000 GFC → 0.1 TON.",tap_hint:"Tap the goal to shoot. Corners 3x · top middle 2x.",edit_name:"Edit Name",next_tier:"Next Tier"},
-  tr:{arena:"Arena",league:"Lig",missions:"Görev",market:"Market",wallet:"Cüzdan",profile:"Profil",settings:"Ayarlar",language:"Dil",sound:"Ses",haptics:"Titreşim",reset:"Sıfırla",play:"OYNA",daily:"Günlük",weekly:"Haftalık",season:"Sezon",trophies:"Kupa",streak:"Seri",best:"En iyi",goal:"GOL!",saved:"KURTARIŞ",missed:"KAÇTI",post:"DİREK!",lv:"SV",claim:"Al",done:"Bitti",reward:"Ödül",promote:"Yükselme",relegate:"Düşme",rankings:"Sıralama",your_tier:"Seviyen",connect:"Cüzdanı Bağla",refresh:"Yenile",send:"Gönder",balance:"Bakiye",convert:"TON'a Çevir",gfc_hint:"Gol atarak GFC kazan. 10.000 GFC = 0.1 TON.",tap_hint:"Kaleye dokun. Köşeler 3x · üst orta 2x.",edit_name:"İsmi Değiştir",next_tier:"Sonraki Seviye"},
-  es:{arena:"Arena",league:"Liga",missions:"Misiones",market:"Tienda",wallet:"Cartera",profile:"Perfil",settings:"Ajustes",language:"Idioma",sound:"Sonido",haptics:"Vibración",reset:"Reiniciar",play:"JUGAR",daily:"Diario",weekly:"Semanal",season:"Temporada",trophies:"Trofeos",streak:"Racha",best:"Mejor",goal:"¡GOL!",saved:"¡ATAJADA!",missed:"¡FALLÓ!",post:"¡PALO!",lv:"NV",claim:"Reclamar",done:"Hecho",reward:"Recompensa",promote:"Ascenso",relegate:"Descenso",rankings:"Clasificación",your_tier:"Tu Nivel",connect:"Conectar Cartera",refresh:"Actualizar",send:"Enviar",balance:"Saldo",convert:"Convertir a TON",gfc_hint:"Gana GFC anotando. 10.000 GFC = 0.1 TON.",tap_hint:"Toca la portería. Esquinas 3x · centro 2x.",edit_name:"Editar Nombre",next_tier:"Siguiente Nivel"},
-  pt:{arena:"Arena",league:"Liga",missions:"Missões",market:"Loja",wallet:"Carteira",profile:"Perfil",settings:"Config",language:"Idioma",sound:"Som",haptics:"Vibração",reset:"Resetar",play:"JOGAR",daily:"Diário",weekly:"Semanal",season:"Temporada",trophies:"Troféus",streak:"Sequência",best:"Melhor",goal:"GOL!",saved:"DEFENDEU!",missed:"ERROU!",post:"TRAVE!",lv:"NV",claim:"Coletar",done:"Feito",reward:"Prêmio",promote:"Promoção",relegate:"Rebaixamento",rankings:"Ranking",your_tier:"Seu Nível",connect:"Conectar Carteira",refresh:"Atualizar",send:"Enviar",balance:"Saldo",convert:"Converter para TON",gfc_hint:"Ganhe GFC marcando. 10.000 GFC = 0.1 TON.",tap_hint:"Toque no gol. Cantos 3x · centro 2x.",edit_name:"Editar Nome",next_tier:"Próximo Nível"},
-  fr:{arena:"Arène",league:"Ligue",missions:"Missions",market:"Boutique",wallet:"Portefeuille",profile:"Profil",settings:"Réglages",language:"Langue",sound:"Son",haptics:"Vibration",reset:"Réinit.",play:"JOUER",daily:"Quotidien",weekly:"Hebdo",season:"Saison",trophies:"Trophées",streak:"Série",best:"Record",goal:"BUT!",saved:"ARRÊT!",missed:"RATÉ!",post:"POTEAU!",lv:"NV",claim:"Récupérer",done:"Fait",reward:"Récompense",promote:"Promotion",relegate:"Relégation",rankings:"Classement",your_tier:"Ton Niveau",connect:"Connecter Portefeuille",refresh:"Actualiser",send:"Envoyer",balance:"Solde",convert:"Convertir en TON",gfc_hint:"Gagne des GFC en marquant. 10.000 GFC = 0.1 TON.",tap_hint:"Touche le but. Coins 3x · centre 2x.",edit_name:"Modifier Nom",next_tier:"Niveau Suivant"},
-  de:{arena:"Arena",league:"Liga",missions:"Missionen",market:"Markt",wallet:"Wallet",profile:"Profil",settings:"Einstellungen",language:"Sprache",sound:"Ton",haptics:"Vibration",reset:"Zurücksetzen",play:"SPIELEN",daily:"Täglich",weekly:"Wöchentlich",season:"Saison",trophies:"Trophäen",streak:"Serie",best:"Rekord",goal:"TOR!",saved:"GEHALTEN!",missed:"DANEBEN!",post:"PFOSTEN!",lv:"LV",claim:"Abholen",done:"Fertig",reward:"Belohnung",promote:"Aufstieg",relegate:"Abstieg",rankings:"Rangliste",your_tier:"Dein Rang",connect:"Wallet Verbinden",refresh:"Aktualisieren",send:"Senden",balance:"Guthaben",convert:"In TON Umwandeln",gfc_hint:"Verdiene GFC durch Tore. 10.000 GFC = 0.1 TON.",tap_hint:"Tippe das Tor. Ecken 3x · Mitte 2x.",edit_name:"Name Ändern",next_tier:"Nächster Rang"},
-  it:{arena:"Arena",league:"Lega",missions:"Missioni",market:"Negozio",wallet:"Portafoglio",profile:"Profilo",settings:"Impostazioni",language:"Lingua",sound:"Audio",haptics:"Vibrazione",reset:"Reset",play:"GIOCA",daily:"Giornaliero",weekly:"Settimanale",season:"Stagione",trophies:"Trofei",streak:"Serie",best:"Record",goal:"GOL!",saved:"PARATA!",missed:"FUORI!",post:"PALO!",lv:"LV",claim:"Riscatta",done:"Fatto",reward:"Premio",promote:"Promozione",relegate:"Retrocessione",rankings:"Classifica",your_tier:"Il Tuo Livello",connect:"Connetti Portafoglio",refresh:"Aggiorna",send:"Invia",balance:"Saldo",convert:"Converti in TON",gfc_hint:"Guadagna GFC segnando. 10.000 GFC = 0.1 TON.",tap_hint:"Tocca la porta. Angoli 3x · centro 2x.",edit_name:"Modifica Nome",next_tier:"Livello Successivo"},
-  ru:{arena:"Арена",league:"Лига",missions:"Миссии",market:"Магазин",wallet:"Кошелёк",profile:"Профиль",settings:"Настройки",language:"Язык",sound:"Звук",haptics:"Вибрация",reset:"Сброс",play:"ИГРАТЬ",daily:"Ежедн.",weekly:"Недельн.",season:"Сезон",trophies:"Кубки",streak:"Серия",best:"Рекорд",goal:"ГОЛ!",saved:"СЕЙВ!",missed:"МИМО!",post:"ШТАНГА!",lv:"УР",claim:"Забрать",done:"Готово",reward:"Награда",promote:"Повышение",relegate:"Понижение",rankings:"Рейтинг",your_tier:"Твой Ранг",connect:"Подключить Кошелёк",refresh:"Обновить",send:"Отправить",balance:"Баланс",convert:"В TON",gfc_hint:"Зарабатывай GFC за голы. 10.000 GFC = 0.1 TON.",tap_hint:"Нажми на ворота. Углы 3x · центр 2x.",edit_name:"Имя",next_tier:"Следующий Ранг"},
-  ar:{arena:"الساحة",league:"الدوري",missions:"المهام",market:"السوق",wallet:"المحفظة",profile:"الملف",settings:"الإعدادات",language:"اللغة",sound:"الصوت",haptics:"الاهتزاز",reset:"إعادة",play:"العب",daily:"يومي",weekly:"أسبوعي",season:"الموسم",trophies:"الكؤوس",streak:"سلسلة",best:"الأفضل",goal:"هدف!",saved:"تصدى!",missed:"أضاع!",post:"العارضة!",lv:"مستوى",claim:"استلام",done:"تم",reward:"مكافأة",promote:"ترقية",relegate:"هبوط",rankings:"الترتيب",your_tier:"مستواك",connect:"ربط المحفظة",refresh:"تحديث",send:"إرسال",balance:"الرصيد",convert:"تحويل TON",gfc_hint:"اكسب GFC بالتسجيل. 10.000 GFC = 0.1 TON.",tap_hint:"اضغط على المرمى. الزوايا 3x · الوسط 2x.",edit_name:"تعديل الاسم",next_tier:"المستوى التالي"},
-  hi:{arena:"एरीना",league:"लीग",missions:"मिशन",market:"बाज़ार",wallet:"वॉलेट",profile:"प्रोफ़ाइल",settings:"सेटिंग्स",language:"भाषा",sound:"ध्वनि",haptics:"कंपन",reset:"रीसेट",play:"खेलें",daily:"दैनिक",weekly:"साप्ताहिक",season:"सीज़न",trophies:"ट्रॉफ़ियाँ",streak:"स्ट्रीक",best:"सर्वश्रेष्ठ",goal:"गोल!",saved:"बचाया!",missed:"चूके!",post:"पोस्ट!",lv:"स्तर",claim:"लें",done:"हो गया",reward:"इनाम",promote:"प्रमोशन",relegate:"रिलीगेशन",rankings:"रैंकिंग",your_tier:"आपका स्तर",connect:"वॉलेट जोड़ें",refresh:"रिफ़्रेश",send:"भेजें",balance:"शेष",convert:"TON में बदलें",gfc_hint:"गोल से GFC कमाएँ। 10,000 GFC = 0.1 TON।",tap_hint:"गोल पर टैप करें। कोने 3x · बीच 2x।",edit_name:"नाम बदलें",next_tier:"अगला स्तर"},
-  ja:{arena:"アリーナ",league:"リーグ",missions:"ミッション",market:"ショップ",wallet:"ウォレット",profile:"プロフィール",settings:"設定",language:"言語",sound:"サウンド",haptics:"振動",reset:"リセット",play:"プレイ",daily:"デイリー",weekly:"ウィークリー",season:"シーズン",trophies:"トロフィー",streak:"連続",best:"ベスト",goal:"ゴール!",saved:"セーブ!",missed:"ミス!",post:"ポスト!",lv:"Lv",claim:"受取",done:"完了",reward:"報酬",promote:"昇格",relegate:"降格",rankings:"ランキング",your_tier:"あなたの階級",connect:"ウォレット接続",refresh:"更新",send:"送信",balance:"残高",convert:"TONへ変換",gfc_hint:"ゴールでGFC獲得。10,000 GFC = 0.1 TON。",tap_hint:"ゴールをタップ。角 3x · 中央 2x。",edit_name:"名前編集",next_tier:"次の階級"},
-  ko:{arena:"아레나",league:"리그",missions:"미션",market:"상점",wallet:"지갑",profile:"프로필",settings:"설정",language:"언어",sound:"소리",haptics:"진동",reset:"초기화",play:"플레이",daily:"일일",weekly:"주간",season:"시즌",trophies:"트로피",streak:"연속",best:"최고",goal:"골!",saved:"선방!",missed:"실패!",post:"포스트!",lv:"Lv",claim:"받기",done:"완료",reward:"보상",promote:"승급",relegate:"강등",rankings:"순위",your_tier:"내 티어",connect:"지갑 연결",refresh:"새로고침",send:"보내기",balance:"잔액",convert:"TON으로 변환",gfc_hint:"골로 GFC 획득. 10,000 GFC = 0.1 TON.",tap_hint:"골대를 탭. 코너 3x · 중앙 2x.",edit_name:"이름 수정",next_tier:"다음 티어"},
-  zh:{arena:"竞技场",league:"联赛",missions:"任务",market:"商店",wallet:"钱包",profile:"个人",settings:"设置",language:"语言",sound:"声音",haptics:"震动",reset:"重置",play:"开始",daily:"每日",weekly:"每周",season:"赛季",trophies:"奖杯",streak:"连击",best:"最佳",goal:"进球!",saved:"扑救!",missed:"偏出!",post:"门柱!",lv:"级",claim:"领取",done:"完成",reward:"奖励",promote:"晋级",relegate:"降级",rankings:"排名",your_tier:"你的段位",connect:"连接钱包",refresh:"刷新",send:"发送",balance:"余额",convert:"兑换TON",gfc_hint:"进球赚GFC。10,000 GFC = 0.1 TON。",tap_hint:"点击球门。角3x · 中2x。",edit_name:"修改名字",next_tier:"下个段位"},
-  id:{arena:"Arena",league:"Liga",missions:"Misi",market:"Toko",wallet:"Dompet",profile:"Profil",settings:"Pengaturan",language:"Bahasa",sound:"Suara",haptics:"Getar",reset:"Reset",play:"MAIN",daily:"Harian",weekly:"Mingguan",season:"Musim",trophies:"Trofi",streak:"Rentetan",best:"Terbaik",goal:"GOL!",saved:"DITEPIS!",missed:"MELESET!",post:"TIANG!",lv:"Lv",claim:"Klaim",done:"Selesai",reward:"Hadiah",promote:"Promosi",relegate:"Degradasi",rankings:"Peringkat",your_tier:"Tingkatmu",connect:"Hubungkan Dompet",refresh:"Segarkan",send:"Kirim",balance:"Saldo",convert:"Konversi ke TON",gfc_hint:"Dapat GFC dari gol. 10.000 GFC = 0.1 TON.",tap_hint:"Ketuk gawang. Sudut 3x · tengah 2x.",edit_name:"Ubah Nama",next_tier:"Tingkat Berikutnya"},
-  vi:{arena:"Đấu trường",league:"Giải",missions:"Nhiệm vụ",market:"Cửa hàng",wallet:"Ví",profile:"Hồ sơ",settings:"Cài đặt",language:"Ngôn ngữ",sound:"Âm thanh",haptics:"Rung",reset:"Đặt lại",play:"CHƠI",daily:"Hàng ngày",weekly:"Hàng tuần",season:"Mùa",trophies:"Cúp",streak:"Chuỗi",best:"Kỷ lục",goal:"VÀO!",saved:"CẢN!",missed:"TRƯỢT!",post:"CỘT!",lv:"Cấp",claim:"Nhận",done:"Xong",reward:"Thưởng",promote:"Thăng hạng",relegate:"Xuống hạng",rankings:"Xếp hạng",your_tier:"Hạng của bạn",connect:"Kết nối ví",refresh:"Làm mới",send:"Gửi",balance:"Số dư",convert:"Đổi sang TON",gfc_hint:"Kiếm GFC bằng bàn thắng. 10.000 GFC = 0.1 TON.",tap_hint:"Chạm khung thành. Góc 3x · giữa 2x.",edit_name:"Sửa Tên",next_tier:"Hạng kế"},
-  th:{arena:"อารีน่า",league:"ลีก",missions:"ภารกิจ",market:"ร้านค้า",wallet:"กระเป๋า",profile:"โปรไฟล์",settings:"ตั้งค่า",language:"ภาษา",sound:"เสียง",haptics:"การสั่น",reset:"รีเซ็ต",play:"เล่น",daily:"รายวัน",weekly:"รายสัปดาห์",season:"ซีซั่น",trophies:"ถ้วย",streak:"สตรีค",best:"ดีที่สุด",goal:"ประตู!",saved:"เซฟ!",missed:"พลาด!",post:"เสา!",lv:"Lv",claim:"รับ",done:"เสร็จ",reward:"รางวัล",promote:"เลื่อนขั้น",relegate:"ตกชั้น",rankings:"อันดับ",your_tier:"ระดับของคุณ",connect:"เชื่อมกระเป๋า",refresh:"รีเฟรช",send:"ส่ง",balance:"ยอด",convert:"แปลงเป็น TON",gfc_hint:"ได้ GFC จากการทำประตู 10,000 GFC = 0.1 TON",tap_hint:"แตะที่ประตู มุม 3x · กลาง 2x",edit_name:"แก้ไขชื่อ",next_tier:"ระดับถัดไป"},
-  nl:{arena:"Arena",league:"Liga",missions:"Missies",market:"Winkel",wallet:"Wallet",profile:"Profiel",settings:"Instellingen",language:"Taal",sound:"Geluid",haptics:"Trillen",reset:"Reset",play:"SPELEN",daily:"Dagelijks",weekly:"Wekelijks",season:"Seizoen",trophies:"Trofeeën",streak:"Reeks",best:"Beste",goal:"DOELPUNT!",saved:"GESTOPT!",missed:"GEMIST!",post:"PAAL!",lv:"Lv",claim:"Claimen",done:"Klaar",reward:"Beloning",promote:"Promotie",relegate:"Degradatie",rankings:"Ranglijst",your_tier:"Jouw Niveau",connect:"Wallet Verbinden",refresh:"Vernieuwen",send:"Verzenden",balance:"Saldo",convert:"Naar TON",gfc_hint:"Verdien GFC met goals. 10.000 GFC = 0.1 TON.",tap_hint:"Tik op goal. Hoeken 3x · midden 2x.",edit_name:"Naam Wijzigen",next_tier:"Volgend Niveau"},
-  pl:{arena:"Arena",league:"Liga",missions:"Misje",market:"Sklep",wallet:"Portfel",profile:"Profil",settings:"Ustawienia",language:"Język",sound:"Dźwięk",haptics:"Wibracja",reset:"Reset",play:"GRAJ",daily:"Dziennie",weekly:"Tygodniowo",season:"Sezon",trophies:"Trofea",streak:"Seria",best:"Rekord",goal:"GOL!",saved:"OBRONA!",missed:"PUDŁO!",post:"SŁUPEK!",lv:"Poziom",claim:"Odbierz",done:"Gotowe",reward:"Nagroda",promote:"Awans",relegate:"Degradacja",rankings:"Ranking",your_tier:"Twój Poziom",connect:"Połącz Portfel",refresh:"Odśwież",send:"Wyślij",balance:"Saldo",convert:"Konwertuj na TON",gfc_hint:"Zdobywaj GFC za gole. 10.000 GFC = 0.1 TON.",tap_hint:"Dotknij bramki. Rogi 3x · środek 2x.",edit_name:"Zmień Imię",next_tier:"Następny Poziom"},
-  uk:{arena:"Арена",league:"Ліга",missions:"Місії",market:"Магазин",wallet:"Гаманець",profile:"Профіль",settings:"Налаштування",language:"Мова",sound:"Звук",haptics:"Вібрація",reset:"Скинути",play:"ГРАТИ",daily:"Щоденно",weekly:"Щотижня",season:"Сезон",trophies:"Кубки",streak:"Серія",best:"Рекорд",goal:"ГОЛ!",saved:"СЕЙВ!",missed:"ПОВЗ!",post:"ШТАНГА!",lv:"Рів",claim:"Забрати",done:"Готово",reward:"Нагорода",promote:"Підвищення",relegate:"Пониження",rankings:"Рейтинг",your_tier:"Твій Ранг",connect:"Під'єднати Гаманець",refresh:"Оновити",send:"Надіслати",balance:"Баланс",convert:"У TON",gfc_hint:"Заробляй GFC за голи. 10.000 GFC = 0.1 TON.",tap_hint:"Торкнись воріт. Кути 3x · центр 2x.",edit_name:"Змінити Ім'я",next_tier:"Наступний Ранг"},
-  fa:{arena:"آرنا",league:"لیگ",missions:"مأموریت",market:"فروشگاه",wallet:"کیف پول",profile:"پروفایل",settings:"تنظیمات",language:"زبان",sound:"صدا",haptics:"لرزش",reset:"بازنشانی",play:"بازی",daily:"روزانه",weekly:"هفتگی",season:"فصل",trophies:"جام‌ها",streak:"زنجیره",best:"بهترین",goal:"گل!",saved:"مهار!",missed:"از دست رفت!",post:"تیرک!",lv:"سطح",claim:"دریافت",done:"تمام",reward:"جایزه",promote:"صعود",relegate:"سقوط",rankings:"رتبه‌بندی",your_tier:"سطح شما",connect:"اتصال کیف پول",refresh:"به‌روزرسانی",send:"ارسال",balance:"موجودی",convert:"تبدیل به TON",gfc_hint:"با گل زدن GFC بگیر. ۱۰٫۰۰۰ GFC = ۰٫۱ TON.",tap_hint:"در را لمس کن. گوشه‌ها ۳x · وسط ۲x.",edit_name:"ویرایش نام",next_tier:"سطح بعدی"},
-  ms:{arena:"Arena",league:"Liga",missions:"Misi",market:"Kedai",wallet:"Dompet",profile:"Profil",settings:"Tetapan",language:"Bahasa",sound:"Bunyi",haptics:"Getaran",reset:"Set Semula",play:"MAIN",daily:"Harian",weekly:"Mingguan",season:"Musim",trophies:"Piala",streak:"Rentetan",best:"Terbaik",goal:"GOL!",saved:"DISELAMAT!",missed:"TERLEPAS!",post:"TIANG!",lv:"Lv",claim:"Tuntut",done:"Selesai",reward:"Ganjaran",promote:"Promosi",relegate:"Penyingkiran",rankings:"Kedudukan",your_tier:"Tahap Anda",connect:"Sambung Dompet",refresh:"Muat Semula",send:"Hantar",balance:"Baki",convert:"Tukar ke TON",gfc_hint:"Dapat GFC dengan jaringan. 10,000 GFC = 0.1 TON.",tap_hint:"Ketik gawang. Penjuru 3x · tengah 2x.",edit_name:"Ubah Nama",next_tier:"Tahap Seterusnya"}
-};
-
-/* ============================================================
-   LEAGUES · 8 TIERS
-   ============================================================ */
-const LEAGUES = [
-  {id:'bronze',  ic:'🥉',clr:'#b45309',min:0},
-  {id:'silver',  ic:'🥈',clr:'#94a3b8',min:500},
-  {id:'gold',    ic:'🥇',clr:'#fbbf24',min:1500},
-  {id:'platinum',ic:'💎',clr:'#67e8f9',min:3000},
-  {id:'diamond', ic:'💠',clr:'#38bdf8',min:5000},
-  {id:'master',  ic:'👑',clr:'#a78bfa',min:8000},
-  {id:'legend',  ic:'🔥',clr:'#f472b6',min:12000},
-  {id:'goat',    ic:'🐐',clr:'#fde68a',min:20000}
-];
-function tierOf(t){for(let i=LEAGUES.length-1;i>=0;i--)if(t>=LEAGUES[i].min)return LEAGUES[i];return LEAGUES[0]}
-function nextTier(t){const c=LEAGUES.findIndex(l=>l.id===tierOf(t).id);return LEAGUES[c+1]||null}
-
-/* ============================================================
-   STATE
-   ============================================================ */
-const DEF = {
-  name:"",country:"tr",team:"Galatasaray",
-  lang:"en",sound:true,haptics:true,
-  level:1,xp:0,coins:5000,ton:0,trophies:0,
-  streak:0,best:0,shotsLog:[],
-  goals:0,shots:0,cups:0,earn:0,
-  lastDaily:0,
-  seasonStart:Date.now(),seasonTrophy:0,passClaimed:[],
-  mission:{date:"",d10:0,s5:0,played:0,claimed:{}},
-  weekly:{week:"",w50:0,games:0,claimed:{}},
-  up:{power:0,prec:0,x2until:0,golden:false},
-  history:[],walletAddr:""
-};
-let S = loadState();
-let LANG = S.lang;
-
-function loadState(){
-  try{const d=JSON.parse(localStorage.getItem('gf3'));
-    if(d){const merged=Object.assign(JSON.parse(JSON.stringify(DEF)),d);
-      merged.up=Object.assign(JSON.parse(JSON.stringify(DEF.up)),d.up||{});
-      merged.mission=Object.assign(JSON.parse(JSON.stringify(DEF.mission)),d.mission||{});
-      merged.weekly=Object.assign(JSON.parse(JSON.stringify(DEF.weekly)),d.weekly||{});
-      return merged}}catch(e){}
-  return JSON.parse(JSON.stringify(DEF));
-}
-function saveState(){localStorage.setItem('gf3',JSON.stringify(S))}
-function today(){return new Date().toISOString().slice(0,10)}
-function weekOf(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+4-(d.getDay()||7));const y=new Date(d.getFullYear(),0,1);return Math.ceil((((d-y)/86400000)+1)/7)+"-"+d.getFullYear()}
-
-/* ============================================================
-   SOUND
-   ============================================================ */
-class SFX{
-  constructor(){this.ctx=null;this.on=S.sound}
-  init(){if(!this.ctx)try{this.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-  env(g,t,p,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d)}
-  tone(f,d,type,p,sl){if(!this.on)return;this.init();if(!this.ctx)return;if(this.ctx.state==='suspended')this.ctx.resume();
-    const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
-    o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);
-    this.env(g,t,p||.15,d);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+d+.05)}
-  noise(d,p,f0,f1){if(!this.on)return;this.init();if(!this.ctx)return;if(this.ctx.state==='suspended')this.ctx.resume();
-    const t=this.ctx.currentTime,len=Math.max(1,Math.floor(this.ctx.sampleRate*d)),b=this.ctx.createBuffer(1,len,this.ctx.sampleRate),a=b.getChannelData(0);
-    for(let i=0;i<len;i++)a[i]=Math.random()*2-1;
-    const s=this.ctx.createBufferSource();s.buffer=b;const fl=this.ctx.createBiquadFilter();fl.type='bandpass';fl.frequency.setValueAtTime(f0,t);
-    if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+d);const g=this.ctx.createGain();this.env(g,t,p||.3,d);
-    s.connect(fl);fl.connect(g);g.connect(this.ctx.destination);s.start(t)}
-  kick(){this.tone(140,.12,'square',.5,60);this.noise(.12,.35,400)}
-  goal(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.tone(f,.5,'sawtooth',.18),i*90));this.noise(2,.3,500,300)}
-  save(){this.tone(220,.35,'sawtooth',.3,110);this.noise(.2,.2,800)}
-  coin(){this.tone(988,.08,'square',.25);setTimeout(()=>this.tone(1319,.15,'square',.25),80)}
-  miss(){this.tone(300,.4,'sine',.2,120)}
-  levelUp(){[392,523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.tone(f,.35,'triangle',.22),i*80))}
-  whistle(){this.tone(2100,.35,'square',.15,2400);setTimeout(()=>this.tone(2100,.25,'square',.15,2350),420)}
-  ticket(){this.tone(660,.1,'square',.2);setTimeout(()=>this.tone(880,.15,'square',.2),90)}
-}
-const sfx=new SFX();
-function haptic(ms){if(S.haptics&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
-
-/* ============================================================
-   I18N
-   ============================================================ */
-function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k}
-function applyLang(){
-  document.documentElement.dir = (LANG==='ar'||LANG==='fa')?'rtl':'ltr';
-  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
-  const cur = LANGS.find(l=>l.id===LANG);
-  if(cur){document.getElementById('lang-current').textContent=cur.fl+' '+cur.nm}
-  renderMenu();renderArena();renderLeague();renderMissions();renderMarket();renderWallet();renderProfile();
-}
-
-/* ============================================================
-   NAV
-   ============================================================ */
-function go(name){
-  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
-  const el=document.getElementById('s-'+name);
-  if(el)el.classList.add('on');
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.nav===name));
-  if(name==='league')renderLeague();
-  if(name==='missions')renderMissions();
-  if(name==='market')renderMarket();
-  if(name==='wallet'){renderWallet();initTon()}
-  if(name==='profile')renderProfile();
-  if(name==='settings')renderSettings();
-  document.querySelector('.main').scrollTop=0;
-}
-
-/* ============================================================
-   HEADER
-   ============================================================ */
-function updateHdr(){
-  document.getElementById('h-lv').textContent=S.level;
-  document.getElementById('h-coins').textContent=fmt(S.coins);
-  document.getElementById('h-ton').textContent=S.ton.toFixed(2);
-}
-function fmt(n){return Math.floor(n).toLocaleString()}
-
-/* ============================================================
-   MENU
-   ============================================================ */
-function renderMenu(){
-  const tier=tierOf(S.trophies);
-  const nt=nextTier(S.trophies);
-  const el=document.getElementById('menu-tier');
-  if(el)el.innerHTML=`<span style="color:${tier.clr};font-size:18px">${tier.ic}</span><span style="color:${tier.clr}">${tier.id.toUpperCase()}</span><span class="dim" style="margin-left:6px">${fmt(S.trophies)}🏆</span>`;
-  // season countdown
-  const days=7-Math.floor((Date.now()-S.seasonStart)/86400000);
-  const sd=document.getElementById('season-days');
-  if(sd)sd.textContent='· '+Math.max(0,days)+'d';
-  // season pass
-  const sp=document.getElementById('season-pass');
-  if(sp){const curTier=Math.min(29,Math.floor(S.seasonTrophy/100));
-    sp.innerHTML=Array.from({length:30},(_,i)=>{
-      const on=i<=curTier,claimed=S.passClaimed.includes(i);
-      return `<div class="pass-node ${on?'on':''}" style="${claimed?'opacity:.5':''}">
-        <div class="r">${claimed?'✓':i%5===4?'💎':'🪙'}</div><div class="t">${i+1}</div></div>`}).join('')}
-  // live feed
-  renderLive();
-  updateHdr();
-}
-
-/* ============================================================
-   ARENA
-   ============================================================ */
-const OPP_NAMES = ["GolMakinesi","KralAlex","TekJett","AnatolianWolf","BozkurtX","RedStarRU","LosBlancos","Tifosi88","SaoPauloKid","TokyoGoal","Nerazzurri","Cules","BavariaKing","ParisMagic","MancRed","KopEnd","YNWA","VamosRMA","AzzurriX","Selecao10"];
-const OPP_FLAGS = ["🇹🇷","🇩🇪","🇰🇷","🇹🇷","🇹🇷","🇷🇺","🇪🇸","🇮🇹","🇧🇷","🇯🇵","🇮🇹","🇪🇸","🇩🇪","🇫🇷","🇬🇧","🇬🇧","🇬🇧","🇪🇸","🇮🇹","🇧🇷"];
-const COUNTRIES = [
-  {id:'tr',fl:'🇹🇷',nm:'Türkiye',teams:['Galatasaray','Fenerbahçe','Beşiktaş','Trabzonspor'],dif:1},
-  {id:'ru',fl:'🇷🇺',nm:'Россия',teams:['Zenit','Spartak','CSKA','Krasnodar'],dif:2},
-  {id:'en',fl:'🇬🇧',nm:'England',teams:['Man City','Arsenal','Liverpool','Chelsea'],dif:3},
-  {id:'es',fl:'🇪🇸',nm:'España',teams:['Real Madrid','Barcelona','Atlético','Sevilla'],dif:3},
-  {id:'it',fl:'🇮🇹',nm:'Italia',teams:['Inter','Milan','Juventus','Napoli'],dif:3},
-  {id:'de',fl:'🇩🇪',nm:'Deutschland',teams:['Bayern','Dortmund','Leipzig','Leverkusen'],dif:4},
-  {id:'fr',fl:'🇫🇷',nm:'France',teams:['PSG','Marsilya','Lyon','Monaco'],dif:4},
-  {id:'br',fl:'🇧🇷',nm:'Brasil',teams:['Flamengo','Palmeiras','Santos','Corinthians'],dif:2},
-  {id:'ar',fl:'🇦🇷',nm:'Argentina',teams:['Boca','River','Racing','Independiente'],dif:2},
-  {id:'jp',fl:'🇯🇵',nm:'日本',teams:['Urawa Reds','Kashima','Yokohama','Vissel'],dif:1}
-];
-let currentOpp=null;
-
-function myTeam(){return S.team||'—'}
-function myCountry(){return COUNTRIES.find(c=>c.id===S.country)||COUNTRIES[0]}
-
-function pickOpp(){
-  const idx=Math.floor(Math.random()*OPP_NAMES.length);
-  const country=COUNTRIES[Math.floor(Math.random()*COUNTRIES.length)];
-  currentOpp={name:OPP_NAMES[idx],flag:OPP_FLAGS[idx],dif:country.dif,country};
-  document.getElementById('a-opp').textContent=`⚽ ${myCountry().fl} ${myTeam()} vs ${currentOpp.flag} ${currentOpp.name} · ${t('next_tier')}: ${tierOf(S.trophies).ic}`;
-}
-function startArena(){
-  sfx.init();sfx.whistle();
-  pickOpp();renderArena();
-  go('menu');go('arena');
-  document.querySelector('.main').scrollTop=0;
-  go('menu');
-  document.getElementById('s-menu').classList.remove('on');
-  document.getElementById('s-arena').classList.add('on');
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.nav==='menu'));
-}
-function renderArena(){
-  document.getElementById('a-streak').textContent=S.streak;
-  document.getElementById('a-best').textContent=S.best;
-  document.getElementById('a-dots').innerHTML=(S.shotsLog||[]).slice(-6).map(r=>`<i class="ldot ${r==='goal'?'g':r==='save'?'a':''}"></i>`).join('');
-}
-// pitch
-const pitch=document.getElementById('pitch'),ball=document.getElementById('ball'),keeper=document.getElementById('keeper'),
-  fx=document.getElementById('fx'),net=document.getElementById('net'),flash=document.getElementById('flash'),flashT=document.getElementById('flash-text');
-let flying=false;
-pitch.addEventListener('pointerdown',e=>{
-  if(flying||!currentOpp)return;
-  flying=true;
-  const r=pitch.getBoundingClientRect();
-  const tx=Math.min(97,Math.max(3,((e.clientX-r.left)/r.width)*100));
-  const ty=Math.min(97,Math.max(3,((e.clientY-r.top)/r.height)*100));
-  sfx.kick();haptic(30);
-  // keeper AI
-  const skill=Math.min(35,15+S.level*1.5+currentOpp.dif*4-S.up.prec*3);
-  const kx=50+(Math.random()*2-1)*skill;
-  keeper.style.transform=`translateX(calc(-50% + ${(kx-50)/100*260}px)) rotate(${kx>50?18:-18}deg)`;
-  keeper.dataset.x=kx;
-  // ball path
-  for(let i=1;i<=5;i++){const d=document.createElement('div');d.className='trail';
-    d.style.left=(50+(tx-50)*i/5)+'%';d.style.top=(72+(ty-72)*i/5)+'%';
-    fx.appendChild(d);setTimeout(()=>d.remove(),600)}
-  ball.style.transition='left .55s ease-out, top .55s ease-out';
-  ball.style.left=tx+'%';ball.style.top=ty+'%';
-  ball.classList.add('spin');setTimeout(()=>ball.classList.remove('spin'),600);
-  setTimeout(()=>resolve(tx,ty),580);
-});
-function resolve(tx,ty){
-  const inX=tx>=15&&tx<=85, inY=ty>=8&&ty<=42;
-  const corner=(tx<33||tx>67)&&ty<24, topMid=ty<24;
-  let result='miss',zone=1;
-  if(corner)zone=3;else if(topMid)zone=2;
-  if(inX&&inY){
-    const range=Math.max(6,26-S.up.power*2-(zone-1)*4+Math.min(8,S.level));
-    result=Math.abs(parseFloat(keeper.dataset.x||50)-tx)<range?'save':'goal';
-  }else if((Math.abs(tx-15)<3||Math.abs(tx-85)<3)&&ty<52)result='post';
-  // update state
-  S.shotsLog.push(result);if(S.shotsLog.length>6)S.shotsLog.shift();
-  S.shots++;S.mission.played++;S.weekly.games++;
-  if(S.mission.played>=1)S.mission.played=Math.min(1,S.mission.played+0);
-  if(result==='goal'){
-    S.streak++;S.best=Math.max(S.best,S.streak);S.goals++;S.mission.d10++;
-    if(S.streak>=5)S.mission.s5=1;if(S.weekly.games>=10)S.weekly.games=10;
-    const mult=zone*(S.streak>=5?3:1)*(Date.now()<S.up.x2until?2:1);
-    const gain=250*mult;S.coins+=gain;S.ton+=.01;S.earn+=gain;S.xp+=10*zone;
-    S.trophies+=3*zone;S.seasonTrophy+=3*zone;S.mission.w50=(S.mission.w50||0)+gain;
-    while(S.xp>=S.level*100){S.xp-=S.level*100;S.level++;S.coins+=1000;sfx.levelUp();toast('LV '+S.level+' +1000 GFC','#a78bfa')}
-    sfx.goal();showFlash(result==='goal'&&corner?`${t('goal')} x${mult}`:`${t('goal')} x${mult}`,'#10b981');
-    net.classList.add('shake');
-  }else if(result==='save'){S.streak=0;S.trophies=Math.max(0,S.trophies-1);sfx.save();showFlash(t('saved'),'#f59e0b')}
-  else if(result==='post'){S.streak=0;S.trophies=Math.max(0,S.trophies-1);sfx.miss();showFlash(t('post'),'#ef4444')}
-  else{S.streak=0;S.trophies=Math.max(0,S.trophies-1);sfx.miss();showFlash(t('missed'),'#ef4444')}
-  S.history.unshift({r:result,opp:currentOpp.name,ts:Date.now()});if(S.history.length>20)S.history.pop();
-  saveState();updateHdr();renderArena();checkTierChange();
-  // reset
-  setTimeout(()=>{
-    ball.style.transition='none';ball.style.left='50%';ball.style.top='72%';
-    keeper.style.transform='translateX(-50%)';net.classList.remove('shake');
-    pickOpp();renderArena();flying=false;
-  },900);
-}
-function showFlash(txt,color){
-  flashT.textContent=txt;flashT.style.background=color;
-  flash.classList.add('on');setTimeout(()=>flash.classList.remove('on'),900);
-}
-function toast(txt,color){
-  const d=document.createElement('div');
-  d.style.cssText=`position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:${color||'#10b981'};color:#04120a;padding:12px 20px;border-radius:12px;font-weight:900;font-size:14px;z-index:200;box-shadow:0 10px 40px rgba(0,0,0,.6);pointer-events:none;transition:opacity .3s`;
-  d.textContent=txt;
-  document.body.appendChild(d);
-  setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),300)},1400);
-}
-function checkTierChange(){
-  const now=tierOf(S.trophies);const prev=S.history[0]&&S.history[1]?tierOf(S.trophies-S.history[0].r==='goal'?0:0):now;
-  // simple: check if crossed threshold
-  if(S._lastTier&&S._lastTier!==now.id){
-    toast(`${now.ic} ${now.id.toUpperCase()}!`,now.clr);
-  }
-  S._lastTier=now.id;
-}
-
-/* ============================================================
-   LEAGUE (Leaderboard with promo/demo)
-   ============================================================ */
-function renderLeague(){
-  const tier=tierOf(S.trophies);
-  document.getElementById('lg-tier').innerHTML=`<span class="ic" style="color:${tier.clr}">${tier.ic}</span><span style="color:${tier.clr}">${tier.id.toUpperCase()}</span>`;
-  document.getElementById('lg-trophy').textContent=fmt(S.trophies);
-  const nt=nextTier(S.trophies);
-  const prog=nt?Math.min(100,Math.round((S.trophies-tier.min)/(nt.min-tier.min)*100)):100;
-  document.getElementById('lg-prog').style.width=prog+'%';
-  document.getElementById('lg-prog-label').textContent=nt?`${S.trophies}/${nt.min} → ${nt.ic} ${nt.id}`:`${t('next_tier')}: 🐐 MAX`;
-
-  // build leaderboard: 19 bots + me
-  const myT=S.trophies;
-  const bots=[];
-  const base=tier.min;
-  const range=nt?(nt.min-tier.min):1000;
-  for(let i=0;i<19;i++){
-    const nm=OPP_NAMES[i%OPP_NAMES.length];
-    const fl=OPP_FLAGS[i%OPP_FLAGS.length];
-    const tr=base+Math.floor(Math.random()*range);
-    bots.push({nm,fl,tr,me:false});
-  }
-  bots.push({nm:S.name||'You',fl:myCountry().fl,tr:myT,me:true});
-  bots.sort((a,b)=>b.tr-a.tr);
-  const myIdx=bots.findIndex(b=>b.me);
-  document.getElementById('lg-list').innerHTML=bots.map((b,i)=>{
-    const zone=i<3?'promo':i>=bots.length-3?'demo':'';
-    return `<div class="lb-row ${zone} ${b.me?'me':''}">
-      <div class="rank">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</div>
-      <div class="nm">${b.fl} ${b.nm}${b.me?' ⭐':''}</div>
-      <div class="trophy">${fmt(b.tr)} 🏆</div>
-    </div>`;
-  }).join('');
-}
-
-/* ============================================================
-   MISSIONS
-   ============================================================ */
-let mTab='daily';
-function setMTab(tab){mTab=tab;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===tab));renderMissions()}
-function checkMissionDates(){
-  if(S.mission.date!==today())S.mission={date:today(),d10:0,s5:0,played:0,claimed:{}};
-  if(S.weekly.week!==weekOf())S.weekly={week:weekOf(),w50:0,games:0,claimed:{}};
-}
-function renderMissions(){
-  checkMissionDates();
-  const el=document.getElementById('m-list');
-  let items=[];
-  if(mTab==='daily'){
-    items=[
-      {ic:'⚽',nm:'10 Gol At',prog:S.mission.d10,need:10,rew:1000,key:'d10'},
-      {ic:'🔥',nm:"5'lik Seri Yap",prog:S.mission.s5,need:1,rew:1500,key:'s5'},
-      {ic:'🎯',nm:'1 Maç Oyna',prog:S.mission.played,need:1,rew:500,key:'played'},
-    ];
-  }else if(mTab==='weekly'){
-    items=[
-      {ic:'⚽',nm:'50 Gol At',prog:Math.min(50,S.mission.d10*5),need:50,rew:8000,key:'w50'},
-      {ic:'🎮',nm:'10 Maç Oyna',prog:S.weekly.games,need:10,rew:3000,key:'wg'},
-      {ic:'💰',nm:'10.000 GFC Kazan',prog:Math.min(10000,S.mission.w50||0),need:10000,rew:5000,key:'w10k'},
-    ];
-  }else{
-    const curT=Math.min(29,Math.floor(S.seasonTrophy/100));
-    items=Array.from({length:30},(_,i)=>({
-      ic:i%5===4?'💎':'🪙',nm:`Season Tier ${i+1}`,prog:Math.min(curT+1,i+1),need:i+1,
-      rew:i%5===4?5000:1000,key:'sp'+i
-    })).filter(it=>it.prog>=it.need);
-  }
-  el.innerHTML=items.map(it=>{
-    const done=it.prog>=it.need;
-    const claimed=S.mission.claimed[it.key]||S.passClaimed.includes(parseInt(it.key.replace('sp','')));
-    return `<div class="m-row ${done?'done':''}">
-      <div class="m-ic">${it.ic}</div>
-      <div class="m-info"><b>${it.nm}</b>
-        <small>${it.prog}/${it.need} · +${fmt(it.rew)} GFC</small>
-        <div class="m-prog"><i style="width:${Math.min(100,it.prog/it.need*100)}%"></i></div>
-      </div>
-      ${claimed?'<div style="color:#10b981;font-size:11px;font-weight:900">✓</div>':
-        done?`<button class="btn gold small" onclick="claimM('${it.key}',${it.rew},${it.need})">${t('claim')}</button>`:
-        `<div style="color:var(--tx3);font-size:10px">${t('reward')}</div>`}
-    </div>`;
-  }).join('')||'<div class="dim center" style="padding:20px">Tamamlanmış görev yok, oynayarak ilerle!</div>';
-}
-function claimM(key,rew,need){
-  if(key.startsWith('sp')){S.passClaimed.push(parseInt(key.replace('sp','')))}
-  else{S.mission.claimed[key]=1}
-  S.coins+=rew;S.earn+=rew;sfx.coin();
-  saveState();renderMissions();updateHdr();renderMenu();
-}
-function claimDaily(){
-  if(Date.now()-S.lastDaily<86400000){toast('Yarın gel!','#ef4444');return}
-  const rew=1000+Math.min(5,S.streak)*200;
-  S.lastDaily=Date.now();S.coins+=rew;S.earn+=rew;
-  sfx.coin();toast(`+${rew} GFC`,'#fbbf24');
-  saveState();updateHdr();renderMenu();
-}
-
-/* ============================================================
-   MARKET
-   ============================================================ */
-const ITEMS=[
-  {id:'power',ic:'⚡',nm:'Güç Ayakkabısı',ds:'Kaleci menzili daralır (Sv 1-3)',p:3000},
-  {id:'prec',ic:'🎯',nm:'Keskin Nişan',ds:'Kaleci seni az okur (Sv 1-3)',p:4000},
-  {id:'x2',ic:'💰',nm:'2x Kazanç',ds:'24 saat tüm kazançlar 2 katı',p:6000},
-  {id:'golden',ic:'✨',nm:'Altın Top',ds:'Top altın görünür',p:2500},
-];
-function renderMarket(){
-  const el=document.getElementById('mk-list');
-  el.innerHTML=ITEMS.map(it=>{
-    const owned=it.id==='golden'?S.up.golden:(S.up[it.id]||0)>=3;
-    const cur=it.id==='golden'?0:(S.up[it.id]||0);
-    return `<div class="m-row">
-      <div class="m-ic">${it.ic}</div>
-      <div class="m-info"><b>${it.nm} ${it.id==='power'||it.id==='prec'?`· ${cur}/3`:''}</b>
-        <small>${it.ds}</small>
-      </div>
-      ${owned?'<div style="color:#10b981;font-size:11px;font-weight:900">✓</div>':
-        `<button class="btn gold small" onclick="buyItem('${it.id}')">${fmt(it.p)}</button>`}
-    </div>`;
-  }).join('');
-}
-function buyItem(id){
-  const it=ITEMS.find(i=>i.id===id);
-  if(S.coins<it.p){toast('Yetersiz GFC','#ef4444');return}
-  S.coins-=it.p;
-  if(id==='golden'){S.up.golden=true;document.getElementById('ball').classList.add('golden')}
-  else if(id==='x2')S.up.x2until=Date.now()+86400000;
-  else S.up[id]=(S.up[id]||0)+1;
-  sfx.coin();saveState();renderMarket();updateHdr();
-}
-
-/* ============================================================
-   WALLET (real TonConnect)
-   ============================================================ */
-const TC_MANIFEST='https://berentenc.github.io/GOALFIESTA/tonconnect-manifest.json';
-const TON_DEST='UQyour_receiver_wallet_address_here';
-const TONCENTER='https://toncenter.com/api/v2';
-let tonUI=null,tonAddr=null;
-function initTon(){
-  if(tonUI)return;
-  if(typeof TonConnectUI==='undefined')return;
-  try{
-    tonUI=new TonConnectUI.TonConnectUI({manifestUrl:TC_MANIFEST,buttonRootId:'tc-root'});
-    tonUI.onStatusChange(w=>{
-      if(w){tonAddr=w.account.address;S.walletAddr=tonAddr;saveState();
-        document.getElementById('wal-icon').textContent='💎';
-        document.getElementById('wal-addr').classList.remove('hidden');
-        document.getElementById('wal-addr').textContent=shortAddr(tonAddr)+' · '+(w.device?w.device.app:'wallet');
-        document.getElementById('wal-usd').textContent='Yükleniyor…';
-        tonRefresh();
-      }else{tonAddr=null;document.getElementById('wal-icon').textContent='🔒';
-        document.getElementById('wal-addr').classList.add('hidden');
-        document.getElementById('wal-bal').textContent='—';
-        document.getElementById('wal-usd').textContent=t('connect');
-      }
-    });
-  }catch(e){console.warn(e)}
-}
-function shortAddr(a){return a?a.slice(0,6)+'…'+a.slice(-4):'—'}
-function renderWallet(){
-  document.getElementById('wal-gfc').textContent=fmt(S.coins);
-}
-async function tonRefresh(){
-  if(!tonAddr){toast('Önce cüzdan bağla','#ef4444');return}
-  try{
-    const r=await fetch(`${TONCENTER}/getAddressInformation?address=${tonAddr}`);
-    const j=await r.json();
-    const bal=j?.result?parseInt(j.result.balance)/1e9:0;
-    document.getElementById('wal-bal').textContent=bal.toFixed(4)+' TON';
-    document.getElementById('wal-usd').textContent='≈ $'+(bal*5.2).toFixed(2);
-  }catch(e){document.getElementById('wal-usd').textContent='Alınamadı'}
-}
-async function tonSend(){
-  if(!tonUI||!tonAddr){toast('Önce cüzdan bağla','#ef4444');return}
-  openModal(`
-    <h3>💸 TON Gönder</h3>
-    <div class="dim">Alıcı: ${shortAddr(TON_DEST)}</div>
-    <input id="m-amt" type="number" step="0.01" value="0.05" style="background:rgba(0,0,0,.5);border:1px solid var(--bdr2);border-radius:12px;padding:12px;color:#fff;font-size:14px;font-weight:700;width:100%"/>
-    <button class="btn gold" onclick="sendTonConfirm()">Onayla</button>
-  `);
-}
-async function sendTonConfirm(){
-  const amt=parseFloat(document.getElementById('m-amt').value)||0;
-  if(amt<=0){toast('Tutar gir','#ef4444');return}
-  try{
-    await tonUI.sendTransaction({validUntil:Math.floor(Date.now()/1000)+600,
-      messages:[{address:TON_DEST,amount:String(Math.round(amt*1e9))}]});
-    closeModal();sfx.coin();toast('Gönderildi ✓');
-  }catch(e){toast('İptal','#ef4444')}
-}
-function convertGfc(){
-  if(S.coins<10000){toast('10.000 GFC gerekli','#ef4444');return}
-  S.coins-=10000;S.ton+=0.1;sfx.coin();toast('+0.1 TON','#fbbf24');
-  saveState();updateHdr();renderWallet();
-}
-
-/* ============================================================
-   PROFILE
-   ============================================================ */
-function renderProfile(){
-  const c=myCountry();
-  document.getElementById('pr-flag').textContent=c.fl;
-  document.getElementById('pr-name').textContent=S.name||'—';
-  document.getElementById('pr-team').textContent=c.nm+' · '+myTeam();
-  const need=S.level*100;
-  document.getElementById('pr-xp').style.width=Math.min(100,S.xp/need*100)+'%';
-  document.getElementById('pr-xp-label').textContent=`LV ${S.level} · ${S.xp}/${need} XP`;
-  const acc=S.shots?Math.round(S.goals/S.shots*100):0;
-  document.getElementById('pr-stats').innerHTML=`
-    <div class="card em center"><div style="font-size:22px;font-weight:900;color:var(--em2)">${S.goals}</div><div class="dim">GOALS</div></div>
-    <div class="card em center"><div style="font-size:22px;font-weight:900;color:var(--em2)">${acc}%</div><div class="dim">ACCURACY</div></div>
-    <div class="card em center"><div style="font-size:22px;font-weight:900;color:var(--em2)">${S.best}</div><div class="dim">BEST</div></div>
-    <div class="card em center"><div style="font-size:22px;font-weight:900;color:var(--em2)">${S.trophies}</div><div class="dim">TROPHIES</div></div>
-    <div class="card em center"><div style="font-size:22px;font-weight:900;color:var(--em2)">${S.cups}</div><div class="dim">CUPS</div></div>
-    <div class="card em center"><div style="font-size:22px;font-weight:900;color:var(--em2)">${fmt(S.earn)}</div><div class="dim">EARNED</div></div>`;
-}
-
-/* ============================================================
-   SETTINGS
-   ============================================================ */
-function renderSettings(){
-  document.getElementById('tg-sound').classList.toggle('on',S.sound);
-  document.getElementById('tg-haptics').classList.toggle('on',S.haptics);
-}
-function toggleSet(key){
-  S[key]=!S[key];
-  if(key==='sound')sfx.on=S.sound;
-  saveState();renderSettings();
-}
-
-/* ============================================================
-   LANGUAGE PICKER
-   ============================================================ */
-function openLang(){
-  openModal(`
-    <h3>🌐 ${t('language')}</h3>
-    <div class="lang-list">
-      ${LANGS.map(l=>`<div class="lang-item ${LANG===l.id?'on':''}" onclick="setLang('${l.id}')">
-        <span class="fl">${l.fl}</span><span>${l.nm}</span>
-      </div>`).join('')}
-    </div>
-  `);
-}
-function setLang(id){
-  LANG=id;S.lang=id;saveState();applyLang();closeModal();
-}
-
-/* ============================================================
-   NAME
-   ============================================================ */
-function askName(){
-  openModal(`
-    <h3>✏️ ${t('edit_name')}</h3>
-    <input id="m-name" maxlength="16" value="${(S.name||'').replace(/"/g,'&quot;')}" placeholder="Username" style="background:rgba(0,0,0,.5);border:1px solid var(--bdr2);border-radius:12px;padding:12px;color:#fff;font-size:14px;font-weight:700;width:100%"/>
-    <button class="btn pri" onclick="saveName()">OK</button>
-  `);
-}
-function saveName(){
-  const v=document.getElementById('m-name').value.trim();
-  if(v.length<2){toast('En az 2 karakter','#ef4444');return}
-  S.name=v.slice(0,16);saveState();closeModal();updateHdr();renderMenu();renderLeague();
-}
-function resetProgress(){
-  if(!confirm('Tüm ilerleme silinecek. Emin misin?'))return;
-  localStorage.removeItem('gf3');
-  location.reload();
-}
-
-/* ============================================================
-   MODAL
-   ============================================================ */
-function openModal(html){
-  document.getElementById('modal-box').innerHTML=html;
-  document.getElementById('modal').classList.add('on');
-}
-function closeModal(){document.getElementById('modal').classList.remove('on')}
-
-/* ============================================================
-   LIVE FEED
-   ============================================================ */
-const LIVE_MATCHES=[
-  ['PSG','Real Madrid','0-2',"87'"],['Bayern','Inter','3-1',"65'"],['Arsenal','Zenit','1-1',"72'"],
-  ['GS','FB','2-0',"34'"],['Flamengo','Palmeiras','2-2',"58'"],['Roma','Napoli','1-0',"81'"],
-  ['Ajax','PSV','0-0',"23'"],['Boca','River','3-2',"90+2'"],['Urawa','Kashima','1-1',"67'"],
-  ['BVB','Leipzig','4-0',"72'"],['Barça','Sevilla','2-1',"45'"],['Milan','Juve','1-2',"60'"]
-];
-function renderLive(){
-  const el=document.getElementById('live-feed');
-  if(!el)return;
-  const shuffled=LIVE_MATCHES.sort(()=>Math.random()-.5).slice(0,4);
-  el.innerHTML=shuffled.map(m=>`<div class="live-row">
-    <div class="live-dot"></div>
-    <div style="flex:1">${m[0]} <b>${m[2]}</b> ${m[1]}</div>
-    <div style="color:var(--gd)">${m[3]}</div>
-  </div>`).join('');
-}
-
-/* ============================================================
-   TELEGRAM
-   ============================================================ */
-let TG=null;
-if(window.Telegram?.WebApp?.initData){
-  TG=window.Telegram.WebApp;TG.ready();TG.expand();
-  const u=TG.initDataUnsafe?.user;
-  if(u&&u.first_name&&!S.name)S.name=u.first_name;
-}
-
-/* ============================================================
-   BOOT
-   ============================================================ */
-updateHdr();applyLang();renderMenu();renderArena();
-setInterval(renderLive,8000);
-if(S.up.golden)document.getElementById('ball').classList.add('golden');
-if(!S.name)setTimeout(askName,800);
-</script>
-</body>
-</html>
+/* ===== CONFIG (kendi değerlerini gir) ===== */
+const CFG={manifest:'https://berentenc.github.io/GOALFIESTA/tonconnect-manifest.json',dest:'',chatWS:'' /* ör: wss://sunucun/chat */,api:'' /* sunucu doğrulama adresi */};
+/* ===== i18n ===== */
+const LANGS=[['en','🇬🇧','English'],['tr','🇹🇷','Türkçe'],['es','🇪🇸','Español'],['de','🇩🇪','Deutsch'],['fr','🇫🇷','Français'],['ru','🇷🇺','Русский'],['ar','🇸🇦','العربية']];
+const I={
+en:{arena:'Arena',league:'League',missions:'Missions',market:'Market',wallet:'Wallet',chat:'Chat',profile:'Profile',settings:'Settings',language:'Language',sound:'Sound',haptics:'Haptics',filter:'Chat filter',reset:'Reset',play:'PLAY',daily:'Daily',weekly:'Weekly',season:'Season',trophies:'Trophies',streak:'Streak',best:'Best',goal:'GOAL!',saved:'SAVED',missed:'MISSED',post:'POST!',claim:'Claim',tier:'Your Tier',rank:'Rankings',refresh:'Refresh',send:'Send',convert:'Convert 10,000 GFC → 0.1 TON',gfch:'Earn GFC by scoring. Max 3 conversions/day.',hint:'Tap the goal to shoot. Corners 3x · top middle 2x · 5-streak 3x.',combo:'Streak power',editn:'Edit name',country:'Country / Team',msg:'Message…',slow:'Slow down!',online:'online',offline:'Local chat (no server)',g10:'Score 10 goals',s5:'5-goal streak',p1:'Play 1 match',w50:'Score 50 goals',w10:'Play 20 shots',wc:'Earn 10,000 GFC'},
+tr:{arena:'Arena',league:'Lig',missions:'Görev',market:'Market',wallet:'Cüzdan',chat:'Sohbet',profile:'Profil',settings:'Ayarlar',language:'Dil',sound:'Ses',haptics:'Titreşim',filter:'Sohbet filtresi',reset:'Sıfırla',play:'OYNA',daily:'Günlük',weekly:'Haftalık',season:'Sezon',trophies:'Kupa',streak:'Seri',best:'En iyi',goal:'GOL!',saved:'KURTARIŞ',missed:'KAÇTI',post:'DİREK!',claim:'Al',tier:'Seviyen',rank:'Sıralama',refresh:'Yenile',send:'Gönder',convert:'10.000 GFC → 0.1 TON',gfch:'Gol atarak GFC kazan. Günde en fazla 3 dönüşüm.',hint:'Kaleye dokun. Köşe 3x · üst orta 2x · 5 seri 3x.',combo:'Seri gücü',editn:'İsmi değiştir',country:'Ülke / Takım',msg:'Mesaj…',slow:'Yavaş ol!',online:'çevrimiçi',offline:'Yerel sohbet (sunucu yok)',g10:'10 gol at',s5:'5 gollük seri',p1:'1 maç oyna',w50:'50 gol at',w10:'20 şut at',wc:'10.000 GFC kazan'},
+es:{arena:'Arena',league:'Liga',missions:'Misiones',market:'Tienda',wallet:'Cartera',chat:'Chat',profile:'Perfil',settings:'Ajustes',language:'Idioma',sound:'Sonido',haptics:'Vibración',filter:'Filtro',reset:'Reiniciar',play:'JUGAR',daily:'Diario',weekly:'Semanal',season:'Temporada',trophies:'Trofeos',streak:'Racha',best:'Mejor',goal:'¡GOL!',saved:'¡ATAJADA!',missed:'¡FALLÓ!',post:'¡PALO!',claim:'Reclamar',tier:'Tu Nivel',rank:'Clasificación',refresh:'Actualizar',send:'Enviar',convert:'10.000 GFC → 0.1 TON',gfch:'Gana GFC anotando.',hint:'Toca la portería. Esquinas 3x · centro 2x.',combo:'Poder de racha',editn:'Editar nombre',country:'País / Equipo',msg:'Mensaje…',slow:'¡Más despacio!',online:'en línea',offline:'Chat local',g10:'Marca 10 goles',s5:'Racha de 5',p1:'Juega 1 partido',w50:'Marca 50 goles',w10:'20 tiros',wc:'Gana 10.000 GFC'},
+de:{arena:'Arena',league:'Liga',missions:'Missionen',market:'Markt',wallet:'Wallet',chat:'Chat',profile:'Profil',settings:'Einstellungen',language:'Sprache',sound:'Ton',haptics:'Vibration',filter:'Filter',reset:'Zurücksetzen',play:'SPIELEN',daily:'Täglich',weekly:'Wöchentlich',season:'Saison',trophies:'Trophäen',streak:'Serie',best:'Rekord',goal:'TOR!',saved:'GEHALTEN!',missed:'DANEBEN!',post:'PFOSTEN!',claim:'Abholen',tier:'Dein Rang',rank:'Rangliste',refresh:'Aktualisieren',send:'Senden',convert:'10.000 GFC → 0.1 TON',gfch:'Verdiene GFC durch Tore.',hint:'Tippe aufs Tor. Ecken 3x · Mitte 2x.',combo:'Serienkraft',editn:'Name ändern',country:'Land / Team',msg:'Nachricht…',slow:'Langsamer!',online:'online',offline:'Lokaler Chat',g10:'10 Tore',s5:'5er-Serie',p1:'1 Spiel',w50:'50 Tore',w10:'20 Schüsse',wc:'10.000 GFC'},
+fr:{arena:'Arène',league:'Ligue',missions:'Missions',market:'Boutique',wallet:'Portefeuille',chat:'Chat',profile:'Profil',settings:'Réglages',language:'Langue',sound:'Son',haptics:'Vibration',filter:'Filtre',reset:'Réinit.',play:'JOUER',daily:'Quotidien',weekly:'Hebdo',season:'Saison',trophies:'Trophées',streak:'Série',best:'Record',goal:'BUT!',saved:'ARRÊT!',missed:'RATÉ!',post:'POTEAU!',claim:'Récupérer',tier:'Ton Niveau',rank:'Classement',refresh:'Actualiser',send:'Envoyer',convert:'10.000 GFC → 0.1 TON',gfch:'Gagne des GFC en marquant.',hint:'Touche le but. Coins 3x · centre 2x.',combo:'Puissance',editn:'Modifier nom',country:'Pays / Équipe',msg:'Message…',slow:'Doucement!',online:'en ligne',offline:'Chat local',g10:'10 buts',s5:'Série de 5',p1:'1 match',w50:'50 buts',w10:'20 tirs',wc:'10.000 GFC'},
+ru:{arena:'Арена',league:'Лига',missions:'Миссии',market:'Магазин',wallet:'Кошелёк',chat:'Чат',profile:'Профиль',settings:'Настройки',language:'Язык',sound:'Звук',haptics:'Вибрация',filter:'Фильтр',reset:'Сброс',play:'ИГРАТЬ',daily:'Ежедн.',weekly:'Недельн.',season:'Сезон',trophies:'Кубки',streak:'Серия',best:'Рекорд',goal:'ГОЛ!',saved:'СЕЙВ!',missed:'МИМО!',post:'ШТАНГА!',claim:'Забрать',tier:'Твой ранг',rank:'Рейтинг',refresh:'Обновить',send:'Отправить',convert:'10.000 GFC → 0.1 TON',gfch:'Зарабатывай GFC за голы.',hint:'Нажми на ворота. Углы 3x · центр 2x.',combo:'Сила серии',editn:'Имя',country:'Страна / Команда',msg:'Сообщение…',slow:'Помедленнее!',online:'онлайн',offline:'Локальный чат',g10:'10 голов',s5:'Серия 5',p1:'1 матч',w50:'50 голов',w10:'20 ударов',wc:'10.000 GFC'},
+ar:{arena:'الساحة',league:'الدوري',missions:'المهام',market:'السوق',wallet:'المحفظة',chat:'الدردشة',profile:'الملف',settings:'الإعدادات',language:'اللغة',sound:'الصوت',haptics:'الاهتزاز',filter:'فلتر',reset:'إعادة',play:'العب',daily:'يومي',weekly:'أسبوعي',season:'الموسم',trophies:'الكؤوس',streak:'سلسلة',best:'الأفضل',goal:'هدف!',saved:'تصدى!',missed:'أضاع!',post:'العارضة!',claim:'استلام',tier:'مستواك',rank:'الترتيب',refresh:'تحديث',send:'إرسال',convert:'10,000 GFC → 0.1 TON',gfch:'اكسب GFC بالتسجيل.',hint:'اضغط على المرمى. الزوايا 3x · الوسط 2x.',combo:'قوة السلسلة',editn:'تعديل الاسم',country:'الدولة / الفريق',msg:'رسالة…',slow:'أبطئ!',online:'متصل',offline:'دردشة محلية',g10:'10 أهداف',s5:'سلسلة 5',p1:'مباراة',w50:'50 هدفاً',w10:'20 تسديدة',wc:'10,000 GFC'}};
+const TIERS=[['bronze','🥉','#b45309',0],['silver','🥈','#94a3b8',500],['gold','🥇','#fbbf24',1500],['platinum','💎','#67e8f9',3000],['diamond','💠','#38bdf8',5000],['master','👑','#a78bfa',8000],['legend','🔥','#f472b6',12000],['goat','🐐','#fde68a',20000]];
+const CTY=[['tr','🇹🇷','Türkiye',['Galatasaray','Fenerbahçe','Beşiktaş','Trabzonspor'],1],['ru','🇷🇺','Россия',['Zenit','Spartak','CSKA'],2],['en','🇬🇧','England',['Man City','Arsenal','Liverpool'],3],['es','🇪🇸','España',['Real Madrid','Barcelona','Atlético'],3],['it','🇮🇹','Italia',['Inter','Milan','Juventus'],3],['de','🇩🇪','Deutschland',['Bayern','Dortmund','Leipzig'],4],['fr','🇫🇷','France',['PSG','Marseille','Lyon'],4],['br','🇧🇷','Brasil',['Flamengo','Palmeiras','Santos'],2],['ar','🇦🇷','Argentina',['Boca','River','Racing'],2],['jp','🇯🇵','日本',['Urawa','Kashima','Yokohama'],1]];
+const BOTS=[['GolMakinesi','🇹🇷'],['KralAlex','🇩🇪'],['TekJett','🇰🇷'],['AnatolianWolf','🇹🇷'],['RedStarRU','🇷🇺'],['LosBlancos','🇪🇸'],['Tifosi88','🇮🇹'],['SaoPauloKid','🇧🇷'],['TokyoGoal','🇯🇵'],['Cules','🇪🇸'],['BavariaKing','🇩🇪'],['ParisMagic','🇫🇷'],['KopEnd','🇬🇧'],['Selecao10','🇧🇷'],['BozkurtX','🇹🇷'],['AzzurriX','🇮🇹'],['LaAlbiceleste','🇦🇷'],['Sakura9','🇯🇵'],['Volga7','🇷🇺']];
+const SAY=['GG! 🔥','Kim oynar? ⚽','Köşe 3x 😎','What a goal!','Vamos! 🇪🇸','5 seri yaptım 🔥','Kaleci çok iyi 😅','Anyone in Gold?','Das war knapp!','Gol gol gol!','Nice shot 👏','Lig için kasıyorum 🏆','Direk dönmedi 😭','Привет всем!','Bom dia, craques!','Top 3 hedef! 🥇'];
+/* ===== state ===== */
+const DEF={name:'',country:'tr',team:'Galatasaray',lang:'en',sound:true,haptics:true,filter:true,level:1,xp:0,coins:5000,ton:0,trophies:0,streak:0,best:0,log:[],goals:0,shots:0,earn:0,lastDaily:0,dailyStreak:0,seed:Math.floor(Math.random()*1e9),sStart:Date.now(),sTr:0,passCl:[],d:{date:'',goals:0,played:0,s5:0,cl:{}},w:{week:'',goals:0,shots:0,earn:0,cl:{}},up:{power:0,prec:0,x2:0,golden:false},conv:{date:'',n:0},room:'global',seen:{}};
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function load(){try{const d=JSON.parse(localStorage.getItem('gf4'));if(d){const m=Object.assign(clone(DEF),d);['up','d','w','conv'].forEach(k=>m[k]=Object.assign(clone(DEF[k]),d[k]||{}));return m}}catch(e){}return clone(DEF)}
+let S=load(),L=S.lang;const save=()=>{try{localStorage.setItem('gf4',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id),t=k=>(I[L]&&I[L][k])||I.en[k]||k,fmt=n=>Math.floor(n).toLocaleString();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+function weekId(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+4-(d.getDay()||7));return d.getFullYear()+'-'+Math.ceil(((d-new Date(d.getFullYear(),0,1))/864e5+1)/7)}
+function rolls(){if(S.d.date!==today())S.d={date:today(),goals:0,played:0,s5:0,cl:{}};if(S.w.week!==weekId())S.w={week:weekId(),goals:0,shots:0,earn:0,cl:{}};
+ if(Date.now()-S.sStart>6048e5){S.sStart=Date.now();S.sTr=0;S.passCl=[]}}
+const tierOf=v=>{for(let i=7;i>=0;i--)if(v>=TIERS[i][3])return i;return 0};
+const ctyOf=()=>CTY.find(c=>c[0]===S.country)||CTY[0];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* ===== sound ===== */
+let AC=null;function tone(f,d,ty,p,sl){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,n);if(sl)o.frequency.exponentialRampToValueAtTime(sl,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(p||.15,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.05)}catch(e){}}
+const sfx={kick:()=>tone(140,.12,'square',.4,60),goal:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.4,'sawtooth',.15),i*90)),save:()=>tone(220,.3,'sawtooth',.25,110),miss:()=>tone(300,.4,'sine',.2,120),coin:()=>{tone(988,.08,'square',.2);setTimeout(()=>tone(1319,.15,'square',.2),80)},lvl:()=>[392,523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.2),i*80)),msg:()=>tone(880,.06,'sine',.08)};
+const hap=ms=>{if(S.haptics&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+function toast(x,c){const d=document.createElement('div');d.style.cssText=`position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);background:${c||'#10b981'};color:#04120a;padding:12px 20px;border-radius:12px;font-weight:900;z-index:200;transition:opacity .3s;pointer-events:none`;d.textContent=x;document.body.appendChild(d);setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),300)},1400)}
+/* ===== nav ===== */
+const NAV=[['menu','⚽','arena'],['league','🏆','league'],['missions','🎯','missions'],['chat','💬','chat'],['market','🛒','market'],['wallet','💎','wallet']];
+let cur='menu',unread=0;
+function rNav(){$('nav').innerHTML=NAV.map(n=>`<button class="nb ${cur===n[0]?'on':''}" onclick="go('${n[0]}')"><i>${n[1]}</i>${t(n[2])}${n[0]==='chat'&&unread?`<u>${unread>9?'9+':unread}</u>`:''}</button>`).join('')}
+function go(n){cur=n;document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$('s-'+n).classList.add('on');if(n==='chat'){unread=0;rChat()}if(n==='wallet')initTon();rAll();$('s-'+n).parentNode.scrollTop=0}
+function rAll(){rolls();$('hl').textContent=S.level;$('hc').textContent=fmt(S.coins);$('ht').textContent=S.ton.toFixed(2);rNav();
+ ({menu:rMenu,league:rLeague,missions:rMissions,market:rMarket,wallet:rWallet,profile:rProfile,settings:rSet,arena:rArena}[cur]||(()=>{}))()}
+function applyLang(){document.documentElement.dir=(L==='ar')?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('ci').placeholder=t('msg');rAll()}
+/* ===== menu ===== */
+function rMenu(){const T=TIERS[tierOf(S.trophies)];$('mt').innerHTML=`<span style="color:${T[2]}">${T[1]} ${T[0].toUpperCase()}</span> <span class="dim">${fmt(S.trophies)}🏆</span>`;
+ $('sd').textContent='· '+Math.max(0,7-Math.floor((Date.now()-S.sStart)/864e5))+'d';const ct=Math.min(29,Math.floor(S.sTr/100));
+ $('pass').innerHTML=Array.from({length:30},(_,i)=>`<div class="pn ${i<=ct?'on':''} ${S.passCl.includes(i)?'cl':''}" onclick="claimPass(${i})"><div style="font-size:16px">${S.passCl.includes(i)?'✓':i%5===4?'💎':'🪙'}</div>${i+1}</div>`).join('');rLive()}
+function claimPass(i){if(i>Math.min(29,Math.floor(S.sTr/100))||S.passCl.includes(i))return;S.passCl.push(i);gain(i%5===4?5000:1000);sfx.coin();save();rAll()}
+function claimDaily(){const el=Date.now()-S.lastDaily;if(el<864e5){toast('⏳ '+Math.ceil((864e5-el)/36e5)+'h','#ef4444');return}
+ S.dailyStreak=el<1728e5?Math.min(7,S.dailyStreak+1):1;const r=1000+S.dailyStreak*200;S.lastDaily=Date.now();gain(r);sfx.coin();toast('+'+r+' GFC 🔥'+S.dailyStreak,'#fbbf24');save();rAll()}
+function gain(n){const m=Date.now()<S.up.x2?2:1;n*=m;S.coins+=n;S.earn+=n;S.w.earn+=n;return n}
+const MATCHES=[['PSG','Real','0-2'],['Bayern','Inter','3-1'],['Arsenal','Zenit','1-1'],['GS','FB','2-0'],['Flamengo','Palmeiras','2-2'],['Roma','Napoli','1-0'],['BVB','Leipzig','4-0'],['Boca','River','3-2']];
+function rLive(){$('live').innerHTML=MATCHES.slice().sort(()=>Math.random()-.5).slice(0,4).map(m=>`<div class="row"><span style="color:#ff4757">●</span><span class="nm">${m[0]} <b>${m[2]}</b> ${m[1]}</span></div>`).join('')}
+/* ===== arena ===== */
+let opp=null,fly=false;const ball=$('ball'),kp=$('kp'),pitch=$('pitch');
+function pick(){const c=CTY[Math.random()*CTY.length|0],b=BOTS[Math.random()*BOTS.length|0];opp={n:b[0],f:b[1],d:c[4]};$('ao').textContent=`${ctyOf()[1]} ${S.team} vs ${b[1]} ${b[0]}`}
+function startArena(){sfx.kick();pick();go('arena')}
+function rArena(){$('as').textContent=S.streak;$('ab').textContent=S.best;$('ad').innerHTML=S.log.slice(-6).map(r=>`<i class="ld ${r==='goal'?'g':r==='save'?'a':'r'}"></i>`).join('');$('pw').style.width=Math.min(100,S.streak*20)+'%';ball.classList.toggle('golden',!!S.up.golden)}
+pitch.addEventListener('pointerdown',e=>{if(fly||!opp)return;fly=true;const r=pitch.getBoundingClientRect(),tx=Math.min(97,Math.max(3,(e.clientX-r.left)/r.width*100)),ty=Math.min(97,Math.max(3,(e.clientY-r.top)/r.height*100));
+ sfx.kick();hap(30);const sk=Math.min(35,14+S.level*1.2+opp.d*4-S.up.prec*3),kx=50+(Math.random()*2-1)*sk;
+ kp.style.left=kx+'%';kp.style.transform=`translateX(-50%) rotate(${kx>50?18:-18}deg)`;
+ ball.style.transition='left .5s ease-out,top .5s ease-out,transform .5s';ball.style.left=tx+'%';ball.style.top=ty+'%';ball.style.transform='translate(-50%,-50%) rotate(540deg) scale(.7)';
+ setTimeout(()=>shot(tx,ty,kx),520)});
+function shot(tx,ty,kx){// goal occupies x 12-88 of pitch, y 8-40; map to net coords
+ const inG=tx>=15&&tx<=85&&ty>=8&&ty<=40,corner=(tx<33||tx>67)&&ty<24,top=ty<24;let res='miss',z=corner?3:top?2:1;
+ if(inG){const range=Math.max(6,24-S.up.power*2-(z-1)*4+Math.min(8,S.level));res=Math.abs(kx-tx)<range?'save':'goal'}else if((Math.abs(tx-15)<3||Math.abs(tx-85)<3)&&ty<52)res='post';
+ rolls();S.log.push(res);S.log=S.log.slice(-6);S.shots++;S.w.shots++;S.d.played=1;
+ if(res==='goal'){S.streak++;S.best=Math.max(S.best,S.streak);S.goals++;S.d.goals++;S.w.goals++;if(S.streak>=5)S.d.s5=1;
+  const m=z*(S.streak>=5?3:1),g=gain(250*m);S.xp+=10*z;S.trophies+=3*z;S.sTr+=3*z;
+  const before=tierOf(S.trophies-3*z);while(S.xp>=S.level*100){S.xp-=S.level*100;S.level++;gain(1000);sfx.lvl();toast('LV '+S.level+' +1000','#a78bfa')}
+  if(tierOf(S.trophies)>before){const T=TIERS[tierOf(S.trophies)];setTimeout(()=>toast(T[1]+' '+T[0].toUpperCase()+'!',T[2]),500)}
+  sfx.goal();$('net').classList.add('sh');flash(t('goal')+' x'+m+' +'+g,'#10b981')}
+ else{S.streak=0;S.trophies=Math.max(0,S.trophies-1);(res==='save'?sfx.save:sfx.miss)();flash(t(res==='save'?'saved':res==='post'?'post':'missed'),res==='save'?'#f59e0b':'#ef4444')}
+ save();rAll();setTimeout(()=>{ball.style.transition='none';ball.style.left='50%';ball.style.top='72%';ball.style.transform='translate(-50%,-50%)';kp.style.left='50%';kp.style.transform='translateX(-50%)';$('net').classList.remove('sh');pick();fly=false},900)}
+function flash(x,c){$('ft').textContent=x;$('ft').style.background=c;$('fl').classList.add('on');setTimeout(()=>$('fl').classList.remove('on'),900)}
+/* ===== league (seeded: stable ranking) ===== */
+function rLeague(){const i=tierOf(S.trophies),T=TIERS[i],N=TIERS[i+1];$('lt').innerHTML=`<span style="color:${T[2]}">${T[1]} ${T[0].toUpperCase()}</span>`;$('ltr').textContent=fmt(S.trophies);
+ $('lp').style.width=(N?Math.min(100,(S.trophies-T[3])/(N[3]-T[3])*100):100)+'%';$('lpl').textContent=N?`${S.trophies}/${N[3]} → ${N[1]} ${N[0]}`:'🐐 MAX';
+ const R=rng(S.seed+i*77+new Date().getDate()),span=N?N[3]-T[3]:1000,rows=BOTS.map(b=>({n:b[0],f:b[1],v:T[3]+Math.floor(R()*span)}));rows.push({n:S.name||'You',f:ctyOf()[1],v:S.trophies,me:1});rows.sort((a,b)=>b.v-a.v);
+ $('ll').innerHTML=rows.map((r,k)=>`<div class="row ${r.me?'me':''}" style="border-left:3px solid ${k<3?'#34d399':k>=rows.length-3?'#f87171':'transparent'}"><b style="width:28px;text-align:center">${k<3?['🥇','🥈','🥉'][k]:'#'+(k+1)}</b><span class="nm">${r.f} ${esc(r.n)}${r.me?' ⭐':''}</span><span style="color:var(--gd)">${fmt(r.v)} 🏆</span></div>`).join('')}
+/* ===== missions ===== */
+let mtab='d';function mt_(x){mtab=x;document.querySelectorAll('.tab[data-t]').forEach(e=>e.classList.toggle('on',e.dataset.t===x));rMissions()}
+function rMissions(){rolls();const D=S.d,W=S.w,it=mtab==='d'?[['⚽','g10',D.goals,10,1000,'g'],['🔥','s5',D.s5,1,1500,'s'],['🎯','p1',D.played,1,500,'p']]:[['⚽','w50',W.goals,50,8000,'g'],['🎮','w10',W.shots,20,3000,'s'],['💰','wc',W.earn,10000,5000,'e']];const cl=mtab==='d'?D.cl:W.cl;
+ $('ml').innerHTML=it.map(m=>{const ok=m[2]>=m[3],c=cl[m[5]];return `<div class="row ${ok?'done':''}"><span style="font-size:18px">${m[0]}</span><div class="nm" style="white-space:normal"><b>${t(m[1])}</b><div class="dim">${Math.min(m[2],m[3])}/${m[3]} · +${fmt(m[4])} GFC</div><div class="bar"><i style="width:${Math.min(100,m[2]/m[3]*100)}%"></i></div></div>${c?'✓':ok?`<button class="btn gd sm" onclick="claimM('${mtab}','${m[5]}',${m[4]})">${t('claim')}</button>`:''}</div>`}).join('')}
+function claimM(w,k,r){(w==='d'?S.d:S.w).cl[k]=1;gain(r);sfx.coin();save();rAll()}
+/* ===== market ===== */
+const ITEMS=[['power','⚡','Power Boots','Keeper range −',3000],['prec','🎯','Sharp Aim','Keeper reads you less',4000],['x2','💰','2x Earnings','24h all GFC x2',6000],['golden','✨','Golden Ball','Shiny!',2500]];
+function rMarket(){$('kl').innerHTML=ITEMS.map(i=>{const own=i[0]==='golden'?S.up.golden:i[0]==='x2'?Date.now()<S.up.x2:S.up[i[0]]>=3;return `<div class="row"><span style="font-size:20px">${i[1]}</span><div class="nm" style="white-space:normal"><b>${i[2]}${i[0]==='power'||i[0]==='prec'?' · '+S.up[i[0]]+'/3':''}</b><div class="dim">${i[3]}</div></div>${own?'✓':`<button class="btn gd sm" onclick="buy('${i[0]}')">${fmt(i[4])}</button>`}</div>`}).join('')}
+function buy(id){const i=ITEMS.find(x=>x[0]===id);if(S.coins<i[4]){toast('GFC ✗','#ef4444');return}S.coins-=i[4];if(id==='golden')S.up.golden=true;else if(id==='x2')S.up.x2=Date.now()+864e5;else S.up[id]++;sfx.coin();save();rAll()}
+/* ===== CHAT ===== */
+const ROOMS=[['global','🌍 Global'],['tr','🇹🇷 Türkiye'],['team','⚽ Team']];
+const BAD=/\b(fuck|shit|bitch|amk|aq|orospu|siktir|piç|salak|gerizekal[ıi]|yarrak)\w*/gi;
+let CH=null,bc=null,lastSend=0,ws=null;
+const roomKey=r=>r==='team'?'team:'+S.team:r;
+function hist(r){try{return JSON.parse(localStorage.getItem('gfc_'+roomKey(r)))||[]}catch(e){return[]}}
+function pushMsg(r,m){const h=hist(r);if(h.some(x=>x.id===m.id))return false;h.push(m);try{localStorage.setItem('gfc_'+roomKey(r),JSON.stringify(h.slice(-60)))}catch(e){}
+ if(cur==='chat'&&S.room===r){addBubble(m)}else{unread++;rNav()}if(!m.me)sfx.msg();return true}
+function bubble(m){const tm=new Date(m.ts).toTimeString().slice(0,5);const x=m.sys?`<div class="m sys">${esc(m.text)}</div>`:`<div class="m ${m.u===uid()?'me':''}"><b>${m.f||''} ${esc(m.n)}</b>${esc(m.text)}<small>${tm}</small></div>`;return x}
+function addBubble(m){const el=$('msgs'),nb=el.scrollTop+el.clientHeight>=el.scrollHeight-40;el.insertAdjacentHTML('beforeend',bubble(m));if(nb||m.u===uid())el.scrollTop=el.scrollHeight}
+function uid(){if(!S.uid){S.uid='u'+Math.random().toString(36).slice(2,10);save()}return S.uid}
+function rChat(){$('rooms').innerHTML=ROOMS.map(r=>`<div class="tab ${S.room===r[0]?'on':''}" onclick="setRoom('${r[0]}')">${r[0]==='team'?'⚽ '+esc(S.team):r[1]}</div>`).join('');
+ $('emo').innerHTML=['⚽','🔥','👏','😂','😭','🥅','🏆','💪','👀','GG'].map(e=>`<span class="cr" onclick="quick('${e}')">${e}</span>`).join('');
+ const h=hist(S.room);if(!h.length){h.push({id:'s0',sys:1,text:'👋 '+ROOMS.find(r=>r[0]===S.room)[1],ts:Date.now()})}
+ $('msgs').innerHTML=h.map(bubble).join('');$('msgs').scrollTop=$('msgs').scrollHeight;$('cs').textContent=(ws&&ws.readyState===1?'🟢 ':'⚪ ')+(ws&&ws.readyState===1?(18+Math.floor(Date.now()/6e4)%9)+' '+t('online'):t('offline'))}
+function setRoom(r){S.room=r;save();rChat()}
+function quick(e){$('ci').value+=e;$('ci').focus()}
+function sendChat(){const inp=$('ci');let x=inp.value.trim();if(!x)return;if(Date.now()-lastSend<1500){toast(t('slow'),'#ef4444');return}lastSend=Date.now();
+ if(S.filter)x=x.replace(BAD,m=>'*'.repeat(m.length));x=x.slice(0,140);inp.value='';
+ const m={id:uid()+Date.now(),u:uid(),n:S.name||'Player',f:ctyOf()[1],text:x,ts:Date.now(),room:S.room,rk:roomKey(S.room),me:1};
+ pushMsg(S.room,m);try{bc&&bc.postMessage(m)}catch(e){}try{ws&&ws.readyState===1&&ws.send(JSON.stringify(m))}catch(e){}
+ if(Math.random()<.5)setTimeout(()=>botSay(S.room),1500+Math.random()*3000)}
+function botSay(r){const b=BOTS[Math.random()*BOTS.length|0];if(r==='tr'&&!/🇹🇷/.test(b[1]))return botSay(r);
+ pushMsg(r,{id:'b'+Math.random(),u:'bot'+b[0],n:b[0],f:b[1],text:SAY[Math.random()*SAY.length|0],ts:Date.now()})}
+function initChat(){try{bc=new BroadcastChannel('gf-chat');bc.onmessage=e=>{const m=e.data;if(m&&m.rk){const r=m.rk.startsWith('team:')?'team':m.rk;pushMsg(r,Object.assign({},m,{me:0}))}}}catch(e){}
+ if(CFG.chatWS){const c=()=>{try{ws=new WebSocket(CFG.chatWS);ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m&&m.text&&m.rk){m.text=String(m.text).slice(0,140);const r=m.rk.startsWith('team:')?'team':m.rk;pushMsg(r,Object.assign({},m,{me:0}))}}catch(x){}};ws.onclose=()=>setTimeout(c,4000)}catch(e){}};c()}
+ setInterval(()=>{botSay(['global','global','tr','team'][Math.random()*4|0])},7000)}
+/* ===== wallet ===== */
+let tui=null,taddr=null;
+function initTon(){if(tui||typeof TonConnectUI==='undefined')return;try{tui=new TonConnectUI.TonConnectUI({manifestUrl:CFG.manifest,buttonRootId:'tc'});
+ tui.onStatusChange(w=>{if(w){taddr=w.account.address;S.walletAddr=taddr;save();$('wi').textContent='💎';$('wa').textContent=taddr.slice(0,6)+'…'+taddr.slice(-4);tonRefresh()}else{taddr=null;$('wi').textContent='🔒';$('wa').textContent='';$('wb').textContent='—'}})}catch(e){}}
+function rWallet(){$('wg').textContent=fmt(S.coins)}
+async function tonRefresh(){if(!taddr){toast('Wallet?','#ef4444');return}try{const j=await(await fetch('https://toncenter.com/api/v2/getAddressInformation?address='+encodeURIComponent(taddr))).json();$('wb').textContent((parseInt(j.result.balance)/1e9).toFixed(4)+' TON');$('wu').textContent=''}catch(e){$('wu').textContent='✗'}}
+function tonSend(){if(!tui||!taddr||!CFG.dest){toast(CFG.dest?'Wallet?':'CFG.dest boş','#ef4444');return}
+ om(`<h3>💸 TON</h3><div class="dim">→ ${esc(CFG.dest.slice(0,6))}…${esc(CFG.dest.slice(-4))}</div><input id="amt" type="number" step="0.01" value="0.05"/><button class="btn gd" onclick="sendTon()">OK</button>`)}
+async function sendTon(){const a=parseFloat($('amt').value)||0;if(a<=0)return;try{await tui.sendTransaction({validUntil:Math.floor(Date.now()/1e3)+600,messages:[{address:CFG.dest,amount:String(Math.round(a*1e9))}]});cm();toast('✓')}catch(e){toast('✗','#ef4444')}}
+function convertGfc(){if(S.conv.date!==today())S.conv={date:today(),n:0};if(S.coins<10000||S.conv.n>=3){toast(S.conv.n>=3?'3/3':'10.000 GFC','#ef4444');return}
+ /* NOT: gerçek TON ödemesi için sunucu doğrulaması şart (CFG.api). İstemci tarafı sayaç güvenli değildir. */
+ S.coins-=10000;S.ton+=.1;S.conv.n++;sfx.coin();toast('+0.1 TON','#fbbf24');save();rAll()}
+/* ===== profile / settings ===== */
+function rProfile(){const c=ctyOf();$('pf').textContent=c[1];$('pn').textContent=S.name||'—';$('pt').textContent=c[2]+' · '+S.team;const n=S.level*100;$('px').style.width=Math.min(100,S.xp/n*100)+'%';$('pxl').textContent=`LV ${S.level} · ${S.xp}/${n} XP`;
+ const acc=S.shots?Math.round(S.goals/S.shots*100):0;$('ps').innerHTML=[['GOALS',S.goals],['ACC',acc+'%'],['BEST',S.best],['🏆',fmt(S.trophies)],['SHOTS',S.shots],['EARNED',fmt(S.earn)]].map(x=>`<div class="card c"><div style="font-size:20px;font-weight:900;color:var(--em2)">${x[1]}</div><div class="dim">${x[0]}</div></div>`).join('');
+ $('cty').innerHTML=CTY.map(c=>`<option value="${c[0]}" ${c[0]===S.country?'selected':''}>${c[1]} ${c[2]}</option>`).join('');$('tm').innerHTML=ctyOf()[3].map(x=>`<option ${x===S.team?'selected':''}>${x}</option>`).join('')}
+function setCountry(v){S.country=v;S.team=ctyOf()[3][0];save();rAll()}
+function rSet(){$('tgs').classList.toggle('on',S.sound);$('tgh').classList.toggle('on',S.haptics);$('tgf').classList.toggle('on',S.filter)}
+function tg(k){S[k]=!S[k];save();rSet()}
+function openLang(){om(`<h3>🌐 ${t('language')}</h3><div class="lang">${LANGS.map(l=>`<div class="${L===l[0]?'on':''}" onclick="setLang('${l[0]}')">${l[1]} ${l[2]}</div>`).join('')}</div>`)}
+function setLang(i){L=S.lang=i;save();applyLang();cm()}
+function askName(){om(`<h3>✏️ ${t('editn')}</h3><input id="nm" maxlength="16" value="${esc(S.name)}" placeholder="Username"/><button class="btn pri" onclick="saveName()">OK</button>`)}
+function saveName(){const v=$('nm').value.trim().replace(BAD,'***');if(v.length<2){toast('min 2','#ef4444');return}S.name=v.slice(0,16);save();cm();rAll()}
+function resetP(){if(!confirm('Reset?'))return;try{localStorage.clear()}catch(e){}location.reload()}
+function om(h){$('mb').innerHTML=h;$('modal').classList.add('on')}function cm(){$('modal').classList.remove('on')}
+/* ===== boot ===== */
+try{const tgw=window.Telegram&&Telegram.WebApp;if(tgw&&tgw.initData){tgw.ready();tgw.expand();const u=tgw.initDataUnsafe&&tgw.initDataUnsafe.user;if(u&&u.first_name&&!S.name){S.name=u.first_name.slice(0,16);save()}}}catch(e){}
+initChat();applyLang();setInterval(()=>{if(cur==='menu')rLive()},8000);if(!S.name)setTimeout(askName,700);
+</script></body></html>
