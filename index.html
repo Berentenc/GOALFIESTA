@@ -1,3 +1,481 @@
+
+BEN
+Алиса
+"Finbasek baglantu" ifadesi, bir sisteme/hizmete bağlanmayı ifade ediyor gibi görünüyor (muhtemelen bir yazım hatası). Telegram botu ve kripto para sistemi içeren bir oyun projesi geliştirdiğinizi göz önünde bulundurarak, bu tür bir projede "bağlantı"yı nasıl uygulayabileceğinize ve tam olarak neye ihtiyacınız olduğuna dair bazı seçenekler önereceğim.
+
+Projenizde "bağlantı" (Türkçe'de "bağlantı" anlamına gelir) ne anlama gelebilir?
+Oyunu bir Telegram botuna bağlayın, böylece kullanıcı oyuna girdiğinde Telegram kimliğiyle giriş yapar ve ilerleme (para, ligler, turnuvalar) kaydedilir.
+Ödeme/bakiye modülünü bağlama - eğer "Finbase" finans (bakiye, para, oyun içi satın alımlar) ile ilgiliyse.
+API entegrasyonu , bir oyunun ön yüzünün (HTML), bakiye, seviyeler, ligler vb. bilgileri görüntülemek için arka uçtan (veya bottan) bir API aracılığıyla veri talep etmesidir.
+Basit bir bağlantı örneği: HTML oyunu + Telegram botu (projeniz için)
+Diyelim ki oyunun kimin giriş yaptığını bilmesini ve bakiyelerini/liglerini göstermesini istiyorsunuz. O zaman mantık şu şekildedir:
+
+Kullanıcı oyunda (HTML sayfasında) "Telegram üzerinden giriş yap" seçeneğine tıklar.
+Bot callback_query, kullanıcıdan gelen bir mesajı alır chat_idve kontrol eder.
+Bot, verileri (bakiye, seviye, lig) ya doğrudan (eğer mini bir API oluşturuyorsanız) sağlar ya da veritabanına yazar.
+Oyun bu verileri talep eder ve görüntüler.
+Bota "bağlanmak" için minimal bir kod örneği (HTML + JS).
+HTML
+<!-- Кнопка входа -->
+<button id="loginBtn">Войти через Telegram</button>
+<div id="userInfo"></div>
+
+<script>
+  const botToken = 'ТВОЙ_ТОКЕН_БОТА'; // не храни в открытом виде на клиенте в продакшене
+  const chatId = localStorage.getItem('tg_chat_id');
+
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    // Тут обычно делают редирект на t.me/bot?start=...
+    alert('Здесь должна быть ссылка t.me/твой_бот?start=auth_' + Math.random().toString(36).substr(2, 9));
+  });
+
+  // Пример запроса к твоему API (бэкенд/бот), который отдаёт баланс и лигу
+  async function getUserProgress() {
+    try {
+      const res = await fetch('/api/user-progress?chat_id=' + chatId);
+      const data = await res.json();
+      document.getElementById('userInfo').innerHTML = `
+        <p>Баланс: ${data.coins} монет</p>
+        <p>Лига: ${data.league}</p>
+        <p>Уровень: ${data.level}</p>
+      `;
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  if (chatId) getUserProgress();
+</script>
+/api/user-progressArka uçta (Node/Python/PHP) veritabanına bakan ve JSON döndüren basit bir uç nokta oluşturuyorsunuz .chat_id
+
+Eğer "finansal" modülden (bakiye, oranlar, kripto paralar) bahsediyorsak...
+Kumarhane unsurları ve turnuvalar içeren bir oyunda şunlar önemlidir:
+
+Bakiyenizi yalnızca tarayıcınızda (localStorage/çerezler) saklamayın ; bu kolayca sahteciliğe yol açabilir.
+Bakiye her zaman sunucuda/veritabanında bulunur ve oyun yalnızca onu görüntüler.
+İşlemler (bahis, kazanç, bonus) sunucu üzerinden gerçekleşir ve kayıt altına alınır.
+Bakiye tablosunun yapısına örnek (SQL):
+
+SQL
+CREATE TABLE user_balance (
+  chat_id BIGINT PRIMARY KEY,
+  coins BIGINT NOT NULL DEFAULT 0,
+  last_update TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  league VARCHAR(50) DEFAULT 'Bronze',
+  level INT DEFAULT 1
+);
+O halde "Finbase'e bağlanmak", her önemli işlem için bu tabloya erişmekten ibarettir.
+
+Devam etmenin en iyi yolu nedir?
+Sizin durumunuza özel kod yazabilmem için lütfen "Finbasek" kelimesinin ne anlama geldiğini söyleyin:
+
+Bu, ödeme modülünüzün/veritabanınızın adı mı?
+Yoksa bir yazım hatası mı (örneğin "fin base", "finance base", "Firebase")?
+"Baglama" yaptığınızda (giriş yapma, bakiye sorgulama, coin kazanımı, para çekme) neler olmalı?
+Eğer kodun bir kısmına (arka uç, veritabanı, bot) zaten sahipseniz, bana gönderin - oyunla çalışacak şekilde uyarlayacağım.
+
+BEN
+Alice
+Büyük olasılıkla Firebase'i kastediyorsunuz (ve "Firebsser" bir yazım hatası). Telegram botu, seviyeler, ligler ve para birimleri içeren oyun projenizi göz önünde bulundurursak, Firebase hem veritabanı hem de arka uç olarak mükemmel bir seçimdir.
+
+Oyununuzda Firebase'e neden ihtiyacınız var?
+Gerçek Zamanlı Veritabanı / Firestore  — jeton bakiyesini, seviyeyi, ligi, ilerlemeyi, turnuva sonuçlarını saklar.
+Kimlik doğrulama  — oyuncuyu Telegram hesabına bağlama.
+Bulut Fonksiyonları  — güvenli işlemler gerçekleştirir: jeton ekleme, bahisleri silme, kazançları kontrol etme (oyuncunun tarayıcıda bakiyeyi sahte göstermesini önlemek için).
+Barındırma  — HTML oyununuzu doğrudan Firebase'te barındırın.
+Firebase'i HTML oyununuza ve Telegram botunuza nasıl bağlayabilirsiniz?
+Plan şu şekildedir:
+
+Oyuncu oyuna giriyor (Firebase Hosting'deki HTML sayfası).
+Oyunda "Telegram ile Giriş Yap" butonu görüntüleniyor.
+Bot tarafından onaylandıktan sonra, oyun bunu alır chat_idve Firebase'e gönderir.
+Firebase (Cloud Function aracılığıyla) kullanıcının var olup olmadığını kontrol eder ve bakiye/lig bilgisini döndürür.
+Oyun ilerleme durumunu gösterir ve oyun içi öğeleri (bahisler, turnuvalar, animasyonlar) başlatır.
+Firebase'i bir HTML oyununa bağlamanın en basit örneği.
+Öncelikle Firebase projenizde Firestore'u etkinleştirin ve yapılandırma dosyasını alın. Ardından HTML'ye aşağıdakileri ekleyin:
+
+Kumarhane unsurları içeren projeniz için önemli noktalar
+Tarayıcınızdaki bakiye bilgilerine asla güvenmeyin. Para birimi manipülasyonunu önlemek için tüm bakiye değişikliklerini sunucu üzerinden (Bulut Fonksiyonları veya arka uç sisteminiz) yapın.
+Tüm bahisleri ve kazançları ayrı bir yerde kaydedin (örneğin, transactions) – bu, turnuvalar, raporlar ve güvenlik için gereklidir.
+Turnuvalar ve ligler için ayrı bir puanlama sistemi saklamak uygundur: , , , leaderboardalanlarını içeren bir koleksiyon .chat_idscoreleaguelast_update
+Projenize özel hazır kod yazabilmem için benden neye ihtiyacınız var?
+Lütfen bana söyleyin:
+
+Firebase'i ana veritabanınız olarak mı yoksa mevcut Telegram botunuza/veritabanınıza ek olarak mı kullanmak istiyorsunuz ?
+Şu anda hangisi daha önemli: Telegram onayı , coin bakiyesi , turnuvalar/ligler mi yoksa animasyonlar/etkinlikler (havai fişekler, goller, tepkiler)?
+Hali hazırda bir Firebase projeniz var mı (ya da sıfırdan bir proje oluşturmak mı istiyorsunuz)?
+Bana mevcut oyununuzun HTML kodunu (veya bir parçasını) gönderirseniz ve veritabanı bağlantısının tam olarak nerede olmasını istediğinizi söylerseniz, kodu sizin tarzınıza ve işlevselliğinize (örneğin "konfeti, havai fişek ve gol tepkileri" gibi) uyarlayacağım.
+
+BEN
+Alice
+Evet, olur - ama önemli bir detay var. Onu netleştireyim: GitHub'da iki farklı iş var ve sunumu farklı.
+
+GitHub Pages ile oyun barındırma - evet, neşeli olur
+HTML oyunu (GOALFIESTA gibi) GitHub'da Pages ile ücretsiz yayınlanır:
+
+Depomuz → index.html'i yükle.
+Ayarlar → Sayfalar → Şube: mainseçin.
+https://kullanıcıadın.github.io/depoadı/oyun.
+Firebase Hosting gerek kalmaz. Oyunun tamamen statik olduğu sürece (HTML + CSS + JS) bu senin oyunu için yeterli.
+
+GitHub'ı veri tabanı gibi kullanmak — olur ama zayıf
+Mantık şu: bot, oyun bakiyesini bir JSON dosyasında tutar ve GitHub API ile okur/yazar.
+
+Ama bilmen gerek:
+
+Yavaş: her yazma bir taahhüt demek. Oyun sırasında (bahis koyma, gol atma) saniyelerce gecikir.
+Limit: sahte olmayan token ile zamanında ~60, token ile 5000 istek. Çok oyunculu olduğunda tıkanır.
+Çakışma riski: iki oyuncunun aynı anda yazarsa dosyaları ezer.
+Yani menü, karakter bilgisi, statik içerik için GitHub idealdir. Canlı bakiye ve turnuva verileri için uygun değil.
+
+En iyi düz kurulum: bot arka uç olsun
+Asıl hile şu — Telegram botunu hem bot hem de oyun sunucusu yaptı:
+
+Böylece Firebase'e hiç gerek kalmaz:
+
+Bot sunucusunda Flask/FastAPI ile /api/balance, /api/betgibi uc noktalar açılırsın.
+Oyun GitHub Pages'ten fetch('/api/balance?chat_id=...')der.
+Bakiye sunucuda tutulur → bakiyeyi kurcalayamaz.
+Mini örnek (Python + Flask):
+
+Bu sunucuyu Render'ın ücretsiz planına koyarsın, bot da aynı süreçte çalışır. Bir çıkarım olarak: GitHub = oyun evi, bot sunucusu = kasa ve yönlendirici.
+
+Sana bir soru
+Botun şu an nerede çalışıyor - kendi bilgisayarında mı, yoksa bir sunucuda mı? Ona göre GitHub Pages'ı mevcut bota bağlayacak somut kodu yazarım.
+
+BEN
+Алиса
+Anlaşıldı: bot @BotFather üzerinden oluşturuldu, yani sadece token aldın - ama botun kendi kodunu çalıştıracak bir sunucu yok. O nedenle Firebase'e gerek GitHub + botunu mantığını böyle düzgün bir şekilde kurgulayalım.
+
+Önemli gerçek: BotFather sadece “pasaport” verir
+@BotFather'dan alınan token ile bot kendi başına hiçbir şey yapamaz . Onu çalıştırmak için kodun (Python/Node.js) mutlaka bir sunucuda çalışması lazım. GitHub saklama kodlarının tutarları ama kod orada çalışmaz.
+
+Yani şu üç parça gerek:
+
+GitHub → oyun HTML'i (GitHub Pages ile yayınlanır).
+Sunucu (Render/Glitch/PythonAnywhere) → bot kodu + oyunu “kasası” (bakiye, lig, turnuva).
+BotFather token'ı → sunucudaki kodla botu kontrol etmek için.
+En pratik ücretsiz kurulum (Firebase'siz)
+Adım 1: Oyunu GitHub Pages'e koy
+GitHub'da repo aç, içine index.html(oyunun) koy, Ayarlar → Sayfalar → mainşube seçeneğini seçin. Artık oyun seninadın.github.io/oyungörünür.
+
+Adım 2: Botu ve API'yi Render/Glitch'te çalıştır
+Burada hem bot cevap hem oyunun bakiyesini tutsun. Örnek teknoloji yığını: Python + Flask + SQLite .
+
+SQLite : küçük bir dosya, içinde chat_id, coins, league, leveltutarsın.
+Flask : oyundan gelen GET /api/balance?chat_id=123ihtiyaçlara JSON döner.
+pyTelegramBotAPI : Telegram mesajlarınıza cevap verir.
+Mini örnek kod (tek dosyada, kolay anlaşılsın)
+Python
+# app.py
+import telebot
+from flask import Flask, request, jsonify
+import sqlite3
+
+BOT_TOKEN = "BOTFATHER_DAN_ALDIĞIN_TOKEN"  # Sunucuya koy, asla GitHub’a yazma
+bot = telebot.TeleBot(BOT_TOKEN)
+app = Flask(__name__)
+
+def init_db():
+    conn = sqlite3.connect("game.db", check_same_thread=False)
+    c = conn.cursor()
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            chat_id INTEGER PRIMARY KEY,
+            coins INTEGER DEFAULT 1000,
+            league TEXT DEFAULT 'Bronze',
+            level INTEGER DEFAULT 1,
+            last_played TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    conn.commit()
+    return conn
+
+db = init_db()
+
+# Telegram bot kısmı
+@bot.message_handler(commands=['start'])
+def send_welcome(message):
+    chat_id = message.chat.id
+    cur = db.cursor()
+    cur.execute("INSERT OR IGNORE INTO users (chat_id, coins, league, level) VALUES (?, ?, ?, ?)",
+                (chat_id, 1000, "Bronze", 1))
+    db.commit()
+    bot.reply_to(message, f"Hoşgeldin! Bakiyen: 1000 coin, Lig: Bronze")
+
+bot.polling(none_stop=True)
+
+# Oyun için API
+@app.route("/api/balance")
+def balance():
+    chat_id = request.args.get("chat_id")
+    if not chat_id:
+        return jsonify({"error": "chat_id gerekli"}), 400
+    cur = db.cursor()
+    row = cur.execute("SELECT coins, league, level FROM users WHERE chat_id=?", (chat_id,)).fetchone()
+    if row:
+        return jsonify({"coins": row[0], "league": row[1], "level": row[2]})
+    else:
+        # Yeni kullanıcı varsayımıyla başlat
+        cur.execute("INSERT INTO users (chat_id, coins, league, level) VALUES (?, ?, ?, ?)",
+                    (chat_id, 1000, "Bronze", 1))
+        db.commit()
+        return jsonify({"coins": 1000, "league": "Bronze", "level": 1})
+
+@app.route("/api/bet", methods=["POST"])
+def bet():
+    data = request.json or {}
+    chat_id = data.get("chat_id")
+    amount = int(data.get("amount", 0))
+    if not chat_id or amount <= 0:
+        return jsonify({"error": "geçersiz"}), 400
+
+    cur = db.cursor()
+    user = cur.execute("SELECT coins FROM users WHERE chat_id=?", (chat_id,)).fetchone()
+    if not user or user[0] < amount:
+        return jsonify({"success": False, "reason": "yetersiz bakiye"}), 400
+
+    # Örneğin %50 kazanç şansı
+    import random
+    win = random.random() < 0.5
+    gain = amount if win else -amount
+
+    cur.execute("UPDATE users SET coins = coins + ? WHERE chat_id=?", (gain, chat_id))
+    db.commit()
+
+    return jsonify({
+        "success": True,
+        "win": win,
+        "new_balance": user[0] + gain
+    })
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+Bu kodu Render/Glitch'e yüklendiğinde:
+
+Telegram'dan /startyazınca kullanıcınız olur.
+Oyunun fetch("SUNUCU_URL/api/balance?chat_id=CHAT_ID")ile bakiyesi alınır.
+Bahis yapmak için POST /api/betçağrılır.
+Oyun tarafı (HTML + JS)
+index.html'de basit bir bağlantı:
+
+HTML
+<button id="loginBtn">Telegram ile Giriş</button>
+<p id="status">...</p>
+<button id="playBtn" disabled>Bahis Koy (100 coin)</button>
+
+<script>
+  // Chat ID’yi bot tarafından gönderilen mesajdan alırsın.
+  // Şimdilik test için manuel gir:
+  const chatId = "123456789"; 
+  const API_URL = "SUNUCU_URL"; // Render/Glitch URL’si
+
+  async function loadBalance() {
+    const r = await fetch(`${API_URL}/api/balance?chat_id=${chatId}`);
+    const data = await r.json();
+    document.getElementById("status").innerText = `Bakiyen: ${data.coins} | Lig: ${data.league}`;
+    document.getElementById("playBtn").disabled = false;
+  }
+
+  document.getElementById("loginBtn").onclick = loadBalance;
+
+  document.getElementById("playBtn").onclick = async () => {
+    const r = await fetch(`${API_URL}/api/bet`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({chat_id: chatId, amount: 100})
+    });
+    const res = await r.json();
+    if (res.success) {
+      alert(res.win ? "Kazandın!" : "Kaybettin.");
+      loadBalance();
+      // Buraya gol, konfeti, heyvan animasyonlarını ekle
+    } else {
+      alert("Hata: " + (res.reason || "bilinmeyen hata"));
+    }
+  };
+</script>
+Neden GitHub'ı “veritabanı” olarak kullanmamalısınız?
+GitHub API ile JSON ücretini güncellemek teorik olarak mümkün ama:
+
+Her bahis bir taahhüt = yavaş ve limitli.
+Çakışma riski: iki oyuncunun aynı anda yazarsa verisi bozulur.
+Güvenlik riski: token'ı ekrana (HTML'e) koyamazsınız.
+O yüzden sağlıklısı: GitHub = statik oyun , sunucu + SQLite = bakiye ve lig .
+
+Sana özel GOALFIESTA için pratik yol
+GitHub'da repo oluştur , index.html+ CSS/JS'ini yükle, GitHub Pages'i aç.
+Render/Glitch'te yapılan app.py'yi çalıştır, token'ı ortam değişkenine (Secrets) koy.
+Oyun sayfasında “Telegram ile Giriş” butonu yapıldı, bot /startile chat_id'yi paylaş oyun oynandı.
+Bahis, gol, lig atlama, konfeti gibi mantık sunucu tarafında yapı (bakiye kurcalanmasının engellenmesi için).
+Bir sonraki adımı belirleyelim
+Şimdi bana şu 3 kişiden birini söyle, ona göre kodu tamamlarım:
+
+“Render'da başlayayım, adım adım nasıl ayrılır?” → tam ​​kurumum rehberi + konuşlandırma komutları.
+“Glitch'i tercih ederim.” → Glitch için uyarlanmış kod ve ayarlar.
+“Şu an sadece HTML'i düzeltin, sunucu sonra.” → oyun içinde sahte (sahte) veri ile çalışan demo kod veririm.
+Ayrıca, GOALFIESTA'nın “lig atlama”, “turnuva sıralaması”, “heyvan dorukta” gibi özel mekaniklerinden hangisini önce yapmak istersin? Onu istemci olarak sunucu mantığına oturturuz. 😊
+
+BEN
+Alice
+Harika seçim - tek süreç hem bot hem oyun sunucusu çalışır, sunucu sıkıntısı azalır. Şimdi sana tam çalışan sistemi baştan sona veriyor.
+
+Mimarî plan
+metin
+Telegram ←──────────► Bot sunucusu (tek Python süreci)
+                          │  ├─ telebot: mesajları dinler (polling)
+                          │  ├─ Flask API: oyundan gelen istekler (/api/...)
+                          │  └─ SQLite: bakiye, lig, seviye
+GitHub Pages (oyun HTML) ─┘  fetch ile sunucuya bağlanır
+Dosya 1: app.py(içinde bir kod var)
+Python
+import os
+import threading
+import random
+import sqlite3
+from flask import Flask, request, jsonify
+import telebot
+from telebot import types
+
+BOT_TOKEN = os.environ.get("BOT_TOKEN")  # BotFather'dan aldığın token
+BOT_USERNAME = os.environ.get("BOT_USERNAME", "SeninBotun")  # @ olmadan
+
+bot = telebot.TeleBot(BOT_TOKEN)
+app = Flask(__name__)
+
+# ---------- Veritabanı ----------
+db = sqlite3.connect("game.db", check_same_thread=False)
+db.row_factory = sqlite3.Row
+
+def
+Dosya 2:requirements.txt
+Oyun tarafı: GitHub Pages'tekiindex.html
+Sunucuya ulaşmak kısmı:
+
+Bot'tan oyuna doğru giriş (chat_id paylaşımı)
+/startkesmedeki butonun URL'sine chat_idekle - böylece oynatıcıya özel bağlantı olur, kimseyi sormaya gerek kalmaz:
+
+Dağıtım adımları (Render, ücretsiz)
+GitHub'da iki repo düşün: birine oyun HTML'i (Pages açık), diğerine app.py+ requirements.txt.
+ → Yeni → Web Servisi → GitHub deposunu bağla.
+Ayarlar:
+Derleme Komutu:pip install -r requirements.txt
+Komutu Başlat: gunicorn app:app --workers 1 --threads 4 --bind 0.0.0.0:$PORT- dikkat, bot polling'i gunicorn ile çalışmaz; başlangıçta python app.pykullanılır (hem Flask hem yoklama aynı süreç başlar).
+Çevre → BOT_TOKENve BOT_USERNAMEekle. Token'ı asla repoya yazma.
+Deploy bitince sunucu adresi çıkar( https://....onrender.com) - bunu'deki'ye index.htmlkoyun API_URL.
+İki önemli not:
+
+Ücretsiz Render süreleri dalar (~15 dk hareketsizlikte). Bot yoklama süreci durursa bot cevap vermez; UptimeRobotile 10 dakikada bir sunucuya ping atarsan kalır.
+Bahis 0.45oynamadım çünkü oyuncuya hile yapma olanağı vermemek için sunucuya karar veriyor; o nedenle elde edildiğinde konfeti patlatmak güvenli - bakiye hep sunucuda.
+Sonraki adım
+Bu kodu yerelde mi test edeceksin yoksa direkt Render'a mı yükleyeceksin? Render'a gidiyorsan, "oyun repo yapısı + .gitignore + Deploy butonu" da hazırlayayım. Ayrıca ilk mekanik olarak hangisi gelir: lig atlama (Gümüş→Altın→Diamond) mu, yoksa turnuva sıralaması mı? 😊
+
+Talep, satış ve destek için botlar başlatın. Çok sayıda olumlu yorum aldı. 
+Tanıtım
+BEN
+Alice
+Güzel - o zaman her şeyi GitHub üzerinden kuralım. Ama sonuçta net olaym: GitHub'ın kodu çalıştırma sınırı var, bu nedenle botu iki tabanlı sistemi çalıştırabilirsin. İkisini de anlatıyorum, sana en pratik olanı A.
+
+Repo yapısı (tek depo, her şey içinde)
+metin
+goalfiesta/
+├── index.html          ← oyun (GitHub Pages buradan yayınlar)
+├── style.css
+├── game.js
+└── bot/
+    ├── app.py          ← bot + Flask API (önceki mesajdaki kod)
+    ├── requirements.txt
+    └── .gitignore      ← game.db ve token'ı repodan uzak tutar
+.gitignoreBunu mutlaka:
+
+metin
+game.db
+__pycache__/
+Adım 1 — Oyunu yayına al: Depo → Ayarlar → Sayfalar → Şube: main→ Kaydet. Oyun https://KULLANICIADIN.github.io/goalfiesta/?chat_id=...bulunduğu yerde açın.
+
+Adım 2 — Token'ı güvenli tut: Token'ı repoya yazma. Bot kodunda os.environ.get("BOT_TOKEN")kâr için, bilgisayarda şu şekilde çalıştırırsın:
+
+Botu nerede çalıştıracaksın? iki secenek
+A) Kendi bilgisayarında (başlangıç ​​​​için en iyisi, ücretsiz)
+Yukarıdaki komutla botu çalıştırsın, bot + API aynı süreçte duruyor.
+Sorun: API_URLoyun tarafında senin bilgisayarın adresi olamaz - internete erişilemez. Çözüm: ngrok (ücretsiz tünel):
+Ngrok sana https://abc123.ngrok-free.appgibi bir adres verir → bunu index.html'deki'ye API_URLverirsin. Artık GitHub Pages'teki oyun, senin bilgisayarındaki botla konuşur.
+
+Dezavantaj: bilgisayar kapalıyken oyun da kapalı olur. Ngrok ücretsiz planı onu yeniden başlatmada adres değişikliğine uğratır (güncelleme için başlangıç ​​tarihinde çözülebilir).
+B) GitHub Actions ile bot çalıştırma (hack, limit)
+GitHub Actions normalde CI için vardır ancak bot çalıştırılması da mümkündür:
+
+Token'ı GitHub → Ayarlar → Sırlar ve değişkenler → Eylemler → New repository secretile BOT_TOKENadıyla eklenirsin. Koda asla yazılmaz.
+Ama olay prosedürlerim: bu yöntemle geyik (oylama) botu için kötü . İş 6 yılda bir ölür, ölümünde bot birkaç dakika susar, SQLite programı her çalışmasında sıfırdan başlar (bakiyeler oluşur!). Bakiye kalıcılığı için veriyi depodaki bir JSON'a kaydetmeniz gerekir - mümkün ama yavaş ve çakışmalı.
+Benim önerim: karışık kurulum
+Oyun: GitHub Pages (kalıcı, ücretsiz, sorunsuz).
+Bot + bakiyesi: yalnızca kendi bilgisayarında + ngrok. Sistem değişimi rejimi mantığı oturunca, Render'ın ücretsiz planına taşırsın - o zaman bilgisayar kapansa bile bot yaşar.
+Bu yol hem hızlı test etmeni sağlar hem de daha sonra 10 dakika sürer.
+
+Şimdi senden tek şey kaldı
+Oyunun index.html'i elinde var mı, yoksa sıfırdan mı yazıyorum? Varsa buraya yapıştırıldı, ben API_URLbağlandım + bahis/bakiye ekranını içine gömerim. Yoksa sana GOALFIESTA'nın temel bilgilerini (skor tabelası, bahis butonu, gol animasyonu) yazayım mı? ⚽
+
+Я
+Alice
+Süper - kod eğlence derli toplu. Şimdi bunu Firebase'siz, kendi bot sahibine ait hâline getirelim. Tam olarak doğrudan yazmak yerine 4 yama değişiklikleri: nereyi bulacağınızı neyle değiştireceğinizi göstereceğim. Sonunda sunucuda tutulur ( app.py) eklenecek yeni uç noktalar da verilir.
+
+Yama 1 – Firebase betiklerini sil
+<head>İçindeki şu 3 satırı tamamen kaldırın (artık gerek yok):
+
+HTML
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+Yama 2 - Ayarlar devam ediyor: Firebase yerine sunucu
+Ayarlar bölümünde FB_CONFIGve FB_ONsatırlarını sil, yerine şunu koy:
+
+js
+/* ============ SUNUCU (bot = oyun sunucusu) ============ */
+const SERVER = "http://localhost:5000"; // Render'a alınca https://....onrender.com yaz
+const CHAT_ID = new URLSearchParams(location.search).get("chat_id");
+const API_ON = !!(CHAT_ID && SERVER);
+Telegram'daki "🎮 Oyunu Aç" butonu zaten ?chat_id=...taşınıyor, yani oyuncu özel kutusundan girince oyun işlemlerini otomatik olarak bilir.
+
+Yama 3 – Firebase bölümünün sunucu içeriğiyle değiştirilmesi
+/* ===== FIREBASE ===== */Ana şebekeden syncMefonksiyonun sonuna kadar olan bitene kadar sil , yerine şunu koy:
+
+Ayrıca save()işlevindeki şu veri sil (Firebase gitti):
+
+şöyle kalsın:
+
+Yama 4 - resolveShotiçinde gol içeriği sunucuya bağla
+resolveShotdevrede golün ilerlemesindeki kazanç kısmı şu şekilde:
+
+Dikkat: resolveShotfonksiyonun başına asyncekle - await serverShot(...)kullanacağımız için şöyle olmalı:
+
+pitch.addEventListenerİçerdeki çağrı zaten setTimeout(()=>resolveShot(...))olduğu için sorun çıkmaz.
+
+Lig tablosunu canlı yap
+renderLeaguesistemin başına sunucudan çekme ekle:
+
+Sohbeti sunucuya bağla
+startChatve sendChatİçlerindeki fbChatOndallarını şununla değiştirin:
+
+Baslatma dosyasında initFirebase()yerine initServer()yaz.
+
+Sunucu tarafı: app.py'ye eklenecek uç noktalar
+Mevcut kodun toplamının ekle (veritabanı ve get_userzaten var):
+
+/api/leaderboardzaten vardı - tek ekleme: sorguya name, flagde ekle ki oyun ismi/bayrak görünsün:
+
+İki değil
+Atış sonucunda sonuçlarden geliyor , yani meraklı biri konsoldan sahte "goal" gönderiyor. Üst sınırlama (max 6000/atış) + hız sınırı bunu küçük çapta yeterince dener; gerçek değeri (TON) devralmayı girince sonuçlamayı planlamanız gerekir.
+Render'da SERVERadresi güncellemeyi unutmayın; localhost Render'da çalışmaz.
+Önce Yama 1–4'ü uygula , python app.py+ ngrok http 5000ile dene: bot butonundan girince sağ üstteki yeşil nokta yanacak, goller sunucudaki bakiyeye işlenecek. ⚽
+
+Sağlığı iyileştirici qigong alanında dünya ve Rusya şampiyonu birinden pratik bir çevrimiçi kurs. 
+Tanıtım
+BEN
+Alice
+Tamamdır - başlangıçta sona erdiğinde iki kez, temiz ve çalışır durumda olmasıyla devam eder. İkisini de olduğu gibi yapıştırabilirsin.
+
+Dosya 1: index.html(Firebase'siz, sunucuya bağlı)
+HTML
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -106,7 +584,7 @@ body{background:radial-gradient(circle at 50% 0,#0a2f1c,#020604 70%);color:#fff;
 .flash-badge{padding:12px 24px;border-radius:16px;font-size:22px;font-weight:900;letter-spacing:2px;box-shadow:0 10px 25px rgba(0,0,0,.6);animation:pop .5s}
 @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 
-/* ===== PROFESYONEL SOHBET ===== */
+/* ===== SOHBET ===== */
 .chat-box{display:flex;flex-direction:column;gap:9px;overflow-y:auto;max-height:52vh;padding:12px;text-align:left;background:rgba(0,0,0,.4)}
 .msg-row{display:flex;gap:8px;align-items:flex-end;max-width:92%}
 .msg-row.me{align-self:flex-end;flex-direction:row-reverse}
@@ -119,7 +597,7 @@ body{background:radial-gradient(circle at 50% 0,#0a2f1c,#020604 70%);color:#fff;
 .chat-input input{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:12px 15px;color:#fff;font-size:13px;outline:none}
 .chat-input input:focus{border-color:#34d399}
 .chat-hint{font-size:10px;color:rgba(255,255,255,.4);text-align:center}
-.typing{font-size:10px;color:rgba(255,255,255,.4);padding:0 4px;animation:blink 1.2s infinite}
+.typing{font-size:10px;color:rgba(255,255,255,.4);text-align:center;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.3}}
 
 /* ===== CÜZDAN ===== */
@@ -144,766 +622,4 @@ body{background:radial-gradient(circle at 50% 0,#0a2f1c,#020604 70%);color:#fff;
       <div class="net-dot" id="net-dot" title="Sunucu"></div>
       <div class="lv-medal"><small>LV</small><b id="hdr-lv">1</b></div>
       <div class="pill gold">🪙 <span id="hdr-coins">0</span><small>GFC</small></div>
-      <div class="pill ton">💎 <span id="hdr-ton">0.00</span></div>
-      <button class="btn-sound" id="btn-sound">🔊</button>
-    </div>
-  </div>
-
-  <!-- MENÜ -->
-  <div id="scr-menu" style="display:flex;flex-direction:column;gap:12px;">
-    <div class="menu-title"><h1>GOALFIESTA</h1><p>WORLD EDITION · LIVE · TON READY</p></div>
-    <div class="card">
-      <div style="font-size:44px">🏆🌍</div>
-      <p id="menu-greet" style="font-size:13px;color:rgba(255,255,255,.78);margin-top:8px;line-height:1.5">Ülkeni seç, liglere gir, kupayı kazan.</p>
-      <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
-      <p style="font-size:10px;color:rgba(255,255,255,.5);margin-top:5px" id="xp-label"></p>
-      <button class="btn-sec btn-gold" style="margin-top:10px" id="btn-daily" onclick="claimDaily()">🎁 Günlük Ödül</button>
-    </div>
-    <button class="btn-primary" onclick="startGame()">⚽ ARENAYA GİR</button>
-    <div class="grid-2">
-      <button class="btn-sec" onclick="showScreen('takim')">🌍 Ülke & Takım</button>
-      <button class="btn-sec btn-gold" onclick="showScreen('turnuva')">🏆 Şampiyonlar Ligi</button>
-      <button class="btn-sec" onclick="showScreen('gorev')">🎯 Görevler</button>
-      <button class="btn-sec btn-sky" onclick="showScreen('wallet')">💎 Cüzdan</button>
-    </div>
-    <div class="grid-2">
-      <a class="btn-sec" id="btn-github" href="#" target="_blank" rel="noopener">🐙 GitHub</a>
-      <a class="btn-sec btn-sky" id="btn-telegram" href="#" target="_blank" rel="noopener">✈️ Telegram</a>
-    </div>
-    <div class="grid-2">
-      <div class="info-box">🔥 5'lik seri = anthem + 3x kazanç</div>
-      <div class="info-box">🎯 Köşe vuruşu = 3x çarpan</div>
-    </div>
-  </div>
-
-  <!-- ÜLKE / TAKIM -->
-  <div id="scr-takim" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-    <h2 class="section-title">🌍 ÜLKE & TAKIM SEÇ</h2>
-    <div id="country-list" style="display:flex;flex-direction:column;gap:8px"></div>
-    <div class="card">
-      <p style="font-size:11px;color:rgba(255,255,255,.6);margin-bottom:8px">TAKIMINI SEÇ</p>
-      <div class="team-chips" id="team-list"></div>
-    </div>
-  </div>
-
-  <!-- OYUN -->
-  <div id="scr-game" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-    <div class="stats-strip">
-      <span class="s-seri">Seri: <span id="hud-streak">0</span></span>
-      <span class="s-best">En iyi: <span id="hud-best">0</span></span>
-      <span>Son 6: <span id="hud-dots"></span></span>
-    </div>
-    <div class="opponent-bar" id="opp-bar">—</div>
-    <div class="stadium">
-      <div class="stands"><span id="stands-label">HD ARENA</span></div>
-      <div class="ad-boards">
-        <div class="ad" style="background:#0a0f2e;color:#4d7cff">WORLD CUP</div>
-        <div class="ad" style="background:#062b16;color:#22ff88">GOALFIESTA</div>
-        <div class="ad" style="background:#0b1a33;color:#38bdf8">TON PAY</div>
-        <div class="ad" style="background:#1a0a0a;color:#ff4d6d" id="ad-live">CANLI SKOR</div>
-      </div>
-      <div class="floodlight"></div>
-      <div class="pitch" id="pitch">
-        <div class="box-outer"></div><div class="box-inner"></div><div class="penalty-spot"></div>
-        <div class="goal">
-          <div class="net" id="net"><div class="keeper" id="keeper">🧤</div></div>
-          <div class="goal-line"></div>
-        </div>
-        <div id="fx-layer"></div>
-        <div class="ball" id="ball">
-          <svg viewBox="0 0 64 64" width="100%" height="100%">
-            <defs>
-              <radialGradient id="bg1" cx="35%" cy="28%" r="80%">
-                <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#e8ebee"/>
-                <stop offset="85%" stop-color="#aab1b8"/><stop offset="100%" stop-color="#848b93"/>
-              </radialGradient>
-              <clipPath id="bc"><circle cx="32" cy="32" r="30"/></clipPath>
-            </defs>
-            <circle cx="32" cy="32" r="30" fill="url(#bg1)" stroke="#4a5057" stroke-width="1.5"/>
-            <g fill="#1e242b" clip-path="url(#bc)">
-              <polygon points="32,23 40.5,29.3 37.2,39.2 26.8,39.2 23.5,29.3"/>
-              <polygon points="10,22 20,20 22,30 13,34 6,29"/>
-              <polygon points="54,22 58,29 51,34 42,30 44,20"/>
-              <polygon points="16,52 14,42 22,40 27,48"/>
-              <polygon points="48,52 37,48 42,40 50,42"/>
-              <polygon points="32,58 25,54 27,46 37,46 39,54"/>
-              <polygon points="0,42 6,38 12,44 8,52 0,52"/>
-              <polygon points="64,42 64,52 56,52 52,44 58,38"/>
-            </g>
-            <ellipse cx="22" cy="20" rx="12" ry="7" fill="rgba(255,255,255,.45)" clip-path="url(#bc)"/>
-            <ellipse cx="44" cy="48" rx="14" ry="8" fill="rgba(30,40,50,.18)" clip-path="url(#bc)"/>
-          </svg>
-        </div>
-      </div>
-      <div class="flash hidden" id="flash"><div class="flash-badge" id="flash-text">GOL!</div></div>
-    </div>
-    <p style="text-align:center;font-size:11px;color:rgba(255,255,255,.55)">Kaleye dokun → top oraya gider. Köşeler 3x, üst orta 2x kazanç!</p>
-  </div>
-
-  <!-- TURNUVA -->
-  <div id="scr-turnuva" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-    <h2 class="section-title">🏆 ŞAMPİYONLAR LİGİ</h2>
-    <div class="card" style="background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.4)">
-      <p style="font-size:12px;color:rgba(255,255,255,.7)">Şampiyonluk ödülü</p>
-      <p style="font-size:20px;font-weight:900;color:#fcd34d;margin-top:4px">50.000 GFC + 0.5 TON</p>
-      <p class="mini-note" style="margin-top:4px">Her tur 5 penaltı · Rakip de atar · Beraberlikte uzatma</p>
-    </div>
-    <div class="bracket" id="bracket"></div>
-    <button class="btn-primary" id="btn-tour" onclick="tourAction()">TURNUVAYA BAŞLA</button>
-  </div>
-
-  <!-- LİG -->
-  <div id="scr-lig" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-    <h2 class="section-title">📈 KÜRESEL LİG</h2>
-    <div class="card" style="background:rgba(16,185,129,.12)">
-      <p style="font-size:11px;color:rgba(255,255,255,.6)">HAFTALIK ÖDÜL HAVUZU</p>
-      <p style="font-size:15px;font-weight:900;margin-top:4px">1. 50.000 · 2. 25.000 · 3. 10.000 GFC</p>
-      <p class="mini-note" id="lig-note">ÇEVRİMDIŞI MOD · Firebase kurunca gerçek oyuncularla yarışırsın</p>
-    </div>
-    <div id="lig-list" style="display:flex;flex-direction:column;gap:8px"></div>
-  </div>
-
-  <!-- SOHBET -->
-  <div id="scr-sohbet" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-    <h2 class="section-title">💬 GLOBAL SOHBET</h2>
-    <div class="chat-box card" id="chat-box"></div>
-    <div class="typing hidden" id="typing-ind">birisi yazıyor…</div>
-    <div class="chat-input">
-      <input id="chat-in" placeholder="Mesajını yaz…" maxlength="140"/>
-      <button class="btn-sec" style="padding:12px 16px" onclick="sendChat()">➤</button>
-    </div>
-    <div class="chat-hint">Kurallara uygun konuş · spam = sessize alma</div>
-    <a class="btn-sec btn-sky" id="btn-tgchat" href="#" target="_blank" rel="noopener">✈️ Resmi Telegram grubu</a>
-  </div>
-
-  <!-- MARKET -->
-  <div id="scr-market" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-    <h2 class="section-title">🛒 MARKET</h2>
-    <div id="market-list" style="display:flex;flex-direction:column;gap:8px"></div>
-  </div>
-
-  <!-- GÖREVLER -->
-  <div id="scr-gorev" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-    <h2 class="section-title">🎯 GÜNLÜK GÖREVLER</h2>
-    <div id="mission-list" style="display:flex;flex-direction:column;gap:8px"></div>
-    <h2 class="section-title" style="margin-top:8px">🏅 BAŞARIMLAR</h2>
-    <div id="ach-list" style="display:flex;flex-direction:column;gap:8px"></div>
-    <div class="info-box">Görevler her gün 00:00'da yenilenir</div>
-  </div>
-
-  <!-- PROFİL -->
-  <div id="scr-profil" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-    <h2 class="section-title">👤 PROFİL</h2>
-    <div class="card">
-      <p style="font-size:15px;font-weight:900" id="pr-team">—</p>
-      <p style="font-size:11px;color:rgba(255,255,255,.5)" id="pr-name"></p>
-      <div class="xp-bar"><div class="xp-fill" id="xp-fill2"></div></div>
-      <p style="font-size:10px;color:rgba(255,255,255,.5);margin-top:5px" id="xp-label2"></p>
-      <button class="btn-sec" style="margin-top:10px" onclick="editName()">✏️ İsmini değiştir</button>
-    </div>
-    <div class="stat-grid" id="stat-grid"></div>
-    <button class="btn-sec btn-red" onclick="resetProgress()">↺ İlerlemeyi sıfırla</button>
-  </div>
-
-  <!-- CÜZDAN (gerçek TonConnect) -->
-  <div id="scr-wallet" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-    <h2 class="section-title" style="color:#38bdf8">💎 TON CÜZDAN</h2>
-    <div class="card wal-card">
-      <div style="font-size:40px" id="wal-icon">🔒</div>
-      <p style="font-size:30px;font-weight:900;color:#7dd3fc;margin-top:8px" id="wal-bal">—</p>
-      <p style="font-size:12px;color:rgba(255,255,255,.5)" id="wal-usd">Cüzdanı bağla</p>
-      <div class="wal-addr hidden" id="wal-addr"></div>
-    </div>
-    <div id="tc-root"></div>
-    <div class="grid-2">
-      <button class="btn-sec btn-sky" onclick="tonRefresh()">🔄 Bakiyeyi yenile</button>
-      <button class="btn-sec btn-gold" onclick="tonSend()">💸 TON Gönder</button>
-    </div>
-    <button class="btn-sec" onclick="tgShare()">📣 Telegram'da paylaş</button>
-    <div class="info-box">TonConnect: Tonkeeper / Tonhub / Telegram Wallet destekler. İşlem öncesi cüzdanın onayı gerekir — asla seed istemeyiz.</div>
-  </div>
-</div>
-
-<div class="nav-wrap">
-  <div class="nav">
-    <button class="nav-btn" data-nav="game" onclick="startGame()"><span>⚽</span><span>Arena</span></button>
-    <button class="nav-btn" data-nav="turnuva" onclick="showScreen('turnuva')"><span>🏆</span><span>Kupa</span></button>
-    <button class="nav-btn" data-nav="lig" onclick="showScreen('lig')"><span>📈</span><span>Lig</span></button>
-    <button class="nav-btn" data-nav="market" onclick="showScreen('market')"><span>🛒</span><span>Market</span></button>
-    <button class="nav-btn" data-nav="sohbet" onclick="showScreen('sohbet')"><span>💬</span><span>Sohbet</span></button>
-    <button class="nav-btn" data-nav="profil" onclick="showScreen('profil')"><span>👤</span><span>Profil</span></button>
-  </div>
-</div>
-
-<div id="modal-bg" class="modal-bg hidden" onclick="closeModal()">
-  <div class="modal-box" id="modal-content" onclick="event.stopPropagation()"></div>
-</div>
-
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tonconnect/ui@2/dist/tonconnect-ui.min.js"></script>
-<script>
-/* ================= AYARLAR ================= */
-const GITHUB_URL="https://github.com/Berentenc/GOALFIESTA";
-const TELEGRAM_URL="https://t.me/kullanici-adi";
-const TC_MANIFEST="https://berentenc.github.io/GOALFIESTA/tonconnect-manifest.json";
-const TON_DEST="UQyour_receiver_wallet_address_here"; // ödül çekimi için kendi cüzdanın
-const TONCENTER="https://toncenter.com/api/v2";
-const FB_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:""};
-const FB_ON=!!FB_CONFIG.apiKey&&!!FB_CONFIG.databaseURL;
-document.getElementById("btn-github").href=GITHUB_URL;
-document.getElementById("btn-telegram").href=TELEGRAM_URL;
-document.getElementById("btn-tgchat").href=TELEGRAM_URL;
-
-/* ================= TELEGRAM ================= */
-let TG=null;
-if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData){
-  TG=window.Telegram.WebApp;TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor("#071f14");
-  const u=TG.initDataUnsafe&&TG.initDataUnsafe.user;
-  if(u&&u.username)localStorage.setItem("gf_tgname",u.username);
-}
-function tgShare(){
-  const url=TELEGRAM_URL,text="GOALFIESTA HD'de penaltı rekorumu kırdım! ⚽";
-  if(TG&&TG.openTelegramLink)TG.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
-  else window.open("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text),"_blank");
-}
-
-/* ================= SES ================= */
-class SoundEngine{
-  constructor(){this.ctx=null;this.enabled=true}
-  init(){if(!this.ctx)try{this.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-  env(g,t,p,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d)}
-  tone(f,d,type,p,slideTo){if(!this.enabled)return;this.init();if(!this.ctx)return;if(this.ctx.state==="suspended")this.ctx.resume();
-    const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
-    o.type=type;o.frequency.setValueAtTime(f,t);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+d);
-    this.env(g,t,p,d);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+d+.05)}
-  noise(d,p,f0,f1){if(!this.enabled)return;this.init();if(!this.ctx)return;if(this.ctx.state==="suspended")this.ctx.resume();
-    const t=this.ctx.currentTime,len=Math.max(1,Math.floor(this.ctx.sampleRate*d)),b=this.ctx.createBuffer(1,len,this.ctx.sampleRate),a=b.getChannelData(0);
-    for(let i=0;i<len;i++)a[i]=Math.random()*2-1;
-    const s=this.ctx.createBufferSource();s.buffer=b;const fl=this.ctx.createBiquadFilter();fl.type="bandpass";fl.frequency.setValueAtTime(f0,t);
-    if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+d);const g=this.ctx.createGain();this.env(g,t,p,d);
-    s.connect(fl);fl.connect(g);g.connect(this.ctx.destination);s.start(t)}
-  kick(){this.tone(140,.12,"square",.5,60);this.noise(.12,.35,400)}
-  goalHorn(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.tone(f,.5,"sawtooth",.18),i*90));this.noise(2,.3,500,300)}
-  crowd(){this.noise(1.6,.18,900,400)}
-  save(){this.tone(220,.35,"sawtooth",.3,110);this.noise(.2,.2,800)}
-  whistle(){this.tone(2100,.35,"square",.15,2400);setTimeout(()=>this.tone(2100,.25,"square",.15,2350),420)}
-  coin(){this.tone(988,.08,"square",.25);setTimeout(()=>this.tone(1319,.15,"square",.25),80)}
-  anthem(){[[392,0],[523,200],[659,400],[784,600],[659,900],[784,1150]].forEach(([f,d])=>setTimeout(()=>{this.tone(f,.45,"triangle",.22);this.tone(f/2,.45,"sine",.12)},d))}
-  miss(){this.tone(300,.4,"sine",.2,120)}
-}
-const SFX=new SoundEngine();
-
-/* ================= VERİ ================= */
-const COUNTRIES=[
- {id:"tr",name:"Türkiye",flag:"🇹🇷",league:"Süper Lig",teams:["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor"],dif:1},
- {id:"ru",name:"Rusya",flag:"🇷🇺",league:"RPL",teams:["Zenit","Spartak Moskova","CSKA","Krasnodar"],dif:2},
- {id:"en",name:"İngiltere",flag:"🇬🇧",league:"Premier League",teams:["Man City","Arsenal","Liverpool","Chelsea"],dif:3},
- {id:"es",name:"İspanya",flag:"🇪🇸",league:"La Liga",teams:["Real Madrid","Barcelona","Atlético","Sevilla"],dif:3},
- {id:"it",name:"İtalya",flag:"🇮🇹",league:"Serie A",teams:["Inter","Milan","Juventus","Napoli"],dif:3},
- {id:"de",name:"Almanya",flag:"🇩🇪",league:"Bundesliga",teams:["Bayern Münih","Dortmund","Leipzig","Leverkusen"],dif:4},
- {id:"fr",name:"Fransa",flag:"🇫🇷",league:"Ligue 1",teams:["PSG","Marsilya","Lyon","Monaco"],dif:4},
- {id:"br",name:"Brezilya",flag:"🇧🇷",league:"Brasileirão",teams:["Flamengo","Palmeiras","Santos","Corinthians"],dif:2},
- {id:"ar",name:"Arjantin",flag:"🇦🇷",league:"Liga Profesional",teams:["Boca Juniors","River Plate","Racing","Independiente"],dif:2},
- {id:"jp",name:"Japonya",flag:"🇯🇵",league:"J1 League",teams:["Urawa Reds","Kashima Antlers","Yokohama FM","Vissel Kobe"],dif:1}
-];
-const ROUNDS=["Çeyrek Final","Yarı Final","FİNAL"];
-const ROUND_REW=[{g:3000,t:.05},{g:8000,t:.1},{g:50000,t:.5}];
-const MARKET_ITEMS=[
- {id:"power",name:"⚡ Güç Ayakkabısı",desc:"Kaleci dalış alanı daralır (Sv 1-3)",price:3000},
- {id:"prec",name:"🎯 Keskin Nişan",desc:"Kaleci seni daha az okur (Sv 1-3)",price:4000},
- {id:"x2",name:"💰 2x Kazanç (24 saat)",desc:"Tüm kazançlar 24 saat 2 katı",price:6000},
- {id:"golden",name:"✨ Altın Top",desc:"Top altın görünür",price:2500}
-];
-const MISSIONS=[
- {id:"g10",txt:"Bugün 10 gol at",need:10,rew:1000},
- {id:"s5",txt:"5'lik seri yap",need:1,rew:1500},
- {id:"tr",txt:"1 turnuva maçı oyna",need:1,rew:2000},
- {id:"tg",txt:"Telegram grubuna katıl",need:1,rew:500}
-];
-const ACH=[
- {id:"first",txt:"İlk golün",chk:s=>s.stats.goals>=1},
- {id:"g100",txt:"100 gol",chk:s=>s.stats.goals>=100},
- {id:"s10",txt:"10'luk seri",chk:s=>s.best>=10},
- {id:"cup",txt:"İlk kupa",chk:s=>s.stats.cups>=1},
- {id:"lv5",txt:"Seviye 5",chk:s=>s.level>=5},
- {id:"rich",txt:"50.000 GFC biriktir",chk:s=>s.coins>=50000}
-];
-const BOT_NAMES=["GolMakinesi","KralAlex","TekJett","AnatolianWolf","BozkurtX","RedStarRU","LosBlancos","Tifosi88","SaoPauloKid","TokyoGoal","Nerazzurri","Cules"];
-const BOT_FLAGS=["🇹🇷","🇩🇪","🇰🇷","🇹🇷","🇹🇷","🇷🇺","🇪🇸","🇮🇹","🇧🇷","🇯🇵","🇮🇹","🇪🇸"];
-const BOT_GFC=[48200,45100,41800,36900,33100,51000,47600,44000,39500,35800,32400,29800];
-const CHAT_BOTS=[["GolMakinesi","Zenit farkla lider, kim kovalayacak? 😎"],["RedStarRU","RPL'den selamlar! Finalde görüşürüz"],["KralAlex","Köşe vuruşları 3x kanka, deneyin"],["Tifosi88","Forza Milano! Turnuvada görüşürüz"],["SaoPauloKid","Flamengo chegou! 🇧🇷"],["TokyoGoal","J1 League zor ama güzel"],["LosBlancos","Finalde beklerim"],["Nerazzurri","Derbi gecesi yaklaşıyor ⚫🔵"]];
-const LIVE=[["PSG 0-2 REAL","87'"],["BAYERN 3-1 INTER","65'"],["ARSENAL 1-1 ZENIT","72'"],["GS 2-0 FB","34'"],["FLAMENGO 2-2 PALMEIRAS","58'"]];
-const BAD_WORDS=["aptal","salak","gerizekalı","mal","fuck","shit","stupid","idiot","anan","orospu","pic","piç"];
-const AVATAR_GRADS=["linear-gradient(135deg,#f87171,#b91c1c)","linear-gradient(135deg,#38bdf8,#1d4ed8)","linear-gradient(135deg,#34d399,#047857)","linear-gradient(135deg,#fbbf24,#b45309)","linear-gradient(135deg,#a78bfa,#6d28d9)","linear-gradient(135deg,#f472b6,#be185d)"];
-
-const DEF={name:"",coins:5000,ton:0,level:1,xp:0,streak:0,best:0,country:"tr",team:null,shotsLog:[],walletAddr:"",
- up:{power:0,prec:0,x2until:0,golden:false},
- stats:{goals:0,shots:0,tours:0,cups:0,earn:0},
- daily:{date:"",g10:0,s5:0,tr:0,tg:0,claimed:{}},
- lastDaily:"",ach:{},chat:[]};
-let S;
-function load(){try{const d=JSON.parse(localStorage.getItem("gfw2"));if(d){S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);
- S.up=Object.assign(JSON.parse(JSON.stringify(DEF.up)),d.up||{});S.stats=Object.assign(JSON.parse(JSON.stringify(DEF.stats)),d.stats||{});
- S.daily=Object.assign(JSON.parse(JSON.stringify(DEF.daily)),d.daily||{});return}}catch(e){}S=JSON.parse(JSON.stringify(DEF))}
-function save(){localStorage.setItem("gfw2",JSON.stringify(S));if(FB_ON&&myUid)syncMe()}
-function today(){return new Date().toISOString().slice(0,10)}
-function checkDaily(){if(S.daily.date!==today()){S.daily={date:today(),g10:0,s5:0,tr:0,tg:S.daily.tg||0,claimed:{}}}}
-function esc(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML}
-function cOf(id){return COUNTRIES.find(c=>c.id===id)}
-function myTeam(){return S.team||"—"}
-function oppRandom(){const c=COUNTRIES[Math.floor(Math.random()*COUNTRIES.length)];return{name:c.teams[Math.floor(Math.random()*c.teams.length)],flag:c.flag,dif:c.dif}}
-function cleanText(t){let out=t;BAD_WORDS.forEach(w=>{out=out.replace(new RegExp(w,"gi"),"●".repeat(Math.min(w.length,6)))});return out}
-
-/* ================= FIREBASE ================= */
-let myUid=null,fb=null,fbChatRef=null,fbMeRef=null,lbData=null,fbChatOn=false;
-function initFirebase(){
-  if(!FB_ON)return;
-  try{
-    firebase.initializeApp(FB_CONFIG);
-    fb=firebase;
-    fb.auth().signInAnonymously().then(u=>{
-      myUid=u.user.uid;
-      fbMeRef=fb.database().ref("leaderboard/"+myUid);
-      fbChatRef=fb.database().ref("chat");
-      fb.database().ref("leaderboard").orderByChild("coins").limitToLast(20).on("value",snap=>{
-        lbData=[];snap.forEach(ch=>{const v=ch.val();if(v)lbData.push(v)});
-        document.getElementById("net-dot").classList.add("on");
-        renderLeague();
-      });
-      fbChatRef.limitToLast(60).on("child_added",snap=>{const m=snap.val();if(m)renderChatMsg(m)});
-      fbChatOn=true;
-      syncMe();
-    }).catch(e=>console.warn("Firebase auth:",e.message));
-  }catch(e){console.warn("Firebase init:",e.message)}
-}
-let lastSync=0;
-function syncMe(){
-  const now=Date.now();if(now-lastSync<3000)return;lastSync=now;
-  if(fbMeRef)fbMeRef.set({name:S.name||"Anonim",team:myTeam(),flag:cOf(S.country).flag,coins:S.coins,ts:now}).catch(()=>{});
-}
-
-/* ================= UI ================= */
-const $=id=>document.getElementById(id);
-function updateUI(){
-  $("hdr-lv").textContent=S.level;
-  $("hdr-coins").textContent=S.coins.toLocaleString("tr-TR");
-  $("hdr-ton").textContent=S.ton.toFixed(2);
-  $("hud-streak").textContent=S.streak;
-  $("hud-best").textContent=S.best;
-  $("hud-dots").innerHTML=(S.shotsLog||[]).map(r=>`<i class="ldot ${r==="goal"?"g":r==="save"?"a":""}"></i>`).join("");
-  const need=S.level*100,pct=Math.min(100,S.xp/need*100);
-  ["xp-fill","xp-fill2"].forEach(id=>$(id).style.width=pct+"%");
-  ["xp-label","xp-label2"].forEach(id=>$(id).textContent="Seviye "+S.level+" · "+S.xp+"/"+need+" XP");
-  $("pr-team").textContent=cOf(S.country).flag+" "+myTeam()+" · "+cOf(S.country).league;
-  $("pr-name").textContent=S.name?("Takma ad: "+S.name):"İsmini ayarla (profil)";
-  $("menu-greet").textContent=cOf(S.country).flag+" "+myTeam()+" olarak oynuyorsun · "+cOf(S.country).league;
-  const ok=Date.now()-S.lastDaily>86400000;
-  $("btn-daily").classList.toggle("btn-off",!ok);
-  $("btn-daily").textContent=ok?"🎁 Günlük Ödül Al":"🎁 Yarın tekrar gel";
-}
-function showScreen(id){
-  closeModal();
-  ["menu","takim","game","turnuva","lig","sohbet","market","gorev","profil","wallet"].forEach(s=>$("scr-"+s).classList.toggle("hidden",s!==id));
-  $("shared-header").classList.toggle("hidden",id==="menu");
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.nav===id));
-  if(id==="takim")renderCountries();
-  if(id==="market")renderMarket();
-  if(id==="profil")renderProfile();
-  if(id==="lig")renderLeague();
-  if(id==="gorev")renderMissions();
-  if(id==="turnuva")renderBracket();
-  if(id==="sohbet")startChat();
-  if(id==="wallet")initTC();
-  updateUI();
-}
-function startGame(){checkDaily();SFX.init();SFX.whistle();pickOpponent();showScreen("game")}
-
-/* ================= ÜLKE & TAKIM ================= */
-function renderCountries(){
-  $("country-list").innerHTML=COUNTRIES.map(c=>`
-   <div class="c-row ${S.country===c.id?"sel":""}" onclick="pickCountry('${c.id}')">
-     <div>${c.flag} <b>${c.name}</b> <small>· ${c.league}</small></div>
-     <small>Zorluk ${"★".repeat(c.dif)}</small></div>`).join("");
-  renderTeams();
-}
-function renderTeams(){
-  $("team-list").innerHTML=cOf(S.country).teams.map(t=>`
-   <div class="chip ${S.team===t?"sel":""}" onclick="pickTeam('${esc(t)}')">${esc(t)}</div>`).join("");
-}
-function pickCountry(id){S.country=id;SFX.coin();save();renderCountries()}
-function pickTeam(t){S.team=t;SFX.coin();save();renderTeams();updateUI()}
-
-/* ================= OYUN (gerçek top) ================= */
-const pitch=$("pitch"),ball=$("ball"),keeper=$("keeper"),fx=$("fx-layer"),net=$("net");
-const flash=$("flash"),flashText=$("flash-text");
-let flying=false,opp=oppRandom();
-function pickOpponent(){opp=oppRandom();$("opp-bar").textContent=`⚽ ${myTeam()} ${cOf(S.country).flag}  vs  ${opp.flag} ${opp.name} (zorluk ${opp.dif})`}
-pitch.addEventListener("pointerdown",function(e){
-  if(flying)return;flying=true;
-  const r=pitch.getBoundingClientRect();
-  const tx=Math.min(97,Math.max(3,((e.clientX-r.left)/r.width)*100));
-  const ty=Math.min(97,Math.max(3,((e.clientY-r.top)/r.height)*100));
-  SFX.kick();vibrate(30);
-  const skill=Math.min(28,12+S.level*1.5+opp.dif*3-S.up.prec*2);
-  const kx=50+(Math.random()*2-1)*skill;
-  keeper.style.transform=`translateX(calc(-50% + ${(kx-50)/100*260}px)) rotate(${kx>50?18:-18}deg)`;
-  keeper.dataset.x=kx;
-  for(let i=1;i<=5;i++){
-    const d=document.createElement("div");d.className="trail";
-    d.style.left=(50+(tx-50)*i/5)+"%";d.style.top=(76+(ty-76)*i/5)+"%";
-    fx.appendChild(d);setTimeout(()=>d.remove(),600);
-  }
-  ball.style.transition="left .55s ease-out, top .55s ease-out";
-  ball.style.left=tx+"%";ball.style.top=ty+"%";
-  ball.classList.add("ball-spin");setTimeout(()=>ball.classList.remove("ball-spin"),600);
-  setTimeout(()=>resolveShot(tx,ty),580);
-});
-function resolveShot(tx,ty){
-  const inX=tx>=15&&tx<=85,inY=ty>=8&&ty<=42;
-  const corner=(tx<33||tx>67)&&ty<24,topMid=ty<24;
-  let result="miss",zone=corner?3:topMid?2:1;
-  if(inX&&inY){
-    const range=Math.max(6,26-S.up.power*2-(zone-1)*4+Math.min(8,S.level));
-    result=Math.abs(keeperX())<range?"save":"goal";
-  }else if((Math.abs(tx-15)<3||Math.abs(tx-85)<3)&&ty<52)result="post";
-  mark(tx,ty,result);
-  S.shotsLog.push(result);if(S.shotsLog.length>6)S.shotsLog.shift();
-  S.stats.shots++;
-  if(tour&&tour.playing){tourShot(result);endShot();return}
-  if(result==="goal"){
-    S.streak++;S.best=Math.max(S.best,S.streak);S.stats.goals++;S.daily.g10++;
-    if(S.streak>=5)S.daily.s5=1;
-    const mult=zone*(S.streak>=5?3:1)*(Date.now()<S.up.x2until?2:1);
-    const gain=250*mult;S.coins+=gain;S.ton+=.01;S.stats.earn+=gain;S.xp+=10*zone;
-    if(S.xp>=S.level*100){S.xp-=S.level*100;S.level++;S.coins+=1000;toast("SEVİYE "+S.level+"! +1000 GFC")}
-    SFX.goalHorn();if(S.streak===5)SFX.anthem();
-    showFlash(corner?"GOL! x"+mult+" (KÖŞE)":"GOL! x"+mult,"#10b981");
-    confetti();net.classList.add("shake");SFX.crowd();vibrate(80);
-  }else if(result==="save"){S.streak=0;SFX.save();showFlash("KURTARIŞ!","#f59e0b")}
-  else if(result==="post"){S.streak=0;SFX.miss();showFlash("DİREK!","#ef4444")}
-  else{S.streak=0;SFX.miss();showFlash("KAÇTI!","#ef4444")}
-  checkAchievements();save();updateUI();endShot();
-}
-function keeperX(){return parseFloat(keeper.dataset.x||50)}
-function endShot(){
-  setTimeout(()=>{ball.style.transition="none";ball.style.left="50%";ball.style.top="76%";
-    keeper.style.transform="translateX(-50%)";net.classList.remove("shake");pickOpponent();flying=false},900);
-}
-function mark(tx,ty,r){
-  const m=document.createElement("div");m.className="shot-mark";
-  m.textContent=r==="goal"?"✓":r==="post"?"▮":"✗";
-  m.style.left=tx+"%";m.style.top=ty+"%";m.style.color=r==="goal"?"#34d399":"#f87171";
-  fx.appendChild(m);setTimeout(()=>m.remove(),2000);
-}
-function showFlash(t,c){flashText.textContent=t;flashText.style.background=c;flash.classList.remove("hidden");setTimeout(()=>flash.classList.add("hidden"),900)}
-function toast(t){showFlash(t,"#8b5cf6")}
-function confetti(){
-  const colors=["#fcd34d","#34d399","#60a5fa","#f472b6","#fff"];
-  for(let i=0;i<26;i++){
-    const c=document.createElement("div");c.className="confetti";
-    c.style.left=(20+Math.random()*60)+"%";c.style.top="35%";c.style.background=colors[i%colors.length];
-    c.style.setProperty("--dx",(Math.random()*160-80)+"px");
-    fx.appendChild(c);setTimeout(()=>c.remove(),1300);
-  }
-}
-function vibrate(ms){if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
-
-/* ================= TURNUVA ================= */
-let tour=null;
-function tourAction(){
-  if(!tour){tour={round:0,results:[],playing:false,my:0,oppG:0,shotsLeft:5,oppName:"",oppFlag:"",dif:0,sudden:0};S.stats.tours++;S.daily.tr=1;save()}
-  if(tour.round>2){tour=null;save();renderBracket();return}
-  startRound();
-}
-function startRound(){
-  const o=oppRandom();
-  Object.assign(tour,{playing:true,my:0,oppG:0,shotsLeft:5,sudden:0,oppName:o.name,oppFlag:o.flag,dif:o.dif});
-  $("opp-bar").textContent=`🏆 ${ROUNDS[tour.round]} · ${o.flag} ${o.name} · 5 atış`;
-  showScreen("game");SFX.whistle();
-}
-function tourShot(result){
-  if(result==="goal")tour.my++;
-  if(Math.random()<Math.min(.92,.5+tour.dif*.08))tour.oppG++;
-  tour.shotsLeft--;
-  $("opp-bar").textContent=`🏆 ${ROUNDS[tour.round]} · SEN ${tour.my} : ${tour.oppG} RAKİP · ${tour.shotsLeft} atış`;
-  if(tour.shotsLeft>0)return;
-  tour.playing=false;
-  if(tour.my===tour.oppG){
-    tour.sudden=1;tour.playing=true;tour.shotsLeft=1;
-    toast("BERABER! UZATMA ATIŞI");return;
-  }
-  finishRound(tour.my>tour.oppG);
-}
-function finishRound(win){
-  const r=tour.round;
-  tour.results.push({round:ROUNDS[r],opp:tour.oppFlag+" "+tour.oppName,me:tour.my,oppG:tour.oppG,win});
-  if(win){
-    const rew=ROUND_REW[r];S.coins+=rew.g;S.ton+=rew.t;S.stats.earn+=rew.g;
-    toast(r<2?"TUR KAZANDIN! +"+rew.g.toLocaleString("tr-TR")+" GFC":"🏆 ŞAMPİYON!");
-    tour.round++;
-    if(tour.round>2){S.stats.cups++;tour=null;SFX.anthem();confetti()}
-  }else{
-    S.coins+=500;toast("ELENDİN 😢 (teselli +500 GFC)");tour=null;
-  }
-  save();updateUI();
-  setTimeout(()=>{showScreen("turnuva");renderBracket()},1400);
-}
-function renderBracket(){
-  $("bracket").innerHTML=ROUNDS.map((r,i)=>{
-    const res=tour&&tour.results[i];
-    const cls=res?(res.win?"done":"lost"):(tour&&i===tour.round?"now":"");
-    return `<div class="b-round ${cls}"><span>${i===0?"1️⃣":i===1?"2️⃣":"3️⃣"}</span>
-     <div style="flex:1"><div>${r}</div>
-     <small style="color:rgba(255,255,255,.5)">${res?((res.win?"✓":"✗")+" vs "+esc(res.opp)+" ("+res.me+":"+res.oppG+")"):(tour&&i===tour.round?"Şimdi oyna":"Beklemede")}</small></div>
-     <span style="color:#fcd34d;font-size:11px">${ROUND_REW[i].g.toLocaleString("tr-TR")} GFC</span></div>`}).join("");
-  $("btn-tour").textContent=tour?"DEVAM ET → "+ROUNDS[Math.min(tour.round,2)]:"TURNUVAYA BAŞLA";
-}
-
-/* ================= LİG ================= */
-function renderLeague(){
-  let rows;
-  if(lbData&&lbData.length){
-    rows=lbData.map(v=>({name:esc(v.flag||"")+" "+esc(v.name),gfc:v.coins||0}));
-  }else{
-    rows=BOT_NAMES.map((n,i)=>({name:BOT_FLAGS[i]+" "+n,gfc:BOT_GFC[i]}));
-  }
-  rows.push({name:"⭐ "+esc(S.name||"Sen"),gfc:S.coins,me:true});
-  rows.sort((a,b)=>b.gfc-a.gfc);
-  $("lig-list").innerHTML=rows.map((r,i)=>`
-   <div class="row-item" style="${r.me?"background:rgba(16,185,129,.18);border-color:#34d399;":""}">
-     <div style="display:flex;align-items:center;gap:8px"><span>${i===0?"🥇":i===1?"🥈":i===2?"🥉":"#"+(i+1)}</span><span>${r.name}</span></div>
-     <span style="color:#34d399;font-weight:900">${r.gfc.toLocaleString("tr-TR")}</span></div>`).join("");
-  $("lig-note").textContent=(lbData&&lbData.length)?"CANLI · Firebase bağlı · gerçek oyuncularla yarışıyorsun":"ÇEVRİMDIŞI MOD · Firebase kurunca gerçek oyuncularla yarışırsın";
-}
-
-/* ================= PROFESYONEL SOHBET ================= */
-let chatTimer=null,lastChatTs=0;
-function hashColor(name){let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;return AVATAR_GRADS[h%AVATAR_GRADS.length]}
-function startChat(){
-  if(chatTimer)clearInterval(chatTimer);chatTimer=null;
-  if(fbChatOn){
-    $("chat-box").innerHTML=`<p class="mini-note">Canlı sohbet aktif 🟢</p>`;
-  }else{
-    renderChatBox(S.chat,false);
-    chatTimer=setInterval(()=>{
-      const b=CHAT_BOTS[Math.floor(Math.random()*CHAT_BOTS.length)];
-      S.chat.push({name:b[0],flag:BOT_FLAGS[CHAT_BOTS.indexOf(b)],text:b[1],ts:Date.now()});
-      if(S.chat.length>40)S.chat.shift();
-      save();renderChatBox(S.chat,false);
-    },7000);
-  }
-}
-function renderChatBox(msgs,online){
-  if(online){$("chat-box").innerHTML=`<p class="mini-note">Canlı sohbet aktif 🟢</p>`;return}
-  $("chat-box").innerHTML=msgs.map(m=>chatRow(m,m.me)).join("")||`<p style="font-size:12px;color:rgba(255,255,255,.5)">İlk mesajı sen yaz 🎉</p>`;
-  const box=$("chat-box");box.scrollTop=box.scrollHeight;
-}
-function chatRow(m,me){
-  const nm=esc(m.name||"?"),txt=esc(m.text||""),t=m.ts?new Date(m.ts).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"";
-  const av=m.flag?m.flag:nm.charAt(0).toUpperCase();
-  return `<div class="msg-row ${me?"me":""}">
-    <div class="avatar" style="background:${me?"linear-gradient(135deg,#34d399,#059669)":hashColor(m.name||"")}">${av}</div>
-    <div class="bubble"><b>${nm}<span class="ts">${t}</span></b>${txt}</div></div>`;
-}
-function renderChatMsg(m){
-  if(myUid&&m.uid===myUid){renderChatRow({name:m.name,flag:m.flag,text:m.text,ts:m.ts,me:true});return}
-  renderChatRow(m,false);
-}
-function renderChatRow(m,me){
-  const box=$("chat-box");
-  const note=box.querySelector(".mini-note");if(note)note.remove();
-  box.insertAdjacentHTML("beforeend",chatRow(m,me));
-  box.scrollTop=box.scrollHeight;
-}
-function sendChat(){
-  const inp=$("chat-in"),v=inp.value.trim();if(!v)return;
-  if(!S.name){askName();return}
-  if(Date.now()-lastChatTs<5000){toast("Çok hızlı! 5 sn bekle");return}
-  lastChatTs=Date.now();
-  const clean=cleanText(v.slice(0,140));
-  if(fbChatOn&&myUid&&fbChatRef){
-    fbChatRef.push({uid:myUid,name:S.name,flag:cOf(S.country).flag,text:clean,ts:Date.now()}).catch(()=>toast("Mesaj gönderilemedi"));
-    renderChatRow({name:S.name,flag:cOf(S.country).flag,text:clean,ts:Date.now(),me:true});
-  }else{
-    S.chat.push({name:S.name,flag:cOf(S.country).flag,text:clean,ts:Date.now(),me:true});
-    if(S.chat.length>40)S.chat.shift();
-    save();renderChatRow({name:S.name,flag:cOf(S.country).flag,text:clean,ts:Date.now(),me:true});
-    setTimeout(()=>{ // bot cevabı
-      const b=CHAT_BOTS[Math.floor(Math.random()*CHAT_BOTS.length)];
-      const m={name:b[0],flag:BOT_FLAGS[CHAT_BOTS.indexOf(b)],text:b[1],ts:Date.now()};
-      S.chat.push(m);if(S.chat.length>40)S.chat.shift();save();renderChatRow(m,false);
-      SFX.coin();
-    },1200+Math.random()*1800);
-  }
-  inp.value="";
-}
-function askName(){
-  const sug=localStorage.getItem("gf_tgname")||"";
-  $("modal-content").innerHTML=`
-   <h3 style="font-size:16px;font-weight:900;color:#34d399">Takma adını gir</h3>
-   <input id="name-in" placeholder="Örn: Berent10" maxlength="16" value="${esc(sug)}"
-     style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px;color:#fff;font-size:14px;outline:none"/>
-   <button class="btn-sec btn-gold" onclick="saveName()">Kaydet</button>
-   <button class="close-btn" onclick="closeModal()">Vazgeç</button>`;
-  $("modal-bg").classList.remove("hidden");
-}
-function saveName(){
-  const v=$("name-in").value.trim();
-  if(v.length<2){toast("En az 2 harf");return}
-  S.name=v.slice(0,16);save();closeModal();updateUI();
-}
-function editName(){askName()}
-
-/* ================= MARKET ================= */
-function renderMarket(){
-  $("market-list").innerHTML=MARKET_ITEMS.map(it=>{
-    let owned=it.id==="golden"?S.up.golden:(S.up[it.id]||0)>=3;
-    return `<div class="row-item">
-     <div style="flex:1"><div>${it.name} ${it.id==="power"||it.id==="prec"?"· Sv "+(S.up[it.id]||0)+"/3":""}</div>
-     <small style="color:rgba(255,255,255,.5)">${it.desc}</small></div>
-     ${owned?"<span style='color:#34d399'>✓ Tam</span>":
-     `<button class="btn-sec btn-gold" style="padding:8px 12px;font-size:12px" onclick="buy('${it.id}')">${it.price.toLocaleString("tr-TR")} GFC</button>`}</div>`}).join("");
-}
-function buy(id){
-  const it=MARKET_ITEMS.find(i=>i.id===id);
-  if(S.coins<it.price){showFlash("YETERSİZ GFC","#ef4444");SFX.miss();return}
-  S.coins-=it.price;
-  if(id==="golden"){S.up.golden=true;ball.classList.add("golden")}
-  else if(id==="x2")S.up.x2until=Date.now()+86400000;
-  else S.up[id]=(S.up[id]||0)+1;
-  SFX.coin();save();renderMarket();updateUI();
-}
-
-/* ================= GÖREVLER + BAŞARIMLAR ================= */
-function renderMissions(){
-  checkDaily();
-  $("mission-list").innerHTML=MISSIONS.map(m=>{
-    const val=m.id==="g10"?S.daily.g10:m.id==="s5"?S.daily.s5:m.id==="tr"?S.daily.tr:S.daily.tg;
-    const done=val>=m.need,claimed=S.daily.claimed[m.id];
-    return `<div class="row-item">
-     <div><div>${m.txt}</div><small style="color:rgba(255,255,255,.5)">İlerleme: ${Math.min(val,m.need)}/${m.need}</small></div>
-     ${claimed?"<span style='color:#34d399'>✓ Alındı</span>":done?
-      `<button class="btn-sec btn-gold" style="padding:8px 12px;font-size:12px" onclick="claim('${m.id}')">Ödül Al</button>`:
-      `<span style="color:#fcd34d;font-size:12px">+${m.rew} GFC</span>`}</div>`}).join("");
-  $("ach-list").innerHTML=ACH.map(a=>{
-    const got=S.ach[a.id];
-    return `<div class="row-item" style="${got?"border-color:#34d399;background:rgba(16,185,129,.1);":""}">
-     <div><div>${got?"🏅":"🔒"} ${a.txt}</div></div><span>${got?"✓":"—"}</span></div>`}).join("");
-}
-function claim(id){
-  const m=MISSIONS.find(x=>x.id===id);
-  S.daily.claimed[id]=1;S.coins+=m.rew;S.stats.earn+=m.rew;
-  if(id==="tg")S.daily.tg=1;
-  SFX.anthem();toast("+"+m.rew.toLocaleString("tr-TR")+" GFC");
-  save();renderMissions();updateUI();
-}
-function claimDaily(){
-  if(Date.now()-S.lastDaily<86400000)return;
-  const rew=1000+Math.min(5,S.streak)*200;
-  S.lastDaily=Date.now();S.coins+=rew;S.stats.earn+=rew;
-  SFX.anthem();confetti();toast("🎁 Günlük ödül: +"+rew.toLocaleString("tr-TR")+" GFC");
-  save();updateUI();
-}
-function checkAchievements(){
-  ACH.forEach(a=>{if(!S.ach[a.id]&&a.chk(S)){S.ach[a.id]=true;toast("🏅 Başarım: "+a.txt);S.coins+=500}});
-}
-
-/* ================= PROFİL ================= */
-function renderProfile(){
-  const acc=S.stats.shots?Math.round(S.stats.goals/S.stats.shots*100):0;
-  $("stat-grid").innerHTML=`
-   <div class="stat-box"><b>${S.stats.goals}</b><span>GOL</span></div>
-   <div class="stat-box"><b>${acc}%</b><span>İSABET</span></div>
-   <div class="stat-box"><b>${S.best}</b><span>EN İYİ SERİ</span></div>
-   <div class="stat-box"><b>${S.stats.cups}</b><span>KUPA</span></div>
-   <div class="stat-box"><b>${S.stats.tours}</b><span>TURNUVA</span></div>
-   <div class="stat-box"><b>${S.stats.earn.toLocaleString("tr-TR")}</b><span>TOPLAM KAZANÇ</span></div>`;
-}
-function resetProgress(){
-  $("modal-content").innerHTML=`
-   <h3 style="font-size:16px;font-weight:900;color:#f87171">Emin misin?</h3>
-   <p style="font-size:13px;color:rgba(255,255,255,.7)">Tüm ilerleme silinecek.</p>
-   <button class="btn-sec btn-red" onclick="localStorage.removeItem('gfw2');location.reload()">Evet, sıfırla</button>
-   <button class="close-btn" onclick="closeModal()">Vazgeç</button>`;
-  $("modal-bg").classList.remove("hidden");
-}
-
-/* ================= TONCONNECT (gerçek cüzdan) ================= */
-let tonConnectUI=null,tonWalletAddr=null;
-function initTC(){
-  if(tonConnectUI)return;
-  if(typeof TonConnectUI==="undefined"){$("tc-root").innerHTML=`<div class="info-box">TonConnect yüklenemedi — internet bağlantını kontrol et.</div>`;return}
-  try{
-    tonConnectUI=new TonConnectUI.TonConnectUI({manifestUrl:TC_MAnifestFix(),buttonRootId:"tc-root"});
-    tonConnectUI.onStatusChange(w=>{
-      if(w){
-        tonWalletAddr=w.account.address;
-        S.walletAddr=tonWalletAddr;save();
-        $("wal-icon").textContent="💎";
-        $("wal-addr").classList.remove("hidden");
-        $("wal-addr").textContent="Adres: "+short(tonWalletAddr)+" · "+(w.device?w.device.app:"cüzdan");
-        $("wal-usd").textContent="Bakiye sorgulanıyor…";
-        tonRefresh();
-      }else{
-        tonWalletAddr=null;$("wal-icon").textContent="🔒";
-        $("wal-addr").classList.add("hidden");
-        $("wal-bal").textContent="—";$("wal-usd").textContent="Cüzdanı bağla";
-      }
-    });
-  }catch(e){$("tc-root").innerHTML=`<div class="info-box">TonConnect hatası: ${esc(e.message)}</div>`}
-}
-function TC_MAnifestFix(){return TC_MANIFEST}
-function short(a){return a?a.slice(0,6)+"…"+a.slice(-4):"—"}
-async function tonRefresh(){
-  if(!tonWalletAddr){toast("Önce cüzdanı bağla");return}
-  $("wal-usd").textContent="Bakiye sorgulanıyor…";
-  try{
-    const res=await fetch(`${TONCENTER}/getAddressInformation?address=${tonWalletAddr}`);
-    const j=await res.json();
-    const bal=j&&j.result?parseInt(j.result.balance)/1e9:0;
-    $("wal-bal").textContent=bal.toFixed(4)+" TON";
-    $("wal-usd").textContent="≈ $"+(bal*5.2).toFixed(2);
-  }catch(e){$("wal-usd").textContent="Bakiye alınamadı (API kısıtı olabilir)"}
-}
-async function tonSend(){
-  if(!tonConnectUI||!tonWalletAddr){toast("Önce cüzdanı bağla");return}
-  $("modal-content").innerHTML=`
-   <h3 style="font-size:16px;font-weight:900;color:#fcd34d">TON Gönder</h3>
-   <div class="info-box">Alıcı: ${esc(short(TON_DEST))}</div>
-   <input id="ton-amt" type="number" step="0.01" min="0.01" value="0.05"
-     style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px;color:#fff;font-size:14px;outline:none;width:100%"/>
-   <button class="btn-sec btn-gold" onclick="tonSendConfirm()">Cüzdanla Onayla</button>
-   <button class="close-btn" onclick="closeModal()">Vazgeç</button>`;
-  $("modal-bg").classList.remove("hidden");
-}
-async function tonSendConfirm(){
-  const amt=parseFloat($("ton-amt").value)||0;
-  if(amt<=0){toast("Tutar gir");return}
-  try{
-    const tx={validUntil:Math.floor(Date.now()/1000)+600,
-      messages:[{address:TON_DEST,amount:String(Math.round(amt*1e9))}]};
-    const res=await tonConnectUI.sendTransaction(tx);
-    closeModal();SFX.coin();toast("İşlem gönderildi ✅ "+short(res.boc?tonWalletAddr:""));
-  }catch(e){toast("İşlem iptal/hata: "+(e.message||""))}
-}
-function closeModal(){$("modal-bg").classList.add("hidden")}
-
-/* ================= BAŞLATMA ================= */
-setInterval(()=>{
-  const l=LIVE[Math.floor(Math.random()*LIVE.length)];
-  $("ad-live").textContent=l[0]+" · "+l[1];
-},6000);
-$("btn-sound").onclick=function(){SFX.enabled=!SFX.enabled;this.textContent=SFX.enabled?"🔊":"🔇";S.sound=SFX.enabled;save()};
-$("chat-in").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat()});
-load();SFX.enabled=S.sound!==false;
-$("btn-sound").textContent=SFX.enabled?"🔊":"🔇";
-if(S.up.golden)ball.classList.add("golden");
-checkDaily();initFirebase();
-if(!S.name)setTimeout(askName,600);
-showScreen("menu");
-</script>
-</body>
-</html>
+      <div class="pill ton">💎 <span id
