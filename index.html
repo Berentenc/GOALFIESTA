@@ -1,109 +1,355 @@
-<!-- goalfiesta_hd.html -->
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GOALFIESTA HD 2070</title>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GOALFIESTA HD 2070 | Quantum Football</title>
     <style>
         :root {
-            --bg: #04120a;
-            --bd: rgba(16,185,129,0.28);
-            --b2: rgba(255,255,255,0.08);
-            --gd: #fbbf24;
-            --em: #10b981;
-            --em2: #34d399;
-            --sky: #38bdf8;
-            --rd: #f87171;
-            --tx: #eafff4;
-            --t3: rgba(255,255,255,0.45);
+            --bg-dark: #020305;
+            --neon-green: #00ff9d;
+            --neon-yellow: #ffd700;
+            --neon-blue: #00f3ff;
+            --panel-bg: rgba(10, 15, 25, 0.85);
+            --border-glow: 0 0 10px rgba(0, 255, 157, 0.5);
+            --font-main: 'Courier New', Courier, monospace;
         }
-        
-        /* GLOBAL STYLES */
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
         body {
-            margin: 0;
-            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--tx);
-            height: 100vh;
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: var(--font-main);
             overflow: hidden;
+            height: 100vh;
+            width: 100vw;
             display: flex;
-            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
         }
-        
-        .app-container {
-            max-width: 1200px;
+
+        /* HUD & UI PANELS */
+        .hud-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 240px;
+            background: var(--panel-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: var(--border-glow);
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .value { color: var(--neon-green); font-weight: bold; }
+
+        .arena-container {
+            width: 600px;
+            height: 400px;
+            background: #0a1f10;
+            border: 2px solid rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 255, 157, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* PITCH GRID */
+        .pitch-grid {
             width: 100%;
             height: 100%;
-            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            position: relative;
         }
+
+        .zone {
+            border: 1px dashed rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: rgba(255,255,255,0.5);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .zone:hover { border-color: var(--neon-green); color: var(--neon-green); }
+        .zone.active { border-color: var(--neon-yellow); box-shadow: 0 0 15px var(--neon-yellow); }
+        .zone.multiplier::after { content: attr(data-mult); position: absolute; top: 5px; right: 5px; color: var(--neon-yellow); font-weight: bold; }
+
+        /* BALL */
+        .ball {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 15px white;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+            50% { transform: translate(-50%, -50%) translateY(-15px); }
+        }
+
+        /* GOAL LINE */
+        .goal-line {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-top: 2px solid var(--neon-green);
+            z-index: 2;
+        }
+
+        /* NFT & WALLET PANEL */
+        .wallet-panel {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 200px;
+            background: var(--panel-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: var(--border-glow);
+            z-index: 10;
+            text-align: right;
+        }
+
+        .nft-badge {
+            font-size: 10px;
+            background: var(--neon-blue);
+            color: black;
+            padding: 2px 4px;
+            border-radius: 4px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        /* BUTTONS */
+        button {
+            background: rgba(0, 255, 157, 0.2);
+            border: 1px solid var(--neon-green);
+            color: white;
+            padding: 8px 16px;
+            font-family: var(--font-main);
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 10px;
+            margin-top: 10px;
+        }
+
+        button:hover { background: var(--neon-green); color: black; }
+
+        /* VR MODE OVERLAY (SIMULATION) */
+        .vr-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(2px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 20;
+        }
+        .vr-overlay.active { display: flex; }
+        .vr-text { font-size: 24px; color: var(--neon-blue); font-weight: bold; letter-spacing: 2px; }
+        .vr-sub { color: rgba(255,255,255,0.5); margin-top: 10px; }
+
+        /* SCANNER EFFECT */
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, rgba(0,255,157,0.8), transparent);
+            animation: scan 2s infinite;
+            z-index: 30;
+        }
+
+        @keyframes scan { 0% { left: -100%; } 100% { left: 100%; } }
     </style>
 </head>
 <body>
-    <div class="app-container">
-        <!-- HEADER SECTION -->
-        <header class="app-header">
-            <div class="logo-section">
-                <h1>GOALFIESTA HD 2070</h1>
-                <span class="version-text">v3.0</span>
-            </div>
+
+    <!-- HUD -->
+    <div class="hud-panel">
+        <h3 style="color:var(--neon-green); margin-bottom:10px;">GOALFIESTA 2070</h3>
+        <div class="status-row"><span>LEVEL</span><span class="value" id="lvl">1</span></div>
+        <div class="status-row"><span>COINS</span><span class="value" id="coins">0</span></div>
+        <div class="status-row"><span>SERİ</span><span class="value" id="streak">0</span></div>
+        <div class="status-row"><span>BEST</span><span class="value" id="best">0</span></div>
+        <button onclick="toggleVR()">VR MODE</button>
+    </div>
+
+    <!-- ARENA -->
+    <div class="arena-container">
+        <div class="scanner-line"></div>
+        <div class="pitch-grid" id="pitch">
+            <!-- Zones generated by JS -->
+        </div>
+        <div class="goal-line"></div>
+        <div class="ball" id="ball"></div>
+    </div>
+
+    <!-- WALLET / NFT -->
+    <div class="wallet-panel">
+        <div style="text-align:left; margin-bottom:10px;">
+            <div style="font-size:10px; color:#666;">NFT BALANCE</div>
+            <div style="font-size:14px; font-weight:bold;">0.00 TON</div>
+        </div>
+        <div class="nft-badge">GENESIS PASS</div>
+        <button onclick="claimReward()">CLAIM REWARD</button>
+    </div>
+
+    <!-- VR OVERLAY -->
+    <div class="vr-overlay" id="vrMode">
+        <div class="vr-text">INITIALIZING QUANTUM VR</div>
+        <div class="vr-sub">Syncing with Metaverse Node...</div>
+        <div style="margin-top:20px; width: 200px; height: 4px; background: #333; border: 1px solid #555;">
+            <div id="vrProgress" style="width: 0%; height: 100%; background: var(--neon-green); transition: width 0.5s;"></div>
+        </div>
+    </div>
+
+    <script>
+        // STATE
+        const state = {
+            level: 1,
+            coins: 0,
+            streak: 0,
+            best: 0,
+            vrActive: false
+        };
+
+        // DOM ELEMENTS
+        const pitchEl = document.getElementById('pitch');
+        const ballEl = document.getElementById('ball');
+        const vrModeEl = document.getElementById('vrMode');
+        const vrProgress = document.getElementById('vrProgress');
+        const uiElements = {
+            lvl: document.getElementById('lvl'),
+            coins: document.getElementById('coins'),
+            streak: document.getElementById('streak'),
+            best: document.getElementById('best')
+        };
+
+        // INIT
+        function init() {
+            createZones();
+            updateUI();
+        }
+
+        // CREATE GRID
+        function createZones() {
+            pitchEl.innerHTML = '';
+            const multipliers = [
+                { m: '3x', c: 'var(--neon-yellow)' },
+                { m: '3x', c: 'var(--neon-yellow)' },
+                { m: '2x', c: 'var(--neon-green)' },
+                { m: '2x', c: 'var(--neon-green)' },
+                { m: '1x', c: '#666' },
+                { m: '2x', c: 'var(--neon-green)' },
+                { m: '3x', c: 'var(--neon-yellow)' },
+                { m: '2x', c: 'var(--neon-green)' },
+                { m: '3x', c: 'var(--neon-yellow)' }
+            ];
+
+            multipliers.forEach((zone, index) => {
+                const div = document.createElement('div');
+                div.className = 'zone';
+                div.dataset.mult = zone.m;
+                div.innerHTML = `<span style="color:${zone.c}">${zone.m}</span>`;
+                div.onclick = () => handleHit(zone.m);
+                pitchEl.appendChild(div);
+            });
+        }
+
+        // GAME LOGIC
+        function handleHit(multStr) {
+            const multiplier = parseInt(multStr) || 1;
+            const earned = multiplier * 10;
             
-            <div class="user-stats">
-                <div class="stat-chip">
-                    <span>LEVEL</span>
-                    <b>1</b>
-                </div>
-                <div class="stat-chip gold">
-                    <span>🪙</span>
-                    <b>0</b>
-                </div>
-                <div class="stat-chip trophy">
-                    <span>💎</span>
-                    <b>0</b>
-                </div>
-            </div>
+            state.coins += earned;
+            state.streak++;
+            if (state.streak > state.best) state.best = state.streak;
+
+            // Visual Feedback
+            ballEl.style.transform = 'translate(-50%, -50%) scale(1.5)';
+            setTimeout(() => ballEl.style.transform = 'translate(-50%, -50%)', 200);
             
-            <button class="settings-button">
-                <i class="fas fa-cog"></i>
-            </button>
-        </header>
-        
-        <!-- MAIN GAME AREA -->
-        <main class="game-area">
-            <!-- ARENA SECTION -->
-            <section class="playing-arena">
-                <div class="sky-layer"></div>
-                <div class="pitch-area">
-                    <div class="goal-structure">
-                        <div class="net-system">
-                            <!-- ZONE INDICATORS -->
-                            <div class="zone-indicator top-left">3x</div>
-                            <div class="zone-indicator top-right">3x</div>
-                            <div class="zone-indicator center">2x</div>
-                        </div>
-                    </div>
-                    
-                    <div class="game-ball">
-                        <i class="fas fa-futbol-ball"></i>
-                    </div>
-                </div>
-            </section>
+            updateUI();
             
-            <!-- HUD DISPLAY -->
-            <div class="head-up-display">
-                <div class="streak-info">
-                    <span>SERİ:</span>
-                    <b>0</b>
-                </div>
-                <div class="best-score">
-                    <span>EN İYİ:</span>
-                    <b>0</b>
-                </div>
-            </div>
-        </main>
-        
-        <!-- FOOTER SECTION -->
-        <footer class="app-footer">
-            <div class="copyright-info">
-                ©
+            // Quantum RNG for next level
+            if(state.coins >= 100) {
+                state.level++;
+                state.coins = 0;
+                alert(`LEVEL UP! Quantum Field Stabilized.`);
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            uiElements.lvl.innerText = state.level;
+            uiElements.coins.innerText = state.coins;
+            uiElements.streak.innerText = state.streak;
+            uiElements.best.innerText = state.best;
+        }
+
+        // VR MODE SIMULATION
+        function toggleVR() {
+            if (state.vrActive) {
+                vrModeEl.classList.remove('active');
+                setTimeout(() => {
+                    state.vrActive = false;
+                    alert("VR Mode Deactivated. Returning to Standard Interface.");
+                }, 1000);
+            } else {
+                vrModeEl.classList.add('active');
+                let width = 0;
+                const interval = setInterval(() => {
+                    width += 10;
+                    vrProgress.style.width = width + '%';
+                    if (width >= 100) {
+                        clearInterval(interval);
+                        vrModeEl.querySelector('.vr-text').innerText = "VR MODE ACTIVE";
+                        vrModeEl.querySelector('.vr-text').style.color = "var(--neon-green)";
+                        vrModeEl.querySelector('.vr-sub').innerText = "Quantum Entanglement Complete";
+                        state.vrActive = true;
+                        setTimeout(() => vrModeEl.classList.remove('active'), 3000);
+                    }
+                }, 200);
+            }
+        }
+
+        function claimReward() {
+            alert("NFT Reward Claimed! Check your wallet.");
+        }
+
+        init();
+    </script>
+</body>
+</html>
