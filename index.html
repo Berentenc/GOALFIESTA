@@ -6,11 +6,7 @@
   <title>GOALFIESTA 3D</title>
   <script src="https://telegram.org"></script>
   <style>
-    :root {
-      --bg:#050811; --panel:#0e1525eb; --solid:#121b2e; --border:rgba(255,255,255,.12);
-      --text:#f8fafc; --muted:#94a3b8; --lime:#bef264; --gold:#fbbf24; --cyan:#38bdf8; --red:#f43f5e;
-      --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
-    }
+    :root{--bg:#050811;--panel:#0e1525f0;--solid:#121b2e;--border:rgba(255,255,255,.12);--text:#f8fafc;--muted:#94a3b8;--lime:#bef264;--gold:#fbbf24;--cyan:#38bdf8;--red:#f43f5e;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
     html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;touch-action:none}
     #stage{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
@@ -26,13 +22,13 @@
     .lbar{position:fixed;top:calc(50px + var(--st));left:10px;right:10px;z-index:30;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:5px 10px;display:flex;align-items:center;gap:8px;pointer-events:none}
     .ltrack{flex:1;height:6px;background:#070b14;border-radius:99px;overflow:hidden}
     .lfill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--lime))}
-    .chat-feed{position:fixed;bottom:calc(74px + var(--sb));left:10px;width:210px;z-index:25;display:flex;flex-direction:column;gap:4px;pointer-events:none}
-    .cmsg{background:rgba(8,13,24,.82);border:1px solid var(--border);padding:5px 8px;border-radius:8px;font-size:11px}
+    .chat-feed{position:fixed;bottom:calc(76px + var(--sb));left:10px;width:210px;z-index:25;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+    .cmsg{background:rgba(8,13,24,.85);border:1px solid var(--border);padding:5px 8px;border-radius:8px;font-size:11px}
     .cmsg b{color:var(--lime)}
-    .dock{position:fixed;bottom:calc(10px + var(--sb));left:10px;right:10px;z-index:35;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:var(--panel);border:1px solid var(--border);padding:6px;border-radius:15px}
+    .dock{position:fixed;bottom:calc(10px + var(--sb));left:10px;right:10px;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:var(--panel);border:1px solid var(--border);padding:6px;border-radius:15px}
     .dbtn{background:transparent;border:none;color:var(--muted);padding:6px 2px;border-radius:9px;font-size:10px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
     .dbtn.active{background:rgba(190,242,100,.15);color:var(--lime)}
-    .drawer{position:fixed;inset:0;z-index:40;background:rgba(5,8,17,.97);padding:calc(16px + var(--st)) 16px calc(80px + var(--sb));display:none;flex-direction:column;overflow-y:auto;touch-action:pan-y}
+    .drawer{position:fixed;inset:0;z-index:45;background:rgba(5,8,17,.97);padding:calc(16px + var(--st)) 16px calc(82px + var(--sb));display:none;flex-direction:column;overflow-y:auto;touch-action:pan-y}
     .drawer.open{display:flex}
     .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
     .cbtn{background:#1e293b;border:1px solid var(--border);color:#fff;padding:6px 12px;border-radius:9px;font-weight:800;cursor:pointer}
@@ -47,7 +43,7 @@
     .overlay{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 30%,rgba(15,23,42,.88),rgba(4,7,13,.96));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
     .overlay.hidden{display:none}
     .title{font-size:38px;font-weight:950;background:linear-gradient(180deg,#fff,var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
-    .toast{position:fixed;top:calc(90px + var(--st));left:50%;transform:translateX(-50%);z-index:50;background:var(--lime);color:#071002;padding:8px 16px;border-radius:11px;font-size:12px;font-weight:900;display:none;white-space:nowrap}
+    .toast{position:fixed;top:calc(90px + var(--st));left:50%;transform:translateX(-50%);z-index:60;background:var(--lime);color:#071002;padding:8px 16px;border-radius:11px;font-size:12px;font-weight:900;display:none;white-space:nowrap}
   </style>
 </head>
 <body>
@@ -126,14 +122,15 @@
       <div class="wbox">UQBZASBrkg4fIlmkiv7KedLguJ6_eYh9yjLXZlmwcDLac2QD</div>
       <div class="g2">
         <button class="btn cyan" id="btnCopy" type="button">📋 Kopyala</button>
+        <button class="btn" id="btnConn" type="button">🔗 Cüzdan Bağla</button>
   <script>
-  window.addEventListener("DOMContentLoaded", () => {
+  (function(){
     const $ = id => document.getElementById(id);
     const tg = window.Telegram && window.Telegram.WebApp;
     const APP_URL = "https://github.io";
     const CH_URL = "https://t.me";
     const WALLET = "UQBZASBrkg4fIlmkiv7KedLguJ6_eYh9yjLXZlmwcDLac2QD";
-    const KEY = "gf_v12";
+    const KEY = "gf_final_ok";
 
     const I18N = {
       tr:{sub:"ULUSLARARASI 3D LİG",desc:"Parmağını kaydırarak falso ver, lig atla ve dünya sıralamasında zirveye çık!",best:"REKOR",league:"LİG",play:"SAHAYA ÇIK ⚽",join:"📢 Resmi Telegram Kanalına Katıl (+50 🪙)",hLeague:"🏟️ Ligler & Sahalar",hCard:"🎴 Kartlar & Hediyeler",hRank:"🌍 Dünya Sıralaması",hChat:"💬 Stadyum Sohbeti",hWallet:"💎 TON Cüzdan & Ödül",n1:"Arena",n2:"Ligler",n3:"Kartlar",n4:"Sıralama",n5:"Cüzdan",chat:"Sohbet"},
@@ -262,109 +259,4 @@
       if(st.wallet)$("wStatus").textContent="✓ Bağlı: "+st.wallet.slice(0,10)+"..."+st.wallet.slice(-6);
     }
 
-        const cv=$("stage"),ctx=cv.getContext("2d");let W=0,H=0;
-    const resize=()=>{const d=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);};
-    window.addEventListener("resize",resize);resize();
-
-    const GW=7.32,GH=2.44,PZ=11;
-    const proj=(x,y,z)=>{const s=Math.min(W,H)*.92/Math.max(.5,z+3.8);return{x:W*.5+x*s,y:H*.44-(y-1.55)*s,s};};
-
-    let active=false,score=0,tLeft=30,tInt=null,last=performance.now(),netW=0;
-    const ball={x:0,y:.11,z:0,vx:0,vy:0,vz:0,spin:0,rot:0,fly:false,eval:false};
-    const kp={x:0,tx:0,dir:0,anim:0};
-    let call={t:"",c:"#bef264",a:0,y:0},pts=[],sw=false;
-
-    const resetB=()=>{Object.assign(ball,{x:0,y:.11,z:0,vx:0,vy:0,vz:0,spin:0,fly:false,eval:false});kp.dir=0;kp.anim=0;};
-
-    cv.onpointerdown=e=>{if(active&&!ball.fly){sw=true;pts=[{x:e.clientX,y:e.clientY,t:performance.now()}];}};
-    cv.onpointermove=e=>{if(sw)pts.push({x:e.clientX,y:e.clientY,t:performance.now()});};
-    cv.onpointerup=()=>{
-      if(!sw)return;sw=false;if(pts.length<2||!active||ball.fly)return;
-      const f=pts[0],l=pts[pts.length-1],m=pts[Math.floor(pts.length/2)],dy=f.y-l.y,dx=l.x-f.x;
-      if(dy<25)return;
-      const dt=Math.max(.06,(l.t-f.t)/1000),pwr=Math.max(.3,Math.min(1,(dy/dt)/1400));
-      const spin=Math.max(-6.5,Math.min(6.5,((m.x-(f.x+l.x)*.5)/W)*28));
-      const vz=18+pwr*14,ft=PZ/vz;
-      ball.vx=Math.tan((dx/W)*1.45)*vz-spin*ft*.42;
-      ball.vy=(Math.min(1.3,Math.max(.15,dy/(H*.42)))*GH*1.15+.5*9.81*ft*ft)/ft;
-      ball.vz=vz;ball.spin=spin;ball.fly=true;
-      const px=ball.vx*ft+spin*.25;
-      kp.tx=Math.random()<.72?Math.max(-GW*.44,Math.min(GW*.44,px+(Math.random()-.5)*1.8)):(px>0?-GW*.34:GW*.34);
-      kp.dir=kp.tx<kp.x-.3?-1:(kp.tx>kp.x+.3?1:0);kp.anim=0;fx.kick();
-    };
-
-    function loop(now){
-      const dt=Math.min(.05,(now-last)/1000);last=now;
-      const lg=curL();
-      if(netW>0)netW=Math.max(0,netW-dt*2.5);
-      if(call.a>0){call.a=Math.max(0,call.a-dt*1.2);call.y-=dt*25;}
-
-      if(!ball.fly&&active)kp.x=Math.sin(now*.0026*lg.spd)*1.25;
-      else if(ball.fly){kp.x+=(kp.tx-kp.x)*Math.min(1,dt*7.5*lg.spd);if(kp.dir)kp.anim=Math.min(1,kp.anim+dt*4.5);}
-
-      if(ball.fly){
-        ball.vx+=ball.spin*dt*1.6;ball.vy-=9.81*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt;ball.rot+=dt*16;
-        if(!ball.eval&&ball.z>=PZ){
-          ball.eval=true;
-          if(Math.abs(ball.x)>GW*.5||ball.y>GH){fx.save();call={t:"AUT!",c:"#f43f5e",a:1,y:0};setTimeout(resetB,800);}
-          else if(Math.abs(ball.x-kp.x)<1.05&&ball.y<1.75){fx.save();ball.vz=-6;call={t:"KURTARDI!",c:"#38bdf8",a:1,y:0};setTimeout(resetB,850);}
-          else{
-            const prev=curL().id;score++;$("hudScore").textContent=score;st.goals++;
-            const g=Math.round((5+(st.cards.includes("c1")?5:0))*lg.mult);
-            st.coins+=g;if(score>st.best)st.best=score;save();updHUD();netW=1;fx.goal();
-            if(curL().id>prev)toast("🎉 LİG ATLADIN: "+curL().name);
-            call={t:`GOOOL! +${g} 🪙`,c:"#bef264",a:1,y:0};setTimeout(resetB,850);
-          }
-        }
-      }
-
-      const hy=proj(0,0,PZ+4).y;
-      const sky=ctx.createLinearGradient(0,0,0,hy);sky.addColorStop(0,lg.s1);sky.addColorStop(1,lg.s2);ctx.fillStyle=sky;ctx.fillRect(0,0,W,hy);
-      const gr=ctx.createLinearGradient(0,hy,0,H);gr.addColorStop(0,lg.g1);gr.addColorStop(1,lg.g2);ctx.fillStyle=gr;ctx.fillRect(0,hy,W,H-hy);
-
-      ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2;
-      const ln=(x1,z1,x2,z2)=>{const a=proj(x1,0,z1),b=proj(x2,0,z2);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();};
-      ln(-20,PZ,20,PZ);ln(-9,PZ,-9,PZ-5.5);ln(9,PZ,9,PZ-5.5);ln(-9,PZ-5.5,9,PZ-5.5);
-
-      const hw=GW*.5,fl=proj(-hw,0,PZ),fr=proj(hw,0,PZ),tl=proj(-hw,GH,PZ),tr=proj(hw,GH,PZ);
-      ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=1;
-      for(let i=0;i<=12;i++){const wx=-hw+GW*(i/12),p1=proj(wx,GH,PZ),p2=proj(wx*.94,0,PZ+2+netW*.3);ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}
-      ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(4,.13*fl.s);
-      ctx.beginPath();ctx.moveTo(fl.x,fl.y);ctx.lineTo(tl.x,tl.y);ctx.lineTo(tr.x,tr.y);ctx.lineTo(fr.x,fr.y);ctx.stroke();
-
-      const kb=proj(kp.x,0,PZ-.15),ks=kb.s;
-      ctx.save();ctx.translate(kb.x,kb.y);ctx.rotate(kp.dir*kp.anim*1.3);
-      ctx.fillStyle="#f97316";ctx.fillRect(-.28*ks,-1.45*ks,.56*ks,.72*ks);
-      ctx.fillStyle="#0f172a";ctx.fillRect(-.22*ks,-.75*ks,.18*ks,.75*ks);ctx.fillRect(.04*ks,-.75*ks,.18*ks,.75*ks);
-      ctx.fillStyle="#f1c29b";ctx.beginPath();ctx.arc(0,-1.65*ks,.19*ks,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#bef264";ctx.beginPath();ctx.arc(-.55*ks,-1.75*ks,.12*ks,0,Math.PI*2);ctx.arc(.55*ks,-1.75*ks,.12*ks,0,Math.PI*2);ctx.fill();
-      ctx.restore();
-
-      const bc=CARDS.find(c=>c.id===st.ball)||CARDS[0],bp=proj(ball.x,ball.y,ball.z),br=Math.max(5,.23*bp.s);
-      ctx.save();ctx.translate(bp.x,bp.y);ctx.rotate(ball.rot);
-      ctx.fillStyle=bc.c1;ctx.beginPath();ctx.arc(0,0,br,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle=bc.c2;ctx.beginPath();ctx.arc(0,0,br*.38,0,Math.PI*2);ctx.fill();
-      ctx.restore();
-
-      if(call.a>0){ctx.save();ctx.globalAlpha=call.a;ctx.font="900 30px sans-serif";ctx.textAlign="center";ctx.fillStyle=call.c;ctx.fillText(call.t,W*.5,H*.36+call.y);ctx.restore();}
-      requestAnimationFrame(loop);
-    }
-
-    $("btnPlay").onclick=()=>{
-      clearInterval(tInt);score=0;tLeft=30;active=true;
-      $("hudScore").textContent="0";$("hudTimer").textContent="00:30";$("hudTimer").classList.remove("urgent");
-      $("startScreen").classList.add("hidden");resetB();fx.whistle();
-      tInt=setInterval(()=>{
-        tLeft--;$("hudTimer").textContent="00:"+String(tLeft).padStart(2,"0");
-        if(tLeft<=7)$("hudTimer").classList.add("urgent");
-        if(tLeft<=0){active=false;clearInterval(tInt);fx.whistle();$("startScreen").classList.remove("hidden");toast("Maç Bitti! Skorun: "+score);}
-      },1000);
-    };
-
-    $("btnSound").onclick=()=>{st.snd=!st.snd;$("btnSound").textContent=st.snd?"🔊":"🔇";save();};
-    if(tg){try{tg.ready();tg.expand();tg.setHeaderColor("#050811");tg.setBackgroundColor("#050811");}catch(e){}}
-    $("btnSound").textContent=st.snd?"🔊":"🔇";setLang();updHUD();requestAnimationFrame(loop);
-  });
-  </script>
-</body>
-</html>
+    const cv=$("stage"),ctx=cv.getContext("2d");let W=0,H=0;
