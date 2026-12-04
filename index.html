@@ -3,20 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GoalFiesta HD - Stadyum Arayüzü</title>
+    <title>GoalFiesta HD - Stadyum</title>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
     
     <style>
-        /* --- GENEL VE STADYUM ARKA PLANI --- */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        /* --- GENEL AYARLAR --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Montserrat', sans-serif;
-            /* Gerçekçi stadyum ışığı efekti (Radyal gradyanlar) */
             background: radial-gradient(circle at 50% 0%, #1a3c2a 0%, #0d1f15 50%, #050a07 100%);
             color: #fff;
             min-height: 100vh;
@@ -27,363 +21,244 @@
             position: relative;
         }
 
-        /* Stadyum ışık huzmeleri (Sahaya vuran ışık) */
-        body::before {
-            content: '';
-            position: absolute;
-            top: -20%; left: 20%; right: 20%; height: 60%;
-            background: linear-gradient(to bottom, rgba(46, 204, 113, 0.15), transparent);
-            clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
-            z-index: 0;
-            pointer-events: none;
-        }
-
         /* --- MOBİL UYGULAMA ÇERÇEVESİ --- */
         .app-container {
-            width: 100%;
-            max-width: 420px;
-            height: 100vh;
-            max-height: 850px;
+            width: 100%; max-width: 420px; height: 100vh; max-height: 850px;
             background: rgba(10, 20, 15, 0.6);
-            backdrop-filter: blur(20px); /* Cam efekti */
+            backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.05);
             border-radius: 30px;
-            position: relative;
-            z-index: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column; overflow: hidden;
             box-shadow: 0 30px 60px rgba(0,0,0,0.8);
         }
 
-        /* --- ÜST BİLGİ --- */
+        /* --- ANA MENÜ EKRANI --- */
+        #mainMenu {
+            display: flex; flex-direction: column; height: 100%; width: 100%;
+            transition: opacity 0.5s ease;
+        }
+
         .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px;
-            font-family: 'Oswald', sans-serif;
-            color: #4ade80; /* Neon Yeşil */
-            font-size: 14px;
-            letter-spacing: 1px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px; font-family: 'Oswald', sans-serif;
+            color: #4ade80; font-size: 14px; letter-spacing: 1px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        /* --- İÇERİK ALANI --- */
         .content {
-            padding: 20px;
-            flex-grow: 1;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+            padding: 20px; flex-grow: 1; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 20px;
         }
 
-        /* --- ANA MAÇ KARTI (GLASSMORPHISM) --- */
         .main-match-card {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 30px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.4), inset 0 0 20px rgba(255,255,255,0.02);
-            position: relative;
-            overflow: hidden;
+            border-radius: 20px; padding: 30px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
         }
 
-        /* Kartın arkasındaki gizli parlama */
-        .main-match-card::before {
-            content: '';
-            position: absolute;
-            top: -50%; left: -50%; width: 200%; height: 200%;
-            background: radial-gradient(circle, rgba(74, 222, 128, 0.1) 0%, transparent 60%);
-            pointer-events: none;
-        }
-
-        .team {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 15px;
-            z-index: 2;
-        }
-
-        /* 3D Takım Logoları (CSS ile) */
+        .team { display: flex; flex-direction: column; align-items: center; gap: 15px; }
         .logo {
-            width: 70px;
-            height: 70px;
-            border-radius: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Oswald', sans-serif;
-            font-weight: 700;
-            font-size: 24px;
-            color: #fff;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 0 2px 5px rgba(255,255,255,0.3);
-            transition: transform 0.3s ease;
+            width: 70px; height: 70px; border-radius: 20px;
+            display: flex; justify-content: center; align-items: center;
+            font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 24px;
+            color: #fff; box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 0 2px 5px rgba(255,255,255,0.3);
         }
+        .logo-dlt { background: linear-gradient(135deg, #00d2ff, #3a7bd5); border: 2px solid #7ae4ff; }
+        .logo-bnn { background: linear-gradient(135deg, #f7971e, #ffd200); border: 2px solid #ffe57f; color: #333; text-shadow: none; }
+        .team-name { font-size: 13px; font-weight: 600; color: #ccc; text-transform: uppercase; }
+        .vs { font-family: 'Oswald', sans-serif; font-size: 28px; font-weight: 700; color: #4ade80; text-shadow: 0 0 15px rgba(74, 222, 128, 0.8); }
 
-        .logo:hover {
-            transform: scale(1.05) translateY(-5px);
-        }
-
-        .logo-dlt {
-            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
-            border: 2px solid #7ae4ff;
-        }
-
-        .logo-bnn {
-            background: linear-gradient(135deg, #f7971e, #ffd200);
-            border: 2px solid #ffe57f;
-            color: #333;
-            text-shadow: none;
-        }
-
-        .team-name {
-            font-size: 13px;
-            font-weight: 600;
-            color: #ccc;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .vs {
-            font-family: 'Oswald', sans-serif;
-            font-size: 28px;
-            font-weight: 700;
-            color: #4ade80;
-            text-shadow: 0 0 15px rgba(74, 222, 128, 0.8);
-            z-index: 2;
-        }
-
-        /* --- 3D NEON BAŞLAT BUTONU --- */
         .start-btn {
-            width: 100%;
-            padding: 18px;
-            border: none;
-            border-radius: 15px;
+            width: 100%; padding: 18px; border: none; border-radius: 15px;
             background: linear-gradient(180deg, #2ecc71 0%, #27ae60 100%);
-            color: #000;
-            font-family: 'Oswald', sans-serif;
-            font-size: 18px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            cursor: pointer;
-            box-shadow: 0 8px 0 #1e8449, 0 15px 25px rgba(46, 204, 113, 0.3);
+            color: #000; font-family: 'Oswald', sans-serif; font-size: 18px;
+            font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+            cursor: pointer; box-shadow: 0 8px 0 #1e8449, 0 15px 25px rgba(46, 204, 113, 0.3);
             transition: all 0.1s ease;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
         }
+        .start-btn:active { transform: translateY(8px); box-shadow: 0 0 0 #1e8449; }
 
-        .start-btn:active {
-            transform: translateY(8px);
-            box-shadow: 0 0 0 #1e8449, 0 5px 10px rgba(46, 204, 113, 0.3);
-        }
-
-        /* --- DİĞER MAÇLAR LİSTESİ --- */
         .other-matches-container {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 15px;
-            padding: 20px;
+            background: rgba(0, 0, 0, 0.3); border-radius: 15px; padding: 20px;
             border-left: 4px solid #f1c40f;
         }
+        .other-matches-title { font-size: 11px; color: #888; letter-spacing: 2px; margin-bottom: 15px; font-weight: 800; }
+        .match-list { display: flex; flex-direction: column; gap: 12px; }
+        .match-item { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px;}
+        .match-item .score { color: #f1c40f; background: rgba(241, 196, 15, 0.1); padding: 2px 8px; border-radius: 5px; font-family: 'Oswald', sans-serif; }
 
-        .other-matches-title {
-            font-size: 11px;
-            color: #888;
-            letter-spacing: 2px;
-            margin-bottom: 15px;
-            text-transform: uppercase;
-            font-weight: 800;
+        .live-ticker {
+            position: absolute; bottom: 0; width: 100%; background: #111;
+            border-top: 1px solid #333; padding: 10px 0; overflow: hidden; display: flex; align-items: center;
+        }
+        .live-badge { background: #e74c3c; color: white; padding: 4px 10px; font-size: 11px; font-weight: 800; position: absolute; z-index: 2; box-shadow: 5px 0 10px rgba(0,0,0,0.5); }
+        .ticker-content { display: flex; white-space: nowrap; animation: scrollTicker 15s linear infinite; padding-left: 100%; }
+        .ticker-item { font-size: 13px; margin-right: 30px; color: #ccc; font-weight: 600; }
+        .ticker-item span { color: #4ade80; }
+        @keyframes scrollTicker { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        /* --- YÜKLENİYOR EKRANI (LOADING OVERLAY) --- */
+        #loadingScreen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px);
+            z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        #loadingScreen.active { opacity: 1; pointer-events: all; }
+        
+        .spinner {
+            width: 60px; height: 60px; border: 4px solid rgba(74, 222, 128, 0.2);
+            border-top-color: #4ade80; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .loading-text { font-family: 'Oswald', sans-serif; color: #4ade80; font-size: 18px; letter-spacing: 2px; }
+
+        /* --- OYUN İÇİ SAHNE (PENALTI) --- */
+        #gameScene {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 5; display: flex; flex-direction: column;
+            background: linear-gradient(to bottom, #0a2e1d 0%, #165c38 50%, #0a2e1d 100%); /* Çim hissiyatı */
+            opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+        }
+        #gameScene.active { opacity: 1; pointer-events: all; }
+
+        /* 3D Derinlik hissi için saha çizgileri */
+        .pitch-lines {
+            position: absolute; top: 30%; width: 100%; height: 50%;
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,0.05) 40px, rgba(255,255,255,0.05) 80px);
+            perspective: 500px;
         }
 
-        .match-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .match-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 12px;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            font-size: 14px;
-            font-weight: 600;
+        .goal-area {
+            position: absolute; top: 15%; left: 50%; transform: translateX(-50%);
+            width: 80%; height: 200px; border: 3px solid rgba(255, 255, 255, 0.8);
+            background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.2) 10px, rgba(255,255,255,0.2) 12px),
+                        repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(255,255,255,0.2) 10px, rgba(255,255,255,0.2) 12px);
+            border-bottom: 5px solid #fff;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5) inset;
         }
         
-        .match-item:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
+        .ball {
+            position: absolute; bottom: 20%; left: 50%; transform: translateX(-50%);
+            width: 50px; height: 50px; background: radial-gradient(circle at 30% 30%, #fff, #999);
+            border-radius: 50%; box-shadow: 0 20px 20px rgba(0,0,0,0.6); z-index: 2;
+        }
+        .ball::before { /* Top deseni */
+            content: ''; position: absolute; top: 10px; left: 20px; width: 10px; height: 10px;
+            background: #111; border-radius: 50%; box-shadow: 0 20px 0 #111, -15px 10px 0 #111, 15px 10px 0 #111;
         }
 
-        .match-item .score {
-            color: #f1c40f;
-            background: rgba(241, 196, 15, 0.1);
-            padding: 2px 8px;
-            border-radius: 5px;
-            font-family: 'Oswald', sans-serif;
+        .back-btn {
+            position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3); color: white; padding: 10px 15px;
+            border-radius: 10px; cursor: pointer; font-family: 'Oswald', sans-serif; z-index: 10;
         }
-
-        /* --- CANLI SKOR BÜLTENİ (TICKER) --- */
-        .live-ticker {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: #111;
-            border-top: 1px solid #333;
-            padding: 10px 0;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-        }
-
-        .live-badge {
-            background: #e74c3c;
-            color: white;
-            padding: 4px 10px;
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            position: absolute;
-            left: 0;
-            z-index: 2;
-            box-shadow: 5px 0 10px rgba(0,0,0,0.5);
-        }
-
-        .ticker-content {
-            display: flex;
-            white-space: nowrap;
-            animation: scrollTicker 15s linear infinite;
-            padding-left: 100%; /* Başlangıç noktası */
-        }
-
-        .ticker-item {
-            font-size: 13px;
-            margin-right: 30px;
-            color: #ccc;
-            font-weight: 600;
-        }
-
-        .ticker-item span {
-            color: #4ade80;
-        }
-
-        @keyframes scrollTicker {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-100%); }
-        }
-
-        /* Scroll bar'ı gizle */
-        .content::-webkit-scrollbar { display: none; }
-        .content { -ms-overflow-style: none; scrollbar-width: none; }
-
+        
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
     <div class="app-container">
         
-        <!-- Üst Kısım -->
-        <div class="top-bar">
-            <span>HAFTA 2 / 7</span>
-            <span style="color: #fff;">WORLD LEAGUE</span>
+        <!-- ================= 1. ANA MENÜ EKRANI ================= -->
+        <div id="mainMenu">
+            <div class="top-bar">
+                <span>HAFTA 2 / 7</span>
+                <span style="color: #fff;">WORLD LEAGUE</span>
+            </div>
+
+            <div class="content">
+                <div class="main-match-card">
+                    <div class="team">
+                        <div class="logo logo-dlt">DLT</div>
+                        <span class="team-name">Delta Rovers</span>
+                    </div>
+                    <div class="vs">VS</div>
+                    <div class="team">
+                        <div class="logo logo-bnn">BNN</div>
+                        <span class="team-name">Banana FC</span>
+                    </div>
+                </div>
+
+                <button class="start-btn" id="startBtn">▶ Maçı Başlat</button>
+
+                <div class="other-matches-container">
+                    <div class="other-matches-title">Bu Haftanın Diğer Maçları</div>
+                    <div class="match-list">
+                        <div class="match-item"><span>Frost City</span><span class="score">2 - 1</span><span>Old Harbour</span></div>
+                        <div class="match-item"><span>Sahara Kings</span><span class="score">0 - 0</span><span>Neon United</span></div>
+                        <div class="match-item"><span>Verde Athletic</span><span class="score">3 - 2</span><span>Iron Wolves</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="live-ticker">
+                <div class="live-badge">CANLI</div>
+                <div class="ticker-content">
+                    <div class="ticker-item">Frost City <span>2 - 1</span> Old Harbour</div>
+                    <div class="ticker-item">Sahara Kings <span>0 - 0</span> Neon United</div>
+                    <div class="ticker-item">Verde Athletic <span>3 - 2</span> Iron Wolves</div>
+                </div>
+            </div>
         </div>
 
-        <!-- Ana İçerik -->
-        <div class="content">
+        <!-- ================= 2. YÜKLENİYOR EKRANI ================= -->
+        <div id="loadingScreen">
+            <div class="spinner"></div>
+            <div class="loading-text">HD 8 STADYUM YÜKLENİYOR...</div>
+        </div>
+
+        <!-- ================= 3. OYUN İÇİ SAHNE (PENALTI) ================= -->
+        <div id="gameScene">
+            <button class="back-btn" onclick="goBackToMenu()">← Menüye Dön</button>
+            <div class="pitch-lines"></div>
             
-            <!-- Karşılıklı Maç Kartı -->
-            <div class="main-match-card">
-                <div class="team">
-                    <div class="logo logo-dlt">DLT</div>
-                    <span class="team-name">Delta Rovers</span>
-                </div>
-                <div class="vs">VS</div>
-                <div class="team">
-                    <div class="logo logo-bnn">BNN</div>
-                    <span class="team-name">Banana FC</span>
-                </div>
+            <!-- 3D Görünümlü Kale -->
+            <div class="goal-area">
+                <div style="position: absolute; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 50px; opacity: 0.5;">🧤</div>
             </div>
 
-            <!-- Maçı Başlat Butonu -->
-            <button class="start-btn" onclick="startMatch()">
-                ▶ Maçı Başlat
-            </button>
-
-            <!-- Diğer Maçlar Listesi -->
-            <div class="other-matches-container">
-                <div class="other-matches-title">Bu Haftanın Diğer Maçları</div>
-                <div class="match-list" id="matchList">
-                    <!-- JavaScript ile doldurulacak -->
-                </div>
-            </div>
-
-        </div>
-
-        <!-- Alt Kayan Canlı Skor Bülteni -->
-        <div class="live-ticker">
-            <div class="live-badge">Canlı</div>
-            <div class="ticker-content">
-                <div class="ticker-item">Frost City <span>2 - 1</span> Old Harbour</div>
-                <div class="ticker-item">Sahara Kings <span>0 - 0</span> Neon United</div>
-                <div class="ticker-item">Verde Athletic <span>3 - 2</span> Iron Wolves</div>
-                <div class="ticker-item">Galatasaray <span>1 - 0</span> Selecão10</div>
-                <!-- Kayan yazının kesintisiz olması için tekrar -->
-                <div class="ticker-item">Frost City <span>2 - 1</span> Old Harbour</div>
-                <div class="ticker-item">Sahara Kings <span>0 - 0</span> Neon United</div>
-            </div>
+            <!-- Top -->
+            <div class="ball"></div>
         </div>
 
     </div>
 
-    <!-- JavaScript Kodları -->
+    <!-- JAVASCRIPT KODLARI -->
     <script>
-        // Çoklu maç verilerini simüle ediyoruz (Normalde bu bir API'den gelir)
-        const otherMatches = [
-            { home: "Frost City", away: "Old Harbour", score: "2 - 1" },
-            { home: "Sahara Kings", away: "Neon United", score: "0 - 0" },
-            { home: "Verde Athletic", away: "Iron Wolves", score: "3 - 2" }
-        ];
+        // HTML Elemanlarını seçiyoruz
+        const startBtn = document.getElementById('startBtn');
+        const loadingScreen = document.getElementById('loadingScreen');
+        const mainMenu = document.getElementById('mainMenu');
+        const gameScene = document.getElementById('gameScene');
 
-        // Listeyi HTML'e dinamik olarak basma
-        const matchListContainer = document.getElementById('matchList');
+        // "Maçı Başlat" Butonuna Tıklanınca Çalışacak Fonksiyon
+        startBtn.addEventListener('click', () => {
+            // 1. Yükleniyor ekranını göster
+            loadingScreen.classList.add('active');
 
-        otherMatches.forEach(match => {
-            const matchItem = document.createElement('div');
-            matchItem.className = 'match-item';
-            matchItem.innerHTML = `
-                <span>${match.home}</span>
-                <span class="score">${match.score}</span>
-                <span>${match.away}</span>
-            `;
-            matchListContainer.appendChild(matchItem);
+            // 2. 2 saniye bekle (Sahne yükleniyormuş gibi simüle et)
+            setTimeout(() => {
+                // 3. Yükleniyor ekranını kapat
+                loadingScreen.classList.remove('active');
+                
+                // 4. Ana menüyü gizle
+                mainMenu.style.display = 'none';
+                
+                // 5. Oyun Sahnesini göster
+                gameScene.classList.add('active');
+
+            }, 2000); // 2000 milisaniye = 2 saniye
         });
 
-        // Butona tıklama efekti
-        function startMatch() {
-            const btn = document.querySelector('.start-btn');
-            btn.innerHTML = "YÜKLENİYOR...";
-            btn.style.background = "linear-gradient(180deg, #f39c12 0%, #e67e22 100%)";
-            btn.style.boxShadow = "0 8px 0 #d35400, 0 15px 25px rgba(230, 126, 34, 0.3)";
-            
-            // 1.5 saniye sonra eski haline dön (Simülasyon)
-            setTimeout(() => {
-                btn.innerHTML = "▶ Maçı Başlat";
-                btn.style.background = "linear-gradient(180deg, #2ecc71 0%, #27ae60 100%)";
-                btn.style.boxShadow = "0 8px 0 #1e8449, 0 15px 25px rgba(46, 204, 113, 0.3)";
-                // Gerçekte burada oyun sahnesine geçiş yapılır.
-                alert("HD 8 Stadyum Sahnesine Geçiliyor...");
-            }, 1500);
+        // Sahneden Menüye Geri Dönme Fonksiyonu
+        function goBackToMenu() {
+            gameScene.classList.remove('active');
+            mainMenu.style.display = 'flex';
         }
     </script>
 </body>
