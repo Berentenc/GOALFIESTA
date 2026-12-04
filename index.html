@@ -2,449 +2,377 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b111e">
-  <title>Son Vuruş Pro ⚽</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#060911">
+  <title>SON VURUŞ • Stadium 3D</title>
   <script src="https://telegram.org"></script>
-
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0b111e;
-      --card: #151f33;
-      --text: #f6f8ff;
-      --muted: #9aa6be;
-      --lime: #ceff58;
-      --orange: #ffb84d;
-      --red: #ff5c70;
-      --cyan: #4deeea;
-      --line: #ffffff18;
+      --bg: #060911;
+      --panel: #0f1626cc;
+      --border: #ffffff1a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #a3e635;
+      --gold: #fbbf24;
+      --danger: #f43f5e;
+      --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      min-height: 100%;
-      margin: 0;
-      overscroll-behavior: none;
-    }
-
-    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
       color: var(--text);
-      background: radial-gradient(circle at 50% 0%, #1d2d4a 0%, var(--bg) 65%);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
     }
 
-    button { font: inherit; }
-
-    .app {
-      width: min(100%, 520px);
-      min-height: 100dvh;
-      margin: 0 auto;
-      padding: 12px 14px calc(86px + var(--safe-bottom));
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
-    header {
+    /* Üst HUD (Skor Tabelası & İstatistikler) */
+    .hud-top {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      left: 12px;
+      right: 12px;
+      z-index: 10;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
+      align-items: center;
+      pointer-events: none;
     }
 
-    .brand {
+    .scoreboard {
       display: flex;
       align-items: center;
-      gap: 9px;
-      font-size: 17px;
-      font-weight: 900;
-      letter-spacing: -0.4px;
-    }
-
-    .brand-icon {
-      display: grid;
-      width: 36px;
-      height: 36px;
-      place-items: center;
-      border-radius: 12px;
-      color: #131d0e;
-      background: linear-gradient(135deg, var(--lime), #9ee62e);
-      font-size: 20px;
-      box-shadow: 0 4px 15px #ceff5840;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .sound-btn {
-      width: 36px;
-      height: 36px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: #ffffff0a;
-      color: var(--text);
-      font-size: 16px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
-
-    .coin {
-      padding: 8px 12px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: #ffffff0a;
-      font-size: 13px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      padding: 9px 10px;
-      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      background: #121b2e;
-      text-align: center;
+      overflow: hidden;
+      box-shadow: 0 10px 30px #00000066;
     }
 
-    .stat-box span {
-      display: block;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-
-    .stat-box b {
-      display: block;
-      margin-top: 2px;
-      font-size: 15px;
-      color: var(--text);
-    }
-
-    .game-card {
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      background: linear-gradient(180deg, #18233a 0%, #11192b 100%);
-      box-shadow: 0 16px 40px #00000055;
-    }
-
-    .game-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      padding: 0 4px;
-    }
-
-    .score-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #0b111e;
-      padding: 6px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
+    .sb-team {
+      padding: 8px 12px;
       font-size: 12px;
       font-weight: 800;
-      color: var(--muted);
+      letter-spacing: 0.5px;
+      background: #1e293b;
+      color: var(--accent);
     }
 
-    .score-pill b {
-      color: var(--lime);
+    .sb-score {
+      padding: 8px 14px;
       font-size: 18px;
-    }
-
-    .combo-badge {
-      font-size: 11px;
-      font-weight: 900;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: #ffb84d22;
-      color: var(--orange);
-      border: 1px solid #ffb84d44;
-      opacity: 0;
-      transform: scale(0.9);
-      transition: all 0.2s ease;
-    }
-
-    .combo-badge.active {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .timer {
-      padding: 6px 12px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: #0b111e;
-      font-size: 15px;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
     }
 
-    .timer.danger {
-      color: var(--red);
-      border-color: #ff5c7055;
-      animation: pulse 0.8s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-
-    .field {
-      position: relative;
-      overflow: hidden;
-      height: clamp(320px, 78vw, 420px);
-      border: 1px solid #ffffff22;
-      border-radius: 16px;
-      background: #0d1624;
-      touch-action: none;
-    }
-
-    #game {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-      cursor: crosshair;
-    }
-
-    .field-hint {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      padding: 6px 14px;
-      transform: translateX(-50%);
-      border: 1px solid #ffffff26;
-      border-radius: 99px;
-      background: #08111ecc;
-      color: #fff;
-      font-size: 11px;
+    .sb-time {
+      padding: 8px 12px;
+      font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-      pointer-events: none;
-      backdrop-filter: blur(6px);
+      background: #090d16;
+      color: #fff;
+      border-left: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
     }
 
-    .message {
-      min-height: 22px;
-      margin: 10px 0 6px;
-      color: var(--muted);
-      text-align: center;
+    .sb-time.urgent {
+      color: var(--danger);
+      animation: blink 0.7s infinite;
+    }
+
+    @keyframes blink { 50% { opacity: 0.4; } }
+
+    .hud-right {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .pill-btn {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 14px;
       font-size: 13px;
-      font-weight: 700;
-    }
-
-    .power-wrap {
+      font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .power-label {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--muted);
-      width: 34px;
-    }
-
-    .power {
-      flex: 1;
-      height: 10px;
-      overflow: hidden;
-      border-radius: 99px;
-      background: #0b111e;
-      border: 1px solid var(--line);
-      position: relative;
-    }
-
-    .power i {
-      display: block;
-      width: 0;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, #4deeea, var(--lime), var(--orange), var(--red));
-    }
-
-    .main-button {
-      display: block;
-      width: 100%;
-      min-height: 52px;
-      border: 0;
-      border-radius: 16px;
-      color: #121c0d;
-      background: linear-gradient(180deg, #d8ff70 0%, var(--lime) 100%);
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 0.3px;
-      box-shadow: 0 8px 24px #ceff5830;
+      gap: 6px;
       cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.2s ease;
     }
 
-    .main-button:active { transform: scale(0.98); }
-    .main-button:disabled {
-      cursor: default;
-      opacity: 0.45;
-      box-shadow: none;
+    /* Kombo & Durum Bildirimi */
+    .streak-pill {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      z-index: 10;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      opacity: 0;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
     }
 
-    .howto {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: #ffffff05;
+    .streak-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Alt Kontrol İpucu */
+    .guide-bar {
+      position: fixed;
+      bottom: calc(20px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 99px;
       font-size: 12px;
+      font-weight: 700;
       color: var(--muted);
-      line-height: 1.5;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.3s;
     }
 
-    .howto strong {
-      color: var(--text);
+    /* Başlangıç & Bitiş Ekranı (Overlay) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: radial-gradient(circle at 50% 30%, #0f172ae6, #04070df5);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.35s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .badge-tag {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--accent);
+      background: #a3e6351a;
+      border: 1px solid #a3e63544;
+      padding: 6px 14px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+    }
+
+    .overlay h1 {
+      font-size: clamp(32px, 9vw, 46px);
+      font-weight: 950;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      margin-bottom: 10px;
+      background: linear-gradient(180deg, #ffffff 0%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .overlay p {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 300px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 340px;
+      margin-bottom: 26px;
+    }
+
+    .stat-card {
+      background: #1e293b88;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 8px;
+    }
+
+    .stat-card span {
       display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
       margin-bottom: 4px;
     }
 
-    .bottom-nav {
-      position: fixed;
-      z-index: 5;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      padding: 10px 16px calc(10px + var(--safe-bottom));
-      border-top: 1px solid var(--line);
-      background: #0b111eee;
-      backdrop-filter: blur(16px);
+    .stat-card b {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
     }
 
-    .nav-inner {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      width: min(100%, 520px);
-      margin: 0 auto;
+    .cta-btn {
+      width: 100%;
+      max-width: 340px;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #bef264 0%, #84cc16 100%);
+      color: #091103;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px #84cc1644;
+      margin-bottom: 12px;
+      transition: transform 0.12s;
     }
 
-    .nav-item {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 10px 14px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      color: var(--muted);
-      background: #ffffff07;
-      font-size: 12px;
+    .cta-btn:active { transform: scale(0.97); }
+
+    .sec-btn {
+      width: 100%;
+      max-width: 340px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #ffffff0a;
+      color: var(--text);
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
     }
-
-    .nav-item.active {
-      border-color: #ceff5855;
-      color: var(--lime);
-      background: #ceff5812;
-    }
-
-    .modal {
-      position: fixed;
-      z-index: 10;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: #050811e0;
-      backdrop-filter: blur(6px);
-    }
-
-    .modal.show { display: flex; }
-
-    .modal-box {
-      width: min(100%, 350px);
-      padding: 24px;
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      background: #162138;
-      text-align: center;
-      box-shadow: 0 24px 60px #0009;
-    }
-
-    .modal-emoji { font-size: 48px; }
-    .modal-box h2 { margin: 8px 0; font-size: 24px; }
-    .modal-box p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-
-    .modal-stats {
-      display: flex;
-      justify-content: space-around;
-      background: #0d1424;
-      padding: 12px;
-      border-radius: 14px;
-      margin-bottom: 18px;
-      border: 1px solid var(--line);
-    }
-
-    .modal-stats div span { display: block; font-size: 10px; color: var(--muted); }
-    .modal-stats div b { font-size: 18px; color: var(--lime); }
-
-    .toast {
-      position: fixed;
-      z-index: 20;
-      top: calc(14px + env(safe-area-inset-top, 0px));
-      left: 50%;
-      display: none;
-      max-width: calc(100% - 32px);
-      padding: 10px 16px;
-      transform: translateX(-50%);
-      border-radius: 12px;
-      color: #111c0a;
-      background: var(--lime);
-      font-size: 13px;
-      font-weight: 800;
-      box-shadow: 0 8px 20px #0006;
-    }
   </style>
 </head>
-
 <body>
-  <main class="app">
-    <header>
-      <div class="brand">
-        <div class="brand-icon">⚽</div>
-        SON VURUŞ PRO
-      </div>
-      <div class="header-actions">
-        <button class="sound-btn" id="soundToggle" type="button" aria-label="Sesi aç/kapat">🔊</button>
-        <div class="coin">🪙 <span id="coins">0</span></div>
-      </div>
-    </header>
 
-    <div class="stats-bar">
-      <div class="stat-box">
-        <span>EN İYİ REKOR</span>
-        <b id="bestScore">0 Gol</b>
+  <canvas id="stage"></canvas>
+
+  <div class="hud-top">
+    <div class="scoreboard">
+      <div class="sb-team">GOL</div>
+      <div class="sb-score" id="hudScore">0</div>
+      <div class="sb-time" id="hudTimer">00:30</div>
+    </div>
+    <div class="hud-right">
+      <button class="pill-btn" id="btnSound" type="button">🔊</button>
+      <div class="pill-btn">🪙 <span id="hudCoins">0</span></div>
+    </div>
+  </div>
+
+  <div class="streak-pill" id="streakPill">🔥 3x SERİ GOL</div>
+  <div class="guide-bar" id="guideBar">Topun üzerinden kaleye parmağını kaydır</div>
+
+  <!-- Menü ve Sonuç Ekranı -->
+  <div class="overlay" id="menuOverlay">
+    <div class="badge-tag" id="overlayTag">STADIUM 3D EDITION</div>
+    <h1 id="overlayTitle">SON VURUŞ</h1>
+    <p id="overlayDesc">Parmağını kaydırarak falso ver, kaleciyi ters köşeye yatır ve stadyumu ayağa kaldır.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>REKOR</span>
+        <b id="statBest">0</b>
       </div>
+      <div class="stat-card">
+        <span>TOPLAM GOL</span>
+        <b id="statTotal">0</b>
+      </div>
+      <div class="stat-card">
+        <span>JETON</span>
+        <b id="statCoins">0</b>
+      </div>
+    </div>
+
+    <button class="cta-btn" id="btnPlay" type="button">SAHAYA ÇIK ⚽</button>
+    <button class="sec-btn" id="btnShare" type="button">📤 REKORU PAYLAŞ</button>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = id => document.getElementById(id);
+      const tg = window.Telegram?.WebApp;
+      const STORAGE_KEY = "son_vurus_3d_v3";
+
+      // Kayıtlı İstatistikler
+      let store = { best: 0, total: 0, coins: 0, sound: true };
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (parsed) store = { ...store, ...parsed };
+      } catch {}
+
+      function saveStore() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
+      }
+
+      // Web Audio API Prosedürel Ses Motoru
+      const AudioEngine = (() => {
+        let ctx = null;
+        function ensure() {
+          if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+            ctx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (ctx && ctx.state === "suspended") ctx.resume();
+        }
+        function tone(freq, endFreq, dur, type = "sine", gainVal = 0.2) {
+          if (!store.sound) return;
+          ensure();
+          if (!ctx) return;
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(freq, ctx.currentTime);
+          if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + dur);
+          g.gain.setValueAtTime(gainVal, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start();
+          o.stop(ctx.currentTime + dur);
+        }
+        function crowdCheer() {
+          if (!store.sound) return;
+          ensure();
+          if (!ctx) return;
+          const bufferSize = ctx.sampleRate * 1.1;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
