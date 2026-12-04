@@ -2,407 +2,266 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#050811">
   <title>GOALFIESTA • World League 3D</title>
   <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg: #050811;
-      --panel: #0e1525e6;
-      --panel-solid: #11192c;
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --lime: #bef264;
-      --gold: #fbbf24;
-      --cyan: #38bdf8;
-      --danger: #f43f5e;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --bg:#050811; --panel:#0e1525eb; --solid:#121b2e; --border:rgba(255,255,255,.12);
+      --text:#f8fafc; --muted:#94a3b8; --lime:#bef264; --gold:#fbbf24; --cyan:#38bdf8; --red:#f43f5e;
+      --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      user-select: none;
-      touch-action: none;
-    }
-
-    #stage {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .hud-top {
-      position: fixed;
-      top: calc(10px + var(--safe-top));
-      left: 10px;
-      right: 10px;
-      z-index: 15;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      pointer-events: none;
-    }
-
-    .scoreboard {
-      display: flex;
-      align-items: center;
-      background: var(--panel);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-    }
-
-    .sb-league {
-      padding: 7px 10px;
-      font-size: 11px;
-      font-weight: 900;
-      background: #1e293b;
-      color: var(--lime);
-      text-transform: uppercase;
-    }
-
-    .sb-score {
-      padding: 7px 12px;
-      font-size: 17px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .sb-time {
-      padding: 7px 10px;
-      font-size: 13px;
-      font-weight: 800;
-      background: #070b14;
-      border-left: 1px solid var(--border);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .sb-time.urgent { color: var(--danger); animation: blink 0.7s infinite; }
-    @keyframes blink { 50% { opacity: 0.35; } }
-
-    .hud-controls {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      pointer-events: auto;
-    }
-
-    .chip-btn {
-      background: var(--panel);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      color: var(--text);
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 11px;
-      font-size: 12px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-
-    .chip-coin {
-      border-color: rgba(251, 191, 36, 0.3);
-      color: var(--gold);
-    }
-
-    .league-bar-wrap {
-      position: fixed;
-      top: calc(50px + var(--safe-top));
-      left: 10px;
-      right: 10px;
-      z-index: 12;
-      background: var(--panel);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 5px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .league-name {
-      font-size: 10px;
-      font-weight: 900;
-      color: var(--cyan);
-      white-space: nowrap;
-    }
-
-    .league-track {
-      flex: 1;
-      height: 6px;
-      background: #070b14;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .league-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--cyan), var(--lime));
-      transition: width 0.35s ease;
-    }
-
-    .league-pts {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--muted);
-    }
-
-    .live-chat-overlay {
-      position: fixed;
-      bottom: calc(70px + var(--safe-bottom));
-      left: 10px;
-      width: 210px;
-      z-index: 12;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      pointer-events: none;
-    }
-
-    .chat-msg {
-      background: rgba(8, 13, 24, 0.72);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255,255,255,0.08);
-      padding: 5px 8px;
-      border-radius: 8px;
-      font-size: 11px;
-      color: #e2e8f0;
-      animation: fadeUp 0.25s ease;
-    }
-
-    .chat-msg b { color: var(--lime); }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    .bottom-dock {
-      position: fixed;
-      bottom: calc(10px + var(--safe-bottom));
-      left: 10px;
-      right: 10px;
-      z-index: 16;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      background: var(--panel);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      padding: 6px;
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-    }
-
-    .dock-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 6px 2px;
-      border-radius: 10px;
-      font-size: 10px;
-      font-weight: 800;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-    }
-
-    .dock-btn.active {
-      background: rgba(190, 242, 100, 0.14);
-      color: var(--lime);
-    }
-
-    .dock-btn svg { width: 18px; height: 18px; }
-
-    .drawer {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      background: rgba(5, 8, 17, 0.95);
-      backdrop-filter: blur(14px);
-      padding: calc(16px + var(--safe-top)) 16px calc(76px + var(--safe-bottom));
-      display: none;
-      flex-direction: column;
-      overflow-y: auto;
-      touch-action: pan-y;
-    }
-
-    .drawer.open { display: flex; }
-
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .drawer-header h2 { font-size: 20px; font-weight: 900; }
-
-    .close-btn {
-      background: #1e293b;
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .card-box {
-      background: var(--panel-solid);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .pack-card {
-      background: linear-gradient(145deg, #162038, #0d1424);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      text-align: center;
-    }
-
-    .pack-card h3 { font-size: 14px; margin: 6px 0 4px; }
-    .pack-card p { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
-
-    .action-btn {
-      width: 100%;
-      padding: 11px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #bef264, #84cc16);
-      color: #091103;
-      font-size: 13px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .action-btn.gold { background: linear-gradient(135deg, #fde047, #f59e0b); }
-    .action-btn.cyan { background: linear-gradient(135deg, #7dd3fc, #0284c7); color: #fff; }
-
-    .rank-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      background: #0a101d;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 6px;
-      font-size: 13px;
-    }
-
-    .rank-row.me { border-color: var(--lime); background: rgba(190, 242, 100, 0.08); }
-
-    .wallet-box {
-      background: #070b14;
-      border: 1px dashed rgba(56, 189, 248, 0.5);
-      padding: 10px;
-      border-radius: 10px;
-      font-family: monospace;
-      font-size: 11px;
-      word-break: break-all;
-      color: var(--cyan);
-      margin: 8px 0;
-    }
-
-    .chat-input-row {
-      display: flex;
-      gap: 8px;
-      margin-top: auto;
-      padding-top: 10px;
-    }
-
-    .chat-input-row input {
-      flex: 1;
-      background: #0a101d;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: #fff;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .start-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      background: radial-gradient(circle at 50% 30%, rgba(15,23,42,0.88), rgba(4,7,13,0.96));
-      backdrop-filter: blur(8px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .start-overlay.hidden { display: none; }
-
-    .hero-title {
-      font-size: 38px;
-      font-weight: 950;
-      letter-spacing: -1px;
-      background: linear-gradient(180deg, #fff 10%, var(--lime) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
-    }
-
-    .toast {
-      position: fixed;
-      top: calc(92px + var(--safe-top));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 40;
-      background: var(--lime);
-      color: #071002;
-      padding: 8px 16px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 900;
-      display: none;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.6);
-      white-space: nowrap;
-    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+    html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;touch-action:none}
+    #stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+    .hud{position:fixed;top:calc(10px + var(--st));left:10px;right:10px;z-index:15;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none}
+    .sb{display:flex;align-items:center;background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    .sb-lg{padding:7px 10px;font-size:11px;font-weight:900;background:#1e293b;color:var(--lime)}
+    .sb-sc{padding:7px 12px;font-size:17px;font-weight:900}
+    .sb-tm{padding:7px 10px;font-size:13px;font-weight:800;background:#070b14;border-left:1px solid var(--border)}
+    .sb-tm.urgent{color:var(--red);animation:blink .7s infinite}
+    @keyframes blink{50%{opacity:.3}}
+    .ctrls{display:flex;gap:5px;pointer-events:auto}
+    .chip{background:var(--panel);border:1px solid var(--border);color:var(--text);height:34px;padding:0 10px;border-radius:11px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px;cursor:pointer}
+    .chip.gold{border-color:rgba(251,191,36,.35);color:var(--gold)}
+    .lbar{position:fixed;top:calc(50px + var(--st));left:10px;right:10px;z-index:12;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:5px 10px;display:flex;align-items:center;gap:8px;pointer-events:none}
+    .ltrack{flex:1;height:6px;background:#070b14;border-radius:99px;overflow:hidden}
+    .lfill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .3s}
+    .chat-feed{position:fixed;bottom:calc(72px + var(--sb));left:10px;width:215px;z-index:12;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+    .cmsg{background:rgba(8,13,24,.78);border:1px solid var(--border);padding:5px 8px;border-radius:8px;font-size:11px}
+    .cmsg b{color:var(--lime)}
+    .dock{position:fixed;bottom:calc(10px + var(--sb));left:10px;right:10px;z-index:16;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:var(--panel);border:1px solid var(--border);padding:6px;border-radius:15px}
+    .dbtn{background:transparent;border:none;color:var(--muted);padding:6px 2px;border-radius:9px;font-size:10px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+    .dbtn.active{background:rgba(190,242,100,.15);color:var(--lime)}
+    .drawer{position:fixed;inset:0;z-index:25;background:rgba(5,8,17,.96);padding:calc(16px + var(--st)) 16px calc(76px + var(--sb));display:none;flex-direction:column;overflow-y:auto;touch-action:pan-y}
+    .drawer.open{display:flex}
+    .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+    .cbtn{background:#1e293b;border:1px solid var(--border);color:#fff;padding:6px 12px;border-radius:9px;font-weight:800;cursor:pointer}
+    .box{background:var(--solid);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .btn{width:100%;padding:11px;border:none;border-radius:11px;background:linear-gradient(135deg,#bef264,#84cc16);color:#091103;font-size:13px;font-weight:900;cursor:pointer}
+    .btn.gold{background:linear-gradient(135deg,#fde047,#f59e0b)}
+    .btn.cyan{background:linear-gradient(135deg,#7dd3fc,#0284c7);color:#fff}
+    .rrow{display:flex;justify-content:space-between;padding:10px;background:#0a101d;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;font-size:13px}
+    .rrow.me{border-color:var(--lime);background:rgba(190,242,100,.1)}
+    .wbox{background:#070b14;border:1px dashed var(--cyan);padding:9px;border-radius:9px;font-family:monospace;font-size:11px;word-break:break-all;color:var(--cyan);margin:8px 0}
+    .overlay{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 30%,rgba(15,23,42,.9),rgba(4,7,13,.98));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+    .overlay.hidden{display:none}
+    .title{font-size:38px;font-weight:950;background:linear-gradient(180deg,#fff,var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+    .toast{position:fixed;top:calc(90px + var(--st));left:50%;transform:translateX(-50%);z-index:40;background:var(--lime);color:#071002;padding:8px 16px;border-radius:11px;font-size:12px;font-weight:900;display:none;white-space:nowrap}
   </style>
 </head>
 <body>
-
   <canvas id="stage"></canvas>
 
-  <div class="hud-top">
-    <div class="scoreboard">
-      <div class="sb-league" id="hudLeagueBadge">AMATÖR</div>
-      <div class="sb-score" id="hudScore">0</div>
-      <div class="sb-time" id="hudTimer">00:30</div>
+  <div class="hud">
+    <div class="sb">
+      <div class="sb-lg" id="hudBadge">AMATÖR</div>
+      <div class="sb-sc" id="hudScore">0</div>
+      <div class="sb-tm" id="hudTimer">00:30</div>
     </div>
-    <div class="hud-controls">
-      <button class="chip-btn" id="btnLang" type="button">🌐 TR</button>
+    <div class="ctrls">
+      <button class="chip" id="btnLang" type="button">🌐 TR</button>
+      <button class="chip" id="btnSound" type="button">🔊</button>
+      <div class="chip gold">🪙 <span id="hudCoins">0</span></div>
+    </div>
+  </div>
+
+  <div class="lbar">
+    <span style="font-size:10px;font-weight:900;color:var(--cyan)" id="lTitle">🇹🇷 Amatör Küme</span>
+    <div class="ltrack"><div class="lfill" id="lFill"></div></div>
+    <span style="font-size:10px;color:var(--muted)" id="lPts">0/15</span>
+  </div>
+
+  <div class="chat-feed" id="miniChat"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="overlay" id="startScreen">
+    <div style="font-size:11px;font-weight:900;color:var(--lime);letter-spacing:2px;margin-bottom:6px" data-i="sub">ULUSLARARASI 3D LİG</div>
+    <div class="title">GOALFIESTA</div>
+    <p style="color:var(--muted);font-size:13px;max-width:280px;margin-bottom:18px" data-i="desc">Parmağını kaydırarak falso ver, lig atla ve dünya sıralamasında zirveye çık!</p>
+    <div style="display:flex;gap:10px;margin-bottom:20px">
+      <div class="box" style="margin:0;padding:10px 18px"><div style="font-size:10px;color:var(--muted)" data-i="best">REKOR</div><b style="font-size:18px" id="sBest">0</b></div>
+      <div class="box" style="margin:0;padding:10px 18px"><div style="font-size:10px;color:var(--muted)" data-i="league">LİG</div><b style="font-size:18px;color:var(--cyan)" id="sLeague">AMATÖR</b></div>
+    </div>
+    <button class="btn" id="btnPlay" type="button" style="max-width:260px;padding:15px;font-size:16px" data-i="play">SAHAYA ÇIK ⚽</button>
+    <a href="https://t.me" target="_blank" rel="noopener" style="margin-top:14px;color:var(--cyan);font-size:12px;font-weight:800;text-decoration:none" data-i="join">📢 Resmi Telegram Kanalına Katıl (+50 🪙)</a>
+  </div>
+
+  <div class="drawer" id="dLeagues">
+    <div class="dh"><h2 data-i="hLeague">🏟️ Ligler & Sahalar</h2><button class="cbtn" type="button" onclick="closeAll()">✕</button></div>
+    <div id="listLeagues"></div>
+  </div>
+
+  <div class="drawer" id="dCards">
+    <div class="dh"><h2 data-i="hCard">🎴 Kartlar & Hediyeler</h2><button class="cbtn" type="button" onclick="closeAll()">✕</button></div>
+    <div class="box" style="display:flex;justify-content:space-between;align-items:center">
+      <div><b style="color:var(--gold)">🎁 Günlük Hediye</b><p style="font-size:11px;color:var(--muted)">Ücretsiz 25 jeton al.</p></div>
+      <button class="btn gold" id="btnDaily" type="button" style="width:auto;padding:8px 14px">AL (+25 🪙)</button>
+    </div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="box" style="text-align:center"><h3>🥉 Bronz Paket</h3><p style="font-size:11px;color:var(--muted);margin:6px 0">Top veya Çarpan Kartı</p><button class="btn" type="button" onclick="buyPack(40,'b')">AÇ (40 🪙)</button></div>
+      <div class="box" style="text-align:center;border-color:var(--gold)"><h3 style="color:var(--gold)">👑 Efsane Paket</h3><p style="font-size:11px;color:var(--muted);margin:6px 0">Ateş Topu & VIP Kart</p><button class="btn gold" type="button" onclick="buyPack(120,'l')">AÇ (120 🪙)</button></div>
+    </div>
+    <div class="g2" id="invGrid"></div>
+  </div>
+
+  <div class="drawer" id="dRank">
+    <div class="dh"><h2 data-i="hRank">🌍 Dünya Sıralaması</h2><button class="cbtn" type="button" onclick="closeAll()">✕</button></div>
+    <div id="listRank"></div>
+  </div>
+
+  <div class="drawer" id="dChat">
+    <div class="dh"><h2 data-i="hChat">💬 Stadyum Sohbeti</h2><button class="cbtn" type="button" onclick="closeAll()">✕</button></div>
+    <div id="fullChat" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
+    <div style="display:flex;gap:8px;padding-top:10px">
+      <input id="chatInp" maxlength="70" placeholder="Mesaj yaz..." style="flex:1;background:#0a101d;border:1px solid var(--border);border-radius:10px;padding:10px;color:#fff">
+      <button class="btn" id="btnSend" type="button" style="width:auto;padding:0 16px">GÖNDER</button>
+    </div>
+  </div>
+
+  <div class="drawer" id="dWallet">
+    <div class="dh"><h2 data-i="hWallet">💎 TON Cüzdan & Ödül</h2><button class="cbtn" type="button" onclick="closeAll()">✕</button></div>
+    <div class="box">
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const tg = window.Telegram?.WebApp;
+    const APP_URL = "https://github.io";
+    const CH_URL = "https://t.me";
+    const WALLET = "UQBZASBrkg4fIlmkiv7KedLguJ6_eYh9yjLXZlmwcDLac2QD";
+    const KEY = "gf_final_v2";
+
+    const I18N = {
+      tr:{sub:"ULUSLARARASI 3D LİG",desc:"Parmağını kaydırarak falso ver, lig atla ve dünya sıralamasında zirveye çık!",best:"REKOR",league:"LİG",play:"SAHAYA ÇIK ⚽",join:"📢 Resmi Telegram Kanalına Katıl (+50 🪙)",hLeague:"🏟️ Ligler & Sahalar",hCard:"🎴 Kartlar & Hediyeler",hRank:"🌍 Dünya Sıralaması",hChat:"💬 Stadyum Sohbeti",hWallet:"💎 TON Cüzdan & Ödül",n1:"Arena",n2:"Ligler",n3:"Kartlar",n4:"Sıralama",n5:"Cüzdan",chat:"Sohbet"},
+      en:{sub:"INTERNATIONAL 3D LEAGUE",desc:"Swipe to curve the ball, promote to new stadiums and top the global rank!",best:"BEST",league:"LEAGUE",play:"KICK OFF ⚽",join:"📢 Join Official Telegram Channel (+50 🪙)",hLeague:"🏟️ Leagues & Stadiums",hCard:"🎴 Cards & Gifts",hRank:"🌍 Global Ranking",hChat:"💬 Stadium Chat",hWallet:"💎 TON Wallet & Rewards",n1:"Arena",n2:"Leagues",n3:"Cards",n4:"Rank",n5:"Wallet",chat:"Chat"},
+      ru:{sub:"МЕЖДУНАРОДНАЯ 3D ЛИГА",desc:"Закручивай мяч свайпом, открывай новые стадионы и займи топ мира!",best:"РЕКОРД",league:"ЛИГА",play:"ИГРАТЬ ⚽",join:"📢 Вступить в Telegram канал (+50 🪙)",hLeague:"🏟️ Лиги и Стадионы",hCard:"🎴 Карты и Подарки",hRank:"🌍 Мировой Топ",hChat:"💬 Чат Стадиона",hWallet:"💎 TON Кошелек",n1:"Арена",n2:"Лиги",n3:"Карты",n4:"Топ",n5:"Кошелек",chat:"Чат"}
+    };
+
+    const LEAGUES = [
+      {id:0,name:"🇹🇷 Amatör Küme",badge:"AMATÖR",req:0,s1:"#050914",s2:"#101c36",g1:"#15803d",g2:"#0f5132",spd:1,mult:1},
+      {id:1,name:"🇪🇺 Avrupa Ligi",badge:"AVRUPA",req:15,s1:"#09061a",s2:"#1e1b4b",g1:"#047857",g2:"#064e3b",spd:1.25,mult:1.5},
+      {id:2,name:"🏆 Şampiyonlar",badge:"ŞAMPİYON",req:40,s1:"#030712",s2:"#172554",g1:"#166534",g2:"#052e16",spd:1.5,mult:2},
+      {id:3,name:"🌍 Dünya Kupası",badge:"DÜNYA",req:80,s1:"#1a0b05",s2:"#451a03",g1:"#15803d",g2:"#14532d",spd:1.8,mult:3}
+    ];
+
+    const CARDS = [
+      {id:"b1",name:"Klasik Pro",type:"Top",c1:"#ffffff",c2:"#0f172a"},
+      {id:"b2",name:"Altın Top",type:"Top",c1:"#fbbf24",c2:"#78350f"},
+      {id:"b3",name:"Ateş Topu",type:"Top",c1:"#f97316",c2:"#450a0a"},
+      {id:"c1",name:"2x Jeton Kartı",type:"Kart",c1:"#38bdf8",c2:"#0c4a6e"}
+    ];
+
+    const u = tg?.initDataUnsafe?.user;
+    let st = {lang:"tr",snd:true,best:0,goals:0,coins:25,ball:"b1",cards:["b1"],ch:false,daily:"",wallet:"",name:u?(u.username?"@"+u.username:u.first_name):"Sen"};
+    try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={...st,...s}}catch{}
+    const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+
+    function toast(m){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2200)}
+    const curL=()=>{let c=LEAGUES[0];for(const l of LEAGUES)if(st.goals>=l.req)c=l;return c};
+    const nextL=()=>LEAGUES.find(l=>l.id===curL().id+1)||null;
+
+    function setLang(){
+      const d=I18N[st.lang]||I18N.tr;
+      document.querySelectorAll("[data-i]").forEach(e=>{const k=e.getAttribute("data-i");if(d[k])e.textContent=d[k]});
+      $("btnLang").textContent="🌐 "+st.lang.toUpperCase();
+    }
+    $("btnLang").onclick=()=>{const a=["tr","en","ru"];st.lang=a[(a.indexOf(st.lang)+1)%3];setLang();save()};
+
+    const fx=(()=>{
+      let c=null;
+      const tone=(f1,f2,d,t="sine",v=.2)=>{
+        if(!st.snd)return;
+        if(!c&&(window.AudioContext||window.webkitAudioContext))c=new(window.AudioContext||window.webkitAudioContext)();
+        if(!c)return;if(c.state==="suspended")c.resume();
+        const o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.setValueAtTime(f1,c.currentTime);
+        if(f2)o.frequency.exponentialRampToValueAtTime(f2,c.currentTime+d);
+        g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);
+        o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d);
+      };
+      return{kick:()=>tone(150,40,.15,"triangle",.3),save:()=>tone(120,55,.2,"sawtooth",.18),goal:()=>tone(523,784,.35,"triangle",.25),whistle:()=>tone(2800,2700,.25,"sine",.12)};
+    })();
+
+    window.closeAll=()=>document.querySelectorAll(".drawer").forEach(d=>d.classList.remove("open"));
+    window.openD=id=>{
+      closeAll();$(id).classList.add("open");
+      if(id==="dLeagues"){
+        const c=curL();
+        $("listLeagues").innerHTML=LEAGUES.map(l=>`<div class="box" style="border-color:${c.id===l.id?'var(--lime)':'var(--border)'};opacity:${st.goals>=l.req?1:.55}"><b>${l.name}</b><div style="font-size:11px;color:var(--muted);margin-top:4px">${st.goals>=l.req?'AÇIK ✓':'🔒 '+l.req+' Gol Gerekli'} • Çarpan: ${l.mult}x</div></div>`).join("");
+      }
+      if(id==="dCards"){
+        $("invGrid").innerHTML=CARDS.map(c=>{
+          const own=st.cards.includes(c.id),eq=st.ball===c.id;
+          return `<div class="box" style="text-align:center;opacity:${own?1:.45};border-color:${eq?'var(--lime)':'var(--border)'}"><div style="width:28px;height:28px;border-radius:50%;background:${c.c1};border:3px solid ${c.c2};margin:0 auto 6px"></div><b>${c.name}</b><div style="margin-top:6px">${own&&c.type==="Top"?`<button class="btn" type="button" onclick="eqBall('${c.id}')">${eq?'SEÇİLİ':'KULLAN'}</button>`:`<span style="font-size:11px;color:var(--muted)">${own?'AKTİF':'KİLİTLİ'}</span>`}</div></div>`;
+        }).join("");
+      }
+      if(id==="dRank"){
+        const bots=[{n:"🇧🇷 Carlos_R9",g:142},{n:"🇦🇷 Leo_10",g:118},{n:"🇹🇷 Arda_TR",g:96},{n:"🇫🇷 Kylian",g:74},{n:"🇩🇪 Muller",g:52},{n:"🇪🇸 Yamal",g:31},{n:"🇯🇵 Tsubasa",g:12}];
+        const all=[...bots,{n:st.name+" (Sen)",g:st.goals,me:true}].sort((a,b)=>b.g-a.g);
+        $("listRank").innerHTML=all.map((p,i)=>`<div class="rrow ${p.me?'me':''}"><span><b>#${i+1}</b> ${p.n}</span><b style="color:var(--lime)">${p.g} ⚽</b></div>`).join("");
+      }
+      if(id==="dChat")renderChat();
+    };
+
+    window.eqBall=id=>{st.ball=id;save();openD("dCards");toast("Top seçildi!")};
+    window.buyPack=(cost,tier)=>{
+      if(st.coins<cost)return toast("Yetersiz jeton!");
+      st.coins-=cost;
+      const pool=tier==="l"?["b2","b3","c1"]:["b2","c1"];
+      const win=pool[Math.floor(Math.random()*pool.length)];
+      if(!st.cards.includes(win)){st.cards.push(win);if(win.startsWith("b"))st.ball=win;toast("🎉 Yeni kart açıldı!")}
+      else{st.coins+=Math.round(cost*.6);toast("♻️ Kopya kart! Jeton iade edildi.")}
+      fx.goal();save();updHUD();openD("dCards");
+    };
+
+    $("btnDaily").onclick=()=>{
+      const t=new Date().toDateString();
+      if(st.daily===t)return toast("Bugünkü hediyeni aldın!");
+      st.daily=t;st.coins+=25;fx.goal();save();updHUD();toast("🎁 +25 Jeton eklendi!");
+    };
+
+    const msgs=[{u:"🇧🇷 Carlos",t:"Dünya Kupası sahası harika!"},{u:"🇹🇷 Emre",t:"Köşeye falso verin 🔥"}];
+    function addMsg(u,t){
+      msgs.push({u,t});if(msgs.length>20)msgs.shift();
+      const f=$("miniChat"),d=document.createElement("div");d.className="cmsg";d.innerHTML=`<b>${u}:</b> ${t}`;
+      f.appendChild(d);if(f.children.length>2)f.removeChild(f.firstChild);
+      setTimeout(()=>d.remove(),5000);
+      if($("dChat").classList.contains("open"))renderChat();
+    }
+    function renderChat(){const l=$("fullChat");l.innerHTML=msgs.map(m=>`<div class="cmsg" style="padding:8px;font-size:13px"><b>${m.u}:</b> ${m.t}</div>`).join("");l.scrollTop=l.scrollHeight}
+    $("btnSend").onclick=()=>{const i=$("chatInp"),v=i.value.trim();if(v){addMsg(st.name,v);i.value=""}};
+
+    $("btnCopy").onclick=async()=>{try{await navigator.clipboard.writeText(WALLET);toast("TON adresi kopyalandı!")}catch{toast("Adres seçildi")}};
+    $("btnConn").onclick=()=>{const w=prompt("TON Cüzdan adresinizi girin:",st.wallet);if(w&&w.length>20){st.wallet=w.trim();save();updHUD();toast("Cüzdan bağlandı!")}};
+    $("btnChTask").onclick=()=>{window.open(CH_URL,"_blank");if(!st.ch){st.ch=true;st.coins+=50;save();updHUD();toast("+50 Jeton kazanıldı!")}};
+    $("btnShTask").onclick=()=>{
+      const u=`https://t.me{encodeURIComponent(APP_URL)}&text=${encodeURIComponent("GOALFIESTA 3D'de "+st.best+" gol rekorum var! ⚽")}`;
+      tg?.openTelegramLink?tg.openTelegramLink(u):window.open(u,"_blank");
+      st.coins+=30;save();updHUD();
+    };
+
+    function updHUD(){
+      const c=curL(),n=nextL();
+      $("hudCoins").textContent=st.coins;$("hudBadge").textContent=c.badge;$("lTitle").textContent=c.name;
+      $("sBest").textContent=st.best;$("sLeague").textContent=c.badge;
+      if(n){const p=Math.min(100,Math.max(0,((st.goals-c.req)/(n.req-c.req))*100));$("lFill").style.width=p+"%";$("lPts").textContent=`${st.goals}/${n.req}`}
+      else{$("lFill").style.width="100%";$("lPts").textContent=st.goals+" MAX"}
+      if(st.wallet)$("wStatus").textContent="✓ Bağlı: "+st.wallet.slice(0,10)+"..."+st.wallet.slice(-6);
+    }
+
+    const cv=$("stage"),ctx=cv.getContext("2d");let W=0,H=0;
+    const resize=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
+    addEventListener("resize",resize);resize();
+
+    const GW=7.32,GH=2.44,PZ=11;
+    const proj=(x,y,z)=>{const s=Math.min(W,H)*.92/Math.max(.5,z+3.8);return{x:W*.5+x*s,y:H*.44-(y-1.55)*s,s}};
+
+    let active=false,score=0,tLeft=30,tInt=null,last=performance.now(),netW=0;
+    const ball={x:0,y:.11,z:0,vx:0,vy:0,vz:0,spin:0,rot:0,fly:false,eval:false};
+    const kp={x:0,tx:0,dir:0,anim:0};
+    let call={t:"",c:"#bef264",a:0,y:0},pts=[],sw=false;
+
+    const resetB=()=>{Object.assign(ball,{x:0,y:.11,z:0,vx:0,vy:0,vz:0,spin:0,fly:false,eval:false});kp.dir=0;kp.anim=0};
+
+    cv.onpointerdown=e=>{if(active&&!ball.fly){sw=true;pts=[{x:e.clientX,y:e.clientY,t:performance.now()}]}};
