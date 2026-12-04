@@ -3,25 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GOALFIESTA HD • 3D Arena</title>
+<title>GOALFIESTA HD • Official 3D Arena</title>
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 body{background:#04070e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;touch-action:none}
 .top-hdr{position:fixed;top:8px;left:8px;right:8px;z-index:15;display:flex;justify-content:space-between;align-items:center;gap:4px}
-.brand{font-size:15px;font-weight:950;font-style:italic;letter-spacing:-.5px;background:linear-gradient(180deg,#fff,#94a3b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand{font-size:15px;font-weight:950;font-style:italic;letter-spacing:-.5px;background:linear-gradient(180deg,#fff,#cbd5e1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .pill-grp{display:flex;gap:4px;align-items:center}
-.pill{background:linear-gradient(180deg,#1e293be6,#0f172af2);border:1px solid #ffffff26;padding:5px 9px;border-radius:10px;font-size:11px;font-weight:900;display:flex;align-items:center;gap:4px;box-shadow:0 4px 12px #00000066}
+.pill{background:linear-gradient(180deg,#1e293be6,#0f172af2);border:1px solid #ffffff26;padding:4px 8px;border-radius:10px;font-size:11px;font-weight:900;display:flex;align-items:center;gap:3px;box-shadow:0 4px 12px #00000066}
 .pill.gold{border-color:#fbbf2455;color:#fbbf24}
 .pill.ton{border-color:#38bdf855;color:#38bdf8;cursor:pointer}
-.match-bar{position:fixed;top:44px;left:8px;right:8px;z-index:14;background:linear-gradient(90deg,#090d16e6,#162038f2,#090d16e6);border:1px solid #ffffff1f;border-radius:10px;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800}
+.sub-stats{position:fixed;top:38px;left:8px;right:8px;z-index:14;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;color:#cbd5e1;padding:0 4px}
+.dots{display:flex;gap:3px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#334155;border:1px solid #ffffff22}
+.dot.g{background:#22c55e;box-shadow:0 0 6px #22c55e}
+.dot.r{background:#ef4444}
+.match-bar{position:fixed;top:56px;left:12px;right:12px;z-index:14;background:linear-gradient(90deg,#090d16d9,#1e293bf2,#090d16d9);border:1px solid #ffffff24;border-radius:10px;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;box-shadow:0 6px 20px #00000088}
 .vs-tag{background:#ef4444;color:#fff;padding:1px 5px;border-radius:4px;font-size:9px;font-weight:900;margin:0 4px}
 .dock{position:fixed;bottom:10px;left:10px;right:10px;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:linear-gradient(180deg,#162038f2,#090d16fa);padding:6px;border-radius:15px;border:1px solid #ffffff24;box-shadow:0 8px 25px #00000099}
 .dock button{background:none;border:none;color:#94a3b8;font-size:10px;font-weight:800;padding:5px 0;border-radius:10px}
 .dock button.on{background:linear-gradient(180deg,#bef26433,#84cc1622);color:#bef264;border:1px solid #bef26444}
 .scr{position:fixed;inset:0;z-index:25;background:radial-gradient(circle at 50% 35%,#0f172ae6,#03060cf8);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.tab{position:fixed;inset:0;z-index:30;background:#050811fa;padding:86px 16px 80px;overflow-y:auto;display:none}
+.tab{position:fixed;inset:0;z-index:30;background:#050811fa;padding:92px 16px 80px;overflow-y:auto;display:none}
 .tab.open{display:block}
 .hide{display:none!important}
 .btn{background:linear-gradient(135deg,#bef264,#65a30d);color:#060d02;border:none;padding:15px 28px;border-radius:14px;font-weight:950;font-size:16px;margin-top:16px;width:100%;max-width:270px;box-shadow:0 8px 25px #84cc1655}
@@ -41,18 +46,24 @@ canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;touch-action:none
   </div>
 </div>
 
+<div class="sub-stats">
+  <span>Seri: <b style="color:#fff" id="strk">0</b></span>
+  <span>En iyi: <b style="color:#fbbf24" id="best">0</b></span>
+  <div class="dots">Son 6: <span id="last6" style="display:inline-flex;gap:3px;margin-left:3px"></span></div>
+</div>
+
 <div class="match-bar">
-  <span style="color:#94a3b8">Seri: <b style="color:#fff" id="strk">0</b></span>
-  <div><span>🇹🇷 GALATASARAY</span><span class="vs-tag">VS</span><span id="oppName">🇫🇷 MONACO</span></div>
+  <span>🇹🇷 GALATASARAY</span>
+  <div><span class="vs-tag">VS</span><span id="oppName">🇫🇷 MONACO</span></div>
   <span style="color:#bef264"><b id="sc">0</b> ⚽ | <b id="tm">30</b>s</span>
 </div>
 
 <div class="scr" id="home">
-  <div style="font-size:11px;font-weight:900;color:#bef264;letter-spacing:2px;margin-bottom:6px">CHAMPIONS 8D STADIUM</div>
+  <div style="font-size:11px;font-weight:900;color:#bef264;letter-spacing:2px;margin-bottom:6px">MEETCOINS OFFICIAL ARENA</div>
   <h1 style="font-size:36px;font-weight:950;font-style:italic;background:linear-gradient(#fff,#bef264);-webkit-background-clip:text;-webkit-text-fill-color:transparent">GOALFIESTA HD</h1>
   <p style="color:#94a3b8;font-size:13px;max-width:280px;margin-top:8px" id="subTxt">Parmağını kavisli kaydırarak falso ver, dev stadyumlarda rakiplerini ele ve ödülleri topla!</p>
   <button class="btn" id="play" type="button">SAHAYA ÇIK ⚽</button>
-  <a href="https://t.me" target="_blank" style="margin-top:16px;background:#0ea5e922;border:1px solid #38bdf855;color:#38bdf8;padding:9px 16px;border-radius:10px;font-size:12px;font-weight:800;text-decoration:none">📢 Resmi Telegram Kanalına Katıl (+50 🪙)</a>
+  <button id="joinChHome" type="button" style="margin-top:14px;background:#0ea5e922;border:1px solid #38bdf855;color:#38bdf8;padding:10px 16px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer">📢 Resmi GOALFIESTA Kanalına Katıl (+50 🪙)</button>
 </div>
 
 <div class="tab" id="tLeague"><h2>🏟️ Ligler & Stadyumlar</h2><br><div id="lList"></div></div>
@@ -65,13 +76,16 @@ canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;touch-action:none
 <div class="tab" id="tChat"><h2>💬 Canlı Stadyum Sohbeti</h2><br><div id="cList" style="margin-bottom:10px"></div>
   <div style="display:flex;gap:6px"><input id="cInp" placeholder="Taraftarlara mesaj yaz..." style="flex:1;padding:11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;user-select:text"><button id="cSend" type="button" style="background:#bef264;border:none;padding:0 16px;border-radius:10px;font-weight:900">GÖNDER</button></div>
 </div>
-<div class="tab" id="tWallet"><h2>💎 TON Cüzdan & Resmi Kanal</h2><br>
+<div class="tab" id="tWallet"><h2>💎 Resmi Sayfa & TON Cüzdan</h2><br>
   <div class="row" style="flex-direction:column;align-items:stretch;gap:10px;word-break:break-all;font-size:11px;color:#38bdf8">
+    <b>Resmi GOALFIESTA (Meetcoins) Kanalı:</b>
+    <span>https://t.me/+OTFJ3Ac1h4cyMTE8</span>
+    <button id="joinChTab" type="button" style="background:#fbbf24;color:#050811;border:none;padding:11px;border-radius:10px;font-weight:900">📢 RESMİ TELEGRAM KANALINA KATIL (+50 🪙)</button>
+    <button id="shareApp" type="button" style="background:#22c55e;color:#050811;border:none;padding:11px;border-radius:10px;font-weight:900">📤 ARKADAŞINI DAVET ET (+30 🪙)</button>
     <b>Resmi TON Havuz Adresi:</b>
     <span>UQBZASBrkg4fIlmkiv7KedLguJ6_eYh9yjLXZlmwcDLac2QD</span>
-    <button id="copyW" type="button" style="background:#38bdf8;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:900">📋 ADRESİ KOPYALA</button>
+    <button id="copyW" type="button" style="background:#38bdf8;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:900">📋 TON ADRESİNİ KOPYALA</button>
     <button id="connW" type="button" style="background:#bef264;color:#050811;border:none;padding:11px;border-radius:10px;font-weight:900">🔗 KENDİ CÜZDANIMI BAĞLA</button>
-    <a href="https://t.me" target="_blank" style="background:#fbbf24;color:#050811;padding:11px;border-radius:10px;font-weight:900;text-align:center;text-decoration:none">📢 RESMİ TELEGRAM KANALINA GİT</a>
   </div>
 </div>
 
@@ -84,8 +98,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;touch-action:none
 </div>
 <script>
 const $=id=>document.getElementById(id),tg=window.Telegram?.WebApp;
-let d=JSON.parse(localStorage.getItem("gf_hd_8d")||'{"g":0,"c":25,"ball":"classic","own":["classic"],"day":"","w":"","snd":true}');
-const save=()=>localStorage.setItem("gf_hd_8d",JSON.stringify(d));
+const APP_URL="https://berentenc.github.io/GOALFIESTA/";
+const CH_URL="https://t.me/+OTFJ3Ac1h4cyMTE8";
+const WALLET_ADDR="UQBZASBrkg4fIlmkiv7KedLguJ6_eYh9yjLXZlmwcDLac2QD";
+
+let d=JSON.parse(localStorage.getItem("gf_hd_official")||'{"g":0,"b":0,"c":25,"ball":"classic","own":["classic"],"day":"","w":"","snd":true,"s6":[],"ch":false}');
+const save=()=>localStorage.setItem("gf_hd_official",JSON.stringify(d));
 const leagues=[
   {n:"AMATÖR ARENA",r:0,s1:"#050914",s2:"#0f1d38",g1:"#166534",g2:"#0c3b1e",spd:1,m:1,opp:"🇫🇷 MONACO"},
   {n:"AVRUPA LİGİ",r:15,s1:"#09061a",s2:"#1e1b4b",g1:"#047857",g2:"#05382a",spd:1.3,m:1.5,opp:"🇩🇪 BAYERN"},
@@ -108,12 +126,18 @@ const snd=(()=>{
   return{kick:()=>play(150,42,.15,"triangle",.3),goal:()=>play(523,880,.4,"triangle",.25),save:()=>play(120,55,.2,"sawtooth",.18)};
 })();
 
+function pushShot(ok){
+  d.s6.push(ok?1:0);if(d.s6.length>6)d.s6.shift();
+  $("last6").innerHTML=[0,1,2,3,4,5].map(i=>{const v=d.s6[i];return `<span class="dot ${v===1?'g':(v===0?'r':'')}"></span>`}).join("");
+}
+
 function upd(){
   const lg=getL();
-  $("cn").textContent=d.c;$("lv").textContent=Math.floor(d.g/5)+1;$("oppName").textContent=lg.opp;
+  $("cn").textContent=d.c;$("lv").textContent=Math.floor(d.g/5)+1;$("oppName").textContent=lg.opp;$("best").textContent=d.b;
   $("lList").innerHTML=leagues.map(l=>`<div class="row"><span>🏟️ ${l.n} (${l.m}x Ödül)</span><b>${d.g>=l.r?'AÇIK ✓':'🔒 '+l.r+' Gol'}</b></div>`).join("");
   const bots=[{n:"🇧🇷 Carlos_R9",g:115},{n:"🇦🇷 Leo_10",g:88},{n:"🇹🇷 Arda_TR",g:54},{n:"🇫🇷 Kylian_7",g:28},{n:"Sen",g:d.g}].sort((a,b)=>b.g-a.g);
   $("rList").innerHTML=bots.map((b,i)=>`<div class="row"><span>#${i+1} ${b.n}</span><b>${b.g} ⚽</b></div>`).join("");
+  $("last6").innerHTML=[0,1,2,3,4,5].map(i=>{const v=d.s6[i];return `<span class="dot ${v===1?'g':(v===0?'r':'')}"></span>`}).join("");
 }
 
 function openTab(id){
@@ -123,6 +147,21 @@ function openTab(id){
   else{$(id).classList.add("open");}
   upd();
 }
+
+function joinOfficialChannel(){
+  if(tg&&tg.openTelegramLink)tg.openTelegramLink(CH_URL);
+  else window.open(CH_URL,"_blank");
+  if(!d.ch){d.ch=true;d.c+=50;save();upd();alert("🎉 Resmi GOALFIESTA kanal ödülü +50 Jeton eklendi!");}
+}
+
+$("joinChHome").onclick=joinOfficialChannel;
+$("joinChTab").onclick=joinOfficialChannel;
+$("shareApp").onclick=()=>{
+  const txt=`GOALFIESTA HD 3D Ligi'nde rekorum ${d.b} gol! ⚽ Sen de katıl:`;
+  const url=`https://t.me{encodeURIComponent(APP_URL)}&text=${encodeURIComponent(txt)}`;
+  if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");
+  d.c+=30;save();upd();
+};
 
 $("bArena").onclick=()=>openTab("arena");
 $("bLeague").onclick=()=>{openTab("tLeague");$("bLeague").classList.add("on")};
@@ -135,7 +174,7 @@ $("bSnd").onclick=()=>{d.snd=!d.snd;$("bSnd").textContent=d.snd?"🔊":"🔇";sa
 $("daily").onclick=()=>{const t=new Date().toDateString();if(d.day===t)return alert("Bugünkü hediyeni aldın!");d.day=t;d.c+=25;save();upd();alert("+25 Jeton eklendi!")};
 $("buyGold").onclick=()=>{if(d.own.includes("gold")){d.ball="gold";save();return alert("Altın top seçildi!")}if(d.c<50)return alert("Yetersiz jeton!");d.c-=50;d.own.push("gold");d.ball="gold";save();upd();alert("Altın top alındı!")};
 $("buyFire").onclick=()=>{if(d.own.includes("fire")){d.ball="fire";save();return alert("Ateş topu seçildi!")}if(d.c<120)return alert("Yetersiz jeton!");d.c-=120;d.own.push("fire");d.ball="fire";save();upd();alert("Ateş topu alındı!")};
-$("copyW").onclick=()=>{navigator.clipboard?.writeText("UQBZASBrkg4fIlmkiv7KedLguJ6_eYh9yjLXZlmwcDLac2QD");alert("TON adresi kopyalandı!")};
+$("copyW").onclick=()=>{navigator.clipboard?.writeText(WALLET_ADDR);alert("TON adresi kopyalandı!")};
 $("connW").onclick=()=>{const w=prompt("TON Cüzdan adresinizi girin:",d.w);if(w&&w.length>20){d.w=w.trim();save();alert("Cüzdan bağlandı!")}};
 $("cSend").onclick=()=>{const v=$("cInp").value.trim();if(!v)return;$("cList").innerHTML+=`<div class="row"><b>Sen:</b><span>${v}</span></div>`;$("cInp").value=""};
 
@@ -143,10 +182,10 @@ const cv=$("c"),ctx=cv.getContext("2d");let W,H,act=false,sc=0,strk=0,tm=30,iv,p
 const rsz=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};addEventListener("resize",rsz);rsz();
 
 const GW=7.32,GH=2.44,PZ=11;
-const proj=(x,y,z)=>{const s=Math.min(W,H)*.92/Math.max(.5,z+3.8);return{x:W*.5+x*s,y:H*.46-(y-1.55)*s,s}};
+const proj=(x,y,z)=>{const s=Math.min(W,H)*.92/Math.max(.5,z+3.8);return{x:W*.5+x*s,y:H*.47-(y-1.55)*s,s}};
 
 let ball={x:0,y:.11,z:0,vx:0,vy:0,vz:0,spin:0,rot:0,fly:false,ev:false,tr:[]};
-let kp={x:0,tx:0,dir:0,anim:0},netW=0,msg={t:"",c:"#bef264",a:0,y:0},adOff=0;
+let kp={x:0,tx:0,dir:0,anim:0},netW=0,msg={t:"",c:"#bef264",a:0,y:0};
 const rst=()=>{Object.assign(ball,{x:0,y:.11,z:0,vx:0,vy:0,vz:0,spin:0,fly:false,ev:false,tr:[]});kp.dir=0;kp.anim=0};
 
 cv.onpointerdown=e=>{if(act&&!ball.fly){sw=true;pts=[{x:e.clientX,y:e.clientY,t:Date.now()}]}};
@@ -168,7 +207,7 @@ cv.onpointerup=()=>{
 
 let last=performance.now();
 function loop(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;adOff=(adOff+dt*40)%420;
+  const dt=Math.min(.05,(now-last)/1000);last=now;
   const lg=getL();
   if(netW>0)netW=Math.max(0,netW-dt*2.5);
   if(msg.a>0){msg.a=Math.max(0,msg.a-dt*1.2);msg.y-=dt*25}
@@ -181,60 +220,55 @@ function loop(now){
     ball.vx+=ball.spin*dt*1.6;ball.vy-=9.81*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt;ball.rot+=dt*16;
     if(!ball.ev&&ball.z>=PZ){
       ball.ev=true;
-      if(Math.abs(ball.x)>GW*.5||ball.y>GH){strk=0;$("strk").textContent=0;snd.save();msg={t:"AUT!",c:"#f43f5e",a:1,y:0};setTimeout(rst,750)}
-      else if(Math.abs(ball.x-kp.x)<1.05&&ball.y<1.75){strk=0;$("strk").textContent=0;ball.vz=-6;snd.save();msg={t:"KURTARDI!",c:"#38bdf8",a:1,y:0};setTimeout(rst,800)}
+      if(Math.abs(ball.x)>GW*.5||ball.y>GH){strk=0;$("strk").textContent=0;pushShot(false);snd.save();msg={t:"AUT!",c:"#f43f5e",a:1,y:0};setTimeout(rst,750)}
+      else if(Math.abs(ball.x-kp.x)<1.05&&ball.y<1.75){strk=0;$("strk").textContent=0;pushShot(false);ball.vz=-6;snd.save();msg={t:"KURTARDI!",c:"#38bdf8",a:1,y:0};setTimeout(rst,800)}
       else{
-        sc++;strk++;d.g++;const win=Math.round(5*lg.m)+(strk>=3?5:0);d.c+=win;
-        $("sc").textContent=sc;$("strk").textContent=strk;save();upd();netW=1;snd.goal();
+        sc++;strk++;d.g++;if(sc>d.b)d.b=sc;const win=Math.round(5*lg.m)+(strk>=3?5:0);d.c+=win;
+        pushShot(true);$("sc").textContent=sc;$("strk").textContent=strk;save();upd();netW=1;snd.goal();
         msg={t:strk>=3?`🔥 ${strk}x SERİ GOL! +${win} 🪙`:`GOOOL! +${win} 🪙`,c:"#bef264",a:1,y:0};setTimeout(rst,800);
       }
     }
   }
 
   const hy=proj(0,0,PZ+4).y;
-  // Gece Gökyüzü ve Dev Stadyum Çatısı
   const sky=ctx.createLinearGradient(0,0,0,hy);sky.addColorStop(0,lg.s1);sky.addColorStop(1,lg.s2);ctx.fillStyle=sky;ctx.fillRect(0,0,W,hy);
 
-  // Çift Katlı Taraftar Tribünleri
-  ctx.fillStyle="#070b14";ctx.fillRect(0,hy-95,W,95);
-  for(let row=0;row<5;row++){
-    for(let i=0;i<55;i++){
-      const tx=((i*53+row*19)%100)/100*W,ty=hy-88+row*14;
-      ctx.fillStyle=(i+row)%4===0?"#fbbf2444":((i+row)%3===0?"#38bdf844":"#ffffff26");
-      ctx.fillRect(tx,ty,3,3);
+  ctx.fillStyle="#060a12";ctx.fillRect(0,hy-92,W,92);
+  ctx.strokeStyle="#1e293b";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(W*.5,hy-15,W*.65,78,0,Math.PI,0);ctx.stroke();
+  for(let r=0;r<5;r++){
+    for(let i=0;i<60;i++){
+      const tx=((i*47+r*17)%100)/100*W,ty=hy-82+r*13;
+      ctx.fillStyle=(i+r)%4===0?"#fbbf2444":((i+r)%3===0?"#38bdf844":"#ffffff26");ctx.fillRect(tx,ty,2.5,2.5);
     }
   }
+  ctx.fillStyle="#94a3b8";ctx.font="900 9px sans-serif";ctx.textAlign="center";ctx.fillText("GOALFIESTA HD ARENA",W*.5,hy-80);
 
-  // Dev Stadyum Projektörleri ve Işık Hüzmeleri
   [.14,.86].forEach(rx=>{
-    const lx=W*rx,ly=hy-115;
-    const beam=ctx.createRadialGradient(lx,ly,4,lx,ly,W*.45);
+    const lx=W*rx,ly=hy-110,beam=ctx.createRadialGradient(lx,ly,4,lx,ly,W*.45);
     beam.addColorStop(0,"#ffffff88");beam.addColorStop(.25,"#93c5fd22");beam.addColorStop(1,"transparent");
-    ctx.fillStyle=beam;ctx.fillRect(0,0,W,hy+50);
-    ctx.fillStyle="#fff";ctx.fillRect(lx-14,ly-6,28,10);
+    ctx.fillStyle=beam;ctx.fillRect(0,0,W,hy+50);ctx.fillStyle="#fff";ctx.fillRect(lx-14,ly-6,28,10);
   });
 
-  // Kale Arkası Akan LED Reklam Panoları
-  ctx.fillStyle="#04070d";ctx.fillRect(0,hy-18,W,18);
-  ctx.strokeStyle="#38bdf866";ctx.strokeRect(0,hy-18,W,18);
-  ctx.fillStyle="#bef264";ctx.font="900 10px sans-serif";
-  const adTxt="⚽ GOALFIESTA HD  •  WORLD CUP ARENA  •  TON PAY  •  CHAMPIONS LEAGUE  •  ";
-  ctx.fillText(adTxt+adTxt+adTxt,-adOff,hy-6);
-
-  // 3D Çim Saha ve Biçim Şeritleri
-  const gr=ctx.createLinearGradient(0,hy,0,H);gr.addColorStop(0,lg.g1);gr.addColorStop(1,lg.g2);ctx.fillStyle=gr;ctx.fillRect(0,hy,W,H-hy);
+  const gr=ctx.createLinearGradient(0,hy,0,H);gr.addColorStop(0,lg.g1);gr.addColorStop(.45,"#15803d");gr.addColorStop(1,lg.g2);
+  ctx.fillStyle=gr;ctx.fillRect(0,hy,W,H-hy);
+  const spot=ctx.createRadialGradient(W*.5,hy+40,10,W*.5,hy+60,W*.45);
+  spot.addColorStop(0,"#ffffff18");spot.addColorStop(1,"transparent");ctx.fillStyle=spot;ctx.fillRect(0,hy,W,H-hy);
   for(let z=-3;z<15;z+=2){const p1=proj(-25,0,z),p2=proj(25,0,z+1);ctx.fillStyle="#ffffff08";ctx.fillRect(0,p2.y,W,p1.y-p2.y)}
 
-  // Saha Çizgileri ve Penaltı Noktası
+  const hw=GW*.5,fl=proj(-hw,0,PZ),fr=proj(hw,0,PZ),tl=proj(-hw,GH,PZ),tr=proj(hw,GH,PZ);
+  const btl=proj(-hw*.94,GH*.92,PZ+2.1),btr=proj(hw*.94,GH*.92,PZ+2.1);
+    const adY=hy-15,adH=15;
+  ctx.font="900 8px sans-serif";ctx.textAlign="center";
+  [[0,fl.x*.48,"#0f172a","#38bdf8","WORLD CUP"],[fl.x*.48,fl.x-2,"#064e3b","#bef264","GOALFIESTA"],[fr.x+2,fr.x+(W-fr.x)*.5,"#0c4a6e","#38bdf8","TON PAY"],[fr.x+(W-fr.x)*.5,W,"#450a0a","#fbbf24","MEETCOINS"]].forEach(([x1,x2,bg,fg,txt])=>{
+    if(x2-x1>18){ctx.fillStyle=bg;ctx.fillRect(x1,adY,x2-x1,adH);ctx.strokeStyle="#ffffff33";ctx.strokeRect(x1,adY,x2-x1,adH);ctx.fillStyle=fg;ctx.fillText(txt,(x1+x2)*.5,adY+10)}
+  });
+
   ctx.strokeStyle="#ffffff99";ctx.lineWidth=2;
   const ln=(x1,z1,x2,z2)=>{const a=proj(x1,0,z1),b=proj(x2,0,z2);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
   ln(-22,PZ,22,PZ);ln(-9.16,PZ,-9.16,PZ-5.5);ln(9.16,PZ,9.16,PZ-5.5);ln(-9.16,PZ-5.5,9.16,PZ-5.5);
   ln(-18,PZ,-18,PZ-14);ln(18,PZ,18,PZ-14);
   const ps=proj(0,0,0);ctx.fillStyle="#ffffffdd";ctx.beginPath();ctx.ellipse(ps.x,ps.y,10,4,0,0,Math.PI*2);ctx.fill();
 
-  // 3D Kale ve Dalgalanan Fileler
-  const hw=GW*.5,fl=proj(-hw,0,PZ),fr=proj(hw,0,PZ),tl=proj(-hw,GH,PZ),tr=proj(hw,GH,PZ);
-  const btl=proj(-hw*.94,GH*.92,PZ+2.1),btr=proj(hw*.94,GH*.92,PZ+2.1);
   ctx.strokeStyle="#ffffff38";ctx.lineWidth=1;
   for(let i=0;i<=16;i++){const wx=-hw+GW*(i/16),p1=proj(wx,GH,PZ),p2=proj(wx*.94,0,PZ+2.1+netW*.35);ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke()}
   for(let j=1;j<6;j++){const wy=GH*(j/6),p1=proj(-hw*.94,wy*.92,PZ+2.1),p2=proj(hw*.94,wy*.92,PZ+2.1);ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke()}
@@ -242,14 +276,13 @@ function loop(now){
   ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(4.5,.14*fl.s);
   ctx.beginPath();ctx.moveTo(fl.x,fl.y);ctx.lineTo(tl.x,tl.y);ctx.lineTo(tr.x,tr.y);ctx.lineTo(fr.x,fr.y);ctx.stroke();
 
-  // 3D Kaleci ve Parlayan Neon Eldivenler
   const kb=proj(kp.x,0,PZ-.15),ks=kb.s;
   ctx.save();ctx.translate(kb.x,kb.y);ctx.rotate(kp.dir*kp.anim*1.3);
   ctx.fillStyle="#f97316";ctx.fillRect(-.28*ks,-1.45*ks,.56*ks,.72*ks);
   ctx.fillStyle="#0f172a";ctx.fillRect(-.22*ks,-.75*ks,.18*ks,.75*ks);ctx.fillRect(.04*ks,-.75*ks,.18*ks,.75*ks);
   ctx.fillStyle="#f1c29b";ctx.beginPath();ctx.arc(0,-1.65*ks,.19*ks,0,Math.PI*2);ctx.fill();
-  ctx.shadowColor="#38bdf8";ctx.shadowBlur=12;ctx.fillStyle="#38bdf8";
-  ctx.beginPath();ctx.arc(-.58*ks,-1.78*ks,.15*ks,0,Math.PI*2);ctx.arc(.58*ks,-1.78*ks,.15*ks,0,Math.PI*2);ctx.fill();
+  ctx.shadowColor="#38bdf8";ctx.shadowBlur=14;ctx.fillStyle="#38bdf8";
+  ctx.beginPath();ctx.arc(-.58*ks,-1.78*ks,.16*ks,0,Math.PI*2);ctx.arc(.58*ks,-1.78*ks,.16*ks,0,Math.PI*2);ctx.fill();
   ctx.shadowBlur=0;ctx.restore();
 
   for(let i=1;i<ball.tr.length;i++){
@@ -257,7 +290,6 @@ function loop(now){
     ctx.strokeStyle=`rgba(190,242,100,${(i/ball.tr.length)*.35})`;ctx.lineWidth=Math.max(2,.2*p1.s*(i/ball.tr.length));
     ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.lineTo(p1.x,p1.y);ctx.stroke();
   }
-
   const sp=proj(ball.x,0,ball.z),bp=proj(ball.x,ball.y,ball.z),br=Math.max(5.5,.24*bp.s);
   ctx.fillStyle="#00000077";ctx.beginPath();ctx.ellipse(sp.x,sp.y,br*1.25,br*.45,0,0,Math.PI*2);ctx.fill();
   ctx.save();ctx.translate(bp.x,bp.y);ctx.rotate(ball.rot);
@@ -283,3 +315,4 @@ $("bSnd").textContent=d.snd?"🔊":"🔇";upd();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
+
