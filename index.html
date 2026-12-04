@@ -1,489 +1,1281 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
-<title>GOALFIesta — Football Arena</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <title>GOALFIESTA — Football Arena</title>
 
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 
-<style>
-:root{
-  --bg:#0b1020;--surface:#121a2e;--surface2:#19233a;--line:#ffffff13;
-  --white:#f5f7ff;--muted:#98a4bd;--lime:#c8ff4d;--cyan:#52e0d0;
-  --gold:#ffd166;--red:#ff617c;--radius:20px;
-}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26365d 0,#0b1020 55%);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button,input,select{font:inherit}
-button{cursor:pointer;color:inherit}
-.app{max-width:1120px;margin:auto;padding:0 18px 106px}
-header{position:sticky;top:0;z-index:10;margin:0 -18px;padding:13px 18px;background:#0b1020d9;border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
-.header-inner{max-width:1084px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
-.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:950;letter-spacing:.4px}
-.brandmark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,var(--lime),#75e8b4);color:#101827;font-size:21px;box-shadow:0 5px 24px #c8ff4d38}
-.brand span{color:var(--lime)}
-.header-right{display:flex;align-items:center;gap:9px}
-.balance{padding:9px 12px;background:#ffffff0a;border:1px solid var(--line);border-radius:13px;font-size:13px;font-weight:800}
-.wallet-btn,.primary,.secondary{border:0;border-radius:13px;padding:11px 15px;font-size:13px;font-weight:850;transition:.2s}
-.wallet-btn,.primary{background:var(--lime);color:#111827}
-.wallet-btn:hover,.primary:hover{transform:translateY(-1px);filter:brightness(1.05)}
-.secondary{background:#ffffff0b;border:1px solid var(--line)}
-.secondary:hover{background:#ffffff14}
-.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;padding:24px 0 14px}
-.hero-copy,.hero-rank{background:linear-gradient(135deg,#182440,#121a2e);border:1px solid var(--line);border-radius:24px;padding:24px;position:relative;overflow:hidden}
-.hero-copy:after{content:"⚽";position:absolute;font-size:170px;right:14px;bottom:-52px;opacity:.055;transform:rotate(-18deg)}
-.eyebrow{color:var(--lime);font-size:11px;font-weight:900;letter-spacing:1.7px;text-transform:uppercase}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.03;letter-spacing:-1.8px;margin:12px 0}
-.hero-copy p,.muted{color:var(--muted);font-size:13px;line-height:1.55}
-.hero-actions{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
-.hero-rank{display:flex;flex-direction:column;justify-content:space-between;min-height:190px;background:radial-gradient(circle at 90% 10%,#c8ff4d19,transparent 45%),linear-gradient(135deg,#1c2944,#121a2e)}
-.rank-top{display:flex;justify-content:space-between;align-items:center}
-.pill{font-size:11px;padding:6px 9px;background:#ffffff0c;border:1px solid var(--line);border-radius:99px;color:var(--muted)}
-.rank-icon{font-size:36px}
-.rank-name{font-size:24px;font-weight:900;margin:14px 0 3px}
-.progress{height:7px;border-radius:99px;background:#ffffff13;overflow:hidden;margin:11px 0}
-.progress i{display:block;height:100%;width:34%;border-radius:inherit;background:linear-gradient(90deg,var(--lime),var(--cyan))}
-.progress-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 16px}
-.stat{padding:13px 15px;background:#ffffff08;border:1px solid var(--line);border-radius:16px}
-.stat-label{font-size:11px;color:var(--muted)}.stat-value{font-size:19px;font-weight:900;margin-top:4px}
-.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.75fr);gap:15px;align-items:start}
-.panel{background:linear-gradient(160deg,#151f35,#11192b);border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:15px}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
-.panel h2{font-size:16px;margin:0;letter-spacing:-.2px}
-.label{font-size:11px;color:var(--muted)}
-.arena{position:relative;border-radius:17px;overflow:hidden;background:#174f3c}
-#pitch{display:block;width:100%;height:340px;touch-action:none}
-.arena-overlay{position:absolute;left:12px;top:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
-.game-tag{padding:7px 10px;border:1px solid #ffffff25;background:#09130ca8;backdrop-filter:blur(8px);border-radius:11px;font-size:11px;font-weight:800}
-.arena-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
-.arena-help{font-size:11px;color:var(--muted)}
-.power-shell{height:6px;background:#ffffff12;border-radius:99px;overflow:hidden;margin-top:8px}
-.power-shell i{display:block;width:0;height:100%;background:var(--lime);border-radius:inherit}
-.queue-card{background:linear-gradient(145deg,#202b46,#171f33);border:1px solid #ffffff17;border-radius:17px;padding:15px}
-.queue-card p{margin:6px 0 14px}
-.form-row{display:flex;gap:8px}
-select,input{color:var(--white);background:#0d1527;border:1px solid var(--line);border-radius:11px;padding:10px}
-select{flex:1;min-width:0}
-.full{width:100%}
-.connection{display:none;margin-top:10px;padding:11px;background:#ffffff08;border-radius:12px;font-size:12px;color:var(--muted)}
-.connection.show{display:block}
-.match-status{display:flex;align-items:center;gap:9px;margin-top:11px;font-size:12px;color:var(--muted)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-.feed{display:flex;flex-direction:column;gap:8px}
-.feed-item{display:flex;align-items:center;gap:10px;padding:10px;background:#ffffff06;border-radius:12px}
-.avatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#243352;font-size:17px}
-.feed-copy{flex:1;min-width:0}.feed-copy b{font-size:12px}.feed-copy div{font-size:10px;color:var(--muted);margin-top:3px}
-.feed-score{font-size:12px;font-weight:900;color:var(--lime)}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.player-card{padding:12px;border:1px solid #ffffff17;border-radius:15px;min-height:118px;background:linear-gradient(140deg,#25395a,#17223a);position:relative;overflow:hidden}
-.player-card:after{content:"";position:absolute;width:90px;height:90px;border:1px solid #ffffff10;border-radius:50%;right:-30px;bottom:-35px}
-.player-top{display:flex;justify-content:space-between;align-items:center;font-size:25px}
-.rating{color:var(--lime);font-size:19px;font-weight:950}
-.player-name{font-size:12px;font-weight:850;margin-top:11px}
-.player-meta{font-size:10px;color:var(--muted);margin-top:3px}
-.chat-list{height:175px;overflow:auto;padding:10px;background:#0b1221;border:1px solid var(--line);border-radius:13px}
-.chat-msg{width:fit-content;max-width:90%;padding:8px 10px;margin:5px 0;background:#1d2b43;border-radius:11px;font-size:12px;overflow-wrap:anywhere}
-.chat-msg.mine{margin-left:auto;background:#344623}
-.chat-send{display:flex;gap:7px;margin-top:8px}.chat-send input{flex:1;min-width:0}
-.bottom-nav{position:fixed;z-index:15;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#0b1020eF;border-top:1px solid var(--line);backdrop-filter:blur(18px);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
-.nav-inner{width:min(720px,100%);display:flex;justify-content:space-around}
-.nav-btn{background:none;border:0;color:#8390aa;min-width:62px;padding:3px 7px;font-size:10px;font-weight:750}
-.nav-btn span{display:block;font-size:19px;margin-bottom:2px}.nav-btn.active{color:var(--lime)}
-.page{display:none}.page.active{display:block}
-.toast{position:fixed;z-index:30;bottom:85px;left:50%;transform:translateX(-50%);background:#efffd2;color:#13200d;padding:10px 15px;border-radius:99px;font-size:12px;font-weight:850;display:none;max-width:90%;text-align:center}
-.modal{display:none;position:fixed;z-index:25;inset:0;background:#050810c9;align-items:center;justify-content:center;padding:20px}
-.modal.show{display:flex}.modal-box{width:min(390px,100%);background:#18233a;border:1px solid var(--line);border-radius:21px;padding:23px;text-align:center}
-.modal-box h2{margin:8px 0}.modal-box p{color:var(--muted);font-size:13px;line-height:1.5}
-@media(max-width:760px){
- .hero{grid-template-columns:1fr;padding-top:15px}.hero-rank{min-height:145px}
- .layout{grid-template-columns:1fr}.aside-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.aside-grid .panel{margin-bottom:0}
-}
-@media(max-width:480px){
- .app{padding-left:12px;padding-right:12px}.header-inner{gap:7px}.brand{font-size:14px}.brandmark{width:32px;height:32px}
- .balance{padding:8px;font-size:11px}.wallet-btn{padding:9px 10px;font-size:11px}
- .hero-copy,.hero-rank{padding:18px}.hero-copy p{max-width:85%}
- #pitch{height:300px}.arena-footer{align-items:flex-start;flex-direction:column}
- .aside-grid{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:11px}.stat-value{font-size:16px}
-}
-</style>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2e;
+      --surface-2: #19233a;
+      --line: #ffffff13;
+      --white: #f5f7ff;
+      --muted: #98a4bd;
+      --lime: #c8ff4d;
+      --cyan: #52e0d0;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--white);
+      background: radial-gradient(ellipse at 50% -20%, #26365d 0, var(--bg) 55%);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+
+    .app { max-width: 1120px; margin: auto; padding: 0 18px 106px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      margin: 0 -18px;
+      padding: 13px 18px;
+      background: #0b1020e8;
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+
+    .header-inner {
+      max-width: 1084px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 950;
+      letter-spacing: .4px;
+    }
+
+    .brandmark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #101827;
+      background: linear-gradient(135deg, var(--lime), #75e8b4);
+      box-shadow: 0 5px 24px #c8ff4d38;
+      font-size: 21px;
+    }
+
+    .brand > span { color: var(--lime); }
+    .header-right { display: flex; align-items: center; gap: 9px; }
+
+    .balance {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #ffffff0a;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .wallet-btn, .primary, .secondary {
+      border: 0;
+      border-radius: 13px;
+      padding: 11px 15px;
+      font-size: 13px;
+      font-weight: 850;
+      transition: .2s;
+    }
+
+    .wallet-btn, .primary { color: #111827; background: var(--lime); }
+    .wallet-btn:hover, .primary:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .secondary { background: #ffffff0b; border: 1px solid var(--line); }
+    .secondary:hover { background: #ffffff14; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 16px;
+      padding: 24px 0 14px;
+    }
+
+    .hero-copy, .hero-rank {
+      position: relative;
+      overflow: hidden;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(135deg, #182440, #121a2e);
+    }
+
+    .hero-copy::after {
+      content: "⚽";
+      position: absolute;
+      right: 14px;
+      bottom: -52px;
+      opacity: .055;
+      transform: rotate(-18deg);
+      font-size: 170px;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      color: var(--lime);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 12px 0;
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.03;
+      letter-spacing: -1.8px;
+    }
+
+    .hero-copy p, .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+
+    .hero-rank {
+      display: flex;
+      min-height: 190px;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 90% 10%, #c8ff4d19, transparent 45%),
+        linear-gradient(135deg, #1c2944, #121a2e);
+    }
+
+    .rank-top { display: flex; align-items: center; justify-content: space-between; }
+    .pill {
+      padding: 6px 9px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: #ffffff0c;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .rank-icon { font-size: 36px; }
+    .rank-name { margin: 14px 0 3px; font-size: 24px; font-weight: 900; }
+
+    .progress { height: 7px; overflow: hidden; margin: 11px 0; border-radius: 99px; background: #ffffff13; }
+    .progress i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--lime), var(--cyan)); }
+    .progress-caption { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 16px; }
+    .stat { padding: 13px 15px; border: 1px solid var(--line); border-radius: 16px; background: #ffffff08; }
+    .stat-label, .label { color: var(--muted); font-size: 11px; }
+    .stat-value { margin-top: 4px; font-size: 19px; font-weight: 900; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, .75fr);
+      align-items: start;
+      gap: 15px;
+    }
+
+    .panel {
+      margin-bottom: 15px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(160deg, #151f35, #11192b);
+    }
+
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+    .panel h2 { margin: 0; font-size: 16px; letter-spacing: -.2px; }
+
+    .arena { position: relative; overflow: hidden; border-radius: 17px; background: #174f3c; }
+    #pitch { display: block; width: 100%; height: 340px; touch-action: none; }
+
+    .arena-overlay {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      left: 12px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .game-tag {
+      padding: 7px 10px;
+      border: 1px solid #ffffff25;
+      border-radius: 11px;
+      background: #09130ca8;
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .arena-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+    .arena-help { color: var(--muted); font-size: 11px; }
+    .power-shell { height: 6px; overflow: hidden; margin-top: 8px; border-radius: 99px; background: #ffffff12; }
+    .power-shell i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--lime); }
+
+    .queue-card { padding: 15px; border: 1px solid #ffffff17; border-radius: 17px; background: linear-gradient(145deg, #202b46, #171f33); }
+    .queue-card p { margin: 6px 0 14px; }
+    .form-row { display: flex; gap: 8px; }
+
+    select, input {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--white);
+      background: #0d1527;
+    }
+
+    select { flex: 1; }
+    .full { width: 100%; }
+
+    .connection {
+      display: none;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 12px;
+      color: var(--muted);
+      background: #ffffff08;
+      font-size: 12px;
+    }
+
+    .connection.show { display: block; }
+    .match-status { display: flex; align-items: center; gap: 9px; margin-top: 11px; color: var(--muted); font-size: 12px; }
+    .dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+
+    .feed { display: flex; flex-direction: column; gap: 8px; }
+    .feed-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: #ffffff06; }
+    .avatar { width: 34px; height: 34px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #243352; font-size: 17px; }
+    .feed-copy { flex: 1; min-width: 0; }
+    .feed-copy b { font-size: 12px; }
+    .feed-copy div { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .feed-score { color: var(--lime); font-size: 12px; font-weight: 900; }
+
+    .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .player-card {
+      position: relative;
+      min-height: 118px;
+      overflow: hidden;
+      padding: 12px;
+      border: 1px solid #ffffff17;
+      border-radius: 15px;
+      background: linear-gradient(140deg, #25395a, #17223a);
+    }
+
+    .player-card::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      bottom: -35px;
+      width: 90px;
+      height: 90px;
+      border: 1px solid #ffffff10;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .player-top { display: flex; align-items: center; justify-content: space-between; font-size: 25px; }
+    .rating { color: var(--lime); font-size: 19px; font-weight: 950; }
+    .player-name { margin-top: 11px; font-size: 12px; font-weight: 850; }
+    .player-meta { margin-top: 3px; color: var(--muted); font-size: 10px; }
+
+    .chat-list { height: 175px; overflow: auto; padding: 10px; border: 1px solid var(--line); border-radius: 13px; background: #0b1221; }
+    .chat-msg { width: fit-content; max-width: 90%; overflow-wrap: anywhere; margin: 5px 0; padding: 8px 10px; border-radius: 11px; background: #1d2b43; font-size: 12px; }
+    .chat-msg.mine { margin-left: auto; background: #344623; }
+    .chat-send { display: flex; gap: 7px; margin-top: 8px; }
+    .chat-send input { flex: 1; }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 15;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      justify-content: center;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: #0b1020ef;
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-inner { display: flex; width: min(720px, 100%); justify-content: space-around; }
+    .nav-btn { min-width: 62px; padding: 3px 7px; border: 0; color: #8390aa; background: none; font-size: 10px; font-weight: 750; }
+    .nav-btn span { display: block; margin-bottom: 2px; font-size: 19px; }
+    .nav-btn.active { color: var(--lime); }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .toast {
+      position: fixed;
+      z-index: 30;
+      bottom: 85px;
+      left: 50%;
+      display: none;
+      max-width: 90%;
+      padding: 10px 15px;
+      transform: translateX(-50%);
+      border-radius: 99px;
+      color: #13200d;
+      background: #efffd2;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .modal {
+      position: fixed;
+      z-index: 25;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #050810c9;
+    }
+
+    .modal.show { display: flex; }
+    .modal-box { width: min(390px, 100%); padding: 23px; border: 1px solid var(--line); border-radius: 21px; background: #18233a; text-align: center; }
+    .modal-box h2 { margin: 8px 0; }
+    .modal-box p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; padding-top: 15px; }
+      .hero-rank { min-height: 145px; }
+      .layout { grid-template-columns: 1fr; }
+      .aside-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .aside-grid .panel { margin-bottom: 0; }
+    }
+
+    @media (max-width: 480px) {
+      .app { padding-right: 12px; padding-left: 12px; }
+      .header-inner { gap: 7px; }
+      .brand { gap: 7px; font-size: 14px; }
+      .brandmark { width: 32px; height: 32px; }
+      .balance { padding: 8px; font-size: 11px; }
+      .wallet-btn { padding: 9px 10px; font-size: 11px; }
+      .hero-copy, .hero-rank { padding: 18px; }
+      .hero-copy p { max-width: 85%; }
+      #pitch { height: 300px; }
+      .arena-footer { align-items: flex-start; flex-direction: column; }
+      .aside-grid { grid-template-columns: 1fr; }
+      .stats { gap: 7px; }
+      .stat { padding: 11px; }
+      .stat-value { font-size: 16px; }
+    }
+  </style>
 </head>
+
 <body>
-
-<header>
-  <div class="header-inner">
-    <div class="brand"><div class="brandmark">⚽</div>GOAL<span>FIESTA</span></div>
-    <div class="header-right">
-      <div class="balance">🪙 <b id="coins">250</b></div>
-      <button class="wallet-btn" id="walletButton">Cüzdan bağla</button>
+  <header>
+    <div class="header-inner">
+      <div class="brand"><div class="brandmark">⚽</div>GOAL<span>FIESTA</span></div>
+      <div class="header-right">
+        <div class="balance">🪙 <b id="coins">250</b></div>
+        <button class="wallet-btn" id="walletButton" type="button">Cüzdan bağla</button>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
-<main class="app">
-  <div class="page active" id="page-home">
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow">Dünya sahası seni bekliyor</div>
-        <h1>Şutunu çek.<br>Adını yazdır.</h1>
-        <p>Penaltı becerini göster, oyuncu kartlarını topla ve canlı arenada rakiplerle karşılaş.</p>
-        <div class="hero-actions">
-          <button class="primary" id="scrollArena">⚽ Sahaya çık</button>
-          <button class="secondary" data-open="match">🌐 Rakip bul</button>
-        </div>
-      </div>
-      <div class="hero-rank">
-        <div class="rank-top"><span class="pill">SEZON 01 · DEVAM EDİYOR</span><span class="rank-icon">🥉</span></div>
-        <div><div class="rank-name" id="heroLeague">Bronz Lig</div><div class="label"><span id="points">0</span> sezon puanı</div>
-          <div class="progress"><i id="leagueProgress"></i></div>
-          <div class="progress-caption"><span>Bir sonraki lige ilerleme</span><span id="progressText">0 / 100</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="stats">
-      <div class="stat"><div class="stat-label">Toplam galibiyet</div><div class="stat-value" id="wins">0</div></div>
-      <div class="stat"><div class="stat-label">En iyi seri</div><div class="stat-value" id="best">0 gol</div></div>
-      <div class="stat"><div class="stat-label">Oyuncu seviyesi</div><div class="stat-value" id="level">Seviye 1</div></div>
-    </section>
-
-    <div class="layout">
-      <div>
-        <section class="panel" id="arenaPanel">
-          <div class="panel-head"><h2>Penaltı antrenmanı</h2><span class="pill">TEK OYUNCULU</span></div>
-          <div class="arena">
-            <canvas id="pitch"></canvas>
-            <div class="arena-overlay"><div class="game-tag">🏟️ GOALFIESTA ARENA</div><div class="game-tag"><span id="goalCount">0</span> / 10</div></div>
+  <main class="app">
+    <section class="page active" id="page-home">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Dünya sahası seni bekliyor</div>
+          <h1>Şutunu çek.<br>Adını yazdır.</h1>
+          <p>Penaltı becerini göster, oyuncu kartlarını topla ve canlı arenada rakiplerle karşılaş.</p>
+          <div class="hero-actions">
+            <button class="primary" id="scrollArena" type="button">⚽ Sahaya çık</button>
+            <button class="secondary" data-open="match" type="button">🌐 Rakip bul</button>
           </div>
-          <div class="arena-footer">
-            <div style="flex:1"><div class="arena-help" id="gameHelp">Kalede hedef seç. Basılı tut ve bırakınca şut çek.</div><div class="power-shell"><i id="powerBar"></i></div></div>
-            <button class="secondary" id="restart">Yeniden başlat</button>
-          </div>
-        </section>
-      </div>
+        </div>
 
-      <aside class="aside-grid">
-        <section class="panel">
-          <div class="panel-head"><h2>Canlı maç merkezi</h2><span class="pill">ONLINE</span></div>
-          <div class="queue-card">
-            <div style="font-weight:850;font-size:13px">Uluslararası eşleşme</div>
-            <p class="muted">Bölgeni seç ve yakın seviyedeki bir rakiple eşleş.</p>
-            <div class="form-row">
-              <select id="region"><option value="auto">Otomatik bölge</option><option value="eu">Avrupa</option><option value="asia">Asya</option><option value="na">Kuzey Amerika</option><option value="sa">Güney Amerika</option></select>
+        <div class="hero-rank">
+          <div class="rank-top">
+            <span class="pill">SEZON 01 · DEVAM EDİYOR</span>
+            <span class="rank-icon" id="leagueIcon">🥉</span>
+          </div>
+          <div>
+            <div class="rank-name" id="heroLeague">Bronz Lig</div>
+            <div class="label"><span id="points">0</span> sezon puanı</div>
+            <div class="progress"><i id="leagueProgress"></i></div>
+            <div class="progress-caption">
+              <span>Bir sonraki lige ilerleme</span>
+              <span id="progressText">0 / 100</span>
             </div>
-            <button class="primary full" id="findMatch" style="margin-top:8px">Rakip bul</button>
-            <div class="match-status" id="matchStatus"><span class="dot"></span><span>Maç kuyruğuna katılmaya hazır</span></div>
-            <div class="connection" id="matchConnection">Canlı eşleşme için sunucu adresini JavaScript ayarlarında tanımla.</div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section class="panel">
-          <div class="panel-head"><h2>Sıralama</h2><span class="label">SEZON</span></div>
-          <div class="feed" id="leaderboard"></div>
-        </section>
+      <section class="stats">
+        <div class="stat"><div class="stat-label">Toplam galibiyet</div><div class="stat-value" id="wins">0</div></div>
+        <div class="stat"><div class="stat-label">En iyi seri</div><div class="stat-value" id="best">0 gol</div></div>
+        <div class="stat"><div class="stat-label">Oyuncu seviyesi</div><div class="stat-value" id="level">Seviye 1</div></div>
+      </section>
 
-        <section class="panel">
-          <div class="panel-head"><h2>Oyuncu kartların</h2><button class="secondary" id="openCards" style="padding:7px 9px;font-size:11px">Tümü</button></div>
-          <div class="cards" id="cards"></div>
-        </section>
+      <div class="layout">
+        <div>
+          <section class="panel" id="arenaPanel">
+            <div class="panel-head">
+              <h2>Penaltı antrenmanı</h2>
+              <span class="pill">TEK OYUNCULU</span>
+            </div>
 
-        <section class="panel">
-          <div class="panel-head"><h2>Arena sohbeti</h2><span class="pill">GLOBAL</span></div>
-          <div class="chat-list" id="chatList"></div>
-          <div class="chat-send"><input id="chatInput" maxlength="180" placeholder="Mesaj yaz…"><button class="primary" id="sendMessage">Gönder</button></div>
-          <div class="connection" id="chatConnection">Canlı sohbet için WebSocket sunucusu yapılandırılmalı.</div>
-        </section>
-      </aside>
+            <div class="arena">
+              <canvas id="pitch" aria-label="Penaltı oyunu sahası"></canvas>
+              <div class="arena-overlay">
+                <div class="game-tag">🏟️ GOALFIESTA ARENA</div>
+                <div class="game-tag"><span id="goalCount">0</span> / 10</div>
+              </div>
+            </div>
+
+            <div class="arena-footer">
+              <div style="flex:1">
+                <div class="arena-help" id="gameHelp">Kalede hedef seç. Basılı tut ve bırakınca şut çek.</div>
+                <div class="power-shell"><i id="powerBar"></i></div>
+              </div>
+              <button class="secondary" id="restart" type="button">Yeniden başlat</button>
+            </div>
+          </section>
+        </div>
+
+        <aside class="aside-grid">
+          <section class="panel">
+            <div class="panel-head"><h2>Canlı maç merkezi</h2><span class="pill">ONLINE</span></div>
+            <div class="queue-card">
+              <div style="font-weight:850;font-size:13px">Uluslararası eşleşme</div>
+              <p class="muted">Bölgeni seç ve yakın seviyedeki bir rakiple eşleş.</p>
+              <div class="form-row">
+                <select id="region" aria-label="Bölge seç">
+                  <option value="auto">Otomatik bölge</option>
+                  <option value="eu">Avrupa</option>
+                  <option value="asia">Asya</option>
+                  <option value="na">Kuzey Amerika</option>
+                  <option value="sa">Güney Amerika</option>
+                </select>
+              </div>
+              <button class="primary full" id="findMatch" type="button" style="margin-top:8px">Rakip bul</button>
+              <div class="match-status" id="matchStatus"><span class="dot"></span><span>Maç kuyruğuna katılmaya hazır</span></div>
+              <div class="connection" id="matchConnection">Canlı eşleşme için WebSocket sunucusu yapılandırılmalı.</div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Sıralama</h2><span class="label">SEZON</span></div>
+            <div class="feed" id="leaderboard"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Oyuncu kartların</h2>
+              <button class="secondary" id="openCards" type="button" style="padding:7px 9px;font-size:11px">Tümü</button>
+            </div>
+            <div class="cards" id="cards"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Arena sohbeti</h2><span class="pill">GLOBAL</span></div>
+            <div class="chat-list" id="chatList" aria-live="polite"></div>
+            <div class="chat-send">
+              <input id="chatInput" maxlength="180" placeholder="Mesaj yaz…" aria-label="Sohbet mesajı">
+              <button class="primary" id="sendMessage" type="button">Gönder</button>
+            </div>
+            <div class="connection" id="chatConnection">Canlı sohbet için WebSocket sunucusu yapılandırılmalı.</div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section class="page" id="page-cards">
+      <section class="panel">
+        <div class="panel-head"><h2>Oyuncu koleksiyonun</h2><span class="pill">KARTLAR</span></div>
+        <p class="muted">Kart verileri bu demoda bu tarayıcıda saklanır.</p>
+        <div class="cards" id="allCards"></div>
+      </section>
+    </section>
+
+    <section class="page" id="page-league">
+      <section class="panel">
+        <div class="panel-head"><h2>Sezon sıralaması</h2><span class="pill">LİG</span></div>
+        <div class="feed" id="fullLeaderboard"></div>
+      </section>
+    </section>
+
+    <section class="page" id="page-match">
+      <section class="panel">
+        <div class="panel-head"><h2>Canlı maç</h2><span class="pill">MULTIPLAYER</span></div>
+        <p class="muted">Gerçek eşleştirme, senkronize skor ve sohbet için oyun sunucusu gerekir.</p>
+        <button class="primary" id="matchPageFind" type="button">Rakip bul</button>
+        <div class="connection show">Sunucu ayarlanmadan canlı eşleşme başlatılamaz.</div>
+      </section>
+    </section>
+
+    <section class="page" id="page-profile">
+      <section class="panel">
+        <div class="panel-head"><h2>Oyuncu profili</h2><span class="pill">PROFİL</span></div>
+        <div class="feed-item">
+          <div class="avatar">⚽</div>
+          <div class="feed-copy">
+            <b id="profileName">GoalFiesta Oyuncusu</b>
+            <div id="walletState">Cüzdan bağlı değil</div>
+          </div>
+        </div>
+        <p class="muted" style="margin-top:14px">Cüzdan bağlantısı TON Connect üzerinden yapılır. Manifest URL’sini kendi HTTPS alan adınla güncelle.</p>
+        <div id="ton-connect"></div>
+      </section>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Ana menü">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-page="home" type="button"><span>⚽</span>Oyun</button>
+      <button class="nav-btn" data-page="cards" type="button"><span>🃏</span>Kartlar</button>
+      <button class="nav-btn" data-page="league" type="button"><span>🏆</span>Lig</button>
+      <button class="nav-btn" data-page="match" type="button"><span>🌐</span>Maç</button>
+      <button class="nav-btn" data-page="profile" type="button"><span>👤</span>Profil</button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div style="font-size:42px">⚽</div>
+      <h2 id="modalTitle"></h2>
+      <p id="modalText"></p>
+      <button class="primary full" id="closeModal" type="button">Devam et</button>
     </div>
   </div>
 
-  <div class="page" id="page-cards">
-    <section class="panel"><div class="panel-head"><h2>Oyuncu koleksiyonun</h2><span class="pill">KARTLAR</span></div><p class="muted">Kadronu oluştur. Kart verileri bu demoda bu tarayıcıda saklanır.</p><div class="cards" id="allCards"></div></section>
-  </div>
-
-  <div class="page" id="page-league">
-    <section class="panel"><div class="panel-head"><h2>Sezon sıralaması</h2><span class="pill">LİG</span></div><div class="feed" id="fullLeaderboard"></div></section>
-  </div>
-
-  <div class="page" id="page-match">
-    <section class="panel"><div class="panel-head"><h2>Canlı maç</h2><span class="pill">MULTIPLAYER</span></div><p class="muted">Bu arayüz canlı maç sunucusuna bağlanmaya hazır. Gerçek eşleştirme, senkronize skor ve sohbet için oyun sunucusu gerekir.</p><button class="primary" id="matchPageFind">Rakip bul</button><div class="connection show">Sunucu ayarlanmadan canlı eşleşme başlatılamaz.</div></section>
-  </div>
-
-  <div class="page" id="page-profile">
-    <section class="panel"><div class="panel-head"><h2>Oyuncu profili</h2><span class="pill">PROFİL</span></div><div class="feed-item"><div class="avatar">⚽</div><div class="feed-copy"><b id="profileName">GoalFiesta Oyuncusu</b><div id="walletState">Cüzdan bağlı değil</div></div></div><p class="muted" style="margin-top:14px">Cüzdan bağlantısı TON Connect üzerinden yapılır. Manifest URL’sini kendi HTTPS alan adınla güncelle.</p><div id="ton-connect"></div></section>
-  </div>
-</main>
-
-<nav class="bottom-nav"><div class="nav-inner">
-  <button class="nav-btn active" data-page="home"><span>⚽</span>Oyun</button>
-  <button class="nav-btn" data-page="cards"><span>🃏</span>Kartlar</button>
-  <button class="nav-btn" data-page="league"><span>🏆</span>Lig</button>
-  <button class="nav-btn" data-page="match"><span>🌐</span>Maç</button>
-  <button class="nav-btn" data-page="profile"><span>👤</span>Profil</button>
-</div></nav>
-
-<div class="toast" id="toast"></div>
-<div class="modal" id="modal"><div class="modal-box"><div style="font-size:42px">⚽</div><h2 id="modalTitle"></h2><p id="modalText"></p><button class="primary full" id="closeModal">Devam et</button></div></div>
-
-<script>
-/* Canlı servisleri kullanmak için bu alanları kendi sunucu adreslerinle doldur. */
-const CONFIG = {
-  tonManifestUrl: "https://YOUR-DOMAIN.com/tonconnect-manifest.json",
-  apiBaseUrl: "",       // Örn: "https://api.your-domain.com"
-  websocketUrl: ""      // Örn: "wss://api.your-domain.com/live"
-};
-
-(() => {
-"use strict";
-const $ = id => document.getElementById(id);
-const KEY = "goalf_live_ui_v1";
-const defaults = {
-  coins:250,xp:0,points:0,wins:0,best:0,score:0,round:0,league:0,
-  cards:[
-    {name:"Milan Rossi",pos:"ATK",rating:88,flag:"🇮🇹",emoji:"⚡"},
-    {name:"Kenji Sato",pos:"MID",rating:84,flag:"🇯🇵",emoji:"🎯"},
-    {name:"Lucas Silva",pos:"GK",rating:91,flag:"🇧🇷",emoji:"🧤"},
-    {name:"Alex Morgan",pos:"DEF",rating:86,flag:"🇺🇸",emoji:"🛡️"}
-  ],
-  chat:[{mine:false,text:"Arena'ya hoş geldin! ⚽"}]
-};
-let data;
-try { data={...defaults,...JSON.parse(localStorage.getItem(KEY)||"{}")}; }
-catch { data={...defaults}; }
-const leagueList=[
-  {name:"Bronz Lig",icon:"🥉",limit:100},
-  {name:"Gümüş Lig",icon:"🥈",limit:250},
-  {name:"Altın Lig",icon:"🥇",limit:500},
-  {name:"Elmas Lig",icon:"💎",limit:900},
-  {name:"Dünya Yıldızı",icon:"🌟",limit:1500}
-];
-let socket=null, queueTimer=null;
-
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function notify(text){
-  const t=$("toast");t.textContent=text;t.style.display="block";
-  clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.style.display="none",2600);
-}
-function currentLeague(){return leagueList[Math.min(data.league,leagueList.length-1)]}
-function renderCards(target){
-  $(target).innerHTML=data.cards.map(c=>`
-    <article class="player-card">
-      <div class="player-top"><span>${c.flag} ${c.emoji}</span><span class="rating">${c.rating}</span></div>
-      <div class="player-name">${esc(c.name)}</div>
-      <div class="player-meta">${esc(c.pos)} · ELİT OYUNCU</div>
-    </article>`).join("");
-}
-function renderLeaderboard(target){
-  const names=["GoalKing","Luna FC","SakuraStriker","BlueFalcon","Sen"];
-  const rows=names.map((name,i)=>({name,score:i===4?data.points:Math.max(0,820-i*126+(data.wins*17%63)),self:i===4}));
-  rows.sort((a,b)=>b.score-a.score);
-  $(target).innerHTML=rows.map((r,i)=>`
-    <div class="feed-item"><div class="avatar">${i===0?"👑":"⚽"}</div>
-    <div class="feed-copy"><b>${r.self?"Sen":r.name}</b><div>${r.self?currentLeague().name:"Uluslararası oyuncu"}</div></div>
-    <div class="feed-score">${r.score}</div></div>`).join("");
-}
-function renderChat(){
-  $("chatList").innerHTML=data.chat.map(m=>`<div class="chat-msg ${m.mine?"mine":""}">${esc(m.text)}</div>`).join("");
-  $("chatList").scrollTop=$("chatList").scrollHeight;
-}
-function render(){
-  const l=currentLeague(),next=leagueList[data.league+1];
-  $("coins").textContent=data.coins.toLocaleString("tr-TR");
-  $("wins").textContent=data.wins;$("best").textContent=data.best+" gol";
-  $("level").textContent="Seviye "+(1+Math.floor(data.xp/100));
-  $("points").textContent=data.points;$("heroLeague").textContent=l.name;
-  $("goalCount").textContent=data.score;
-  const base=data.league?leagueList[data.league-1].limit:0;
-  const pct=next?Math.min(100,Math.max(0,(data.points-base)/(next.limit-base)*100)):100;
-  $("leagueProgress").style.width=pct+"%";
-  $("progressText").textContent=next?`${data.points} / ${next.limit}`:"En yüksek lig";
-  renderCards("cards");renderCards("allCards");
-  renderLeaderboard("leaderboard");renderLeaderboard("fullLeaderboard");
-  renderChat();save();
-}
-
-/* Sayfa geçişleri */
-function openPage(name){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
-  $("page-"+name).classList.add("active");
-}
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
-document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.open)));
-$("scrollArena").onclick=()=>$("arenaPanel").scrollIntoView({behavior:"smooth"});
-$("openCards").onclick=()=>openPage("cards");
-
-/* TON Connect: HTTPS ve geçerli manifest dosyası zorunludur. */
-let tonUI=null;
-function setupWallet(){
-  const valid=CONFIG.tonManifestUrl.startsWith("https://")&&!CONFIG.tonManifestUrl.includes("YOUR-DOMAIN");
-  if(!window.TON_CONNECT_UI){$("walletButton").onclick=()=>notify("TON Connect yüklenemedi.");return}
-  if(!valid){
-    $("walletButton").onclick=()=>notify("Önce CONFIG.tonManifestUrl değerini kendi manifest adresinle değiştir.");
-    return;
-  }
-  try{
-    tonUI=new TON_CONNECT_UI.TonConnectUI({
-      manifestUrl:CONFIG.tonManifestUrl,
-      buttonRootId:"ton-connect"
-    });
-    tonUI.onStatusChange(wallet=>{
-      if(wallet){
-        const address=wallet.account.address;
-        const short=address.slice(0,5)+"…"+address.slice(-4);
-        $("walletButton").textContent=short;
-        $("walletState").textContent="Bağlı: "+short;
-      }else{
-        $("walletButton").textContent="Cüzdan bağla";
-        $("walletState").textContent="Cüzdan bağlı değil";
-      }
-    });
-    $("walletButton").onclick=()=>tonUI.openModal();
-  }catch(e){$("walletButton").onclick=()=>notify("Cüzdan bağlantısı yapılandırılamadı.")}
-}
-
-/* WebSocket bağlantısı: sunucu protokolü queue/join/chat/shot mesajlarını desteklemeli. */
-function connectSocket(){
-  if(!CONFIG.websocketUrl){$("matchConnection").classList.add("show");$("chatConnection").classList.add("show");return false}
-  try{
-    socket=new WebSocket(CONFIG.websocketUrl);
-    socket.onopen=()=>{$("matchStatus").innerHTML='<span class="dot"></span><span>Canlı sunucuya bağlandı</span>'};
-    socket.onmessage=e=>{
-      let msg;try{msg=JSON.parse(e.data)}catch{return}
-      if(msg.type==="match_found"){
-        clearInterval(queueTimer);
-        $("matchStatus").innerHTML=`<span class="dot"></span><span>Rakip bulundu: ${esc(msg.opponent||"Oyuncu")}</span>`;
-        notify("Rakip bulundu. Maç başlıyor!");
-      }
-      if(msg.type==="chat"){data.chat.push({mine:false,text:String(msg.text||"")});renderChat()}
-      if(msg.type==="score"){if(typeof msg.score==="number")$("gameHelp").textContent="Canlı skor: "+msg.score}
+  <script>
+    /*
+      Canlı servisleri etkinleştirmek için aşağıdaki adresleri kendi sunucunla değiştir.
+      WebSocket sunucusu queue, queue_ping, chat ve shot mesajlarını desteklemelidir.
+    */
+    const CONFIG = {
+      tonManifestUrl: "",
+      websocketUrl: ""
     };
-    socket.onclose=()=>{$("matchStatus").innerHTML='<span class="dot"></span><span>Sunucu bağlantısı kesildi</span>'};
-    socket.onerror=()=>notify("Canlı sunucu bağlantı hatası.");
-    return true;
-  }catch{return false}
-}
-function queueForMatch(){
-  if(!CONFIG.websocketUrl){$("matchConnection").classList.add("show");notify("Canlı maç için WebSocket sunucusu yapılandırılmalı.");return}
-  const button=$("findMatch");button.disabled=true;button.textContent="Rakip aranıyor…";
-  $("matchStatus").innerHTML='<span class="dot"></span><span>Rakip aranıyor…</span>';
-  const send=()=>{
-    if(socket?.readyState===WebSocket.OPEN){
-      socket.send(JSON.stringify({type:"queue",region:$("region").value,level:1+Math.floor(data.xp/100)}));
-      clearInterval(queueTimer);queueTimer=setInterval(()=>socket?.readyState===WebSocket.OPEN&&socket.send(JSON.stringify({type:"queue_ping"})),10000);
-      setTimeout(()=>{button.disabled=false;button.textContent="Rakip ara"},700);
-    }else{
-      setTimeout(()=>{button.disabled=false;button.textContent="Rakip ara";notify("Sunucuya bağlanılamadı.")},500);
-    }
-  };
-  if(socket?.readyState===WebSocket.OPEN)send();
-  else{connectSocket();setTimeout(send,500)}
-}
-$("findMatch").onclick=queueForMatch;
-$("matchPageFind").onclick=()=>{openPage("home");queueForMatch()};
 
-/* Sohbet: server varsa canlı yayınla, yoksa yerel demo olarak sakla. */
-function sendChat(){
-  const input=$("chatInput"),text=input.value.trim();if(!text)return;
-  if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"chat",text}));
-  data.chat.push({mine:true,text});data.chat=data.chat.slice(-60);
-  input.value="";renderChat();save();
-}
-$("sendMessage").onclick=sendChat;
-$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat()});
+    (() => {
+      "use strict";
 
-/* Penaltı oyunu */
-const canvas=$("pitch"),ctx=canvas.getContext("2d");
-let W=0,H=0,aim={x:.5,y:.48},charge=false,power=0,powerDir=1;
-let phase="ready",flight=0,target={x:0,y:0},keeper=.5,ball={x:0,y:0},shotMessage="",last=performance.now();
-function sizeCanvas(){
-  const rect=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
-  W=rect.width;H=rect.height;canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);ball={x:W*.5,y:H*.83};
-}
-new ResizeObserver(sizeCanvas).observe(canvas);sizeCanvas();
-function setAim(e){
-  const r=canvas.getBoundingClientRect();
-  aim.x=Math.max(-.1,Math.min(1.1,(e.clientX-r.left)/W));
-  aim.y=Math.max(-.1,Math.min(1.1,(e.clientY-r.top)/H));
-}
-canvas.addEventListener("pointerdown",e=>{
-  if(phase!=="ready")return;e.preventDefault();canvas.setPointerCapture(e.pointerId);
-  setAim(e);charge=true;power=0;powerDir=1;
-});
-canvas.addEventListener("pointermove",e=>{if(charge)setAim(e)});
-canvas.addEventListener("pointerup",()=>{
-  if(!charge)return;charge=false;phase="flight";flight=0;
-  target={x:aim.x*W,y:(.16+aim.y*.55)*H};keeper=Math.random();
-});
-canvas.addEventListener("pointercancel",()=>{charge=false});
-$("restart").onclick=()=>{data.score=0;data.round=0;phase="ready";ball={x:W*.5,y:H*.83};render()};
+      const $ = id => document.getElementById(id);
+      const STORAGE_KEY = "goalf_live_ui_v2";
 
-function finishShot(){
-  const saved=Math.abs(target.x/W-keeper)<.17&&Math.random()<.72;
-  if(saved){shotMessage="KURTARILDI";$("gameHelp").textContent="Kaleci kurtardı. Yeni şut için sahaya dokun."}
-  else if(target.x<W*.07||target.x>W*.93){shotMessage="AUT"}
-  else{
-    shotMessage="GOOOL!";
-    data.score++;data.coins+=10;data.xp+=5;
-    if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"shot",goals:data.score,round:data.round+1}));
-    $("gameHelp").textContent="Gol! Yeni şut için sahaya dokun.";
-  }
-  data.round++;data.best=Math.max(data.best,data.score);render();
-  if(data.round>=10){
-    const goals=data.score,won=goals>=6;
-    if(won){
-      data.wins++;data.points+=20;data.coins+=50;data.xp+=20;
-      while(data.league<leagueList.length-1&&data.points>=leagueList[data.league+1].limit)data.league++;
-    }
-    $("modalTitle").textContent=`Maç sonucu: ${goals} / 10`;
-    $("modalText").textContent=won?"Maçı kazandın! 50 jeton ve lig puanı kazandın.":"Antrenman tamamlandı. Daha iyi bir seriyle ödül kazan.";
-    $("modal").classList.add("show");data.score=0;data.round=0;
-  }
-  phase="result";setTimeout(()=>{phase="ready";ball={x:W*.5,y:H*.83}},700);
-}
-function draw(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(charge){power+=powerDir*dt*1.5;if(power>=1){power=1;powerDir=-1}if(power<=0){power=0;powerDir=1}}
-  $("powerBar").style.width=(charge?power*100:0)+"%";
-  if(phase==="flight"){
-    flight+=dt/.52;const t=Math.min(1,flight),ease=t*t*(3-2*t);
-    ball.x=W/2+(target.x-W/2)*ease;ball.y=H*.83+(target.y-H*.83)*ease-Math.sin(t*Math.PI)*H*.07;
-    if(t>=1)finishShot();
-  }
-  ctx.clearRect(0,0,W,H);
-  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#247453");bg.addColorStop(1,"#0a402f");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  for(let i=0;i<8;i++){ctx.fillStyle=i%2?"#ffffff07":"#00130b0b";ctx.fillRect(0,H*.3+i*H*.09,W,H*.09)}
-  const gw=W*.64,gh=H*.3,gx=(W-gw)/2,gy=H*.1;
-  ctx.strokeStyle="#ffffffd9";ctx.lineWidth=3;ctx.strokeRect(gx,gy,gw,gh);
-  ctx.strokeStyle="#ffffff35";ctx.lineWidth=1;
-  for(let i=1;i<9;i++){ctx.beginPath();ctx.moveTo(gx+gw*i/9,gy);ctx.lineTo(gx+gw*i/9,gy+gh);ctx.stroke()}
-  for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(gx,gy+gh*i/5);ctx.lineTo(gx+gw,gy+gh*i/5);ctx.stroke()}
-  const kx=gx+keeper*gw,ky=gy+gh*.78;
-  ctx.fillStyle="#e5bb91";ctx.beginPath();ctx.arc(kx,ky-gh*.53,gh*.09,0,7);ctx.fill();
-  ctx.fillStyle="#ffc247";ctx.beginPath();ctx.roundRect(kx-gh*.105,ky-gh*.43,gh*.21,gh*.37,8);ctx.fill();
-  ctx.strokeStyle="#ffc247";ctx.lineWidth=gh*.075;ctx.lineCap="round";ctx.beginPath();
-  ctx.moveTo(kx,ky-gh*.27);ctx.lineTo(kx-gh*.23,ky-gh*.12);ctx.moveTo(kx,ky-gh*.27);ctx.lineTo(kx+gh*.23,ky-gh*.12);ctx.stroke();
-  if(phase==="ready"||charge){
-    const ax=gx+aim.x*gw,ay=gy+aim.y*gh;ctx.strokeStyle=charge?"#c8ff4d":"#ffffff";ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(ax,ay,9,0,7);ctx.moveTo(ax-14,ay);ctx.lineTo(ax+14,ay);ctx.moveTo(ax,ay-14);ctx.lineTo(ax,ay+14);ctx.stroke();
-  }
-  ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(ball.x,ball.y+10,13,5,0,0,7);ctx.fill();
-  ctx.fillStyle="#f7f7f4";ctx.beginPath();ctx.arc(ball.x,ball.y,13,0,7);ctx.fill();
-  ctx.fillStyle="#172238";ctx.beginPath();ctx.arc(ball.x-4,ball.y-2,3,0,7);ctx.arc(ball.x+5,ball.y+4,2.5,0,7);ctx.fill();
-  if(shotMessage&&phase==="result"){ctx.font="900 24px system-ui";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="#000";ctx.shadowBlur=8;ctx.fillText(shotMessage,W/2,H*.53);ctx.shadowBlur=0}
-  requestAnimationFrame(draw);
-}
-$("closeModal").onclick=()=>$("modal").classList.remove("show");
-if(window.Telegram?.WebApp){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch{}}
-setupWallet();
-if(CONFIG.websocketUrl)connectSocket();
-render();
-requestAnimationFrame(draw);
-})();
-</script>
+      const defaultCards = [
+        { name: "Milan Rossi", pos: "ATK", rating: 88, flag: "🇮🇹", emoji: "⚡" },
+        { name: "Kenji Sato", pos: "MID", rating: 84, flag: "🇯🇵", emoji: "🎯" },
+        { name: "Lucas Silva", pos: "GK", rating: 91, flag: "🇧🇷", emoji: "🧤" },
+        { name: "Alex Morgan", pos: "DEF", rating: 86, flag: "🇺🇸", emoji: "🛡️" }
+      ];
+
+      const defaults = {
+        coins: 250,
+        xp: 0,
+        points: 0,
+        wins: 0,
+        best: 0,
+        score: 0,
+        round: 0,
+        league: 0,
+        cards: defaultCards,
+        chat: [{ mine: false, text: "Arena'ya hoş geldin! ⚽" }]
+      };
+
+      const leagues = [
+        { name: "Bronz Lig", icon: "🥉", limit: 100 },
+        { name: "Gümüş Lig", icon: "🥈", limit: 250 },
+        { name: "Altın Lig", icon: "🥇", limit: 500 },
+        { name: "Elmas Lig", icon: "💎", limit: 900 },
+        { name: "Dünya Yıldızı", icon: "🌟", limit: 1500 }
+      ];
+
+      function loadData() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          const merged = { ...defaults, ...saved };
+          merged.cards = Array.isArray(saved.cards) ? saved.cards : defaultCards.map(card => ({ ...card }));
+          merged.chat = Array.isArray(saved.chat) ? saved.chat : [...defaults.chat];
+
+          for (const key of ["coins", "xp", "points", "wins", "best", "score", "round", "league"]) {
+            const value = Number(merged[key]);
+            merged[key] = Number.isFinite(value) && value >= 0 ? Math.floor(value) : defaults[key];
+          }
+
+          merged.league = Math.min(merged.league, leagues.length - 1);
+          return merged;
+        } catch {
+          return { ...defaults, cards: defaultCards.map(card => ({ ...card })), chat: [...defaults.chat] };
+        }
+      }
+
+      const data = loadData();
+      let socket = null;
+      let queueTimer = null;
+      let reconnectTimer = null;
+      let tonUI = null;
+      let toastTimer = null;
+
+      function save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+      }
+
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      function notify(message) {
+        const toast = $("toast");
+        toast.textContent = message;
+        toast.style.display = "block";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.style.display = "none"; }, 2600);
+      }
+
+      function currentLeague() {
+        return leagues[Math.min(data.league, leagues.length - 1)];
+      }
+
+      function renderCards(elementId) {
+        const container = $(elementId);
+        if (!container) return;
+
+        container.innerHTML = data.cards.map(card => `
+          <article class="player-card">
+            <div class="player-top">
+              <span>${escapeHTML(card.flag)} ${escapeHTML(card.emoji)}</span>
+              <span class="rating">${Number(card.rating) || 0}</span>
+            </div>
+            <div class="player-name">${escapeHTML(card.name)}</div>
+            <div class="player-meta">${escapeHTML(card.pos)} · ELİT OYUNCU</div>
+          </article>
+        `).join("");
+      }
+
+      function renderLeaderboard(elementId) {
+        const container = $(elementId);
+        if (!container) return;
+
+        const names = ["GoalKing", "Luna FC", "SakuraStriker", "BlueFalcon"];
+        const rows = names.map((name, index) => ({
+          name,
+          score: Math.max(0, 820 - index * 126 + (data.wins * 17 % 63)),
+          self: false
+        }));
+
+        rows.push({ name: "Sen", score: data.points, self: true });
+        rows.sort((a, b) => b.score - a.score);
+
+        container.innerHTML = rows.map((row, index) => `
+          <div class="feed-item">
+            <div class="avatar">${index === 0 ? "👑" : "⚽"}</div>
+            <div class="feed-copy">
+              <b>${row.self ? "Sen" : escapeHTML(row.name)}</b>
+              <div>${row.self ? currentLeague().name : "Uluslararası oyuncu"}</div>
+            </div>
+            <div class="feed-score">${row.score}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderChat() {
+        $("chatList").innerHTML = data.chat.map(message => `
+          <div class="chat-msg ${message.mine ? "mine" : ""}">${escapeHTML(message.text)}</div>
+        `).join("");
+        $("chatList").scrollTop = $("chatList").scrollHeight;
+      }
+
+      function render() {
+        const league = currentLeague();
+        const nextLeague = leagues[data.league + 1];
+
+        $("coins").textContent = data.coins.toLocaleString("tr-TR");
+        $("wins").textContent = data.wins;
+        $("best").textContent = `${data.best} gol`;
+        $("level").textContent = `Seviye ${1 + Math.floor(data.xp / 100)}`;
+        $("points").textContent = data.points;
+        $("heroLeague").textContent = league.name;
+        $("leagueIcon").textContent = league.icon;
+        $("goalCount").textContent = data.score;
+
+        const previousLimit = data.league > 0 ? leagues[data.league - 1].limit : 0;
+        const currentLimit = nextLeague ? nextLeague.limit : league.limit;
+        const progress = nextLeague
+          ? Math.min(100, Math.max(0, ((data.points - previousLimit) / (currentLimit - previousLimit)) * 100))
+          : 100;
+
+        $("leagueProgress").style.width = `${progress}%`;
+        $("progressText").textContent = nextLeague ? `${data.points} / ${nextLeague.limit}` : "En yüksek lig";
+
+        renderCards("cards");
+        renderCards("allCards");
+        renderLeaderboard("leaderboard");
+        renderLeaderboard("fullLeaderboard");
+        renderChat();
+        save();
+      }
+
+      function openPage(name) {
+        const page = $(`page-${name}`);
+        if (!page) return;
+
+        document.querySelectorAll(".page").forEach(item => item.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach(button => {
+          button.classList.toggle("active", button.dataset.page === name);
+        });
+        page.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(button => {
+        button.addEventListener("click", () => openPage(button.dataset.page));
+      });
+
+      document.querySelectorAll("[data-open]").forEach(button => {
+        button.addEventListener("click", () => openPage(button.dataset.open));
+      });
+
+      $("scrollArena").addEventListener("click", () => {
+        $("arenaPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      $("openCards").addEventListener("click", () => openPage("cards"));
+
+      function setupWallet() {
+        const walletButton = $("walletButton");
+        const manifestUrl = CONFIG.tonManifestUrl.trim();
+        const validManifest = /^https:\/\/.+/i.test(manifestUrl);
+
+        if (!window.TON_CONNECT_UI) {
+          walletButton.addEventListener("click", () => notify("TON Connect yüklenemedi."));
+          return;
+        }
+
+        if (!validManifest) {
+          walletButton.addEventListener("click", () => {
+            notify("TON cüzdanı için CONFIG.tonManifestUrl alanına geçerli HTTPS manifest adresi ekle.");
+          });
+          return;
+        }
+
+        try {
+          tonUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl,
+            buttonRootId: "ton-connect"
+          });
+
+          tonUI.onStatusChange(wallet => {
+            if (!wallet) {
+              walletButton.textContent = "Cüzdan bağla";
+              $("walletState").textContent = "Cüzdan bağlı değil";
+              return;
+            }
+
+            const address = wallet.account.address;
+            const shortAddress = `${address.slice(0, 5)}…${address.slice(-4)}`;
+            walletButton.textContent = shortAddress;
+            $("walletState").textContent = `Bağlı: ${shortAddress}`;
+          });
+
+          walletButton.addEventListener("click", () => tonUI.openModal());
+        } catch {
+          walletButton.addEventListener("click", () => notify("Cüzdan bağlantısı yapılandırılamadı."));
+        }
+      }
+
+      function updateConnectionStatus(text) {
+        $("matchStatus").innerHTML = `<span class="dot"></span><span>${escapeHTML(text)}</span>`;
+      }
+
+      function connectSocket() {
+        if (!CONFIG.websocketUrl) return false;
+        if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return true;
+
+        try {
+          socket = new WebSocket(CONFIG.websocketUrl);
+
+          socket.addEventListener("open", () => {
+            $("matchConnection").classList.remove("show");
+            $("chatConnection").classList.remove("show");
+            updateConnectionStatus("Canlı sunucuya bağlandı");
+          });
+
+          socket.addEventListener("message", event => {
+            let message;
+            try { message = JSON.parse(event.data); } catch { return; }
+
+            if (message.type === "match_found") {
+              clearInterval(queueTimer);
+              $("findMatch").disabled = false;
+              $("findMatch").textContent = "Rakip bul";
+              updateConnectionStatus(`Rakip bulundu: ${message.opponent || "Oyuncu"}`);
+              notify("Rakip bulundu. Maç başlıyor!");
+            }
+
+            if (message.type === "chat" && typeof message.text === "string") {
+              data.chat.push({ mine: false, text: message.text.slice(0, 180) });
+              data.chat = data.chat.slice(-60);
+              renderChat();
+              save();
+            }
+
+            if (message.type === "score" && Number.isFinite(Number(message.score))) {
+              $("gameHelp").textContent = `Canlı skor: ${Number(message.score)}`;
+            }
+          });
+
+          socket.addEventListener("close", () => {
+            updateConnectionStatus("Sunucu bağlantısı kesildi");
+          });
+
+          socket.addEventListener("error", () => {
+            notify("Canlı sunucu bağlantı hatası.");
+          });
+
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function queueForMatch() {
+        if (!CONFIG.websocketUrl) {
+          $("matchConnection").classList.add("show");
+          notify("Canlı maç için WebSocket sunucusu yapılandırılmalı.");
+          return;
+        }
+
+        const button = $("findMatch");
+        button.disabled = true;
+        button.textContent = "Rakip aranıyor…";
+        updateConnectionStatus("Rakip aranıyor…");
+
+        const sendQueueRequest = () => {
+          if (!socket || socket.readyState !== WebSocket.OPEN) {
+            button.disabled = false;
+            button.textContent = "Rakip bul";
+            updateConnectionStatus("Sunucuya bağlanılamadı");
+            notify("Sunucuya bağlanılamadı.");
+            return;
+          }
+
+          socket.send(JSON.stringify({
+            type: "queue",
+            region: $("region").value,
+            level: 1 + Math.floor(data.xp / 100)
+          }));
+
+          clearInterval(queueTimer);
+          queueTimer = setInterval(() => {
+            if (socket?.readyState === WebSocket.OPEN) {
+              socket.send(JSON.stringify({ type: "queue_ping" }));
+            }
+          }, 10000);
+        };
+
+        if (socket?.readyState === WebSocket.OPEN) {
+          sendQueueRequest();
+          return;
+        }
+
+        if (!connectSocket()) {
+          button.disabled = false;
+          button.textContent = "Rakip bul";
+          notify("WebSocket bağlantısı başlatılamadı.");
+          return;
+        }
+
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(sendQueueRequest, 900);
+      }
+
+      $("findMatch").addEventListener("click", queueForMatch);
+      $("matchPageFind").addEventListener("click", () => {
+        openPage("home");
+        queueForMatch();
+      });
+
+      function sendChat() {
+        const input = $("chatInput");
+        const text = input.value.trim();
+        if (!text) return;
+
+        if (socket?.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({ type: "chat", text }));
+        } else {
+          $("chatConnection").classList.add("show");
+        }
+
+        data.chat.push({ mine: true, text });
+        data.chat = data.chat.slice(-60);
+        input.value = "";
+        renderChat();
+        save();
+      }
+
+      $("sendMessage").addEventListener("click", sendChat);
+      $("chatInput").addEventListener("keydown", event => {
+        if (event.key === "Enter") sendChat();
+      });
+
+      const canvas = $("pitch");
+      const context = canvas.getContext("2d");
+
+      let width = 0;
+      let height = 0;
+      let aim = { x: .5, y: .48 };
+      let charging = false;
+      let power = 0;
+      let powerDirection = 1;
+      let phase = "ready";
+      let flight = 0;
+      let target = { x: 0, y: 0 };
+      let keeper = .5;
+      let ball = { x: 0, y: 0 };
+      let shotMessage = "";
+      let previousFrame = performance.now();
+      let resizeObserver;
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        ball = { x: width / 2, y: height * .83 };
+      }
+
+      if ("ResizeObserver" in window) {
+        resizeObserver = new ResizeObserver(resizeCanvas);
+        resizeObserver.observe(canvas);
+      } else {
+        window.addEventListener("resize", resizeCanvas);
+      }
+      resizeCanvas();
+
+      function updateAim(event) {
+        const rect = canvas.getBoundingClientRect();
+        aim.x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+        aim.y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      }
+
+      canvas.addEventListener("pointerdown", event => {
+        if (phase !== "ready") return;
+        event.preventDefault();
+        canvas.setPointerCapture(event.pointerId);
+        updateAim(event);
+        charging = true;
+        power = 0;
+        powerDirection = 1;
+      });
+
+      canvas.addEventListener("pointermove", event => {
+        if (charging) updateAim(event);
+      });
+
+      canvas.addEventListener("pointerup", event => {
+        if (!charging || phase !== "ready") return;
+
+        updateAim(event);
+        charging = false;
+        phase = "flight";
+        flight = 0;
+
+        const goalWidth = width * .64;
+        const goalHeight = height * .30;
+        const goalX = (width - goalWidth) / 2;
+        const goalY = height * .10;
+
+        target = {
+          x: goalX + aim.x * goalWidth,
+          y: goalY + aim.y * goalHeight
+        };
+        keeper = Math.random();
+      });
+
+      canvas.addEventListener("pointercancel", () => {
+        charging = false;
+      });
+
+      function resetGame() {
+        data.score = 0;
+        data.round = 0;
+        phase = "ready";
+        charging = false;
+        shotMessage = "";
+        ball = { x: width / 2, y: height * .83 };
+        $("gameHelp").textContent = "Kalede hedef seç. Basılı tut ve bırakınca şut çek.";
+        render();
+      }
+
+      $("restart").addEventListener("click", resetGame);
+
+      function finishMatchIfNeeded() {
+        if (data.round < 10) return;
+
+        const goals = data.score;
+        const won = goals >= 6;
+
+        if (won) {
+          data.wins += 1;
+          data.points += 20;
+          data.coins += 50;
+          data.xp += 20;
+
+          while (
+            data.league < leagues.length - 1 &&
+            data.points >= leagues[data.league].limit
+          ) {
+            data.league += 1;
+          }
+        }
+
+        $("modalTitle").textContent = `Maç sonucu: ${goals} / 10`;
+        $("modalText").textContent = won
+          ? "Maçı kazandın! 50 jeton ve 20 sezon puanı kazandın."
+          : "Antrenman tamamlandı. 6 gol veya üstü yaparak ödül kazan.";
+
+        $("modal").classList.add("show");
+        data.score = 0;
+        data.round = 0;
+        render();
+      }
+
+      function finishShot() {
+        const missedGoal = target.x < width * .18 || target.x > width * .82;
+        const keeperReachedShot = Math.abs(target.x / width - keeper) < .17;
+        const saved = !missedGoal && keeperReachedShot && Math.random() < .72;
+
+        if (missedGoal) {
+          shotMessage = "AUT";
+          $("gameHelp").textContent = "Şut dışarı gitti. Yeni şut için sahaya dokun.";
+        } else if (saved) {
+          shotMessage = "KURTARILDI";
+          $("gameHelp").textContent = "Kaleci kurtardı. Yeni şut için sahaya dokun.";
+        } else {
+          shotMessage = "GOOOL!";
+          data.score += 1;
+          data.coins += 10;
+          data.xp += 5;
+          $("gameHelp").textContent = "Gol! Yeni şut için sahaya dokun.";
+
+          if (socket?.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({
+              type: "shot",
+              goals: data.score,
+              round: data.round + 1
+            }));
+          }
+        }
+
+        data.round += 1;
+        data.best = Math.max(data.best, data.score);
+        render();
+        finishMatchIfNeeded();
+
+        phase = "result";
+        setTimeout(() => {
+          phase = "ready";
+          ball = { x: width / 2, y: height * .83 };
+        }, 700);
+      }
+
+      function drawGoalkeeper(goalX, goalY, goalWidth, goalHeight) {
+        const keeperX = goalX + keeper * goalWidth;
+        const keeperY = goalY + goalHeight * .78;
+
+        context.fillStyle = "#e5bb91";
+        context.beginPath();
+        context.arc(keeperX, keeperY - goalHeight * .53, goalHeight * .09, 0, Math.PI * 2);
+        context.fill();
+
+        context.fillStyle = "#ffc247";
+        context.beginPath();
+        context.roundRect(
+          keeperX - goalHeight * .105,
+          keeperY - goalHeight * .43,
+          goalHeight * .21,
+          goalHeight * .37,
+          8
+        );
+        context.fill();
+
+        context.strokeStyle = "#ffc247";
+        context.lineWidth = goalHeight * .075;
+        context.lineCap = "round";
+        context.beginPath();
+        context.moveTo(keeperX, keeperY - goalHeight * .27);
+        context.lineTo(keeperX - goalHeight * .23, keeperY - goalHeight * .12);
+        context.moveTo(keeperX, keeperY - goalHeight * .27);
+        context.lineTo(keeperX + goalHeight * .23, keeperY - goalHeight * .12);
+        context.stroke();
+      }
+
+      function draw(frameTime) {
+        const delta = Math.min(.05, (frameTime - previousFrame) / 1000);
+        previousFrame = frameTime;
+
+        if (charging) {
+          power += powerDirection * delta * 1.5;
+          if (power >= 1) { power = 1; powerDirection = -1; }
+          if (power <= 0) { power = 0; powerDirection = 1; }
+        }
+
+        $("powerBar").style.width = `${charging ? power * 100 : 0}%`;
+
+        if (phase === "flight") {
+          flight += delta / .52;
+          const progress = Math.min(1, flight);
+          const eased = progress * progress * (3 - 2 * progress);
+
+          ball.x = width / 2 + (target.x - width / 2) * eased;
+          ball.y = height * .83 + (target.y - height * .83) * eased -
+            Math.sin(progress * Math.PI) * height * .07;
+
+          if (progress >= 1) finishShot();
+        }
+
+        context.clearRect(0, 0, width, height);
+
+        const background = context.createLinearGradient(0, 0, 0, height);
+        background.addColorStop(0, "#247453");
+        background.addColorStop(1, "#0a402f");
+        context.fillStyle = background;
+        context.fillRect(0, 0, width, height);
+
+        for (let index = 0; index < 8; index += 1) {
+          context.fillStyle = index % 2 ? "#ffffff07" : "#00130b0b";
+          context.fillRect(0, height * .3 + index * height * .09, width, height * .09);
+        }
+
+        const goalWidth = width * .64;
+        const goalHeight = height * .30;
+        const goalX = (width - goalWidth) / 2;
+        const goalY = height * .10;
+
+        context.strokeStyle = "#ffffffd9";
+        context.lineWidth = 3;
+        context.strokeRect(goalX, goalY, goalWidth, goalHeight);
+
+        context.strokeStyle = "#ffffff35";
+        context.lineWidth = 1;
+
+        for (let index = 1; index < 9; index += 1) {
+          context.beginPath();
+          context.moveTo(goalX + goalWidth * index / 9, goalY);
+          context.lineTo(goalX + goalWidth * index / 9, goalY + goalHeight);
+          context.stroke();
+        }
+
+        for (let index = 1; index < 5; index += 1) {
+          context.beginPath();
+          context.moveTo(goalX, goalY + goalHeight * index / 5);
+          context.lineTo(goalX + goalWidth, goalY + goalHeight * index / 5);
+          context.stroke();
+        }
+
+        drawGoalkeeper(goalX, goalY, goalWidth, goalHeight);
+
+        if (phase === "ready" || charging) {
+          const aimX = goalX + aim.x * goalWidth;
+          const aimY = goalY + aim.y * goalHeight;
+
+          context.strokeStyle = charging ? "#c8ff4d" : "#ffffff";
+          context.lineWidth = 2;
+          context.beginPath();
+          context.arc(aimX, aimY, 9, 0, Math.PI * 2);
+          context.moveTo(aimX - 14, aimY);
+          context.lineTo(aimX + 14, aimY);
+          context.moveTo(aimX, aimY - 14);
+          context.lineTo(aimX, aimY + 14);
+          context.stroke();
+        }
+
+        context.fillStyle = "#0005";
+        context.beginPath();
+        context.ellipse(ball.x, ball.y + 10, 13, 5, 0, 0, Math.PI * 2);
+        context.fill();
+
+        context.fillStyle = "#f7f7f4";
+        context.beginPath();
+        context.arc(ball.x, ball.y, 13, 0, Math.PI * 2);
+        context.fill();
+
+        context.fillStyle = "#172238";
+        context.beginPath();
+        context.arc(ball.x - 4, ball.y - 2, 3, 0, Math.PI * 2);
+        context.arc(ball.x + 5, ball.y + 4, 2.5, 0, Math.PI * 2);
+        context.fill();
+
+        if (shotMessage && phase === "result") {
+          context.font = "900 24px system-ui";
+          context.textAlign = "center";
+          context.fillStyle = "#fff";
+          context.shadowColor = "#000";
+          context.shadowBlur = 8;
+          context.fillText(shotMessage, width / 2, height * .53);
+          context.shadowBlur = 0;
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      $("closeModal").addEventListener("click", () => {
+        $("modal").classList.remove("show");
+      });
+
+      $("modal").addEventListener("click", event => {
+        if (event.target === $("modal")) $("modal").classList.remove("show");
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") $("modal").classList.remove("show");
+      });
+
+      if (window.Telegram?.WebApp) {
+        try {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+        } catch {}
+      }
+
+      setupWallet();
+      if (CONFIG.websocketUrl) connectSocket();
+      else {
+        $("matchConnection").classList.add("show");
+        $("chatConnection").classList.add("show");
+      }
+
+      render();
+      requestAnimationFrame(draw);
+    })();
+  </script>
 </body>
 </html>
