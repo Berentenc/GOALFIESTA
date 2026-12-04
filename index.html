@@ -3,24 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#060911">
-  <title>SON VURUŞ • Stadium 3D</title>
+  <meta name="theme-color" content="#050811">
+  <title>GOALFIESTA • World League 3D</title>
   <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg: #060911;
-      --panel: #0f1626cc;
-      --border: #ffffff1a;
+      --bg: #050811;
+      --panel: #0e1525e6;
+      --panel-solid: #11192c;
+      --border: rgba(255, 255, 255, 0.1);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #a3e635;
+      --lime: #bef264;
       --gold: #fbbf24;
+      --cyan: #38bdf8;
       --danger: #f43f5e;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       width: 100%;
@@ -30,7 +32,6 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       user-select: none;
-      -webkit-tap-highlight-color: transparent;
       touch-action: none;
     }
 
@@ -42,16 +43,16 @@
       display: block;
     }
 
-    /* Üst HUD (Skor Tabelası & İstatistikler) */
     .hud-top {
       position: fixed;
-      top: calc(12px + var(--safe-top));
-      left: 12px;
-      right: 12px;
-      z-index: 10;
+      top: calc(10px + var(--safe-top));
+      left: 10px;
+      right: 10px;
+      z-index: 15;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
       pointer-events: none;
     }
 
@@ -61,115 +62,299 @@
       background: var(--panel);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 10px 30px #00000066;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
 
-    .sb-team {
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
+    .sb-league {
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 900;
       background: #1e293b;
-      color: var(--accent);
+      color: var(--lime);
+      text-transform: uppercase;
     }
 
     .sb-score {
-      padding: 8px 14px;
-      font-size: 18px;
+      padding: 7px 12px;
+      font-size: 17px;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
     }
 
     .sb-time {
-      padding: 8px 12px;
-      font-size: 14px;
+      padding: 7px 10px;
+      font-size: 13px;
       font-weight: 800;
-      background: #090d16;
-      color: #fff;
+      background: #070b14;
       border-left: 1px solid var(--border);
       font-variant-numeric: tabular-nums;
     }
 
-    .sb-time.urgent {
-      color: var(--danger);
-      animation: blink 0.7s infinite;
-    }
+    .sb-time.urgent { color: var(--danger); animation: blink 0.7s infinite; }
+    @keyframes blink { 50% { opacity: 0.35; } }
 
-    @keyframes blink { 50% { opacity: 0.4; } }
-
-    .hud-right {
+    .hud-controls {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 5px;
       pointer-events: auto;
     }
 
-    .pill-btn {
+    .chip-btn {
       background: var(--panel);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 14px;
-      font-size: 13px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 11px;
+      font-size: 12px;
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       cursor: pointer;
     }
 
-    /* Kombo & Durum Bildirimi */
-    .streak-pill {
-      position: fixed;
-      top: calc(64px + var(--safe-top));
-      left: 50%;
-      transform: translateX(-50%) scale(0.9);
-      z-index: 10;
-      background: linear-gradient(90deg, #f59e0b, #ef4444);
-      color: #fff;
-      padding: 4px 12px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      opacity: 0;
-      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-      pointer-events: none;
+    .chip-coin {
+      border-color: rgba(251, 191, 36, 0.3);
+      color: var(--gold);
     }
 
-    .streak-pill.show {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
-    }
-
-    /* Alt Kontrol İpucu */
-    .guide-bar {
+    .league-bar-wrap {
       position: fixed;
-      bottom: calc(20px + var(--safe-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
+      top: calc(50px + var(--safe-top));
+      left: 10px;
+      right: 10px;
+      z-index: 12;
       background: var(--panel);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      white-space: nowrap;
+      border-radius: 10px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       pointer-events: none;
-      transition: opacity 0.3s;
     }
 
-    /* Başlangıç & Bitiş Ekranı (Overlay) */
-    .overlay {
+    .league-name {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .league-track {
+      flex: 1;
+      height: 6px;
+      background: #070b14;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .league-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--lime));
+      transition: width 0.35s ease;
+    }
+
+    .league-pts {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .live-chat-overlay {
+      position: fixed;
+      bottom: calc(70px + var(--safe-bottom));
+      left: 10px;
+      width: 210px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .chat-msg {
+      background: rgba(8, 13, 24, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #e2e8f0;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .chat-msg b { color: var(--lime); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: calc(10px + var(--safe-bottom));
+      left: 10px;
+      right: 10px;
+      z-index: 16;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    .dock-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 2px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .dock-btn.active {
+      background: rgba(190, 242, 100, 0.14);
+      color: var(--lime);
+    }
+
+    .dock-btn svg { width: 18px; height: 18px; }
+
+    .drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(5, 8, 17, 0.95);
+      backdrop-filter: blur(14px);
+      padding: calc(16px + var(--safe-top)) 16px calc(76px + var(--safe-bottom));
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+
+    .drawer.open { display: flex; }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-header h2 { font-size: 20px; font-weight: 900; }
+
+    .close-btn {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .card-box {
+      background: var(--panel-solid);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .pack-card {
+      background: linear-gradient(145deg, #162038, #0d1424);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .pack-card h3 { font-size: 14px; margin: 6px 0 4px; }
+    .pack-card p { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+
+    .action-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #bef264, #84cc16);
+      color: #091103;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .action-btn.gold { background: linear-gradient(135deg, #fde047, #f59e0b); }
+    .action-btn.cyan { background: linear-gradient(135deg, #7dd3fc, #0284c7); color: #fff; }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .rank-row.me { border-color: var(--lime); background: rgba(190, 242, 100, 0.08); }
+
+    .wallet-box {
+      background: #070b14;
+      border: 1px dashed rgba(56, 189, 248, 0.5);
+      padding: 10px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 11px;
+      word-break: break-all;
+      color: var(--cyan);
+      margin: 8px 0;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 10px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .start-overlay {
       position: fixed;
       inset: 0;
       z-index: 20;
-      background: radial-gradient(circle at 50% 30%, #0f172ae6, #04070df5);
+      background: radial-gradient(circle at 50% 30%, rgba(15,23,42,0.88), rgba(4,7,13,0.96));
       backdrop-filter: blur(8px);
       display: flex;
       flex-direction: column;
@@ -177,105 +362,35 @@
       justify-content: center;
       padding: 24px;
       text-align: center;
-      transition: opacity 0.35s ease;
     }
 
-    .overlay.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
+    .start-overlay.hidden { display: none; }
 
-    .badge-tag {
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: var(--accent);
-      background: #a3e6351a;
-      border: 1px solid #a3e63544;
-      padding: 6px 14px;
-      border-radius: 99px;
-      margin-bottom: 14px;
-    }
-
-    .overlay h1 {
-      font-size: clamp(32px, 9vw, 46px);
+    .hero-title {
+      font-size: 38px;
       font-weight: 950;
-      letter-spacing: -1.5px;
-      line-height: 1;
-      margin-bottom: 10px;
-      background: linear-gradient(180deg, #ffffff 0%, #94a3b8 100%);
+      letter-spacing: -1px;
+      background: linear-gradient(180deg, #fff 10%, var(--lime) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
     }
 
-    .overlay p {
-      color: var(--muted);
-      font-size: 14px;
-      max-width: 300px;
-      line-height: 1.5;
-      margin-bottom: 24px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      width: 100%;
-      max-width: 340px;
-      margin-bottom: 26px;
-    }
-
-    .stat-card {
-      background: #1e293b88;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 8px;
-    }
-
-    .stat-card span {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .stat-card b {
-      font-size: 18px;
+    .toast {
+      position: fixed;
+      top: calc(92px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: var(--lime);
+      color: #071002;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 12px;
       font-weight: 900;
-      color: #fff;
-    }
-
-    .cta-btn {
-      width: 100%;
-      max-width: 340px;
-      padding: 16px;
-      border: none;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #bef264 0%, #84cc16 100%);
-      color: #091103;
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      box-shadow: 0 12px 30px #84cc1644;
-      margin-bottom: 12px;
-      transition: transform 0.12s;
-    }
-
-    .cta-btn:active { transform: scale(0.97); }
-
-    .sec-btn {
-      width: 100%;
-      max-width: 340px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: #ffffff0a;
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
+      display: none;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -285,94 +400,9 @@
 
   <div class="hud-top">
     <div class="scoreboard">
-      <div class="sb-team">GOL</div>
+      <div class="sb-league" id="hudLeagueBadge">AMATÖR</div>
       <div class="sb-score" id="hudScore">0</div>
       <div class="sb-time" id="hudTimer">00:30</div>
     </div>
-    <div class="hud-right">
-      <button class="pill-btn" id="btnSound" type="button">🔊</button>
-      <div class="pill-btn">🪙 <span id="hudCoins">0</span></div>
-    </div>
-  </div>
-
-  <div class="streak-pill" id="streakPill">🔥 3x SERİ GOL</div>
-  <div class="guide-bar" id="guideBar">Topun üzerinden kaleye parmağını kaydır</div>
-
-  <!-- Menü ve Sonuç Ekranı -->
-  <div class="overlay" id="menuOverlay">
-    <div class="badge-tag" id="overlayTag">STADIUM 3D EDITION</div>
-    <h1 id="overlayTitle">SON VURUŞ</h1>
-    <p id="overlayDesc">Parmağını kaydırarak falso ver, kaleciyi ters köşeye yatır ve stadyumu ayağa kaldır.</p>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <span>REKOR</span>
-        <b id="statBest">0</b>
-      </div>
-      <div class="stat-card">
-        <span>TOPLAM GOL</span>
-        <b id="statTotal">0</b>
-      </div>
-      <div class="stat-card">
-        <span>JETON</span>
-        <b id="statCoins">0</b>
-      </div>
-    </div>
-
-    <button class="cta-btn" id="btnPlay" type="button">SAHAYA ÇIK ⚽</button>
-    <button class="sec-btn" id="btnShare" type="button">📤 REKORU PAYLAŞ</button>
-  </div>
-
-  <script>
-    (() => {
-      "use strict";
-
-      const $ = id => document.getElementById(id);
-      const tg = window.Telegram?.WebApp;
-      const STORAGE_KEY = "son_vurus_3d_v3";
-
-      // Kayıtlı İstatistikler
-      let store = { best: 0, total: 0, coins: 0, sound: true };
-      try {
-        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (parsed) store = { ...store, ...parsed };
-      } catch {}
-
-      function saveStore() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
-      }
-
-      // Web Audio API Prosedürel Ses Motoru
-      const AudioEngine = (() => {
-        let ctx = null;
-        function ensure() {
-          if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
-            ctx = new (window.AudioContext || window.webkitAudioContext)();
-          }
-          if (ctx && ctx.state === "suspended") ctx.resume();
-        }
-        function tone(freq, endFreq, dur, type = "sine", gainVal = 0.2) {
-          if (!store.sound) return;
-          ensure();
-          if (!ctx) return;
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.type = type;
-          o.frequency.setValueAtTime(freq, ctx.currentTime);
-          if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + dur);
-          g.gain.setValueAtTime(gainVal, ctx.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-          o.connect(g);
-          g.connect(ctx.destination);
-          o.start();
-          o.stop(ctx.currentTime + dur);
-        }
-        function crowdCheer() {
-          if (!store.sound) return;
-          ensure();
-          if (!ctx) return;
-          const bufferSize = ctx.sampleRate * 1.1;
-          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
+    <div class="hud-controls">
+      <button class="chip-btn" id="btnLang" type="button">🌐 TR</button>
