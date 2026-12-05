@@ -43,24 +43,19 @@
       <div class="stars-badge">⭐ <span id="starBal">250</span> Stars</div>
       <button class="invite-btn" id="btnInvite">⚔️ Arkadaşla Oyna</button>
     </div>
-
     <div class="scoreboard">
       <div>🔵 Sen: <span id="scoreA">0</span></div>
       <div class="timer">⏱️ <span id="timer">60</span>s</div>
       <div>🔴 Rakip: <span id="scoreB">0</span></div>
     </div>
-
     <div class="fiesta-banner" id="fiestaText">STADYUM: ŞAMPİYONLAR ARENASI</div>
-
     <div class="pitch-wrap">
       <canvas id="gameCanvas" width="380" height="280"></canvas>
       <div class="hint-overlay" id="hintText">Maçı başlat ve parmağınla topu ağlara gönder!</div>
     </div>
-
     <div id="startPanel">
       <button class="btn btn-start" id="btnStart">🔥 60 SN STADYUM MAÇINI BAŞLAT</button>
     </div>
-
     <div id="sabotagePanel" class="sabotage-box" style="display:none;">
       <div style="font-size:11px; color:#94a3b8; font-weight:bold;">😈 Seyirci Kaos Müdahalesi (Ücretsiz / Anlık)</div>
       <div class="row">
@@ -69,7 +64,6 @@
         <button class="btn-sab" id="btnMascot">🐼 Maskot Sal</button>
       </div>
     </div>
-
     <div id="socialPanel" class="social-box">
       <div id="matchSummary" style="font-size:12px; font-weight:bold; margin-bottom:6px; color:#a5d6a7;"></div>
       <div class="row">
@@ -77,13 +71,11 @@
         <button class="btn-tt" id="btnShareTT">🎵 TikTok Klip At</button>
       </div>
     </div>
-
     <div class="tabs">
       <button class="tab-btn active" id="tabLog">📢 Canlı Akış</button>
       <button class="tab-btn" id="tabShop">🛍️ Stars Mağaza</button>
       <button class="tab-btn" id="tabRank">🏆 Grup Ligi</button>
     </div>
-
     <div class="panel-box" id="logBox"><div class="item-row"><span>Stadyum ışıkları yandı, sahaya hazırsın!</span></div></div>
     <div class="panel-box" id="shopBox" style="display:none;"></div>
     <div class="panel-box" id="rankBox" style="display:none;"></div>
@@ -246,7 +238,7 @@
     };
 
     document.getElementById("btnShareTT").onclick = () => {
-      addLog("🎵 Maç özeti dikey (9:16) TikTok klibi olarak oluşturuldu ve paylaşım kuyruğuna eklendi!");
+      addLog("🎵 Maç özeti dikey (9:16) TikTok klibi olarak oluşturuldu!");
       if (navigator.clipboard) navigator.clipboard.writeText(state.lastHeadline);
       alert("🎵 TikTok video klibi hazırlandı ve maç başlığı panoya kopyalandı!");
     };
