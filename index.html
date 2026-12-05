@@ -3,283 +3,161 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GOALFIESTA - Stadyum & Kaos Arenası</title>
-  <script src="https://telegram.org"></script>
+  <title>GOALFIESTA</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; font-family: sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: #090d16; color: #fff; display: flex; justify-content: center; overflow-x: hidden; }
-    #app { width: 100%; max-width: 420px; padding: 10px; text-align: center; min-height: 100vh; transition: filter 0.2s; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
-    .title { font-size: 18px; font-weight: 900; color: #00e676; display: flex; align-items: center; gap: 4px; }
-    .stars-badge { background: #2b2100; border: 1px solid #ffd54f; color: #ffd54f; padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: bold; }
-    .invite-btn { background: linear-gradient(135deg, #2979ff, #1565c0); color: #fff; border: none; padding: 6px 10px; border-radius: 16px; font-size: 11px; font-weight: bold; }
-    .scoreboard { display: flex; justify-content: space-between; align-items: center; background: #131926; padding: 8px 14px; border-radius: 12px; font-size: 15px; font-weight: bold; border: 1px solid #263042; }
-    .timer { color: #ffca28; font-size: 22px; font-weight: 900; }
-    .fiesta-banner { margin: 6px 0; padding: 7px; background: linear-gradient(90deg, #311b92, #4a148c); border-radius: 10px; color: #f3e5f5; font-size: 12px; border: 1px solid #7c4dff; font-weight: bold; }
-    .pitch-wrap { position: relative; width: 100%; border-radius: 14px; overflow: hidden; border: 2px solid #4caf50; box-shadow: 0 8px 24px rgba(0,0,0,0.7); background: #1b5e20; }
-    canvas { display: block; width: 100%; height: 280px; touch-action: none; }
-    .hint-overlay { position: absolute; bottom: 6px; left: 0; right: 0; font-size: 11px; color: #fff; pointer-events: none; text-shadow: 0 1px 4px #000; font-weight: 600; }
-    .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: bold; color: #fff; margin-top: 8px; cursor: pointer; }
-    .btn-start { background: linear-gradient(135deg, #00c853, #008e3a); font-size: 16px; box-shadow: 0 4px 12px rgba(0,200,83,0.3); }
-    .sabotage-box { background: #131926; padding: 8px; border-radius: 12px; margin-top: 8px; border: 1px solid #263042; }
+    #app { width: 100%; max-width: 420px; padding: 10px; text-align: center; min-height: 100vh; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .title { font-size: 18px; font-weight: 900; color: #00e676; }
+    .stars { background: #2b2100; border: 1px solid #ffd54f; color: #ffd54f; padding: 4px 8px; border-radius: 14px; font-size: 12px; font-weight: bold; }
+    .inv { background: #2979ff; color: #fff; border: none; padding: 6px 10px; border-radius: 14px; font-size: 11px; font-weight: bold; }
+    .board { display: flex; justify-content: space-between; align-items: center; background: #131926; padding: 8px 14px; border-radius: 12px; font-size: 15px; font-weight: bold; }
+    .tm { color: #ffca28; font-size: 22px; font-weight: 900; }
+    .banner { margin: 6px 0; padding: 7px; background: #311b92; border-radius: 10px; color: #f3e5f5; font-size: 12px; font-weight: bold; }
+    .wrap { position: relative; width: 100%; border-radius: 14px; overflow: hidden; border: 2px solid #4caf50; background: #1b5e20; }
+    canvas { display: block; width: 100%; height: 270px; touch-action: none; }
+    .hint { position: absolute; bottom: 6px; left: 0; right: 0; font-size: 11px; color: #fff; pointer-events: none; text-shadow: 0 1px 3px #000; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; color: #fff; margin-top: 8px; background: #00c853; }
     .row { display: flex; gap: 6px; margin-top: 6px; }
-    .btn-sab { background: linear-gradient(135deg, #ff9800, #f57c00); color: #000; flex: 1; padding: 9px 4px; font-size: 12px; border-radius: 8px; border: none; font-weight: 800; }
-    .social-box { background: #16241c; border: 1px solid #2e7d32; padding: 10px; border-radius: 12px; margin-top: 8px; display: none; }
-    .btn-x { background: #000; color: #fff; border: 1px solid #444; flex: 1; padding: 9px; border-radius: 8px; font-size: 12px; font-weight: bold; }
-    .btn-tt { background: linear-gradient(135deg, #ff0050, #00f2ea); color: #fff; border: none; flex: 1; padding: 9px; border-radius: 8px; font-size: 12px; font-weight: bold; text-shadow: 0 1px 2px #000; }
+    .sab { background: #ff9800; color: #000; flex: 1; padding: 10px 4px; font-size: 12px; border-radius: 8px; border: none; font-weight: bold; }
     .tabs { display: flex; gap: 4px; margin-top: 8px; }
-    .tab-btn { flex: 1; padding: 8px 4px; background: #1a2234; color: #8b949e; border: none; border-radius: 8px; font-size: 11px; font-weight: bold; }
-    .tab-btn.active { background: #2d3a54; color: #fff; }
-    .panel-box { margin-top: 6px; text-align: left; background: #131926; padding: 8px 10px; border-radius: 10px; font-size: 12px; max-height: 115px; overflow-y: auto; border: 1px solid #263042; }
-    .item-row { padding: 6px 0; border-bottom: 1px solid #1f293d; display: flex; justify-content: space-between; align-items: center; }
-    .buy-btn { background: #ffd54f; color: #000; border: none; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; }
-    .blinded { filter: blur(4px) hue-rotate(90deg); }
+    .tab { flex: 1; padding: 8px; background: #1a2234; color: #8b949e; border: none; border-radius: 8px; font-size: 11px; font-weight: bold; }
+    .tab.on { background: #2d3a54; color: #fff; }
+    .box { margin-top: 6px; text-align: left; background: #131926; padding: 8px 10px; border-radius: 10px; font-size: 12px; max-height: 110px; overflow-y: auto; }
+    .item { padding: 6px 0; border-bottom: 1px solid #1f293d; display: flex; justify-content: space-between; align-items: center; }
+    .buy { background: #ffd54f; color: #000; border: none; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+    .blind { filter: blur(4px) hue-rotate(90deg); }
   </style>
 </head>
 <body>
   <div id="app">
-    <div class="top-bar">
+    <div class="top">
       <div class="title">🏟️ GOALFIESTA</div>
-      <div class="stars-badge">⭐ <span id="starBal">250</span> Stars</div>
-      <button class="invite-btn" id="btnInvite">⚔️ Arkadaşla Oyna</button>
+      <div class="stars">⭐ <span id="starBal">250</span></div>
+      <button class="inv" id="btnInv">⚔️ Arkadaş Davet</button>
     </div>
-    <div class="scoreboard">
-      <div>🔵 Sen: <span id="scoreA">0</span></div>
-      <div class="timer">⏱️ <span id="timer">60</span>s</div>
-      <div>🔴 Rakip: <span id="scoreB">0</span></div>
+    <div class="board">
+      <div>🔵 Sen: <span id="sA">0</span></div>
+      <div class="tm">⏱️ <span id="tm">60</span>s</div>
+      <div>🔴 Rakip: <span id="sB">0</span></div>
     </div>
-    <div class="fiesta-banner" id="fiestaText">STADYUM: ŞAMPİYONLAR ARENASI</div>
-    <div class="pitch-wrap">
-      <canvas id="gameCanvas" width="380" height="280"></canvas>
-      <div class="hint-overlay" id="hintText">Maçı başlat ve parmağınla topu ağlara gönder!</div>
+    <div class="banner" id="fTxt">STADYUM: ŞAMPİYONLAR ARENASI</div>
+    <div class="wrap">
+      <canvas id="cv" width="380" height="270"></canvas>
+      <div class="hint" id="hTxt">Başlamak için yeşil butona bas!</div>
     </div>
-    <div id="startPanel">
-      <button class="btn btn-start" id="btnStart">🔥 60 SN STADYUM MAÇINI BAŞLAT</button>
-    </div>
-    <div id="sabotagePanel" class="sabotage-box" style="display:none;">
-      <div style="font-size:11px; color:#94a3b8; font-weight:bold;">😈 Seyirci Kaos Müdahalesi (Ücretsiz / Anlık)</div>
+    <div id="pStart"><button class="btn" id="btnGo">🔥 60 SN STADYUM MAÇINI BAŞLAT</button></div>
+    <div id="pSab" style="display:none; margin-top:8px;">
       <div class="row">
-        <button class="btn-sab" id="btnBanana">🍌 Muz Kabuğu</button>
-        <button class="btn-sab" id="btnLaser">🔦 Lazer Tut</button>
-        <button class="btn-sab" id="btnMascot">🐼 Maskot Sal</button>
+        <button class="sab" id="bBan">🍌 Muz</button>
+        <button class="sab" id="bLas">🔦 Lazer</button>
+        <button class="sab" id="bMas">🦁 Maskot</button>
       </div>
     </div>
-    <div id="socialPanel" class="social-box">
-      <div id="matchSummary" style="font-size:12px; font-weight:bold; margin-bottom:6px; color:#a5d6a7;"></div>
+    <div id="pSoc" style="display:none; margin-top:8px;">
       <div class="row">
-        <button class="btn-x" id="btnShareX">𝕏 Sonucu Paylaş</button>
-        <button class="btn-tt" id="btnShareTT">🎵 TikTok Klip At</button>
+        <button class="sab" style="background:#000;color:#fff;" id="bX">𝕏 Paylaş</button>
+        <button class="sab" style="background:#ff0050;color:#fff;" id="bTT">🎵 TikTok Klip</button>
       </div>
     </div>
     <div class="tabs">
-      <button class="tab-btn active" id="tabLog">📢 Canlı Akış</button>
-      <button class="tab-btn" id="tabShop">🛍️ Stars Mağaza</button>
-      <button class="tab-btn" id="tabRank">🏆 Grup Ligi</button>
+      <button class="tab on" id="tLog">📢 Akış</button>
+      <button class="tab" id="tShop">🛍️ Mağaza</button>
+      <button class="tab" id="tRank">🏆 Lig</button>
     </div>
-    <div class="panel-box" id="logBox"><div class="item-row"><span>Stadyum ışıkları yandı, sahaya hazırsın!</span></div></div>
-    <div class="panel-box" id="shopBox" style="display:none;"></div>
-    <div class="panel-box" id="rankBox" style="display:none;"></div>
+    <div class="box" id="bLog"><div class="item"><span>Stadyum hazır!</span></div></div>
+    <div class="box" id="bShop" style="display:none;"></div>
+    <div class="box" id="bRank" style="display:none;"></div>
   </div>
   <script>
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
-
-    let playerName = "Oyuncu_" + Math.floor(Math.random() * 100);
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-      const u = window.Telegram.WebApp.initDataUnsafe?.user;
-      if (u && u.first_name) playerName = u.first_name;
+    const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+    let pName = "Oyuncu_" + Math.floor(Math.random() * 99);
+    if (window.Telegram?.WebApp) { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); if (window.Telegram.WebApp.initDataUnsafe?.user?.first_name) pName = window.Telegram.WebApp.initDataUnsafe.user.first_name; }
+    let st = { play: false, t: 60, a: 0, b: 0, f: "STADYUM: ŞAMPİYONLAR ARENASI", sab: null, pts: +localStorage.getItem("gf_p") || 150, stars: +localStorage.getItem("gf_s") || 250, skin: localStorage.getItem("gf_sk") || "W", mas: localStorage.getItem("gf_m") || "🦁", head: "" };
+    let ball = { x: 190, y: 225, vx: 0, vy: 0, r: 12, mv: false, rot: 0 }, kp = { x: 155, y: 38, w: 70, h: 16, d: 2.6 }, ms = { on: false, x: 190, y: 120, r: 22, d: 3 }, drag = null, tInt = null;
+    function log(m) { const d = document.createElement("div"); d.className = "item"; d.innerHTML = `<span>${m}</span>`; document.getElementById("bLog").prepend(d); }
+    function ui() { document.getElementById("sA").innerText = st.a; document.getElementById("sB").innerText = st.b; document.getElementById("tm").innerText = st.t; document.getElementById("fTxt").innerText = st.f; document.getElementById("starBal").innerText = st.stars; document.getElementById("app").classList.toggle("blind", st.sab === "LAS"); }
+    function rBall() { ball = { x: 190, y: 225, vx: 0, vy: 0, r: 12, mv: false, rot: 0 }; }
+    function rShop() {
+      const it = [{ i: "G", t: "s", n: "🌟 Altın Top", p: 50 }, { i: "F", t: "s", n: "🔥 Ateş Topu", p: 80 }, { i: "🐼", t: "m", n: "🐼 Panda Maskot", p: 60 }, { i: "🦖", t: "m", n: "🦖 T-Rex Maskot", p: 100 }];
+      document.getElementById("bShop").innerHTML = it.map(x => `<div class="item"><span>${x.n}</span><button class="buy" onclick="buy('${x.i}','${x.t}',${x.p})">${(x.t==="s"?st.skin===x.i:st.mas===x.i)?"✅":"⭐"+x.p}</button></div>`).join("");
     }
-
-    let state = {
-      isPlaying: false,
-      timeLeft: 60,
-      scoreA: 0,
-      scoreB: 0,
-      fiesta: "STADYUM: ŞAMPİYONLAR ARENASI",
-      sabotage: null,
-      points: parseInt(localStorage.getItem("gf_pts") || "150"),
-      stars: parseInt(localStorage.getItem("gf_stars") || "250"),
-      ballSkin: localStorage.getItem("gf_skin") || "CLASSIC",
-      mascotEmoji: localStorage.getItem("gf_mascot") || "🦁",
-      lastHeadline: ""
-    };
-
-    let ball = { x: 190, y: 232, vx: 0, vy: 0, r: 12, isMoving: false, rot: 0 };
-    let keeper = { x: 155, y: 38, w: 70, h: 16, dir: 2.6 };
-    let mascot = { active: false, x: 190, y: 125, r: 22, dir: 3.2 };
-    let particles = [];
-    let dragStart = null, timerInt = null;
-
-    const shopItems = [
-      { id: "GOLD", type: "skin", name: "🌟 Altın Şampiyon Topu", price: 50 },
-      { id: "FIRE", type: "skin", name: "🔥 Alevli Meteor Topu", price: 80 },
-      { id: "🐼", type: "mascot", name: "🐼 Dev Panda Maskotu", price: 60 },
-      { id: "🦖", type: "mascot", name: "🦖 T-Rex Sabotaj Maskotu", price: 100 }
-    ];
-
-    function addLog(m) {
-      const b = document.getElementById("logBox");
-      const d = document.createElement("div");
-      d.className = "item-row";
-      d.innerHTML = `<span>${m}</span>`;
-      b.prepend(d);
+    window.buy = (i, t, p) => { if (st.stars < p) return log("⚠️ Yetersiz Stars!"); st.stars -= p; localStorage.setItem("gf_s", st.stars); if (t === "s") { st.skin = i; localStorage.setItem("gf_sk", i); } else { st.mas = i; localStorage.setItem("gf_m", i); } ui(); rShop(); log("🛍️ Kozmetik kuşanıldı!"); };
+    function rRank() {
+      const l = [{ n: pName + " (Sen)", p: st.pts }, { n: "KadıköyKartalı", p: 420 }, { n: "BeylikdüzüAslanı", p: 380 }].sort((a, b) => b.p - a.p);
+      document.getElementById("bRank").innerHTML = l.map((x, i) => `<div class="item"><strong>#${i + 1} ${x.n}</strong><span>🏆 ${x.p}</span></div>`).join("");
     }
-
-    function spawnGoalParticles(x, y) {
-      const colors = ["#ffd54f", "#00e676", "#ff1744", "#2979ff", "#ffffff"];
-      for (let i = 0; i < 28; i++) {
-        particles.push({
-          x, y,
-          vx: (Math.random() - 0.5) * 9,
-          vy: (Math.random() - 0.2) * 7,
-          life: 45,
-          color: colors[i % colors.length]
-        });
-      }
-    }
-
-    function renderShop() {
-      document.getElementById("starBal").innerText = state.stars;
-      document.getElementById("shopBox").innerHTML = shopItems.map(item => {
-        const owned = (item.type === "skin" && state.ballSkin === item.id) || (item.type === "mascot" && state.mascotEmoji === item.id);
-        return `<div class="item-row">
-          <span>${item.name}</span>
-          <button class="buy-btn" onclick="buyItem('${item.id}', '${item.type}', ${item.price})">
-            ${owned ? "✅ Seçili" : "⭐ " + item.price}
-          </button>
-        </div>`;
-      }).join("");
-    }
-
-    window.buyItem = function(id, type, price) {
-      if ((type === "skin" && state.ballSkin === id) || (type === "mascot" && state.mascotEmoji === id)) return;
-      if (state.stars < price) { addLog("⚠️ Yetersiz Telegram Stars!"); return; }
-      state.stars -= price;
-      localStorage.setItem("gf_stars", state.stars);
-      if (type === "skin") { state.ballSkin = id; localStorage.setItem("gf_skin", id); }
-      if (type === "mascot") { state.mascotEmoji = id; localStorage.setItem("gf_mascot", id); }
-      addLog("🛍️ Kozmetik kuşanıldı! (Maç avantajı vermez, %100 adil oyun)");
-      renderShop();
-    };
-
-    function renderRank() {
-      const list = [
-        { n: playerName + " (Sen)", p: state.points },
-        { n: "KadıköyKartalı", p: 420 },
-        { n: "BeylikdüzüAslanı", p: 380 },
-        { n: "KaosKralı99", p: 290 }
-      ].sort((a, b) => b.p - a.p);
-      document.getElementById("rankBox").innerHTML = list.map((x, i) => `<div class="item-row"><strong>#${i+1} ${x.n}</strong><span>🏆 ${x.p} Puan</span></div>`).join("");
-    }
-
-    function updateUI() {
-      document.getElementById("scoreA").innerText = state.scoreA;
-      document.getElementById("scoreB").innerText = state.scoreB;
-      document.getElementById("timer").innerText = state.timeLeft;
-      document.getElementById("fiestaText").innerText = state.fiesta;
-      document.getElementById("starBal").innerText = state.stars;
-      document.getElementById("app").classList.toggle("blinded", state.sabotage === "LASER");
-    }
-
-    function resetBall() { ball = { x: 190, y: 232, vx: 0, vy: 0, r: 12, isMoving: false, rot: 0 }; }
-
-    document.getElementById("btnStart").onclick = () => {
-      state = { ...state, isPlaying: true, timeLeft: 60, scoreA: 0, scoreB: 0, fiesta: "STADYUM: ŞAMPİYONLAR ARENASI", sabotage: null };
-      mascot.active = false;
-      resetBall();
-      document.getElementById("startPanel").style.display = "none";
-      document.getElementById("socialPanel").style.display = "none";
-      document.getElementById("sabotagePanel").style.display = "block";
-      document.getElementById("hintText").innerText = "Topu parmağınla yukarı (ağlara) doğru kaydırıp şut çek!";
-      document.getElementById("logBox").innerHTML = "";
-      addLog("🏟️ Düdük çaldı! Stadyum maçı başladı!");
-      updateUI();
-
-      clearInterval(timerInt);
-      timerInt = setInterval(() => {
-        state.timeLeft--;
-        if (state.timeLeft === 45) { state.fiesta = "🚀 FİESTA 1: YERÇEKİMİ KAYBOLDU"; addLog("🚀 FİESTA 1: Toplar havada falso alıyor!"); }
-        else if (state.timeLeft === 25) { state.fiesta = "💣 FİESTA 2: SÜPER HIZLI BOMBA TOP"; addLog("💣 FİESTA 2: Şut hızı 2 katına çıktı!"); }
-        else if (state.timeLeft === 10) { state.fiesta = `${state.mascotEmoji} FİESTA 3: DEV MASKOT (3 PUAN!)`; mascot.active = true; addLog(`${state.mascotEmoji} FİESTA 3: Son 10 sn goller 3 PUAN!`); }
-
-        if (state.isPlaying && Math.random() < 0.14) { state.scoreB++; addLog("🔴 Rakip kontrataktan gol attı!"); }
-
-        if (state.timeLeft <= 0) {
-          clearInterval(timerInt);
-          state.isPlaying = false;
-          mascot.active = false;
-          document.getElementById("startPanel").style.display = "block";
-          document.getElementById("sabotagePanel").style.display = "none";
-          document.getElementById("socialPanel").style.display = "block";
-
-          const win = state.scoreA > state.scoreB ? "KAZANDI 🏆" : state.scoreB > state.scoreA ? "KAYBETTİ 😅" : "BERABERE KALDI 🤝";
-          const earn = state.scoreA * 10;
-          state.points += earn;
-          state.stars += 15;
-          localStorage.setItem("gf_pts", state.points);
-          localStorage.setItem("gf_stars", state.stars);
-
-          state.lastHeadline = `🏟️ GOALFIESTA SONUCU: ${playerName}, ${state.mascotEmoji} maskotun sahayı bastığı maçta ${state.scoreA}-${state.scoreB} ${win}!`;
-          document.getElementById("matchSummary").innerText = state.lastHeadline;
-          document.getElementById("hintText").innerText = `Maç Bitti (${state.scoreA}-${state.scoreB}) | +${earn} Puan & +15 Stars`;
-          addLog(`🏁 MAÇ BİTTİ! +${earn} Lig Puanı ve +15 Stars kazandın!`);
-          renderRank();
+    document.getElementById("btnGo").onclick = () => {
+      st = { ...st, play: true, t: 60, a: 0, b: 0, f: "STADYUM: ŞAMPİYONLAR ARENASI", sab: null }; ms.on = false; rBall();
+      document.getElementById("pStart").style.display = "none"; document.getElementById("pSoc").style.display = "none"; document.getElementById("pSab").style.display = "block";
+      document.getElementById("hTxt").innerText = "Topu parmağınla yukarı (kaleye) kaydır!"; document.getElementById("bLog").innerHTML = ""; log("🏟️ Maç başladı!"); ui();
+      clearInterval(tInt);
+      tInt = setInterval(() => {
+        st.t--;
+        if (st.t === 45) { st.f = "🚀 YERÇEKİMİ KAYBOLDU"; log("🚀 Toplar süzülüyor!"); }
+        if (st.t === 25) { st.f = "💣 BOMBA TOP"; log("💣 Şutlar 2x hızlı!"); }
+        if (st.t === 10) { st.f = st.mas + " DEV MASKOT (3 PUAN)"; ms.on = true; log(st.mas + " Goller 3 PUAN!"); }
+        if (st.play && Math.random() < 0.14) { st.b++; log("🔴 Rakip gol attı!"); }
+        if (st.t <= 0) {
+          clearInterval(tInt); st.play = false; ms.on = false;
+          document.getElementById("pStart").style.display = "block"; document.getElementById("pSab").style.display = "none"; document.getElementById("pSoc").style.display = "block";
+          st.pts += st.a * 10; st.stars += 15; localStorage.setItem("gf_p", st.pts); localStorage.setItem("gf_s", st.stars);
+          st.head = `🏟️ GOALFIESTA: ${pName} maçı ${st.a}-${st.b} bitirdi!`;
+          document.getElementById("hTxt").innerText = `Bitti (${st.a}-${st.b}) +${st.a * 10} Puan`; log("🏁 Maç bitti! +15 Stars kazandın!"); rRank();
         }
-        updateUI();
+        ui();
       }, 1000);
     };
-
-    document.getElementById("btnShareX").onclick = () => {
-      const url = "https://twitter.com" + encodeURIComponent(state.lastHeadline + " #GOALFIESTA #Telegram");
-      if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.openLink(url);
-      else window.open(url, "_blank");
-    };
-
-    document.getElementById("btnShareTT").onclick = () => {
-      addLog("🎵 Maç özeti dikey (9:16) TikTok klibi olarak oluşturuldu!");
-      if (navigator.clipboard) navigator.clipboard.writeText(state.lastHeadline);
-      alert("🎵 TikTok video klibi hazırlandı ve maç başlığı panoya kopyalandı!");
-    };
-
-    function setSabotage(type, msg) {
-      if (!state.isPlaying) return;
-      state.sabotage = type;
-      if (type === "MASCOT") mascot.active = true;
-      addLog(msg);
-      updateUI();
-      setTimeout(() => { state.sabotage = null; if (state.timeLeft > 10 && type === "MASCOT") mascot.active = false; updateUI(); }, 3000);
-    }
-    document.getElementById("btnBanana").onclick = () => setSabotage("BANANA", `🍌 ${playerName} sahaya MUZ KABUĞU attı!`);
-    document.getElementById("btnLaser").onclick = () => setSabotage("LASER", `🔦 ${playerName} kaleciye LAZER tuttu!`);
-    document.getElementById("btnMascot").onclick = () => setSabotage("MASCOT", `${state.mascotEmoji} ${playerName} sahaya MASKOT saldı!`);
-
-    document.getElementById("btnInvite").onclick = () => {
-      state.points += 100;
-      localStorage.setItem("gf_pts", state.points);
-      addLog("⚔️ Canlı maç odası linki oluşturuldu! +100 Puan kazandın.");
-      renderRank();
-      const roomId = "oda_" + Math.floor(1000 + Math.random() * 9000);
-      const txt = encodeURIComponent(`🏟️ GOALFIESTA Canlı Maç Daveti (${roomId})! Gel 60 saniyede kapışalım!`);
-      if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.openTelegramLink("https://t.me" + encodeURIComponent(window.location.href + "?room=" + roomId) + "&text=" + txt);
+    function sab(t, m) { if (!st.play) return; st.sab = t; if (t === "MAS") ms.on = true; log(m); ui(); setTimeout(() => { st.sab = null; if (st.t > 10 && t === "MAS") ms.on = false; ui(); }, 3000); }
+    document.getElementById("bBan").onclick = () => sab("BAN", "🍌 Muz kabuğu atıldı!");
+    document.getElementById("bLas").onclick = () => sab("LAS", "🔦 Lazer tutuldu!");
+    document.getElementById("bMas").onclick = () => sab("MAS", st.mas + " Sahaya daldı!");
+    document.getElementById("bX").onclick = () => window.open("https://twitter.com" + encodeURIComponent(st.head), "_blank");
+    document.getElementById("bTT").onclick = () => { log("🎵 TikTok klibi hazırlandı!"); alert("TikTok klibi hazır!"); };
+    document.getElementById("btnInv").onclick = () => { st.pts += 100; localStorage.setItem("gf_p", st.pts); rRank(); log("⚔️ Davet gönderildi! +100 Puan"); if (window.Telegram?.WebApp) window.Telegram.WebApp.openTelegramLink("https://t.me" + encodeURIComponent(location.href)); };
+    ["tLog", "tShop", "tRank"].forEach((id, idx) => document.getElementById(id).onclick = () => {
+      ["tLog", "tShop", "tRank"].forEach((x, j) => { document.getElementById(x).classList.toggle("on", idx === j); document.getElementById(["bLog", "bShop", "bRank"][j]).style.display = idx === j ? "block" : "none"; });
+      if (idx === 1) rShop(); if (idx === 2) rRank();
+    });
+    function pos(e) { const r = cv.getBoundingClientRect(), c = e.touches ? e.touches[0] : e; return { x: (c.clientX - r.left) * 380 / r.width, y: (c.clientY - r.top) * 270 / r.height }; }
+    cv.addEventListener("pointerdown", e => { if (st.play && !ball.mv) drag = pos(e); });
+    cv.addEventListener("pointerup", e => {
+      if (!drag || !st.play || ball.mv) return;
+      const end = pos(e); let dx = (end.x - drag.x) * 0.08, dy = (end.y - drag.y) * 0.08; drag = null;
+      if (dy > -2) dy = -7.5; if (st.f.includes("BOMBA")) { dx *= 1.4; dy *= 1.4; } if (st.sab === "BAN") dx += (Math.random() - 0.5) * 14;
+      ball.vx = dx; ball.vy = dy; ball.mv = true;
+    });
+    function loop() {
+      ctx.fillStyle = "#101622"; ctx.fillRect(0, 0, 380, 32);
+      for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? "#247a2b" : "#1e6b24"; ctx.fillRect(0, 32 + i * 30, 380, 30); }
+      ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 2; ctx.strokeRect(16, 34, 348, 224); ctx.strokeRect(95, 34, 190, 65);
+      ctx.beginPath(); ctx.arc(190, 258, 42, Math.PI, 0); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(115, 10, 150, 24);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
+      for (let x = 115; x <= 265; x += 10) { ctx.beginPath(); ctx.moveTo(x, 10); ctx.lineTo(x, 34); ctx.stroke(); }
+      for (let y = 10; y <= 34; y += 6) { ctx.beginPath(); ctx.moveTo(115, y); ctx.lineTo(265, y); ctx.stroke(); }
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.strokeRect(115, 10, 150, 24);
+      kp.x += kp.d; if (kp.x <= 118 || kp.x + kp.w >= 262) kp.d *= -1;
+      ctx.fillStyle = "#ff1744"; ctx.fillRect(kp.x + 12, kp.y, kp.w - 24, kp.h);
+      ctx.fillStyle = "#ffea00"; ctx.beginPath(); ctx.arc(kp.x + 6, kp.y + 8, 6, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(kp.x + kp.w - 6, kp.y + 8, 6, 0, 7); ctx.fill();
+      if (ms.on) { ms.x += ms.d; if (ms.x <= 60 || ms.x >= 320) ms.d *= -1; ctx.font = "32px Arial"; ctx.textAlign = "center"; ctx.fillText(st.mas, ms.x, ms.y + 10); }
+      if (ball.mv) {
+        if (st.f.includes("YERÇEKİMİ")) ball.vx += Math.sin(Date.now() * 0.01) * 0.3;
+        ball.x += ball.vx; ball.y += ball.vy; ball.rot += 0.25;
+        if (ms.on && Math.hypot(ball.x - ms.x, ball.y - ms.y) < 34) { ball.vy *= -0.8; log(st.mas + " Topu sektirdi!"); }
+        if (ball.y - 12 <= kp.y + kp.h && ball.y + 12 >= kp.y && ball.x >= kp.x && ball.x <= kp.x + kp.w) { log("🧤 Kaleci kurtardı!"); rBall(); }
+        if (ball.y <= 34 && ball.x >= 115 && ball.x <= 265) { const p = st.f.includes("MASKOT") ? 3 : 1; st.a += p; log(`⚽ GOOOL! (+${p})`); ui(); rBall(); }
+        if (ball.y < 0 || ball.x < 0 || ball.x > 380 || ball.y > 270) { log("💨 Aut!"); rBall(); }
       }
-    };
-
-    function switchTab(activeId, boxId) {
-      ["tabLog", "tabShop", "tabRank"].forEach(id => document.getElementById(id).classList.toggle("active", id === activeId));
-      ["logBox", "shopBox", "rankBox"].forEach(id => document.getElementById(id).style.display = id === boxId ? "block" : "none");
-      if (boxId === "shopBox") renderShop();
-      if (boxId === "rankBox") renderRank();
+      ctx.save(); ctx.translate(ball.x, ball.y); ctx.rotate(ball.rot);
+      ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fillStyle = st.f.includes("BOMBA") || st.skin === "F" ? "#ff5722" : st.skin === "G" ? "#ffd54f" : "#fff"; ctx.fill();
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(0, 0, 4, 0, 7); ctx.fill(); ctx.restore();
+      requestAnimationFrame(loop);
     }
-    document.getElementById("tabLog").onclick = () => switchTab("tabLog", "logBox");
-    document.getElementById("tabShop").onclick = () => switchTab("tabShop", "shopBox");
-    document.getElementById("tabRank").onclick = () => switchTab("tabRank", "rankBox");
-
-    function getPos(e) {
-      const r = canvas.getBoundingClientRect();
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      const cy = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
-    }
+    rShop(); rRank(); loop();
+  </script>
+</body>
+</html>
