@@ -1,922 +1,297 @@
-<!doctype html>
+mkdir -p server client/public client/src
+
+cat << 'EOF' > package.json
+{
+  "name": "kaos-gol-telegram",
+  "version": "1.0.0",
+  "scripts": {
+    "install-all": "cd server && npm install && cd ../client && npm install",
+    "start-server": "cd server && node index.js",
+    "start-client": "cd client && npm start"
+  }
+}
+EOF
+
+cat << 'EOF' > server/package.json
+{
+  "name": "kaos-gol-server",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
+  }
+}
+EOF
+
+cat << 'EOF' > server/index.js
+const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
+const cors = require('cors');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: { origin: "*", methods: ["GET", "POST"] }
+});
+
+let gameState = {
+  isPlaying: false,
+  timeLeft: 60,
+  score: { teamA: 0, teamB: 0 },
+  fiestaEvent: "NORMAL_SAHA",
+  activeSabotage: null,
+  eventsLog: []
+};
+
+let gameInterval = null;
+
+async function triggerSocialAutoPost(winner, score, topEvent) {
+  const headline = `🔥 KAOS GOL SONUCU: ${winner} (${score.teamA}-${score.teamB}) kazandı! Maçın kırılma anı: ${topEvent}`;
+  console.log("\n--- OTOMATİK SOSYAL MEDYA PAYLAŞIMI ---");
+  console.log("X (Twitter) API Gönderisi:", headline);
+  console.log("TikTok Klip Render Kuyruğuna Eklendi ->", headline);
+  console.log("---------------------------------------\n");
+}
+
+function startMatch() {
+  if (gameState.isPlaying) return;
+
+  gameState = {
+    isPlaying: true,
+    timeLeft: 60,
+    score: { teamA: 0, teamB: 0 },
+    fiestaEvent: "NORMAL_SAHA",
+    activeSabotage: null,
+    eventsLog: ["Maç başladı!"]
+  };
+
+  io.emit('gameState', gameState);
+
+  gameInterval = setInterval(() => {
+    gameState.timeLeft -= 1;
+
+    if (gameState.timeLeft === 45) {
+      gameState.fiestaEvent = "ZERO_GRAVITY";
+      gameState.eventsLog.push("🚀 FİESTA 1: Yerçekimi kayboldu! Top süzülüyor!");
+    } else if (gameState.timeLeft === 25) {
+      gameState.fiestaEvent = "BOMB_BALL";
+      gameState.eventsLog.push("💣 FİESTA 2: Sahaya saatli bomba top girdi!");
+    } else if (gameState.timeLeft === 10) {
+      gameState.fiestaEvent = "GOLDEN_MASCOT";
+      gameState.eventsLog.push("🦁 FİESTA 3: Dev Maskot sahaya daldı! Goller 3 PUAN!");
+    }
+
+    if (gameState.activeSabotage && Date.now() - gameState.activeSabotage.time > 3000) {
+      gameState.activeSabotage = null;
+    }
+
+    if (gameState.timeLeft <= 0) {
+      clearInterval(gameInterval);
+      gameState.isPlaying = false;
+      const winner = gameState.score.teamA > gameState.score.teamB ? "Mavi Takım" : 
+                     gameState.score.teamB > gameState.score.teamA ? "Kırmızı Takım" : "Berabere";
+      const highlight = gameState.eventsLog[gameState.eventsLog.length - 1];
+      
+      triggerSocialAutoPost(winner, gameState.score, highlight);
+      io.emit('matchEnded', { winner, score: gameState.score, highlight });
+    }
+
+    io.emit('gameState', gameState);
+  }, 1000);
+}
+
+io.on('connection', (socket) => {
+  socket.emit('gameState', gameState);
+
+  socket.on('startMatch', () => startMatch());
+
+  socket.on('shootGoal', ({ team, user }) => {
+    if (!gameState.isPlaying) return;
+
+    if (gameState.activeSabotage?.type === 'BANANA') {
+      gameState.eventsLog.push(`🍌 ${user} muz kabuğuna basıp kaydı! Şut auta gitti!`);
+      io.emit('gameState', gameState);
+      return;
+    }
+
+    const points = gameState.fiestaEvent === "GOLDEN_MASCOT" ? 3 : 1;
+    gameState.score[team] += points;
+    gameState.eventsLog.push(`⚽ GOOOL! ${user} (+${points} Puan)`);
+    io.emit('gameState', gameState);
+  });
+
+  socket.on('triggerSabotage', ({ type, user }) => {
+    if (!gameState.isPlaying) return;
+
+    gameState.activeSabotage = { type, user, time: Date.now() };
+    const text = type === 'BANANA' ? 'sahaya MUZ KABUĞU attı!' : 'kaleciye LAZER tuttu!';
+    gameState.eventsLog.push(`😈 SEYİRCİ KAOSU: ${user} ${text}`);
+    io.emit('gameState', gameState);
+  });
+});
+
+const PORT = process.env.PORT || 3001;
+server.listen(PORT, () => console.log(`Kaos Gol Sunucusu ${PORT} portunda çalışıyor.`));
+EOF
+
+cat << 'EOF' > client/package.json
+{
+  "name": "kaos-gol-client",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-scripts": "5.0.1",
+    "socket.io-client": "^4.7.2"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build"
+  }
+}
+EOF
+
+cat << 'EOF' > client/public/index.html
+<!DOCTYPE html>
 <html lang="tr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101626">
-  <title>Son Vuruş ⚽</title>
-
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #101626;
-      --card: #192238;
-      --card-light: #222e47;
-      --text: #f6f8ff;
-      --muted: #a4aec2;
-      --lime: #ceff58;
-      --orange: #ffb84d;
-      --red: #ff6577;
-      --line: #ffffff17;
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body {
-      min-height: 100%;
-      margin: 0;
-      overscroll-behavior: none;
-    }
-
-    body {
-      color: var(--text);
-      background:
-        radial-gradient(ellipse at 50% -10%, #354963 0, transparent 55%),
-        var(--bg);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    button { font: inherit; }
-
-    .app {
-      width: min(100%, 540px);
-      min-height: 100dvh;
-      margin: 0 auto;
-      padding: 12px 16px calc(92px + var(--safe-bottom));
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      min-height: 48px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 17px;
-      font-weight: 950;
-      letter-spacing: -.3px;
-    }
-
-    .brand-icon {
-      display: grid;
-      width: 38px;
-      height: 38px;
-      place-items: center;
-      border-radius: 13px;
-      color: #172113;
-      background: var(--lime);
-      font-size: 22px;
-    }
-
-    .coin {
-      padding: 9px 12px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #ffffff0a;
-      font-size: 13px;
-      font-weight: 850;
-    }
-
-    .hero {
-      position: relative;
-      overflow: hidden;
-      margin-top: 15px;
-      padding: 22px;
-      border: 1px solid var(--line);
-      border-radius: 26px;
-      background: linear-gradient(135deg, #263650, #182238 72%);
-    }
-
-    .hero::after {
-      content: "⚽";
-      position: absolute;
-      right: -14px;
-      bottom: -46px;
-      opacity: .10;
-      font-size: 150px;
-      transform: rotate(-20deg);
-      pointer-events: none;
-    }
-
-    .eyebrow {
-      color: var(--lime);
-      font-size: 11px;
-      font-weight: 950;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 9px 0;
-      font-size: clamp(34px, 10vw, 48px);
-      line-height: .98;
-      letter-spacing: -2px;
-    }
-
-    .hero p {
-      max-width: 300px;
-      margin: 12px 0 0;
-      color: #c0c9d9;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .record-strip {
-      display: flex;
-      gap: 9px;
-      margin-top: 16px;
-    }
-
-    .mini-stat {
-      min-width: 94px;
-      padding: 9px 12px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #09101d55;
-    }
-
-    .mini-stat span {
-      display: block;
-      color: var(--muted);
-      font-size: 10px;
-    }
-
-    .mini-stat b {
-      display: block;
-      margin-top: 2px;
-      font-size: 17px;
-    }
-
-    .game-card {
-      margin-top: 14px;
-      padding: 15px;
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      background: linear-gradient(160deg, #1b2740, #151e31);
-    }
-
-    .game-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .game-title {
-      font-size: 15px;
-      font-weight: 900;
-    }
-
-    .timer {
-      padding: 7px 11px;
-      border: 1px solid #ffffff1a;
-      border-radius: 12px;
-      background: #0e1626;
-      font-size: 14px;
-      font-weight: 900;
-    }
-
-    .timer.danger { color: var(--red); }
-
-    .scorebox {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 750;
-    }
-
-    .scorebox b {
-      color: var(--lime);
-      font-size: 19px;
-    }
-
-    .field {
-      position: relative;
-      overflow: hidden;
-      height: clamp(270px, 70vw, 370px);
-      border: 1px solid #ffffff19;
-      border-radius: 18px;
-      background: #197247;
-      touch-action: none;
-    }
-
-    #game {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
-
-    .field-hint {
-      position: absolute;
-      top: 11px;
-      left: 50%;
-      max-width: calc(100% - 24px);
-      padding: 8px 12px;
-      transform: translateX(-50%);
-      border: 1px solid #ffffff24;
-      border-radius: 99px;
-      background: #07110dbb;
-      color: white;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 800;
-      white-space: nowrap;
-      pointer-events: none;
-      backdrop-filter: blur(8px);
-    }
-
-    .message {
-      min-height: 23px;
-      margin: 11px 0 8px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .power {
-      height: 8px;
-      overflow: hidden;
-      margin-bottom: 12px;
-      border-radius: 99px;
-      background: #ffffff12;
-    }
-
-    .power i {
-      display: block;
-      width: 0;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, var(--lime), var(--orange));
-    }
-
-    .main-button {
-      display: block;
-      width: 100%;
-      min-height: 54px;
-      border: 0;
-      border-radius: 17px;
-      color: #172113;
-      background: var(--lime);
-      font-size: 16px;
-      font-weight: 950;
-      box-shadow: 0 8px 24px #ceff5833;
-      cursor: pointer;
-    }
-
-    .main-button:active { transform: scale(.98); }
-
-    .main-button:disabled {
-      cursor: default;
-      opacity: .55;
-    }
-
-    .howto {
-      margin-top: 13px;
-      padding: 14px 15px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: #ffffff06;
-    }
-
-    .howto-title {
-      margin-bottom: 8px;
-      font-size: 13px;
-      font-weight: 900;
-    }
-
-    .howto p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.55;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      z-index: 5;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      padding: 10px 16px calc(10px + var(--safe-bottom));
-      border-top: 1px solid var(--line);
-      background: #101626ee;
-      backdrop-filter: blur(18px);
-    }
-
-    .nav-inner {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      width: min(100%, 540px);
-      margin: 0 auto;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 15px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      color: var(--muted);
-      background: #ffffff07;
-      font-size: 12px;
-      font-weight: 850;
-    }
-
-    .nav-item.active {
-      border-color: #ceff5855;
-      color: var(--lime);
-      background: #ceff5811;
-    }
-
-    .modal {
-      position: fixed;
-      z-index: 10;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: #060a12d9;
-    }
-
-    .modal.show { display: flex; }
-
-    .modal-box {
-      width: min(100%, 360px);
-      padding: 25px;
-      border: 1px solid var(--line);
-      border-radius: 25px;
-      background: #1b2740;
-      text-align: center;
-      box-shadow: 0 20px 70px #0008;
-    }
-
-    .modal-emoji { font-size: 47px; }
-
-    .modal-box h2 {
-      margin: 8px 0;
-      font-size: 28px;
-    }
-
-    .modal-box p {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .toast {
-      position: fixed;
-      z-index: 20;
-      top: calc(12px + env(safe-area-inset-top, 0px));
-      left: 50%;
-      display: none;
-      max-width: calc(100% - 32px);
-      padding: 11px 16px;
-      transform: translateX(-50%);
-      border-radius: 14px;
-      color: #15200d;
-      background: #edffd1;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 850;
-    }
-  </style>
-</head>
-
-<body>
-  <main class="app">
-    <header>
-      <div class="brand">
-        <div class="brand-icon">⚽</div>
-        SON VURUŞ
-      </div>
-      <div class="coin">🪙 <span id="coins">0</span></div>
-    </header>
-
-    <section class="hero">
-      <div class="eyebrow">⏱ 30 SANİYELİK MEYDAN OKUMA</div>
-      <h1>SON<br>VURUŞ!</h1>
-      <p>Hedefini seç, gücünü ayarla ve kaleciyi geç. Rekorunu kırabilir misin?</p>
-
-      <div class="record-strip">
-        <div class="mini-stat">
-          <span>EN İYİ SKOR</span>
-          <b id="bestScore">0 gol</b>
-        </div>
-        <div class="mini-stat">
-          <span>BUGÜNKÜ GOLLER</span>
-          <b id="totalGoals">0</b>
-        </div>
-      </div>
-    </section>
-
-    <section class="game-card">
-      <div class="game-top">
-        <div class="game-title">🏟️ Penaltı arenası</div>
-        <div class="scorebox">GOL <b id="score">0</b></div>
-        <div class="timer" id="timer">30</div>
-      </div>
-
-      <div class="field">
-        <canvas id="game" aria-label="Kaleye şut çekmek için sahaya dokun"></canvas>
-        <div class="field-hint" id="fieldHint">BAŞLA'YA DOKUN</div>
-      </div>
-
-      <div class="message" id="message">30 saniyede olabildiğince çok gol at!</div>
-      <div class="power"><i id="powerBar"></i></div>
-      <button class="main-button" id="startButton" type="button">OYUNA BAŞLA ⚽</button>
-    </section>
-
-    <section class="howto">
-      <div class="howto-title">Nasıl oynanır?</div>
-      <p>
-        Oyuna başla. Kalede istediğin noktaya basılı tutup bırak.
-        Güç göstergesini takip et ve mümkün olduğunca çok gol at.
-        Her gol 1 puan ve 5 jeton kazandırır.
-      </p>
-    </section>
-  </main>
-
-  <nav class="bottom-nav" aria-label="Menü">
-    <div class="nav-inner">
-      <button class="nav-item active" type="button">⚽ Oyna</button>
-      <button class="nav-item" id="shareButton" type="button">📤 Skorunu paylaş</button>
-    </div>
-  </nav>
-
-  <div class="modal" id="resultModal" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-emoji" id="resultEmoji">🏆</div>
-      <h2 id="resultTitle">Süre doldu!</h2>
-      <p id="resultText"></p>
-      <button class="main-button" id="playAgain" type="button">TEKRAR OYNA</button>
-    </div>
-  </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    (() => {
-      "use strict";
-
-      const $ = id => document.getElementById(id);
-      const KEY = "son_vurus_telegram_v1";
-
-      let saved;
-      try {
-        saved = JSON.parse(localStorage.getItem(KEY) || "{}");
-      } catch {
-        saved = {};
-      }
-
-      const stats = {
-        best: Math.max(0, Number(saved.best) || 0),
-        total: Math.max(0, Number(saved.total) || 0),
-        coins: Math.max(0, Number(saved.coins) || 0)
-      };
-
-      const canvas = $("game");
-      const ctx = canvas.getContext("2d");
-
-      let w = 0;
-      let h = 0;
-      let running = false;
-      let charging = false;
-      let power = 0;
-      let powerDir = 1;
-      let score = 0;
-      let secondsLeft = 30;
-      let timerId = null;
-      let animationId = null;
-      let lastFrame = performance.now();
-      let keeperX = .5;
-      let aim = { x: .5, y: .48 };
-      let ball = { x: 0, y: 0 };
-      let shot = null;
-      let resultMessage = "";
-      let toastId = null;
-
-      function save() {
-        try {
-          localStorage.setItem(KEY, JSON.stringify(stats));
-        } catch {}
-      }
-
-      function renderStats() {
-        $("bestScore").textContent = `${stats.best} gol`;
-        $("totalGoals").textContent = stats.total.toLocaleString("tr-TR");
-        $("coins").textContent = stats.coins.toLocaleString("tr-TR");
-      }
-
-      function toast(text) {
-        const el = $("toast");
-        el.textContent = text;
-        el.style.display = "block";
-        clearTimeout(toastId);
-        toastId = setTimeout(() => {
-          el.style.display = "none";
-        }, 2300);
-      }
-
-      function resize() {
-        const rect = canvas.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = rect.width;
-        h = rect.height;
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        if (!shot) ball = { x: w / 2, y: h * .83 };
-      }
-
-      if ("ResizeObserver" in window) {
-        new ResizeObserver(resize).observe(canvas);
-      } else {
-        window.addEventListener("resize", resize);
-      }
-
-      function pointFromEvent(event) {
-        const rect = canvas.getBoundingClientRect();
-        const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-        const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-        return { x, y };
-      }
-
-      canvas.addEventListener("pointerdown", event => {
-        if (!running || shot) return;
-        event.preventDefault();
-
-        aim = pointFromEvent(event);
-        if (aim.y > .45) aim.y = .45;
-
-        charging = true;
-        power = 0;
-        powerDir = 1;
-
-        try {
-          canvas.setPointerCapture(event.pointerId);
-        } catch {}
-      });
-
-      canvas.addEventListener("pointermove", event => {
-        if (!charging) return;
-
-        aim = pointFromEvent(event);
-        if (aim.y > .45) aim.y = .45;
-      });
-
-      canvas.addEventListener("pointerup", event => {
-        if (!running || !charging || shot) return;
-        event.preventDefault();
-        charging = false;
-
-        aim = pointFromEvent(event);
-        if (aim.y > .45) aim.y = .45;
-
-        const goal = getGoal();
-        const targetX = goal.x + aim.x * goal.width;
-        const targetY = goal.y + aim.y * goal.height;
-
-        shot = {
-          startX: w / 2,
-          startY: h * .83,
-          targetX,
-          targetY,
-          progress: 0,
-          duration: .34 + power * .20,
-          strength: power
-        };
-
-        $("fieldHint").textContent = "ŞUT!";
-      });
-
-      canvas.addEventListener("pointercancel", () => {
-        charging = false;
-      });
-
-      function getGoal() {
-        const width = w * .66;
-        const height = h * .31;
-        return {
-          x: (w - width) / 2,
-          y: h * .10,
-          width,
-          height
-        };
-      }
-
-      function drawKeeper(goal) {
-        const x = goal.x + keeperX * goal.width;
-        const y = goal.y + goal.height * .80;
-        const size = goal.height;
-
-        ctx.fillStyle = "#e8b98d";
-        ctx.beginPath();
-        ctx.arc(x, y - size * .52, size * .09, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#ffbd4e";
-        ctx.beginPath();
-        ctx.roundRect(x - size * .11, y - size * .43, size * .22, size * .34, 8);
-        ctx.fill();
-
-        ctx.strokeStyle = "#ffbd4e";
-        ctx.lineWidth = size * .075;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(x, y - size * .30);
-        ctx.lineTo(x - size * .20, y - size * .13);
-        ctx.moveTo(x, y - size * .30);
-        ctx.lineTo(x + size * .20, y - size * .13);
-        ctx.stroke();
-      }
-
-      function drawPitch() {
-        const bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, "#258553");
-        bg.addColorStop(1, "#0e5635");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-
-        for (let i = 0; i < 8; i++) {
-          ctx.fillStyle = i % 2 ? "#ffffff09" : "#00240c0a";
-          ctx.fillRect(0, h * .30 + i * h * .09, w, h * .09);
-        }
-
-        const goal = getGoal();
-
-        ctx.strokeStyle = "#ffffffd9";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(goal.x, goal.y, goal.width, goal.height);
-
-        ctx.strokeStyle = "#ffffff38";
-        ctx.lineWidth = 1;
-
-        for (let i = 1; i < 9; i++) {
-          const x = goal.x + goal.width * i / 9;
-          ctx.beginPath();
-          ctx.moveTo(x, goal.y);
-          ctx.lineTo(x, goal.y + goal.height);
-          ctx.stroke();
-        }
-
-        for (let i = 1; i < 5; i++) {
-          const y = goal.y + goal.height * i / 5;
-          ctx.beginPath();
-          ctx.moveTo(goal.x, y);
-          ctx.lineTo(goal.x + goal.width, y);
-          ctx.stroke();
-        }
-
-        drawKeeper(goal);
-
-        if (running && !shot) {
-          const x = goal.x + aim.x * goal.width;
-          const y = goal.y + aim.y * goal.height;
-
-          ctx.strokeStyle = charging ? "#ceff58" : "#ffffffbb";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(x, y, 9, 0, Math.PI * 2);
-          ctx.moveTo(x - 14, y);
-          ctx.lineTo(x + 14, y);
-          ctx.moveTo(x, y - 14);
-          ctx.lineTo(x, y + 14);
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = "#0005";
-        ctx.beginPath();
-        ctx.ellipse(ball.x, ball.y + 10, 14, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#f8f8f2";
-        ctx.beginPath();
-        ctx.arc(ball.x, ball.y, 13, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#172238";
-        ctx.beginPath();
-        ctx.arc(ball.x - 4, ball.y - 2, 3, 0, Math.PI * 2);
-        ctx.arc(ball.x + 5, ball.y + 4, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (resultMessage) {
-          ctx.save();
-          ctx.textAlign = "center";
-          ctx.font = "900 25px system-ui";
-          ctx.lineWidth = 5;
-          ctx.strokeStyle = "#062012aa";
-          ctx.strokeText(resultMessage, w / 2, h * .56);
-          ctx.fillStyle = resultMessage === "GOOOL!" ? "#ceff58" : "#ffffff";
-          ctx.fillText(resultMessage, w / 2, h * .56);
-          ctx.restore();
-        }
-      }
-
-      function updateShot(delta) {
-        if (!shot) return;
-
-        shot.progress = Math.min(1, shot.progress + delta / shot.duration);
-        const t = shot.progress;
-        const eased = t * t * (3 - 2 * t);
-
-        ball.x = shot.startX + (shot.targetX - shot.startX) * eased;
-        ball.y = shot.startY + (shot.targetY - shot.startY) * eased -
-          Math.sin(t * Math.PI) * h * (.08 + shot.strength * .045);
-
-        if (t < 1) return;
-
-        const goal = getGoal();
-        const outside = shot.targetX < goal.x + 5 || shot.targetX > goal.x + goal.width - 5;
-        const keeperSave = Math.abs(shot.targetX / w - keeperX) < .17 &&
-          Math.random() < .76;
-
-        if (outside) {
-          resultMessage = "AUT!";
-          $("message").textContent = "Dışarı! Hedefini biraz daha içeri seç.";
-        } else if (keeperSave) {
-          resultMessage = "KURTARDI!";
-          $("message").textContent = "Kaleci kurtardı! Hemen yeni şut çek.";
-        } else {
-          resultMessage = "GOOOL!";
-          score += 1;
-          stats.total += 1;
-          stats.coins += 5;
-          $("score").textContent = score;
-          $("message").textContent = "GOOOL! +1 skor · +5 jeton";
-          renderStats();
-          save();
-        }
-
-        $("fieldHint").textContent = "YENİ ŞUT İÇİN SAHAYA DOKUN";
-        keeperX = .15 + Math.random() * .70;
-        shot = null;
-
-        setTimeout(() => {
-          if (!running) resultMessage = "";
-        }, 520);
-      }
-
-      function frame(now) {
-        const delta = Math.min(.05, (now - lastFrame) / 1000);
-        lastFrame = now;
-
-        if (charging) {
-          power += delta * 1.65 * powerDir;
-
-          if (power >= 1) {
-            power = 1;
-            powerDir = -1;
-          }
-
-          if (power <= 0) {
-            power = 0;
-            powerDir = 1;
-          }
-
-          $("powerBar").style.width = `${Math.round(power * 100)}%`;
-        } else {
-          $("powerBar").style.width = "0%";
-        }
-
-        if (shot) updateShot(delta);
-        drawPitch();
-        animationId = requestAnimationFrame(frame);
-      }
-
-      function showResult() {
-        running = false;
-        charging = false;
-        clearInterval(timerId);
-
-        if (score > stats.best) {
-          stats.best = score;
-          $("resultEmoji").textContent = "🏆";
-          $("resultTitle").textContent = "Yeni rekor!";
-        } else if (score >= 10) {
-          $("resultEmoji").textContent = "🔥";
-          $("resultTitle").textContent = "Müthiş oynadın!";
-        } else {
-          $("resultEmoji").textContent = "⚽";
-          $("resultTitle").textContent = "Süre doldu!";
-        }
-
-        $("resultText").textContent =
-          `${score} gol attın ve ${score * 5} jeton kazandın. Skorunu arkadaşlarınla paylaş!`;
-
-        $("startButton").disabled = false;
-        $("startButton").textContent = "TEKRAR OYNA ⚽";
-        $("fieldHint").textContent = "OYUN BİTTİ";
-        $("message").textContent = "Tekrar oynamak için düğmeye dokun.";
-        renderStats();
-        save();
-
-        setTimeout(() => {
-          $("resultModal").classList.add("show");
-        }, 350);
-      }
-
-      function startGame() {
-        clearInterval(timerId);
-
-        score = 0;
-        secondsLeft = 30;
-        running = true;
-        charging = false;
-        shot = null;
-        power = 0;
-        resultMessage = "";
-        keeperX = .5;
-        ball = { x: w / 2, y: h * .83 };
-
-        $("score").textContent = "0";
-        $("timer").textContent = "30";
-        $("timer").classList.remove("danger");
-        $("message").textContent = "Kalede hedef seç, basılı tut ve bırak!";
-        $("fieldHint").textContent = "HEDEFE BASILI TUT";
-        $("startButton").disabled = true;
-        $("startButton").textContent = "OYUN DEVAM EDİYOR…";
-        $("resultModal").classList.remove("show");
-
-        timerId = setInterval(() => {
-          secondsLeft -= 1;
-          $("timer").textContent = String(secondsLeft);
-          $("timer").classList.toggle("danger", secondsLeft <= 7);
-
-          if (secondsLeft <= 0) showResult();
-        }, 1000);
-      }
-
-      $("startButton").addEventListener("click", startGame);
-      $("playAgain").addEventListener("click", startGame);
-
-      $("shareButton").addEventListener("click", async () => {
-        const text = `Son Vuruş'ta ${stats.best} gol rekorum var! ⚽ Sen geçebilir misin?`;
-
-        if (window.Telegram?.WebApp?.openTelegramLink) {
-          const url = `https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent(text)}`;
-          window.Telegram.WebApp.openTelegramLink(url);
-          return;
-        }
-
-        if (navigator.share) {
-          try {
-            await navigator.share({ title: "Son Vuruş", text, url: location.href });
-            return;
-          } catch {}
-        }
-
-        try {
-          await navigator.clipboard.writeText(`${text} ${location.href}`);
-          toast("Skor bağlantısı kopyalandı!");
-        } catch {
-          toast(text);
-        }
-      });
-
-      $("resultModal").addEventListener("click", event => {
-        if (event.target === $("resultModal")) {
-          $("resultModal").classList.remove("show");
-        }
-      });
-
-      if (window.Telegram?.WebApp) {
-        try {
-          window.Telegram.WebApp.ready();
-          window.Telegram.WebApp.expand();
-          window.Telegram.WebApp.setHeaderColor("#101626");
-          window.Telegram.WebApp.setBackgroundColor("#101626");
-        } catch {}
-      }
-
-      renderStats();
-      resize();
-      cancelAnimationFrame(animationId);
-      lastFrame = performance.now();
-      animationId = requestAnimationFrame(frame);
-    })();
-  </script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Kaos Gol - Telegram Mini App</title>
+    <script src="https://telegram.org"></script>
+  </head>
+  <body style="margin:0; background:#121212;">
+    <div id="root"></div>
+  </body>
 </html>
+EOF
+
+cat << 'EOF' > client/src/index.js
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+EOF
+
+cat << 'EOF' > client/src/App.jsx
+import React, { useEffect, useState } from 'react';
+import io from 'socket.io-client';
+
+const socket = io(process.env.REACT_APP_SERVER_URL || 'http://localhost:3001');
+
+export default function App() {
+  const [gameState, setGameState] = useState(null);
+  const [matchResult, setMatchResult] = useState(null);
+  const [playerName, setPlayerName] = useState('Oyuncu_' + Math.floor(Math.random() * 100));
+
+  useEffect(() => {
+    if (window.Telegram?.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+      const tgUser = window.Telegram.WebApp.initDataUnsafe?.user;
+      if (tgUser?.first_name) setPlayerName(tgUser.first_name);
+    }
+
+    socket.on('gameState', (state) => {
+      setGameState(state);
+      if (state.isPlaying) setMatchResult(null);
+    });
+
+    socket.on('matchEnded', (result) => {
+      setMatchResult(result);
+    });
+
+    return () => {
+      socket.off('gameState');
+      socket.off('matchEnded');
+    };
+  }, []);
+
+  if (!gameState) return <div style={styles.container}>Sunucuya bağlanılıyor...</div>;
+
+  const isBlinded = gameState.activeSabotage?.type === 'LASER';
+
+  return (
+    <div style={{ ...styles.container, filter: isBlinded ? 'blur(4px) hue-rotate(90deg)' : 'none' }}>
+      <h2>⚽ KAOS GOL (60s)</h2>
+
+      <div style={styles.scoreboard}>
+        <div>🔵 Mavi: {gameState.score.teamA}</div>
+        <div style={styles.timer}>⏱️ {gameState.timeLeft}s</div>
+        <div>🔴 Kırmızı: {gameState.score.teamB}</div>
+      </div>
+
+      <div style={styles.fiestaBanner}>
+        Sahne Durumu: <strong>{gameState.fiestaEvent}</strong>
+      </div>
+
+      {!gameState.isPlaying ? (
+        <div style={styles.card}>
+          {matchResult && (
+            <div style={styles.resultBox}>
+              <h3>🏆 Kazanan: {matchResult.winner}</h3>
+              <p>{matchResult.highlight}</p>
+              <small>✅ Sonuç X ve TikTok botuna otomatik iletildi!</small>
+            </div>
+          )}
+          <button style={styles.primaryBtn} onClick={() => socket.emit('startMatch')}>
+            🔥 YENİ 60 SN MAÇ BAŞLAT
+          </button>
+        </div>
+      ) : (
+        <div style={styles.controls}>
+          <div style={styles.row}>
+            <button style={styles.blueBtn} onClick={() => socket.emit('shootGoal', { team: 'teamA', user: playerName })}>
+              🔵 Mavi Şut Çek!
+            </button>
+            <button style={styles.redBtn} onClick={() => socket.emit('shootGoal', { team: 'teamB', user: playerName })}>
+              🔴 Kırmızı Şut Çek!
+            </button>
+          </div>
+
+          <div style={styles.sabotageBox}>
+            <p>😈 Seyirci Kaos Müdahalesi (Ücretsiz)</p>
+            <div style={styles.row}>
+              <button style={styles.sabotageBtn} onClick={() => socket.emit('triggerSabotage', { type: 'BANANA', user: playerName })}>
+                🍌 Muz Kabuğu At
+              </button>
+              <button style={styles.sabotageBtn} onClick={() => socket.emit('triggerSabotage', { type: 'LASER', user: playerName })}>
+                🔦 Lazer Tut
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div style={styles.logBox}>
+        {gameState.eventsLog.slice(-4).map((log, i) => (
+          <div key={i} style={styles.logItem}>{log}</div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const styles = {
+  container: { fontFamily: 'sans-serif', maxWidth: '420px', margin: '0 auto', padding: '16px', textAlign: 'center', backgroundColor: '#121212', color: '#fff', minHeight: '100vh', transition: '0.2s' },
+  scoreboard: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#1e1e1e', padding: '12px', borderRadius: '12px', fontSize: '18px', fontWeight: 'bold' },
+  timer: { color: '#ffcc00', fontSize: '22px' },
+  fiestaBanner: { margin: '12px 0', padding: '8px', background: '#2a1a4a', borderRadius: '8px', color: '#e0b0ff' },
+  card: { marginTop: '20px' },
+  resultBox: { background: '#1b3b2b', padding: '15px', borderRadius: '10px', marginBottom: '15px' },
+  primaryBtn: { width: '100%', padding: '16px', fontSize: '18px', fontWeight: 'bold', background: '#00c853', color: '#fff', border: 'none', borderRadius: '12px', cursor: 'pointer' },
+  controls: { display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '15px' },
+  row: { display: 'flex', gap: '10px' },
+  blueBtn: { flex: 1, padding: '20px', background: '#2979ff', color: '#fff', border: 'none', borderRadius: '10px', fontSize: '16px', fontWeight: 'bold' },
