@@ -1,34 +1,3 @@
-mkdir -p server client/public client/src
-
-cat << 'EOF' > package.json
-{
-  "name": "kaos-gol-telegram",
-  "version": "1.0.0",
-  "scripts": {
-    "install-all": "cd server && npm install && cd ../client && npm install",
-    "start-server": "cd server && node index.js",
-    "start-client": "cd client && npm start"
-  }
-}
-EOF
-
-cat << 'EOF' > server/package.json
-{
-  "name": "kaos-gol-server",
-  "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {
-    "start": "node index.js"
-  },
-  "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.18.2",
-    "socket.io": "^4.7.2"
-  }
-}
-EOF
-
-cat << 'EOF' > server/index.js
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -54,12 +23,9 @@ let gameState = {
 
 let gameInterval = null;
 
-async function triggerSocialAutoPost(winner, score, topEvent) {
-  const headline = `🔥 KAOS GOL SONUCU: ${winner} (${score.teamA}-${score.teamB}) kazandı! Maçın kırılma anı: ${topEvent}`;
-  console.log("\n--- OTOMATİK SOSYAL MEDYA PAYLAŞIMI ---");
-  console.log("X (Twitter) API Gönderisi:", headline);
-  console.log("TikTok Klip Render Kuyruğuna Eklendi ->", headline);
-  console.log("---------------------------------------\n");
+function triggerSocialAutoPost(winner, score, topEvent) {
+  const headline = `🔥 GOALFIESTA SONUCU: ${winner} (${score.teamA}-${score.teamB}) kazandı! Kırılma anı: ${topEvent}`;
+  console.log("X ve TikTok Otomatik Paylaşım Hazır:", headline);
 }
 
 function startMatch() {
@@ -80,14 +46,14 @@ function startMatch() {
     gameState.timeLeft -= 1;
 
     if (gameState.timeLeft === 45) {
-      gameState.fiestaEvent = "ZERO_GRAVITY";
-      gameState.eventsLog.push("🚀 FİESTA 1: Yerçekimi kayboldu! Top süzülüyor!");
+      gameState.fiestaEvent = "YERCEKIMI_YOK";
+      gameState.eventsLog.push("🚀 FİESTA 1: Yerçekimi kayboldu!");
     } else if (gameState.timeLeft === 25) {
-      gameState.fiestaEvent = "BOMB_BALL";
-      gameState.eventsLog.push("💣 FİESTA 2: Sahaya saatli bomba top girdi!");
+      gameState.fiestaEvent = "BOMBA_TOP";
+      gameState.eventsLog.push("💣 FİESTA 2: Sahaya bomba top girdi!");
     } else if (gameState.timeLeft === 10) {
-      gameState.fiestaEvent = "GOLDEN_MASCOT";
-      gameState.eventsLog.push("🦁 FİESTA 3: Dev Maskot sahaya daldı! Goller 3 PUAN!");
+      gameState.fiestaEvent = "ALTIN_MASKOT";
+      gameState.eventsLog.push("🦁 FİESTA 3: Dev Maskot sahada! Goller 3 PUAN!");
     }
 
     if (gameState.activeSabotage && Date.now() - gameState.activeSabotage.time > 3000) {
@@ -118,12 +84,12 @@ io.on('connection', (socket) => {
     if (!gameState.isPlaying) return;
 
     if (gameState.activeSabotage?.type === 'BANANA') {
-      gameState.eventsLog.push(`🍌 ${user} muz kabuğuna basıp kaydı! Şut auta gitti!`);
+      gameState.eventsLog.push(`🍌 ${user} muz kabuğuna basıp kaydı!`);
       io.emit('gameState', gameState);
       return;
     }
 
-    const points = gameState.fiestaEvent === "GOLDEN_MASCOT" ? 3 : 1;
+    const points = gameState.fiestaEvent === "ALTIN_MASKOT" ? 3 : 1;
     gameState.score[team] += points;
     gameState.eventsLog.push(`⚽ GOOOL! ${user} (+${points} Puan)`);
     io.emit('gameState', gameState);
@@ -139,159 +105,190 @@ io.on('connection', (socket) => {
   });
 });
 
+app.get('/', (req, res) => {
+  res.send('GOALFIESTA Sunucusu Aktif!');
+});
+
 const PORT = process.env.PORT || 3001;
-server.listen(PORT, () => console.log(`Kaos Gol Sunucusu ${PORT} portunda çalışıyor.`));
-EOF
-
-cat << 'EOF' > client/package.json
-{
-  "name": "kaos-gol-client",
-  "version": "1.0.0",
-  "private": true,
-  "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-scripts": "5.0.1",
-    "socket.io-client": "^4.7.2"
-  },
-  "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build"
-  }
-}
-EOF
-
-cat << 'EOF' > client/public/index.html
+server.listen(PORT, () => console.log(`Sunucu ${PORT} portunda çalışıyor.`));
 <!DOCTYPE html>
 <html lang="tr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Kaos Gol - Telegram Mini App</title>
-    <script src="https://telegram.org"></script>
-  </head>
-  <body style="margin:0; background:#121212;">
-    <div id="root"></div>
-  </body>
-</html>
-EOF
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GOALFIESTA - 60s Kaos Futbolu</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://socket.io"></script>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background-color: #121212; color: #ffffff; display: flex; justify-content: center; }
+    #app { width: 100%; max-width: 420px; padding: 16px; text-align: center; min-height: 100vh; transition: filter 0.2s; }
+    .header { font-size: 22px; font-weight: 800; margin-bottom: 12px; color: #00e676; }
+    .scoreboard { display: flex; justify-content: space-between; align-items: center; background: #1e1e1e; padding: 14px; border-radius: 14px; font-size: 18px; font-weight: bold; }
+    .timer { color: #ffca28; font-size: 24px; }
+    .fiesta-banner { margin: 12px 0; padding: 10px; background: #311b92; border-radius: 10px; color: #e1bee7; font-size: 14px; }
+    .btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; color: #fff; margin-top: 10px; }
+    .btn-start { background: #00c853; font-size: 18px; }
+    .row { display: flex; gap: 10px; margin-top: 12px; }
+    .btn-blue { background: #2979ff; flex: 1; padding: 22px 10px; }
+    .btn-red { background: #ff1744; flex: 1; padding: 22px 10px; }
+    .sabotage-box { background: #1e1e1e; padding: 12px; border-radius: 12px; margin-top: 14px; }
+    .btn-sabotage { background: #ff9100; color: #000; flex: 1; padding: 12px 8px; font-size: 14px; }
+    .result-box { background: #1b5e20; padding: 16px; border-radius: 12px; margin-top: 14px; display: none; }
+    .log-box { margin-top: 16px; text-align: left; background: #181818; padding: 10px; border-radius: 10px; font-size: 13px; max-height: 160px; overflow-y: auto; }
+    .log-item { padding: 5px 0; border-bottom: 1px solid #2c2c2c; }
+    .blinded { filter: blur(4px) hue-rotate(90deg); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="header">⚽ GOALFIESTA</div>
 
-cat << 'EOF' > client/src/index.js
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
+    <div class="scoreboard">
+      <div>🔵 Mavi: <span id="scoreA">0</span></div>
+      <div class="timer">⏱️ <span id="timer">60</span>s</div>
+      <div>🔴 Kırmızı: <span id="scoreB">0</span></div>
+    </div>
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(<App />);
-EOF
+    <div class="fiesta-banner">
+      Sahne: <strong id="fiestaText">NORMAL SAHA</strong>
+    </div>
 
-cat << 'EOF' > client/src/App.jsx
-import React, { useEffect, useState } from 'react';
-import io from 'socket.io-client';
+    <div id="resultBox" class="result-box">
+      <h3 id="winnerText" style="margin:0 0 8px 0;"></h3>
+      <p id="highlightText" style="margin:0 0 8px 0; font-size:14px;"></p>
+      <small>✅ Sonuç X ve TikTok botuna iletildi!</small>
+    </div>
 
-const socket = io(process.env.REACT_APP_SERVER_URL || 'http://localhost:3001');
+    <div id="startPanel">
+      <button class="btn btn-start" onclick="startMatch()">🔥 YENİ 60 SN MAÇ BAŞLAT</button>
+    </div>
 
-export default function App() {
-  const [gameState, setGameState] = useState(null);
-  const [matchResult, setMatchResult] = useState(null);
-  const [playerName, setPlayerName] = useState('Oyuncu_' + Math.floor(Math.random() * 100));
-
-  useEffect(() => {
-    if (window.Telegram?.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-      const tgUser = window.Telegram.WebApp.initDataUnsafe?.user;
-      if (tgUser?.first_name) setPlayerName(tgUser.first_name);
-    }
-
-    socket.on('gameState', (state) => {
-      setGameState(state);
-      if (state.isPlaying) setMatchResult(null);
-    });
-
-    socket.on('matchEnded', (result) => {
-      setMatchResult(result);
-    });
-
-    return () => {
-      socket.off('gameState');
-      socket.off('matchEnded');
-    };
-  }, []);
-
-  if (!gameState) return <div style={styles.container}>Sunucuya bağlanılıyor...</div>;
-
-  const isBlinded = gameState.activeSabotage?.type === 'LASER';
-
-  return (
-    <div style={{ ...styles.container, filter: isBlinded ? 'blur(4px) hue-rotate(90deg)' : 'none' }}>
-      <h2>⚽ KAOS GOL (60s)</h2>
-
-      <div style={styles.scoreboard}>
-        <div>🔵 Mavi: {gameState.score.teamA}</div>
-        <div style={styles.timer}>⏱️ {gameState.timeLeft}s</div>
-        <div>🔴 Kırmızı: {gameState.score.teamB}</div>
+    <div id="gamePanel" style="display:none;">
+      <div class="row">
+        <button class="btn btn-blue" onclick="shootGoal('teamA')">🔵 Mavi Şut!</button>
+        <button class="btn btn-red" onclick="shootGoal('teamB')">🔴 Kırmızı Şut!</button>
       </div>
 
-      <div style={styles.fiestaBanner}>
-        Sahne Durumu: <strong>{gameState.fiestaEvent}</strong>
-      </div>
-
-      {!gameState.isPlaying ? (
-        <div style={styles.card}>
-          {matchResult && (
-            <div style={styles.resultBox}>
-              <h3>🏆 Kazanan: {matchResult.winner}</h3>
-              <p>{matchResult.highlight}</p>
-              <small>✅ Sonuç X ve TikTok botuna otomatik iletildi!</small>
-            </div>
-          )}
-          <button style={styles.primaryBtn} onClick={() => socket.emit('startMatch')}>
-            🔥 YENİ 60 SN MAÇ BAŞLAT
-          </button>
+      <div class="sabotage-box">
+        <div style="font-size:13px; color:#bbb;">😈 Seyirci Kaos Müdahalesi</div>
+        <div class="row">
+          <button class="btn btn-sabotage" onclick="triggerSabotage('BANANA')">🍌 Muz Kabuğu</button>
+          <button class="btn btn-sabotage" onclick="triggerSabotage('LASER')">🔦 Lazer Tut</button>
         </div>
-      ) : (
-        <div style={styles.controls}>
-          <div style={styles.row}>
-            <button style={styles.blueBtn} onClick={() => socket.emit('shootGoal', { team: 'teamA', user: playerName })}>
-              🔵 Mavi Şut Çek!
-            </button>
-            <button style={styles.redBtn} onClick={() => socket.emit('shootGoal', { team: 'teamB', user: playerName })}>
-              🔴 Kırmızı Şut Çek!
-            </button>
-          </div>
-
-          <div style={styles.sabotageBox}>
-            <p>😈 Seyirci Kaos Müdahalesi (Ücretsiz)</p>
-            <div style={styles.row}>
-              <button style={styles.sabotageBtn} onClick={() => socket.emit('triggerSabotage', { type: 'BANANA', user: playerName })}>
-                🍌 Muz Kabuğu At
-              </button>
-              <button style={styles.sabotageBtn} onClick={() => socket.emit('triggerSabotage', { type: 'LASER', user: playerName })}>
-                🔦 Lazer Tut
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div style={styles.logBox}>
-        {gameState.eventsLog.slice(-4).map((log, i) => (
-          <div key={i} style={styles.logItem}>{log}</div>
-        ))}
       </div>
     </div>
-  );
-}
 
-const styles = {
-  container: { fontFamily: 'sans-serif', maxWidth: '420px', margin: '0 auto', padding: '16px', textAlign: 'center', backgroundColor: '#121212', color: '#fff', minHeight: '100vh', transition: '0.2s' },
-  scoreboard: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#1e1e1e', padding: '12px', borderRadius: '12px', fontSize: '18px', fontWeight: 'bold' },
-  timer: { color: '#ffcc00', fontSize: '22px' },
-  fiestaBanner: { margin: '12px 0', padding: '8px', background: '#2a1a4a', borderRadius: '8px', color: '#e0b0ff' },
-  card: { marginTop: '20px' },
-  resultBox: { background: '#1b3b2b', padding: '15px', borderRadius: '10px', marginBottom: '15px' },
-  primaryBtn: { width: '100%', padding: '16px', fontSize: '18px', fontWeight: 'bold', background: '#00c853', color: '#fff', border: 'none', borderRadius: '12px', cursor: 'pointer' },
-  controls: { display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '15px' },
-  row: { display: 'flex', gap: '10px' },
-  blueBtn: { flex: 1, padding: '20px', background: '#2979ff', color: '#fff', border: 'none', borderRadius: '10px', fontSize: '16px', fontWeight: 'bold' },
+    <div class="log-box" id="logBox">
+      <div class="log-item">Maç başlamaya hazır...</div>
+    </div>
+  </div>
+
+  <script>
+    // Canlı sunucu URL'nizi aldığınızda buraya yazın (Boş bırakılırsa yerel modda anında çalışır)
+    const SERVER_URL = ""; 
+    const socket = SERVER_URL ? io(SERVER_URL) : null;
+
+    let playerName = "Oyuncu_" + Math.floor(Math.random() * 100);
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+      const user = window.Telegram.WebApp.initDataUnsafe?.user;
+      if (user && user.first_name) playerName = user.first_name;
+    }
+
+    // Yerel Test ve Oyun Motoru
+    let state = { isPlaying: false, timeLeft: 60, scoreA: 0, scoreB: 0, fiesta: "NORMAL SAHA", sabotage: null };
+    let timerInterval = null;
+
+    function addLog(msg) {
+      const box = document.getElementById("logBox");
+      const div = document.createElement("div");
+      div.className = "log-item";
+      div.innerText = msg;
+      box.prepend(div);
+    }
+
+    function updateUI() {
+      document.getElementById("scoreA").innerText = state.scoreA;
+      document.getElementById("scoreB").innerText = state.scoreB;
+      document.getElementById("timer").innerText = state.timeLeft;
+      document.getElementById("fiestaText").innerText = state.fiesta;
+      document.getElementById("startPanel").style.display = state.isPlaying ? "none" : "block";
+      document.getElementById("gamePanel").style.display = state.isPlaying ? "block" : "none";
+      
+      const appEl = document.getElementById("app");
+      if (state.sabotage === "LASER") appEl.classList.add("blinded");
+      else appEl.classList.remove("blinded");
+    }
+
+    function startMatch() {
+      if (socket) { socket.emit("startMatch"); return; }
+      
+      state = { isPlaying: true, timeLeft: 60, scoreA: 0, scoreB: 0, fiesta: "NORMAL SAHA", sabotage: null };
+      document.getElementById("resultBox").style.display = "none";
+      document.getElementById("logBox").innerHTML = "";
+      addLog("⚽ Maç başladı!");
+      updateUI();
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        state.timeLeft--;
+
+        if (state.timeLeft === 45) {
+          state.fiesta = "🚀 YERÇEKİMİ KAYBOLDU";
+          addLog("🚀 FİESTA 1: Top havada süzülüyor!");
+        } else if (state.timeLeft === 25) {
+          state.fiesta = "💣 BOMBA TOP SAHADA";
+          addLog("💣 FİESTA 2: Saatli bomba top oyunda!");
+        } else if (state.timeLeft === 10) {
+          state.fiesta = "🦁 ALTIN MASKOT (3 PUAN)";
+          addLog("🦁 FİESTA 3: Dev Maskot sahada! Goller 3 PUAN!");
+        }
+
+        if (state.timeLeft <= 0) {
+          clearInterval(timerInterval);
+          state.isPlaying = false;
+          const winner = state.scoreA > state.scoreB ? "Mavi Takım" : state.scoreB > state.scoreA ? "Kırmızı Takım" : "Berabere";
+          document.getElementById("winnerText").innerText = "🏆 Kazanan: " + winner;
+          document.getElementById("highlightText").innerText = `Skor: ${state.scoreA} - ${state.scoreB}`;
+          document.getElementById("resultBox").style.display = "block";
+          addLog("🏁 Maç bitti! Sonuç X ve TikTok kuyruğuna eklendi.");
+        }
+        updateUI();
+      }, 1000);
+    }
+
+    function shootGoal(team) {
+      if (!state.isPlaying) return;
+      if (socket) { socket.emit("shootGoal", { team, user: playerName }); return; }
+
+      if (state.sabotage === "BANANA") {
+        addLog(`🍌 ${playerName} muz kabuğuna basıp kaydı! Şut auta gitti!`);
+        return;
+      }
+
+      const pts = state.fiesta.includes("ALTIN MASKOT") ? 3 : 1;
+      if (team === "teamA") state.scoreA += pts;
+      else state.scoreB += pts;
+
+      addLog(`⚽ GOOOL! ${playerName} (+${pts} Puan)`);
+      updateUI();
+    }
+
+    function triggerSabotage(type) {
+      if (!state.isPlaying) return;
+      if (socket) { socket.emit("triggerSabotage", { type, user: playerName }); return; }
+
+      state.sabotage = type;
+      addLog(type === "BANANA" ? `😈 ${playerName} sahaya MUZ KABUĞU attı!` : `😈 ${playerName} kaleciye LAZER tuttu!`);
+      updateUI();
+
+      setTimeout(() => {
+        state.sabotage = null;
+        updateUI();
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
