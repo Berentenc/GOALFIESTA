@@ -1,249 +1,922 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GOALFIESTA HD</title>
-<script src="https://telegram.org"></script>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-body{background:#04070e;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;touch-action:none}
-.top{position:fixed;top:8px;left:8px;right:8px;z-index:15;display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:15px;font-weight:950;font-style:italic;background:linear-gradient(#fff,#cbd5e1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.pills{display:flex;gap:4px;align-items:center}
-.pill{background:#0f172ae6;border:1px solid #ffffff22;padding:4px 8px;border-radius:10px;font-size:11px;font-weight:900;display:flex;align-items:center;gap:3px}
-.sub{position:fixed;top:38px;left:8px;right:8px;z-index:14;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;color:#cbd5e1;padding:0 4px}
-.dot{width:8px;height:8px;border-radius:50%;background:#334155;display:inline-block}
-.dot.g{background:#22c55e;box-shadow:0 0 6px #22c55e}.dot.r{background:#ef4444}
-.mbar{position:fixed;top:56px;left:12px;right:12px;z-index:14;background:#0f172af0;border:1px solid #ffffff22;border-radius:10px;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800}
-.vs{background:#ef4444;color:#fff;padding:1px 5px;border-radius:4px;font-size:9px;margin:0 4px}
-.dock{position:fixed;bottom:10px;left:10px;right:10px;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#0f172af5;padding:6px;border-radius:15px;border:1px solid #ffffff22}
-.dock button{background:none;border:none;color:#94a3b8;font-size:10px;font-weight:800;padding:5px 0;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.dock button.on{background:#bef26426;color:#bef264;border:1px solid #bef26444}
-.scr{position:fixed;inset:0;z-index:25;background:radial-gradient(circle at 50% 35%,#0f172ae8,#03060cfa);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.tab{position:fixed;inset:0;z-index:30;background:#050811fa;padding:92px 16px 80px;overflow-y:auto;display:none}
-.tab.open{display:block}.hide{display:none!important}
-.btn{background:linear-gradient(135deg,#bef264,#65a30d);color:#060d02;border:none;padding:15px 28px;border-radius:14px;font-weight:950;font-size:16px;margin-top:16px;width:100%;max-width:270px}
-.row{background:#11192c;border:1px solid #ffffff16;padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101626">
+  <title>Son Vuruş ⚽</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101626;
+      --card: #192238;
+      --card-light: #222e47;
+      --text: #f6f8ff;
+      --muted: #a4aec2;
+      --lime: #ceff58;
+      --orange: #ffb84d;
+      --red: #ff6577;
+      --line: #ffffff17;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      overscroll-behavior: none;
+    }
+
+    body {
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -10%, #354963 0, transparent 55%),
+        var(--bg);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(100%, 540px);
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 12px 16px calc(92px + var(--safe-bottom));
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 17px;
+      font-weight: 950;
+      letter-spacing: -.3px;
+    }
+
+    .brand-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 13px;
+      color: #172113;
+      background: var(--lime);
+      font-size: 22px;
+    }
+
+    .coin {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #ffffff0a;
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin-top: 15px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: linear-gradient(135deg, #263650, #182238 72%);
+    }
+
+    .hero::after {
+      content: "⚽";
+      position: absolute;
+      right: -14px;
+      bottom: -46px;
+      opacity: .10;
+      font-size: 150px;
+      transform: rotate(-20deg);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      color: var(--lime);
+      font-size: 11px;
+      font-weight: 950;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 9px 0;
+      font-size: clamp(34px, 10vw, 48px);
+      line-height: .98;
+      letter-spacing: -2px;
+    }
+
+    .hero p {
+      max-width: 300px;
+      margin: 12px 0 0;
+      color: #c0c9d9;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .record-strip {
+      display: flex;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .mini-stat {
+      min-width: 94px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #09101d55;
+    }
+
+    .mini-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .mini-stat b {
+      display: block;
+      margin-top: 2px;
+      font-size: 17px;
+    }
+
+    .game-card {
+      margin-top: 14px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(160deg, #1b2740, #151e31);
+    }
+
+    .game-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .game-title {
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .timer {
+      padding: 7px 11px;
+      border: 1px solid #ffffff1a;
+      border-radius: 12px;
+      background: #0e1626;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .timer.danger { color: var(--red); }
+
+    .scorebox {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .scorebox b {
+      color: var(--lime);
+      font-size: 19px;
+    }
+
+    .field {
+      position: relative;
+      overflow: hidden;
+      height: clamp(270px, 70vw, 370px);
+      border: 1px solid #ffffff19;
+      border-radius: 18px;
+      background: #197247;
+      touch-action: none;
+    }
+
+    #game {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .field-hint {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      max-width: calc(100% - 24px);
+      padding: 8px 12px;
+      transform: translateX(-50%);
+      border: 1px solid #ffffff24;
+      border-radius: 99px;
+      background: #07110dbb;
+      color: white;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .message {
+      min-height: 23px;
+      margin: 11px 0 8px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .power {
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border-radius: 99px;
+      background: #ffffff12;
+    }
+
+    .power i {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--lime), var(--orange));
+    }
+
+    .main-button {
+      display: block;
+      width: 100%;
+      min-height: 54px;
+      border: 0;
+      border-radius: 17px;
+      color: #172113;
+      background: var(--lime);
+      font-size: 16px;
+      font-weight: 950;
+      box-shadow: 0 8px 24px #ceff5833;
+      cursor: pointer;
+    }
+
+    .main-button:active { transform: scale(.98); }
+
+    .main-button:disabled {
+      cursor: default;
+      opacity: .55;
+    }
+
+    .howto {
+      margin-top: 13px;
+      padding: 14px 15px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #ffffff06;
+    }
+
+    .howto-title {
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .howto p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 5;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding: 10px 16px calc(10px + var(--safe-bottom));
+      border-top: 1px solid var(--line);
+      background: #101626ee;
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      width: min(100%, 540px);
+      margin: 0 auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      background: #ffffff07;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .nav-item.active {
+      border-color: #ceff5855;
+      color: var(--lime);
+      background: #ceff5811;
+    }
+
+    .modal {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #060a12d9;
+    }
+
+    .modal.show { display: flex; }
+
+    .modal-box {
+      width: min(100%, 360px);
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 25px;
+      background: #1b2740;
+      text-align: center;
+      box-shadow: 0 20px 70px #0008;
+    }
+
+    .modal-emoji { font-size: 47px; }
+
+    .modal-box h2 {
+      margin: 8px 0;
+      font-size: 28px;
+    }
+
+    .modal-box p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      display: none;
+      max-width: calc(100% - 32px);
+      padding: 11px 16px;
+      transform: translateX(-50%);
+      border-radius: 14px;
+      color: #15200d;
+      background: #edffd1;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 850;
+    }
+  </style>
 </head>
+
 <body>
-<canvas id="c"></canvas>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">⚽</div>
+        SON VURUŞ
+      </div>
+      <div class="coin">🪙 <span id="coins">0</span></div>
+    </header>
 
-<div class="top">
-  <div class="brand">GOALFIESTA HD</div>
-  <div class="pills">
-    <div class="pill" style="color:#bef264">LV <span id="lv">1</span></div>
-    <div class="pill" style="color:#fbbf24">🪙 <span id="cn">25</span></div>
-    <div class="pill" id="bWallet" style="color:#38bdf8;cursor:pointer">💎 TON</div>
-    <div class="pill" id="bSnd" style="cursor:pointer">🔊</div>
+    <section class="hero">
+      <div class="eyebrow">⏱ 30 SANİYELİK MEYDAN OKUMA</div>
+      <h1>SON<br>VURUŞ!</h1>
+      <p>Hedefini seç, gücünü ayarla ve kaleciyi geç. Rekorunu kırabilir misin?</p>
+
+      <div class="record-strip">
+        <div class="mini-stat">
+          <span>EN İYİ SKOR</span>
+          <b id="bestScore">0 gol</b>
+        </div>
+        <div class="mini-stat">
+          <span>BUGÜNKÜ GOLLER</span>
+          <b id="totalGoals">0</b>
+        </div>
+      </div>
+    </section>
+
+    <section class="game-card">
+      <div class="game-top">
+        <div class="game-title">🏟️ Penaltı arenası</div>
+        <div class="scorebox">GOL <b id="score">0</b></div>
+        <div class="timer" id="timer">30</div>
+      </div>
+
+      <div class="field">
+        <canvas id="game" aria-label="Kaleye şut çekmek için sahaya dokun"></canvas>
+        <div class="field-hint" id="fieldHint">BAŞLA'YA DOKUN</div>
+      </div>
+
+      <div class="message" id="message">30 saniyede olabildiğince çok gol at!</div>
+      <div class="power"><i id="powerBar"></i></div>
+      <button class="main-button" id="startButton" type="button">OYUNA BAŞLA ⚽</button>
+    </section>
+
+    <section class="howto">
+      <div class="howto-title">Nasıl oynanır?</div>
+      <p>
+        Oyuna başla. Kalede istediğin noktaya basılı tutup bırak.
+        Güç göstergesini takip et ve mümkün olduğunca çok gol at.
+        Her gol 1 puan ve 5 jeton kazandırır.
+      </p>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Menü">
+    <div class="nav-inner">
+      <button class="nav-item active" type="button">⚽ Oyna</button>
+      <button class="nav-item" id="shareButton" type="button">📤 Skorunu paylaş</button>
+    </div>
+  </nav>
+
+  <div class="modal" id="resultModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-emoji" id="resultEmoji">🏆</div>
+      <h2 id="resultTitle">Süre doldu!</h2>
+      <p id="resultText"></p>
+      <button class="main-button" id="playAgain" type="button">TEKRAR OYNA</button>
+    </div>
   </div>
-</div>
 
-<div class="sub">
-  <span>Seri: <b id="strk">0</b></span>
-  <span>En iyi: <b style="color:#fbbf24" id="best">0</b></span>
-  <div>Son 6: <span id="last6" style="display:inline-flex;gap:3px;margin-left:3px"></span></div>
-</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="mbar">
-  <span>🇹🇷 GALATASARAY</span>
-  <div><span class="vs">VS</span><span id="opp">🇫🇷 MONACO</span></div>
-  <span style="color:#bef264"><b id="sc">0</b> ⚽ | <b id="tm">30</b>s</span>
-</div>
+  <script>
+    (() => {
+      "use strict";
 
-<div class="scr" id="home">
-  <div style="font-size:11px;font-weight:900;color:#bef264;letter-spacing:2px;margin-bottom:6px">PRO 3D STADIUM</div>
-  <h1 style="font-size:36px;font-weight:950;font-style:italic;background:linear-gradient(#fff,#bef264);-webkit-background-clip:text;-webkit-text-fill-color:transparent">GOALFIESTA HD</h1>
-  <p style="color:#94a3b8;font-size:13px;max-width:280px;margin-top:8px" id="subTxt">Parmağını kavisli kaydırarak falso ver, dev stadyumlarda rakiplerini ele!</p>
-  <button class="btn" id="play" type="button">SAHAYA ÇIK ⚽</button>
-  <button id="joinCh1" type="button" style="margin-top:14px;background:#0ea5e922;border:1px solid #38bdf855;color:#38bdf8;padding:10px 16px;border-radius:10px;font-size:12px;font-weight:800">📢 Resmi GOALFIESTA Kanalına Katıl (+50 🪙)</button>
-</div>
+      const $ = id => document.getElementById(id);
+      const KEY = "son_vurus_telegram_v1";
 
-<div class="tab" id="tLeague"><h2>🏟️ Ligler & Stadyumlar</h2><br><div id="lList"></div></div>
-<div class="tab" id="tCard"><h2>🎴 Kartlar & Hediyeler</h2><br>
-  <div class="row"><span>🎁 Günlük Hediye</span><button id="daily" type="button" style="background:#fbbf24;border:none;padding:7px 12px;border-radius:9px;font-weight:900">AL (+25 🪙)</button></div>
-  <div class="row"><span>👑 Altın Yıldız Topu (50 🪙)</span><button id="buyGold" type="button" style="background:#bef264;border:none;padding:7px 12px;border-radius:9px;font-weight:900">AL / SEÇ</button></div>
-  <div class="row"><span>🔥 Ejderha Ateşi Topu (120 🪙)</span><button id="buyFire" type="button" style="background:#f97316;color:#fff;border:none;padding:7px 12px;border-radius:9px;font-weight:900">AL / SEÇ</button></div>
-</div>
-<div class="tab" id="tRank"><h2>🌍 Dünya Sıralaması</h2><br><div id="rList"></div></div>
-<div class="tab" id="tChat"><h2>💬 Stadyum Sohbeti</h2><br><div id="cList" style="margin-bottom:10px"></div>
-  <div style="display:flex;gap:6px"><input id="cInp" placeholder="Mesaj yaz..." style="flex:1;padding:11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;user-select:text"><button id="cSend" type="button" style="background:#bef264;border:none;padding:0 16px;border-radius:10px;font-weight:900">GÖNDER</button></div>
-</div>
-<div class="tab" id="tWallet"><h2>💎 Resmi Kanal & TON Cüzdan</h2><br>
-  <div class="row" style="flex-direction:column;align-items:stretch;gap:10px;word-break:break-all;font-size:11px;color:#38bdf8">
-    <b>Resmi GOALFIESTA Kanalı:</b><span>https://t.me</span>
-    <button id="joinCh2" type="button" style="background:#fbbf24;color:#050811;border:none;padding:11px;border-radius:10px;font-weight:900">📢 RESMİ KANALA KATIL (+50 🪙)</button>
-    <button id="shareBtn" type="button" style="background:#22c55e;color:#050811;border:none;padding:11px;border-radius:10px;font-weight:900">📤 ARKADAŞINI DAVET ET (+30 🪙)</button>
-    <b>Resmi TON Havuz Cüzdanı:</b><span>UQBZASBrkg4fIlmkiv7KedLguJ6_eYh9yjLXZlmwcDLac2QD</span>
-    <button id="copyW" type="button" style="background:#38bdf8;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:900">📋 TON ADRESİNİ KOPYALA</button>
-    <button id="connW" type="button" style="background:#bef264;color:#050811;border:none;padding:11px;border-radius:10px;font-weight:900">🔗 CÜZDANIMI BAĞLA</button>
-  </div>
-</div>
-
-<div class="dock">
-  <button class="on" id="bArena" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>Arena</button>
-  <button id="bLeague" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4a2 2 0 0 1 0-4h2m12 4h2a2 2 0 0 0 0-4h-2M6 3h12v7a6 6 0 0 1-12 0V3zm6 13v5m-4 0h8"/></svg>Ligler</button>
-  <button id="bCard" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8v8m-4-4h8"/></svg>Kartlar</button>
-  <button id="bRank" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Sıralama</button>
-  <button id="bChat" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Sohbet</button>
-</div>
-<script>
-const $=id=>document.getElementById(id),tg=window.Telegram?.WebApp;
-const APP_URL="https://github.io",CH_URL="https://t.me",W_ADDR="UQBZASBrkg4fIlmkiv7KedLguJ6_eYh9yjLXZlmwcDLac2QD";
-let d=JSON.parse(localStorage.getItem("gf_pes_hd")||'{"g":0,"b":0,"c":25,"ball":"classic","own":["classic"],"day":"","w":"","snd":true,"s6":[],"ch":false}');
-const save=()=>localStorage.setItem("gf_pes_hd",JSON.stringify(d));
-const leagues=[
-  {n:"AMATÖR ARENA",r:0,s1:"#050914",s2:"#0f1d38",g1:"#166534",g2:"#0c3b1e",spd:1,m:1,opp:"🇫🇷 MONACO"},
-  {n:"AVRUPA LİGİ",r:15,s1:"#09061a",s2:"#1e1b4b",g1:"#047857",g2:"#05382a",spd:1.3,m:1.5,opp:"🇩🇪 BAYERN"},
-  {n:"ŞAMPİYONLAR LİGİ",r:40,s1:"#030712",s2:"#172554",g1:"#15803d",g2:"#0a381b",spd:1.55,m:2,opp:"🇪🇸 REAL MADRID"},
-  {n:"DÜNYA KUPASI",r:80,s1:"#1a0b05",s2:"#451a03",g1:"#16a34a",g2:"#14532d",spd:1.8,m:3,opp:"🇦🇷 ARGENTINA"}
-];
-const getL=()=>leagues.slice().reverse().find(x=>d.g>=x.r)||leagues[0];
-
-const snd=(()=>{
-  let c=null;
-  const play=(f1,f2,t,type="sine",v=.2)=>{
-    if(!d.snd)return;
-    if(!c&&(window.AudioContext||window.webkitAudioContext))c=new(window.AudioContext||window.webkitAudioContext)();
-    if(!c)return;if(c.state==="suspended")c.resume();
-    const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f1,c.currentTime);
-    if(f2)o.frequency.exponentialRampToValueAtTime(f2,c.currentTime+t);
-    g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t);
-    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+t);
-  };
-  return{kick:()=>play(150,42,.15,"triangle",.3),goal:()=>play(523,880,.4,"triangle",.25),save:()=>play(120,55,.2,"sawtooth",.18)};
-})();
-
-function renderDots(){$("last6").innerHTML=[0,1,2,3,4,5].map(i=>{const v=d.s6[i];return `<span class="dot ${v===1?'g':(v===0?'r':'')}"></span>`}).join("")}
-function pushShot(ok){d.s6.push(ok?1:0);if(d.s6.length>6)d.s6.shift();renderDots()}
-
-function upd(){
-  const lg=getL();
-  $("cn").textContent=d.c;$("lv").textContent=Math.floor(d.g/5)+1;$("opp").textContent=lg.opp;$("best").textContent=d.b;
-  $("lList").innerHTML=leagues.map(l=>`<div class="row"><span>🏟️ ${l.n} (${l.m}x Ödül)</span><b>${d.g>=l.r?'AÇIK ✓':'🔒 '+l.r+' Gol'}</b></div>`).join("");
-  const bots=[{n:"🇧🇷 Carlos_R9",g:115},{n:"🇦🇷 Leo_10",g:88},{n:"🇹🇷 Arda_TR",g:54},{n:"🇫🇷 Kylian_7",g:28},{n:"Sen",g:d.g}].sort((a,b)=>b.g-a.g);
-  $("rList").innerHTML=bots.map((b,i)=>`<div class="row"><span>#${i+1} ${b.n}</span><b>${b.g} ⚽</b></div>`).join("");
-  renderDots();
-}
-
-function openTab(id){
-  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("open"));
-  document.querySelectorAll(".dock button").forEach(b=>b.classList.remove("on"));
-  if(id==="arena"){$("home").classList.add("hide");$("bArena").classList.add("on");}
-  else{$(id).classList.add("open");}
-  upd();
-}
-
-function joinCh(){
-  if(tg&&tg.openTelegramLink)tg.openTelegramLink(CH_URL);else window.open(CH_URL,"_blank");
-  if(!d.ch){d.ch=true;d.c+=50;save();upd();alert("🎉 Resmi GOALFIESTA kanal ödülü +50 Jeton eklendi!");}
-}
-$("joinCh1").onclick=joinCh;$("joinCh2").onclick=joinCh;
-$("shareBtn").onclick=()=>{
-  const u=`https://t.me{encodeURIComponent(APP_URL)}&text=${encodeURIComponent("GOALFIESTA HD 3D Ligi'nde rekorum "+d.b+" gol! ⚽")}`;
-  if(tg&&tg.openTelegramLink)tg.openTelegramLink(u);else window.open(u,"_blank");
-  d.c+=30;save();upd();
-};
-
-$("bArena").onclick=()=>openTab("arena");
-$("bLeague").onclick=()=>{openTab("tLeague");$("bLeague").classList.add("on")};
-$("bCard").onclick=()=>{openTab("tCard");$("bCard").classList.add("on")};
-$("bRank").onclick=()=>{openTab("tRank");$("bRank").classList.add("on")};
-$("bChat").onclick=()=>{openTab("tChat");$("bChat").classList.add("on")};
-$("bWallet").onclick=()=>openTab("tWallet");
-$("bSnd").onclick=()=>{d.snd=!d.snd;$("bSnd").textContent=d.snd?"🔊":"🔇";save()};
-
-$("daily").onclick=()=>{const t=new Date().toDateString();if(d.day===t)return alert("Bugünkü hediyeni aldın!");d.day=t;d.c+=25;save();upd();alert("+25 Jeton eklendi!")};
-$("buyGold").onclick=()=>{if(d.own.includes("gold")){d.ball="gold";save();return alert("Altın top seçildi!")}if(d.c<50)return alert("Yetersiz jeton!");d.c-=50;d.own.push("gold");d.ball="gold";save();upd();alert("Altın top alındı!")};
-$("buyFire").onclick=()=>{if(d.own.includes("fire")){d.ball="fire";save();return alert("Ateş topu seçildi!")}if(d.c<120)return alert("Yetersiz jeton!");d.c-=120;d.own.push("fire");d.ball="fire";save();upd();alert("Ateş topu alındı!")};
-$("copyW").onclick=()=>{navigator.clipboard?.writeText(W_ADDR);alert("TON adresi kopyalandı!")};
-$("connW").onclick=()=>{const w=prompt("TON Cüzdan adresinizi girin:",d.w);if(w&&w.length>20){d.w=w.trim();save();alert("Cüzdan bağlandı!")}};
-$("cSend").onclick=()=>{const v=$("cInp").value.trim();if(!v)return;$("cList").innerHTML+=`<div class="row"><b>Sen:</b><span>${v}</span></div>`;$("cInp").value=""};
-
-const cv=$("c"),ctx=cv.getContext("2d");let W,H,act=false,sc=0,strk=0,tm=30,iv,pts=[],sw=false;
-const rsz=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};addEventListener("resize",rsz);rsz();
-
-const GW=7.32,GH=2.44,PZ=11;
-const proj=(x,y,z)=>{const s=Math.min(W,H)*.92/Math.max(.5,z+3.8);return{x:W*.5+x*s,y:H*.47-(y-1.55)*s,s}};
-
-let ball={x:0,y:.11,z:0,vx:0,vy:0,vz:0,spin:0,rot:0,fly:false,ev:false,tr:[]};
-let kp={x:0,tx:0,dir:0,anim:0},netW=0,msg={t:"",c:"#bef264",a:0,y:0};
-const rst=()=>{Object.assign(ball,{x:0,y:.11,z:0,vx:0,vy:0,vz:0,spin:0,fly:false,ev:false,tr:[]});kp.dir=0;kp.anim=0};
-
-cv.onpointerdown=e=>{if(act&&!ball.fly){sw=true;pts=[{x:e.clientX,y:e.clientY,t:Date.now()}]}};
-cv.onpointermove=e=>{if(sw)pts.push({x:e.clientX,y:e.clientY,t:Date.now()})};
-cv.onpointerup=()=>{
-  if(!sw)return;sw=false;if(pts.length<2||!act||ball.fly)return;
-  const f=pts[0],l=pts[pts.length-1],m=pts[Math.floor(pts.length/2)],dy=f.y-l.y,dx=l.x-f.x;
-  if(dy<22)return;
-  const dt=Math.max(.06,(l.t-f.t)/1000),pwr=Math.max(.35,Math.min(1,(dy/dt)/1350));
-  const spin=Math.max(-6.5,Math.min(6.5,((m.x-(f.x+l.x)*.5)/W)*28));
-  const vz=18+pwr*14,ft=PZ/vz;
-  ball.vx=Math.tan((dx/W)*1.45)*vz-spin*ft*.42;
-  ball.vy=(Math.min(1.25,Math.max(.18,dy/(H*.42)))*GH*1.12+.5*9.81*ft*ft)/ft;
-  ball.vz=vz;ball.spin=spin;ball.fly=true;snd.kick();
-  const px=ball.vx*ft+spin*.25;
-  kp.tx=Math.random()<.72?Math.max(-GW*.44,Math.min(GW*.44,px+(Math.random()-.5)*1.8)):(px>0?-GW*.34:GW*.34);
-  kp.dir=kp.tx<kp.x-.3?-1:(kp.tx>kp.x+.3?1:0);kp.anim=0;
-};
-
-let last=performance.now();
-function loop(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
-  const lg=getL();
-  if(netW>0)netW=Math.max(0,netW-dt*2.5);
-  if(msg.a>0){msg.a=Math.max(0,msg.a-dt*1.2);msg.y-=dt*25}
-
-  if(!ball.fly&&act)kp.x=Math.sin(now*.0026*lg.spd)*1.25;
-  else if(ball.fly){kp.x+=(kp.tx-kp.x)*Math.min(1,dt*7.5*lg.spd);if(kp.dir)kp.anim=Math.min(1,kp.anim+dt*4.5)}
-
-  if(ball.fly){
-    ball.tr.push({x:ball.x,y:ball.y,z:ball.z});if(ball.tr.length>12)ball.tr.shift();
-    ball.vx+=ball.spin*dt*1.6;ball.vy-=9.81*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt;ball.rot+=dt*16;
-    if(!ball.ev&&ball.z>=PZ){
-      ball.ev=true;
-      if(Math.abs(ball.x)>GW*.5||ball.y>GH){strk=0;$("strk").textContent=0;pushShot(false);snd.save();msg={t:"AUT!",c:"#f43f5e",a:1,y:0};setTimeout(rst,750)}
-      else if(Math.abs(ball.x-kp.x)<1.05&&ball.y<1.75){strk=0;$("strk").textContent=0;pushShot(false);ball.vz=-6;snd.save();msg={t:"KURTARDI!",c:"#38bdf8",a:1,y:0};setTimeout(rst,800)}
-      else{
-        sc++;strk++;d.g++;if(sc>d.b)d.b=sc;const win=Math.round(5*lg.m)+(strk>=3?5:0);d.c+=win;
-        pushShot(true);$("sc").textContent=sc;$("strk").textContent=strk;save();upd();netW=1;snd.goal();
-        msg={t:strk>=3?`🔥 ${strk}x SERİ GOL! +${win} 🪙`:`GOOOL! +${win} 🪙`,c:"#bef264",a:1,y:0};setTimeout(rst,800);
+      let saved;
+      try {
+        saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+      } catch {
+        saved = {};
       }
-    }
-  }
 
-  const hy=proj(0,0,PZ+4).y;
-  const sky=ctx.createLinearGradient(0,0,0,hy);sky.addColorStop(0,lg.s1);sky.addColorStop(1,lg.s2);ctx.fillStyle=sky;ctx.fillRect(0,0,W,hy);
+      const stats = {
+        best: Math.max(0, Number(saved.best) || 0),
+        total: Math.max(0, Number(saved.total) || 0),
+        coins: Math.max(0, Number(saved.coins) || 0)
+      };
 
-  ctx.fillStyle="#060a12";ctx.fillRect(0,hy-92,W,92);
-  ctx.strokeStyle="#1e293b";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(W*.5,hy-15,W*.65,78,0,Math.PI,0);ctx.stroke();
-  for(let r=0;r<5;r++){
-    for(let i=0;i<60;i++){
-      const tx=((i*47+r*17)%100)/100*W,ty=hy-82+r*13;
-      ctx.fillStyle=(i+r)%4===0?"#fbbf2444":((i+r)%3===0?"#38bdf844":"#ffffff26");ctx.fillRect(tx,ty,2.5,2.5);
-    }
-  }
-  ctx.fillStyle="#94a3b8";ctx.font="900 9px sans-serif";ctx.textAlign="center";ctx.fillText("GOALFIESTA HD ARENA",W*.5,hy-80);
+      const canvas = $("game");
+      const ctx = canvas.getContext("2d");
 
-  // Göz Almayan Yumuşak Gece Aydınlatması
-  [.12,.88].forEach(rx=>{
-    const lx=W*rx,ly=hy-115,beam=ctx.createRadialGradient(lx,ly,5,lx,ly,W*.55);
-    beam.addColorStop(0,"rgba(255,255,255,0.22)");beam.addColorStop(.4,"rgba(147,197,253,0.08)");beam.addColorStop(1,"transparent");
-    ctx.fillStyle=beam;ctx.fillRect(0,0,W,hy+80);
-  });
+      let w = 0;
+      let h = 0;
+      let running = false;
+      let charging = false;
+      let power = 0;
+      let powerDir = 1;
+      let score = 0;
+      let secondsLeft = 30;
+      let timerId = null;
+      let animationId = null;
+      let lastFrame = performance.now();
+      let keeperX = .5;
+      let aim = { x: .5, y: .48 };
+      let ball = { x: 0, y: 0 };
+      let shot = null;
+      let resultMessage = "";
+      let toastId = null;
 
-  const gr=ctx.createLinearGradient(0,hy,0,H);gr.addColorStop(0,lg.g1);gr.addColorStop(.45,"#15803d");gr.addColorStop(1,lg.g2);
-  ctx.fillStyle=gr;ctx.fillRect(0,hy,W,H-hy);
-  for(let z=-3;z<15;z+=2){const p1=proj(-25,0,z),p2=proj(25,0,z+1);ctx.fillStyle="#ffffff08";ctx.fillRect(0,p2.y,W,p1.y-p2.y)}
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(stats));
+        } catch {}
+      }
 
-  const hw=GW*.5,fl=proj(-hw,0,PZ),fr=proj(hw,0,PZ),tl=proj(-hw,GH,PZ),tr=proj(hw,GH,PZ);
-  const btl=proj(-hw*.94,GH*.92,PZ+2.1),btr=proj(hw*.94,GH*.92,PZ+2.1);
-  const adY=hy-14,adH=14;
-  ctx.font="900 8px sans-serif";ctx.textAlign="center";
-  [[0,fl.x*.48,"#0f172a","#38bdf8","WORLD CUP"],[fl.x*.48,fl.x-2,"#064e3b","#bef264","GOALFIESTA"],[fr.x+2,fr.x+(W-fr.x)*.5,"#0c4a6e","#38bdf8","TON PAY"],[fr.x+(W-fr.x)*.5,W,"#450a0a","#fbbf24","MEETCOINS"]].forEach(([x1,x2,bg,fg,txt])=>{
-    if(x2-x1>18){ctx.fillStyle=bg;ctx.fillRect(x1,adY,x2-x1,adH);ctx.strokeStyle="#ffffff22";ctx.strokeRect(x1,adY,x2-x1,adH);ctx.fillStyle=fg;ctx.fillText(txt,(x1+x2)*.5,adY+10)}
-  });
+      function renderStats() {
+        $("bestScore").textContent = `${stats.best} gol`;
+        $("totalGoals").textContent = stats.total.toLocaleString("tr-TR");
+        $("coins").textContent = stats.coins.toLocaleString("tr-TR");
+      }
 
-  // Tam Saha Çizgileri ve D-Yayı
+      function toast(text) {
+        const el = $("toast");
+        el.textContent = text;
+        el.style.display = "block";
+        clearTimeout(toastId);
+        toastId = setTimeout(() => {
+          el.style.display = "none";
+        }, 2300);
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = rect.width;
+        h = rect.height;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (!shot) ball = { x: w / 2, y: h * .83 };
+      }
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(resize).observe(canvas);
+      } else {
+        window.addEventListener("resize", resize);
+      }
+
+      function pointFromEvent(event) {
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+        return { x, y };
+      }
+
+      canvas.addEventListener("pointerdown", event => {
+        if (!running || shot) return;
+        event.preventDefault();
+
+        aim = pointFromEvent(event);
+        if (aim.y > .45) aim.y = .45;
+
+        charging = true;
+        power = 0;
+        powerDir = 1;
+
+        try {
+          canvas.setPointerCapture(event.pointerId);
+        } catch {}
+      });
+
+      canvas.addEventListener("pointermove", event => {
+        if (!charging) return;
+
+        aim = pointFromEvent(event);
+        if (aim.y > .45) aim.y = .45;
+      });
+
+      canvas.addEventListener("pointerup", event => {
+        if (!running || !charging || shot) return;
+        event.preventDefault();
+        charging = false;
+
+        aim = pointFromEvent(event);
+        if (aim.y > .45) aim.y = .45;
+
+        const goal = getGoal();
+        const targetX = goal.x + aim.x * goal.width;
+        const targetY = goal.y + aim.y * goal.height;
+
+        shot = {
+          startX: w / 2,
+          startY: h * .83,
+          targetX,
+          targetY,
+          progress: 0,
+          duration: .34 + power * .20,
+          strength: power
+        };
+
+        $("fieldHint").textContent = "ŞUT!";
+      });
+
+      canvas.addEventListener("pointercancel", () => {
+        charging = false;
+      });
+
+      function getGoal() {
+        const width = w * .66;
+        const height = h * .31;
+        return {
+          x: (w - width) / 2,
+          y: h * .10,
+          width,
+          height
+        };
+      }
+
+      function drawKeeper(goal) {
+        const x = goal.x + keeperX * goal.width;
+        const y = goal.y + goal.height * .80;
+        const size = goal.height;
+
+        ctx.fillStyle = "#e8b98d";
+        ctx.beginPath();
+        ctx.arc(x, y - size * .52, size * .09, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffbd4e";
+        ctx.beginPath();
+        ctx.roundRect(x - size * .11, y - size * .43, size * .22, size * .34, 8);
+        ctx.fill();
+
+        ctx.strokeStyle = "#ffbd4e";
+        ctx.lineWidth = size * .075;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x, y - size * .30);
+        ctx.lineTo(x - size * .20, y - size * .13);
+        ctx.moveTo(x, y - size * .30);
+        ctx.lineTo(x + size * .20, y - size * .13);
+        ctx.stroke();
+      }
+
+      function drawPitch() {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, "#258553");
+        bg.addColorStop(1, "#0e5635");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < 8; i++) {
+          ctx.fillStyle = i % 2 ? "#ffffff09" : "#00240c0a";
+          ctx.fillRect(0, h * .30 + i * h * .09, w, h * .09);
+        }
+
+        const goal = getGoal();
+
+        ctx.strokeStyle = "#ffffffd9";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(goal.x, goal.y, goal.width, goal.height);
+
+        ctx.strokeStyle = "#ffffff38";
+        ctx.lineWidth = 1;
+
+        for (let i = 1; i < 9; i++) {
+          const x = goal.x + goal.width * i / 9;
+          ctx.beginPath();
+          ctx.moveTo(x, goal.y);
+          ctx.lineTo(x, goal.y + goal.height);
+          ctx.stroke();
+        }
+
+        for (let i = 1; i < 5; i++) {
+          const y = goal.y + goal.height * i / 5;
+          ctx.beginPath();
+          ctx.moveTo(goal.x, y);
+          ctx.lineTo(goal.x + goal.width, y);
+          ctx.stroke();
+        }
+
+        drawKeeper(goal);
+
+        if (running && !shot) {
+          const x = goal.x + aim.x * goal.width;
+          const y = goal.y + aim.y * goal.height;
+
+          ctx.strokeStyle = charging ? "#ceff58" : "#ffffffbb";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(x, y, 9, 0, Math.PI * 2);
+          ctx.moveTo(x - 14, y);
+          ctx.lineTo(x + 14, y);
+          ctx.moveTo(x, y - 14);
+          ctx.lineTo(x, y + 14);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#0005";
+        ctx.beginPath();
+        ctx.ellipse(ball.x, ball.y + 10, 14, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f8f8f2";
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#172238";
+        ctx.beginPath();
+        ctx.arc(ball.x - 4, ball.y - 2, 3, 0, Math.PI * 2);
+        ctx.arc(ball.x + 5, ball.y + 4, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (resultMessage) {
+          ctx.save();
+          ctx.textAlign = "center";
+          ctx.font = "900 25px system-ui";
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = "#062012aa";
+          ctx.strokeText(resultMessage, w / 2, h * .56);
+          ctx.fillStyle = resultMessage === "GOOOL!" ? "#ceff58" : "#ffffff";
+          ctx.fillText(resultMessage, w / 2, h * .56);
+          ctx.restore();
+        }
+      }
+
+      function updateShot(delta) {
+        if (!shot) return;
+
+        shot.progress = Math.min(1, shot.progress + delta / shot.duration);
+        const t = shot.progress;
+        const eased = t * t * (3 - 2 * t);
+
+        ball.x = shot.startX + (shot.targetX - shot.startX) * eased;
+        ball.y = shot.startY + (shot.targetY - shot.startY) * eased -
+          Math.sin(t * Math.PI) * h * (.08 + shot.strength * .045);
+
+        if (t < 1) return;
+
+        const goal = getGoal();
+        const outside = shot.targetX < goal.x + 5 || shot.targetX > goal.x + goal.width - 5;
+        const keeperSave = Math.abs(shot.targetX / w - keeperX) < .17 &&
+          Math.random() < .76;
+
+        if (outside) {
+          resultMessage = "AUT!";
+          $("message").textContent = "Dışarı! Hedefini biraz daha içeri seç.";
+        } else if (keeperSave) {
+          resultMessage = "KURTARDI!";
+          $("message").textContent = "Kaleci kurtardı! Hemen yeni şut çek.";
+        } else {
+          resultMessage = "GOOOL!";
+          score += 1;
+          stats.total += 1;
+          stats.coins += 5;
+          $("score").textContent = score;
+          $("message").textContent = "GOOOL! +1 skor · +5 jeton";
+          renderStats();
+          save();
+        }
+
+        $("fieldHint").textContent = "YENİ ŞUT İÇİN SAHAYA DOKUN";
+        keeperX = .15 + Math.random() * .70;
+        shot = null;
+
+        setTimeout(() => {
+          if (!running) resultMessage = "";
+        }, 520);
+      }
+
+      function frame(now) {
+        const delta = Math.min(.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        if (charging) {
+          power += delta * 1.65 * powerDir;
+
+          if (power >= 1) {
+            power = 1;
+            powerDir = -1;
+          }
+
+          if (power <= 0) {
+            power = 0;
+            powerDir = 1;
+          }
+
+          $("powerBar").style.width = `${Math.round(power * 100)}%`;
+        } else {
+          $("powerBar").style.width = "0%";
+        }
+
+        if (shot) updateShot(delta);
+        drawPitch();
+        animationId = requestAnimationFrame(frame);
+      }
+
+      function showResult() {
+        running = false;
+        charging = false;
+        clearInterval(timerId);
+
+        if (score > stats.best) {
+          stats.best = score;
+          $("resultEmoji").textContent = "🏆";
+          $("resultTitle").textContent = "Yeni rekor!";
+        } else if (score >= 10) {
+          $("resultEmoji").textContent = "🔥";
+          $("resultTitle").textContent = "Müthiş oynadın!";
+        } else {
+          $("resultEmoji").textContent = "⚽";
+          $("resultTitle").textContent = "Süre doldu!";
+        }
+
+        $("resultText").textContent =
+          `${score} gol attın ve ${score * 5} jeton kazandın. Skorunu arkadaşlarınla paylaş!`;
+
+        $("startButton").disabled = false;
+        $("startButton").textContent = "TEKRAR OYNA ⚽";
+        $("fieldHint").textContent = "OYUN BİTTİ";
+        $("message").textContent = "Tekrar oynamak için düğmeye dokun.";
+        renderStats();
+        save();
+
+        setTimeout(() => {
+          $("resultModal").classList.add("show");
+        }, 350);
+      }
+
+      function startGame() {
+        clearInterval(timerId);
+
+        score = 0;
+        secondsLeft = 30;
+        running = true;
+        charging = false;
+        shot = null;
+        power = 0;
+        resultMessage = "";
+        keeperX = .5;
+        ball = { x: w / 2, y: h * .83 };
+
+        $("score").textContent = "0";
+        $("timer").textContent = "30";
+        $("timer").classList.remove("danger");
+        $("message").textContent = "Kalede hedef seç, basılı tut ve bırak!";
+        $("fieldHint").textContent = "HEDEFE BASILI TUT";
+        $("startButton").disabled = true;
+        $("startButton").textContent = "OYUN DEVAM EDİYOR…";
+        $("resultModal").classList.remove("show");
+
+        timerId = setInterval(() => {
+          secondsLeft -= 1;
+          $("timer").textContent = String(secondsLeft);
+          $("timer").classList.toggle("danger", secondsLeft <= 7);
+
+          if (secondsLeft <= 0) showResult();
+        }, 1000);
+      }
+
+      $("startButton").addEventListener("click", startGame);
+      $("playAgain").addEventListener("click", startGame);
+
+      $("shareButton").addEventListener("click", async () => {
+        const text = `Son Vuruş'ta ${stats.best} gol rekorum var! ⚽ Sen geçebilir misin?`;
+
+        if (window.Telegram?.WebApp?.openTelegramLink) {
+          const url = `https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent(text)}`;
+          window.Telegram.WebApp.openTelegramLink(url);
+          return;
+        }
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "Son Vuruş", text, url: location.href });
+            return;
+          } catch {}
+        }
+
+        try {
+          await navigator.clipboard.writeText(`${text} ${location.href}`);
+          toast("Skor bağlantısı kopyalandı!");
+        } catch {
+          toast(text);
+        }
+      });
+
+      $("resultModal").addEventListener("click", event => {
+        if (event.target === $("resultModal")) {
+          $("resultModal").classList.remove("show");
+        }
+      });
+
+      if (window.Telegram?.WebApp) {
+        try {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+          window.Telegram.WebApp.setHeaderColor("#101626");
+          window.Telegram.WebApp.setBackgroundColor("#101626");
+        } catch {}
+      }
+
+      renderStats();
+      resize();
+      cancelAnimationFrame(animationId);
+      lastFrame = performance.now();
+      animationId = requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
