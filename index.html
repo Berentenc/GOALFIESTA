@@ -550,8 +550,154 @@ setInterval(function() {
   up();  up();
 }, 1000);
 up();
+// === MEGA EKLENTİ: PENALTI 2X + 7 GÜNLÜK SERİ + TİKTOK/X/INSTAGRAM & ŞİFRE SİSTEMİ ===
+var SOCIAL_LINKS = {
+  tiktok: 'https://tiktok.com',
+  x: 'https://x.com',
+  ig: 'https://instagram.com',
+  tg: 'https://t.me'
+};
+var PROMO_CODES = { 'GOAL2026': 10000, 'VIP100': 15000, 'TIKTOK8K': 8000, 'FIESTA': 5000 };
+
+(function initMegaBar() {
+  var playSec = document.getElementById('v-play');
+  if (!playSec) return;
+  var bar = document.createElement('div');
+  bar.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px';
+  bar.innerHTML =
+    '<button type="button" class="q-btn" style="border-color:var(--m);color:var(--m)" onclick="openPenalty()">🥅 Penaltı 2x</button>' +
+    '<button type="button" class="q-btn" style="border-color:var(--g);color:var(--g)" onclick="openDailyStreak()">📅 Günlük Seri</button>' +
+    '<button type="button" class="q-btn" style="border-color:#ff2a6d;color:#ff7aa8" onclick="openSocialHub()">📱 Sosyal & Kod</button>';
+  var qbar = playSec.querySelector('.quick-bar');
+  if (qbar) qbar.after(bar); else playSec.prepend(bar);
+})();
+
+// 1. CANLI PENALTI DÜELLOSU (2X KAZANÇ)
+function openPenalty() {
+  playSfx('tap');
+  document.getElementById('m-in').innerHTML =
+    '<div style="font-size:48px" id="gk-ic">🥅🧤</div>' +
+    '<h3 style="margin:0;color:var(--m)">Canlı Penaltı Düellosu (2x)</h3>' +
+    '<small style="color:var(--mu)">Köşeyi seç, kaleciyi avla, 2 katını kap!</small>' +
+    '<select id="pen-bet">' +
+      '<option value="250">Bahis: 250 ⚽ (Kazanç: 500 ⚽)</option>' +
+      '<option value="1000" selected>Bahis: 1.000 ⚽ (Kazanç: 2.000 ⚽)</option>' +
+      '<option value="5000">Bahis: 5.000 ⚽ (Kazanç: 10.000 ⚽)</option>' +
+      '<option value="20000">Bahis: 20.000 ⚽ (Kazanç: 40.000 ⚽)</option>' +
+    '</select>' +
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px">' +
+      '<button type="button" class="cta mint" onclick="shootPen(0)">⬅️ Sol</button>' +
+      '<button type="button" class="cta ton" onclick="shootPen(1)">⬆️ Orta</button>' +
+      '<button type="button" class="cta mint" onclick="shootPen(2)">➡️ Sağ</button>' +
+    '</div>' +
+    '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>';
+  document.getElementById('modal').classList.add('on');
+}
+
+function shootPen(dir) {
+  var bet = Number(document.getElementById('pen-bet').value) || 250;
+  if (s.c < bet) { toast('Yetersiz jeton!'); return; }
+  s.c -= bet;
+  var gk = Math.floor(Math.random() * 3);
+  var dirs = ['Sol Köşe', 'Orta', 'Sağ Köşe'];
+  if (dir !== gk) {
+    var net = earnCoins(bet * 2);
+    sv(); up(); confetti(); playSfx('win');
+    document.getElementById('m-in').innerHTML =
+      '<div class="prize-glow">⚽🔥</div><h2 style="margin:0;color:var(--m)">GOOOOOL!</h2>' +
+      '<small>Sen: ' + dirs[dir] + ' • Kaleci: ' + dirs[gk] + '</small>' +
+      '<div style="font-size:20px;font-weight:900;color:var(--g)">+' + net + ' ⚽ Kazandın!</div>' +
+      '<button type="button" class="cta mint" onclick="openPenalty()">Tekrar Şut Çek!</button>' +
+      '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>';
+  } else {
+    s.pool = (s.pool || 0) + bet;
+    if (db) db.collection('treasury').doc('pool').set({ totalPool: firebase.firestore.FieldValue.increment(bet) }, { merge: true }).catch(function(){});
+    sv(); up(); playSfx('tap');
+    document.getElementById('m-in').innerHTML =
+      '<div style="font-size:64px">🧤😱</div><h2 style="margin:0;color:var(--c)">KALECİ KURTARDI!</h2>' +
+      '<small>İkiniz de ' + dirs[dir] + ' seçtiniz! (' + bet + ' ⚽ Hazine Havuzuna aktarıldı)</small>' +
+      '<button type="button" class="cta mint" onclick="openPenalty()">Rövanş Al!</button>' +
+      '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>';
+  }
+}
+
+// 2. 7 GÜNLÜK SERİ GİRİŞ ÖDÜLÜ
+function openDailyStreak() {
+  playSfx('tap');
+  var rewards = new Array(500, 1000, 2500, 5000, 10000, 15000, 25000);
+
+  var today = new Date().toDateString();
+  var day = s.streakDay || 0;
+  var claimedToday = s.streakDate === today;
+  var nextRw = rewards[day % 7];
+  var gridHtml = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">';
+  for (var i = 0; i < 7; i++) {
+    var done = i < day;
+    gridHtml += '<div style="padding:8px 4px;border-radius:12px;background:' + (done ? 'rgba(0,245,160,.22)' : 'rgba(255,255,255,.08)') + ';border:1px solid ' + (done ? 'var(--m)' : 'rgba(255,255,255,.15)') + ';font-size:11px;font-weight:800">Gün ' + (i + 1) + '<br><b style="color:var(--g)">' + rewards[i] + '</b></div>';
+  }
+  gridHtml += '</div>';
+  document.getElementById('m-in').innerHTML =
+    '<div style="font-size:44px">📅🔥</div><h3 style="margin:0">7 Günlük Giriş Serisi</h3>' +
+    gridHtml +
+    '<button type="button" class="cta mint" ' + (claimedToday ? 'disabled' : '') + ' onclick="claimStreak(' + nextRw + ')">' + (claimedToday ? 'Bugünkü Ödül Alındı ✓' : '🎁 Gün ' + ((day % 7) + 1) + ' Ödülünü Al (+' + nextRw + ' ⚽)') + '</button>' +
+    '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>';
+  document.getElementById('modal').classList.add('on');
+}
+
+function claimStreak(rw) {
+  var today = new Date().toDateString();
+  if (s.streakDate === today) return;
+  s.streakDate = today;
+  s.streakDay = ((s.streakDay || 0) % 7) + 1;
+  var net = earnCoins(rw);
+  sv(); up(); closeModal(); confetti(); playSfx('win');
+  toast('📅 Gün ' + s.streakDay + ' Serisi! +' + net + ' ⚽!');
+}
+
+// 3. TİKTOK / X / INSTAGRAM & VİDEO ŞİFRE MERKEZİ
+function openSocialHub() {
+  playSfx('tap');
+  document.getElementById('m-in').innerHTML =
+    '<div style="font-size:42px">🚀🌍</div><h3 style="margin:0">Resmi Kanallar & Video Şifresi</h3>' +
+    '<small style="color:var(--mu)">Sosyal medya hesaplarımızı takip et, her biri için +3.000 ⚽ kazan!</small>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+      '<button type="button" class="cta" style="margin:0;padding:10px;background:#fe2c55" onclick="socialVisit(\'tiktok\',3000)">🎵 TikTok +3K</button>' +
+      '<button type="button" class="cta" style="margin:0;padding:10px;background:#1da1f2" onclick="socialVisit(\'x\',3000)">𝕏 Twitter +3K</button>' +
+      '<button type="button" class="cta" style="margin:0;padding:10px;background:#e1306c" onclick="socialVisit(\'ig\',3000)">📸 Instagram +3K</button>' +
+      '<button type="button" class="cta" style="margin:0;padding:10px;background:#0088cc" onclick="socialVisit(\'tg\',5000)">✈️ Telegram +5K</button>' +
+    '</div>' +
+    '<input id="promo-inp" type="text" placeholder="TikTok Video Şifresi (Örn: GOAL2026)">' +
+    '<button type="button" class="cta mint" onclick="redeemPromo()">🔑 Şifreyi Kullan (+10.000 ⚽)</button>' +
+    '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>';
+  document.getElementById('modal').classList.add('on');
+}
+
+function socialVisit(plat, rw) {
+  playSfx('tap');
+  var u = SOCIAL_LINKS[plat];
+  if (tg && tg.openLink && plat !== 'tg') tg.openLink(u);
+  else if (tg && tg.openTelegramLink && plat === 'tg') tg.openTelegramLink(u);
+  else window.open(u, '_blank');
+  if (!s.cl['soc_' + plat]) {
+    s.cl['soc_' + plat] = 1;
+    var net = earnCoins(rw);
+    sv(); up(); playSfx('win');
+    toast('🎉 Takip Ödülü: +' + net + ' ⚽!');
+  }
+}
+
+function redeemPromo() {
+  var code = (document.getElementById('promo-inp').value || '').trim().toUpperCase();
+  if (!PROMO_CODES[code]) { toast('❌ Geçersiz şifre! TikTok videolarımızı izle.'); return; }
+  if (s.cl['code_' + code]) { toast('⚠️ Bu şifreyi zaten kullandın!'); return; }
+  s.cl['code_' + code] = 1;
+  var net = earnCoins(PROMO_CODES[code]);
+  sv(); up(); closeModal(); confetti(); playSfx('win');
+  toast('🔑 Şifre Doğrulandı! +' + net + ' ⚽!');
+}
 </script>
 </body>
 </html>
+
 
 
