@@ -788,7 +788,138 @@ function redeemPromo() {
   setInterval(renderFabs, 800);
   renderFabs();
 })();
+</script><!-- ===== GOAL FIESTA • PART 3: Daily + Tasks + Referral ===== -->
+<script>
+(function(){
+  const DAY = 24*60*60*1000;
+  const dailyRewards = [100, 250, 500, 900, 1500, 2500, 5000];
+
+  // ---------- 1) GÜNLÜK BONUS ----------
+  window.openDaily = function(){
+    const m = document.getElementById('modal'), mi = document.getElementById('m-in');
+    if(!m || !mi) return;
+    const last = Number(localStorage.getItem('gf_last_daily') || 0);
+    const streak = Number(localStorage.getItem('gf_streak') || 0);
+    const today = Math.floor(Date.now() / DAY);
+    const can = today !== last;
+    const nextIdx = (today - last === 1) ? (streak % 7) : 0;
+    mi.innerHTML = `<h3 style="color:#fbbf24">📅 Daily Bonus / Günlük Bonus</h3>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0">` +
+      dailyRewards.map((r,i)=>`<div style="background:${i<streak%7?'#00f5a0':'rgba(255,255,255,0.08)'};border-radius:8px;padding:6px 2px;text-align:center;font-size:10px;font-weight:900;color:${i<streak%7?'#000':'#cbd5e1'}">${i+1}<br>${r}</div>`).join('') +
+      `</div>
+      <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px">🔥 Streak: <b>${streak} gün / days</b> • Sıradaki: <b style="color:#fbbf24">+${dailyRewards[nextIdx].toLocaleString()} ⚽</b></div>
+      <button class="cta ${can?'mint':''}" style="margin-top:4px;${can?'':'opacity:.5'}" onclick="claimDaily()">🎁 ${can?'Claim / Al':'Tomorrow / Yarın gel'}</button>
+      <button class="cta" style="background:rgba(255,255,255,0.15);margin-top:8px" onclick="document.getElementById('modal').classList.remove('on')">OK</button>`;
+    m.classList.add('on');
+  };
+
+  window.claimDaily = function(){
+    const st = getSt(), today = Math.floor(Date.now() / DAY);
+    const last = Number(localStorage.getItem('gf_last_daily') || 0);
+    if(today === last) return alert('⚠️ Already claimed today! / Bugün alındı!');
+    const streak = (today - last === 1) ? Number(localStorage.getItem('gf_streak')||0) + 1 : 1;
+    const reward = dailyRewards[(streak - 1) % 7];
+    st.c = (st.c||0) + reward; saveSt(st);
+    localStorage.setItem('gf_last_daily', String(today));
+    localStorage.setItem('gf_streak', String(streak));
+    alert('🎁 +' + reward.toLocaleString() + ' ⚽ (Day ' + streak + ')');
+    openDaily();
+  };
+
+  // ---------- 2) GÖREVLER ----------
+  const TASKS = [
+    {id:'tg',   ic:'✈️', t:'Join Telegram',     url:'https://t.me/goalfiesta', r:500},
+    {id:'x',    ic:'𝕏',  t:'Follow on X',       url:'https://x.com/goalfiesta', r:500},
+    {id:'share',ic:'📤', t:'Share the game',    url:'', r:300},
+    {id:'nft',  ic:'👑', t:'Buy your first NFT',url:'', r:1000}
+  ];
+
+  window.openTasks = function(){
+    const m = document.getElementById('modal'), mi = document.getElementById('m-in');
+    if(!m || !mi) return;
+    const done = JSON.parse(localStorage.getItem('gf_tasks') || '{}');
+    mi.innerHTML = `<h3 style="color:#38bdf8">🎯 Tasks / Görevler</h3>` +
+      TASKS.map(t => {
+        const ok = done[t.id];
+        return `<div style="background:rgba(255,255,255,0.06);border:1px solid ${ok?'#00f5a0':'rgba(255,255,255,0.15)'};border-radius:14px;padding:10px;margin:7px 0;display:flex;align-items:center;gap:10px">
+          <div style="font-size:22px">${t.ic}</div>
+          <div style="flex:1;text-align:left">
+            <b style="font-size:13px">${t.t}</b><br>
+            <small style="color:#cbd5e1">+${t.r.toLocaleString()} ⚽</small>
+          </div>
+          <button class="cta" style="margin:0;padding:7px 10px;font-size:11px;background:${ok?'#00f5a0':'#38bdf8'};color:#000" ${ok?'disabled':''} onclick="doTask('${t.id}')">${ok?'✅':'GO'}</button>
+        </div>`;
+      }).join('') +
+      `<button class="cta" style="background:rgba(255,255,255,0.15);margin-top:8px" onclick="document.getElementById('modal').classList.remove('on')">OK</button>`;
+    m.classList.add('on');
+  };
+
+  window.doTask = function(id){
+    const t = TASKS.find(x => x.id === id);
+    const done = JSON.parse(localStorage.getItem('gf_tasks') || '{}');
+    if(done[id]) return alert('⚠️ Already done! / Zaten yapıldı!');
+    if(t.url) window.open(t.url, '_blank');
+    else {
+      const link = location.href.split('#')[0];
+      if(navigator.clipboard) navigator.clipboard.writeText(link).catch(()=>{});
+      alert('🔗 Link copied / Link kopyalandı — paylaş!');
+    }
+    done[id] = 1; localStorage.setItem('gf_tasks', JSON.stringify(done));
+    const st = getSt(); st.c = (st.c||0) + t.r; saveSt(st);
+    alert('✅ +' + t.r.toLocaleString() + ' ⚽');
+    openTasks();
+  };
+
+  // ---------- 3) REFERANS SİSTEMİ ----------
+  window.openRef = function(){
+    const m = document.getElementById('modal'), mi = document.getElementById('m-in');
+    if(!m || !mi) return;
+    let code = localStorage.getItem('gf_ref_code');
+    if(!code){
+      code = 'GF-REF-' + Math.random().toString(36).slice(2,6).toUpperCase();
+      localStorage.setItem('gf_ref_code', code);
+    }
+    const used = JSON.parse(localStorage.getItem('gf_ref_used') || '{}');
+    const count = Object.keys(used).length;
+    mi.innerHTML = `<h3 style="color:#a78bfa">🤝 Referral / Davet</h3>
+      <div style="background:rgba(167,139,250,0.12);border:1px solid #a78bfa;border-radius:14px;padding:10px;margin-bottom:8px;text-align:center">
+        <div style="font-size:11px;color:#cbd5e1;margin-bottom:4px">Senin kodun / Your code:</div>
+        <div style="font-size:18px;font-weight:900;letter-spacing:1px">${code}</div>
+        <div style="font-size:12px;color:#cbd5e1;margin-top:4px">👥 Invited: <b>${count}</b> • Her davet: <b>+500 ⚽</b></div>
+      </div>
+      <input id="ref-i" placeholder="GF-REF-XXXX">
+      <button class="cta mint" onclick="useRefCode()">✅ Use Code / Kodu Kullan</button>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="cta ton" style="margin:0;padding:7px;font-size:11px" onclick="refShare('tg')">✈️ Telegram</button>
+        <button class="cta" style="margin:0;padding:7px;font-size:11px;background:#1da1f2" onclick="refShare('x')">𝕏 Share</button>
+      </div>
+      <button class="cta" style="background:rgba(255,255,255,0.15);margin-top:8px" onclick="document.getElementById('modal').classList.remove('on')">OK</button>`;
+    m.classList.add('on');
+  };
+
+  window.useRefCode = function(){
+    const code = (document.getElementById('ref-i').value || '').trim().toUpperCase();
+    if(!code.startsWith('GF-REF-') || code.length < 10) return alert('❌ Invalid code (GF-REF-XXXX)');
+    if(code === localStorage.getItem('gf_ref_code')) return alert('❌ Kendi kodun olmaz 🙂');
+    const used = JSON.parse(localStorage.getItem('gf_ref_used') || '{}');
+    if(used[code]) return alert('⚠️ Already used! / Zaten kullanıldı!');
+    used[code] = 1; localStorage.setItem('gf_ref_used', JSON.stringify(used));
+    const st = getSt(); st.c = (st.c||0) + 500; saveSt(st);
+    alert('🤝 Davet kodu onaylandı: +500 ⚽');
+    openRef();
+  };
+
+  window.refShare = function(plat){
+    const code = localStorage.getItem('gf_ref_code') || 'GF-REF-0000';
+    const txt = '⚽ GOAL FIESTA — gol atanlaş coin kazan!\n🤝 Kodum: ' + code + '\n👇 Oyna:';
+    const u = plat === 'x'
+      ? 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt)
+      : 'https://t.me/share/url?url=' + encodeURIComponent(location.href.split('#')[0]) + '&text=' + encodeURIComponent(txt);
+    window.open(u, '_blank');
+  };
+})();
 </script>
+
 </body>
 </html>
 
