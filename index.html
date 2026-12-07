@@ -695,8 +695,101 @@ function redeemPromo() {
   sv(); up(); closeModal(); confetti(); playSfx('win');
   toast('🔑 Şifre Doğrulandı! +' + net + ' ⚽!');
 }
+// === GOALFIESTA REDBOX & LEVEL SAHNE EKLENTİSİ ===
+(function(){
+  const SKINS = [
+    {lv:1,min:0,ic:'🎁',n:'Çaylak',bg:'radial-gradient(circle at 50% 6%,#4a1296,#140736 52%,#050210)'},
+    {lv:2,min:2500,ic:'⚽',n:'Bronz',bg:'radial-gradient(circle at 50% 6%,#005f99,#0b1d48 52%,#03091a)'},
+    {lv:3,min:10000,ic:'🧳',n:'Gümüş',bg:'radial-gradient(circle at 50% 6%,#334155,#1e1b4b 52%,#060814)'},
+    {lv:4,min:35000,ic:'🏆',n:'Altın',bg:'radial-gradient(circle at 50% 6%,#78350f,#2e1065 52%,#090414)'},
+    {lv:5,min:100000,ic:'💎',n:'Elmas',bg:'radial-gradient(circle at 50% 6%,#065f46,#0f172a 52%,#020617)'},
+    {lv:6,min:250000,ic:'👑',n:'8K Galaksi',bg:'radial-gradient(circle at 50% 6%,#701a75,#311042 45%,#090214)'}
+  ];
+
+  function getSt(){ try{ return JSON.parse(localStorage.getItem('gf_8k')||'{}'); }catch(e){ return {}; } }
+  function curSk(){
+    const c = getSt().c || 0;
+    let k = SKINS[0];
+    SKINS.forEach(x => { if(c >= x.min) k = x; });
+    const ch = Number(localStorage.getItem('gf_cs')) || 0;
+    return (ch && ch <= k.lv) ? SKINS[ch-1] : k;
+  }
+
+  function renderFabs(){
+    if(!document.getElementById('gf-rb-fab')){
+      const b1 = document.createElement('button');
+      b1.id = 'gf-rb-fab';
+      b1.innerHTML = '🧧<br>RedBox';
+      b1.style.cssText = 'position:fixed;right:10px;top:46%;z-index:999999;background:linear-gradient(135deg,#d90429,#ff2a6d);border:2px solid #ffd500;color:#fff;padding:9px 11px;border-radius:16px;font-weight:900;font-size:12px;box-shadow:0 0 18px rgba(255,42,109,0.85);';
+      b1.onclick = () => openRB('');
+      document.body.appendChild(b1);
+    }
+    if(!document.getElementById('gf-sk-fab')){
+      const b2 = document.createElement('button');
+      b2.id = 'gf-sk-fab';
+      b2.innerHTML = '✨<br>Lv.1';
+      b2.style.cssText = 'position:fixed;left:10px;top:46%;z-index:999999;background:rgba(20,10,50,0.92);border:2px solid #00f5a0;color:#00f5a0;padding:9px 11px;border-radius:16px;font-weight:900;font-size:12px;box-shadow:0 0 18px rgba(0,245,160,0.55);';
+      b2.onclick = () => openSkins();
+      document.body.appendChild(b2);
+    }
+    const sk = curSk();
+    document.body.style.background = sk.bg;
+    const el = document.getElementById('gf-sk-fab');
+    if(el) el.innerHTML = sk.ic + '<br>Lv.' + sk.lv;
+  }
+
+  window.openSkins = function(){
+    const c = getSt().c || 0;
+    const m = document.getElementById('modal'), mi = document.getElementById('m-in');
+    if(!m || !mi) return alert('Sahne seviyesi: ' + curSk().n);
+    mi.innerHTML = '<h3>🎨 Sahne & Kostüm</h3>' + SKINS.map(x => {
+      const ok = c >= x.min;
+      return `<div class="row" style="margin:6px 0;opacity:${ok?1:.4}"><div class="ic">${x.ic}</div><div class="tx"><b>Lv.${x.lv} ${x.n}</b><small>${ok?'Aktif':x.min.toLocaleString()+' ⚽'}</small></div>${ok?`<button onclick="localStorage.setItem('gf_cs','${x.lv}');document.getElementById('modal').classList.remove('on')">Seç</button>`:'🔒'}</div>`;
+    }).join('') + '<button class="cta" onclick="document.getElementById(\'modal\').classList.remove(\'on\')">Kapat</button>';
+    m.classList.add('on');
+  };
+
+  window.openRB = function(code=''){
+    const m = document.getElementById('modal'), mi = document.getElementById('m-in');
+    if(!m || !mi) return;
+    mi.innerHTML = `<h3>🧧 GOALFIESTA RedBox</h3>
+      <input id="rb-c" placeholder="Kod (GF-XXXX)" value="${code}">
+      <button class="cta mint" onclick="claimRB()">🧧 Kutuyu Aç & Coin Kap</button>
+      <div style="display:flex;gap:6px;margin-top:8px"><input id="rb-a" type="number" value="1000"><input id="rb-n" type="number" value="5"></div>
+      <button class="cta" style="background:#d90429" onclick="makeRB()">➕ Kutu Oluştur (+%15 Bonus)</button>
+      <button class="cta" style="background:rgba(255,255,255,0.15)" onclick="document.getElementById('modal').classList.remove('on')">Kapat</button>`;
+    m.classList.add('on');
+  };
+
+  window.makeRB = function(){
+    const t = Number(document.getElementById('rb-a').value)||0, st = getSt();
+    if(t < 200 || (st.c||0) < t) return alert('Yetersiz bakiye!');
+    const code = 'GF-' + Math.random().toString(36).slice(2,6).toUpperCase(), bon = Math.floor(t*0.15);
+    st.c = (st.c||0) - t + bon;
+    localStorage.setItem('gf_8k', JSON.stringify(st));
+    if(typeof up === 'function') up();
+    alert('🧧 RedBox Kodu Oluşturuldu: ' + code + '\n+' + bon + ' ⚽ Bonus Eklendi!');
+    document.getElementById('modal').classList.remove('on');
+  };
+
+  window.claimRB = function(){
+    const code = (document.getElementById('rb-c').value||'').trim().toUpperCase();
+    if(!code.startsWith('GF-')) return alert('Geçersiz kod! (Örn: GF-2026)');
+    const used = JSON.parse(localStorage.getItem('gf_rb_u')||'{}');
+    if(used[code]) return alert('Bu kutuyu zaten açtın!');
+    used[code] = 1; localStorage.setItem('gf_rb_u', JSON.stringify(used));
+    const win = Math.floor(500 + Math.random()*2500), st = getSt();
+    st.c = (st.c||0) + win; localStorage.setItem('gf_8k', JSON.stringify(st));
+    if(typeof up === 'function') up();
+    alert('🧧 Tebrikler! +' + win + ' ⚽ Kazandın!');
+    document.getElementById('modal').classList.remove('on');
+  };
+
+  setInterval(renderFabs, 800);
+  renderFabs();
+})();
 </script>
-</script>
-<script src="addon.js?v=99"></script>
 </body>
 </html>
+
+
