@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GOALFIESTA PRO</title>
+<title>GOALFIESTA LIVE</title>
 <script src="https://telegram.org"></script>
 <script src="https://unpkg.com"></script>
 <style>
@@ -91,7 +91,7 @@ nav .dot{position:absolute;top:3px;right:12px;width:8px;height:8px;border-radius
   <section id="v-shop" class="view"><div id="l-shop"></div></section>
   <section id="v-chat" class="view">
     <div id="chat-box"></div>
-    <div class="chat-bar"><input id="c-in" placeholder="Stadyum sohbetine yaz..."><button id="c-send">Gönder</button></div>
+    <div class="chat-bar"><input id="c-in" placeholder="Canlı sohbete yaz..."><button id="c-send">Gönder</button></div>
   </section>
   <section id="v-league" class="view"><div id="l-lg"></div></section>
 </main>
@@ -104,73 +104,156 @@ nav .dot{position:absolute;top:3px;right:12px;width:8px;height:8px;border-radius
   <button data-v="league"><b>🏆</b>Lig</button>
 </nav>
 <div id="modal"><div class="pane" id="m-in"></div></div>
-<script>
-const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();}
-try{new TON_CONNECT_UI.TonConnectUI({manifestUrl:location.origin+'/GOALFIESTA/tonconnect-manifest.json',buttonRootId:'ton-btn'});}catch(e){}
-const DB=[{id:1,n:'Altın Krampon',e:'👟',r:'common'},{id:2,n:'Kaptan Bandı',e:'🎖️',r:'common'},{id:3,n:'Frikik Ustası',e:'🎯',r:'rare'},{id:4,n:'Efsane 10',e:'👑',r:'legendary'},{id:5,n:'Taraftar Atkısı',e:'🧣',r:'common'},{id:6,n:'Şampiyon Kupa',e:'🏆',r:'rare'},{id:7,n:'Röveşata Kralı',e:'⚡',r:'legendary'},{id:8,n:'Süper Eldiven',e:'🧤',r:'common'}];
-const TS=[{id:'t1',n:'100 Dokunuş',t:100,rw:250,ic:'👆',k:'tp'},{id:'t2',n:'3 Kutu Aç',t:3,rw:500,ic:'🎁',k:'b'},{id:'t3',n:'5 Farklı Kart',t:5,rw:1000,ic:'🃏',k:'uc'},{id:'t4',n:'Sohbete Mesaj Yaz',t:1,rw:300,ic:'💬',k:'ms'}];
-let s=Object.assign({c:0,p:0,pm:100,e:100,b:0,tp:0,cards:{},tap:1,eng:0,reg:1,cl:{},msgs:[{u:'Arda_10',t:'Selam beyler, efsanevi kart çıkaran var mı? 🔥'},{u:'GoalMachine',t:'Az önce Röveşata Kralı düştü! ⚡'}]},JSON.parse(localStorage.getItem('gf_pro')||'{}'));
-const sv=()=>localStorage.setItem('gf_pro',JSON.stringify(s));
-const me=()=>100+s.eng*50;
-const myName=tg?.initDataUnsafe?.user?.first_name||'Kaptan';
-function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2000);}
-let cb=0,cbt=null;
-document.getElementById('box').onclick=ev=>{
-  if(s.p>=s.pm){openB();return;}
-  if(s.e<1){toast('Enerjin bitti!');return;}
-  s.e--;cb++;clearTimeout(cbt);cbt=setTimeout(()=>{cb=0;document.getElementById('u-cb').classList.remove('on');},900);
-  const ml=cb>=15?3:cb>=7?2:1;
-  if(ml>1){const el=document.getElementById('u-cb');el.textContent='x'+ml+' KOMBO!';el.classList.add('on');}
-  const g=s.tap*ml;s.c+=g;s.p=Math.min(s.pm,s.p+g);s.tp++;
-  const f=document.createElement('div');f.className='fl';f.textContent='+'+g;f.style.left=ev.clientX+'px';f.style.top=ev.clientY+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),700);
-  sv();up();
+<script type="module">
+import { initializeApp } from "https://gstatic.com";
+import { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://gstatic.com";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAkDBrQd2TT6RmVDDtD30y6MhhJuFPYOsI",
+  authDomain: "https://firebaseapp.com",
+  projectId: "goalfiesta-704ef",
+  storageBucket: "goalfiesta-704ef.firebasestorage.app",
+  messagingSenderId: "838534589177",
+  appId: "1:838534589177:web:113dc20a40cced326d1028"
 };
-document.getElementById('btn-open').onclick=openB;
-function openB(){
-  if(s.p<s.pm)return;
-  const r=Math.random(),rar=r>.85?'legendary':r>.55?'rare':'common',pl=DB.filter(x=>x.r===rar),c=pl[Math.floor(Math.random()*pl.length)],bn=rar==='legendary'?500:rar==='rare'?200:80;
-  s.cards[c.id]=(s.cards[c.id]||0)+1;s.c+=bn;s.b++;s.p=0;s.pm=Math.round(s.pm*1.25);sv();
-  document.getElementById('m-in').innerHTML=`<div style="font-size:64px">${c.e}</div><h3>${c.n}</h3><p>+${bn} ⚽ Bonus (${rar.toUpperCase()})</p><button class="cta mint" onclick="document.getElementById('modal').classList.remove('on');up()">Harika!</button>`;
-  document.getElementById('modal').classList.add('on');up();
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+try { new TON_CONNECT_UI.TonConnectUI({ manifestUrl: location.origin + '/GOALFIESTA/tonconnect-manifest.json', buttonRootId: 'ton-btn' }); } catch (e) {}
+
+const user = tg?.initDataUnsafe?.user;
+const uid = user ? String(user.id) : (localStorage.getItem('gf_uid') || (() => { const id = 'guest_' + Math.random().toString(36).slice(2, 9); localStorage.setItem('gf_uid', id); return id; })());
+const myName = user ? (user.first_name + (user.username ? ' (@' + user.username + ')' : '')) : 'Kaptan_' + uid.slice(-4);
+
+const DB = [
+  { id: 1, n: 'Altın Krampon', e: '👟', r: 'common' },
+  { id: 2, n: 'Kaptan Bandı', e: '🎖️', r: 'common' },
+  { id: 3, n: 'Frikik Ustası', e: '🎯', r: 'rare' },
+  { id: 4, n: 'Efsane 10', e: '👑', r: 'legendary' },
+  { id: 5, n: 'Taraftar Atkısı', e: '🧣', r: 'common' },
+  { id: 6, n: 'Şampiyon Kupa', e: '🏆', r: 'rare' },
+  { id: 7, n: 'Röveşata Kralı', e: '⚡', r: 'legendary' },
+  { id: 8, n: 'Süper Eldiven', e: '🧤', r: 'common' }
+];
+
+const TS = [
+  { id: 't1', n: '100 Dokunuş', t: 100, rw: 250, ic: '👆', k: 'tp' },
+  { id: 't2', n: '3 Kutu Aç', t: 3, rw: 500, ic: '🎁', k: 'b' },
+  { id: 't3', n: '5 Farklı Kart', t: 5, rw: 1000, ic: '🃏', k: 'uc' },
+  { id: 't4', n: 'Canlı Sohbete Yaz', t: 1, rw: 300, ic: '💬', k: 'ms' }
+];
+
+let s = Object.assign({ c: 0, p: 0, pm: 100, e: 100, b: 0, tp: 0, ms: 0, cards: {}, tap: 1, eng: 0, reg: 1, cl: {} }, JSON.parse(localStorage.getItem('gf_live') || '{}'));
+let syncTimer = null;
+function sv() {
+  localStorage.setItem('gf_live', JSON.stringify(s));
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    setDoc(doc(db, 'users', uid), { name: myName, coins: Math.floor(s.c), boxes: s.b, taps: s.tp, cards: s.cards, tap: s.tap, eng: s.eng, reg: s.reg, cl: s.cl, updated: serverTimestamp() }, { merge: true }).catch(() => {});
+  }, 1500);
 }
-document.getElementById('c-send').onclick=()=>{
-  const inp=document.getElementById('c-in'),txt=inp.value.trim();
-  if(!txt)return;
-  s.msgs.push({u:myName,t:txt,me:1});if(s.msgs.length>30)s.msgs.shift();
-  inp.value='';sv();upChat();up();
+
+// Buluttan Kayıt Çekme
+getDoc(doc(db, 'users', uid)).then(snap => {
+  if (snap.exists()) {
+    const d = snap.data();
+    if ((d.coins || 0) > s.c) {
+      s.c = d.coins; s.b = d.boxes || s.b; s.tp = d.taps || s.tp;
+      s.cards = d.cards || s.cards; s.tap = d.tap || s.tap; s.eng = d.eng || s.eng; s.reg = d.reg || s.reg; s.cl = d.cl || s.cl;
+      up();
+    }
+  } else { sv(); }
+}).catch(() => {});
+
+const me = () => 100 + s.eng * 50;
+function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2000); }
+
+let cb = 0, cbt = null;
+document.getElementById('box').onclick = ev => {
+  if (s.p >= s.pm) { openB(); return; }
+  if (s.e < 1) { toast('Enerjin bitti!'); return; }
+  s.e--; cb++; clearTimeout(cbt); cbt = setTimeout(() => { cb = 0; document.getElementById('u-cb').classList.remove('on'); }, 900);
+  const ml = cb >= 15 ? 3 : cb >= 7 ? 2 : 1;
+  if (ml > 1) { const el = document.getElementById('u-cb'); el.textContent = 'x' + ml + ' KOMBO!'; el.classList.add('on'); }
+  const g = s.tap * ml; s.c += g; s.p = Math.min(s.pm, s.p + g); s.tp++;
+  const f = document.createElement('div'); f.className = 'fl'; f.textContent = '+' + g; f.style.left = ev.clientX + 'px'; f.style.top = ev.clientY + 'px'; document.body.appendChild(f); setTimeout(() => f.remove(), 700);
+  sv(); up();
 };
-function upChat(){
-  const box=document.getElementById('chat-box');
-  box.innerHTML=s.msgs.map(m=>`<div class="msg ${m.me?'me':''}"><b>${m.u}</b><p>${m.t}</p></div>`).join('');
-  box.scrollTop=box.scrollHeight;
+
+document.getElementById('btn-open').onclick = openB;
+function openB() {
+  if (s.p < s.pm) return;
+  const r = Math.random(), rar = r > .85 ? 'legendary' : r > .55 ? 'rare' : 'common', pl = DB.filter(x => x.r === rar), c = pl[Math.floor(Math.random() * pl.length)], bn = rar === 'legendary' ? 500 : rar === 'rare' ? 200 : 80;
+  s.cards[c.id] = (s.cards[c.id] || 0) + 1; s.c += bn; s.b++; s.p = 0; s.pm = Math.round(s.pm * 1.25); sv();
+  document.getElementById('m-in').innerHTML = `<div style="font-size:64px">${c.e}</div><h3>${c.n}</h3><p>+${bn} ⚽ Bonus (${rar.toUpperCase()})</p><button class="cta mint" id="m-ok">Harika!</button>`;
+  document.getElementById('modal').classList.add('on');
+  document.getElementById('m-ok').onclick = () => { document.getElementById('modal').classList.remove('on'); up(); };
+  up();
 }
-function up(){
-  document.getElementById('u-c').textContent=Math.floor(s.c);
-  document.getElementById('u-l').textContent='Lvl '+(Math.floor(s.b/3)+1);
-  document.getElementById('u-pt').textContent=s.p+'/'+s.pm;
-  document.getElementById('u-pb').style.width=(s.p/s.pm*100)+'%';
-  document.getElementById('u-et').textContent=s.e+'/'+me();
-  document.getElementById('u-eb').style.width=(s.e/me()*100)+'%';
-  const bo=document.getElementById('btn-open'),bx=document.getElementById('box');
-  if(s.p>=s.pm){bx.classList.add('ready');bo.disabled=false;bo.className='cta mint';bo.textContent='🎁 KUTUYU AÇ!';}
-  else{bx.classList.remove('ready');bo.disabled=true;bo.className='cta';bo.textContent=`Kutu Kilitli (${s.p}/${s.pm})`;}
-  const uc=Object.values(s.cards).filter(v=>v>0).length;
-  document.getElementById('l-stats').innerHTML=`<div class="st-box"><b>${s.tp}</b><small>Toplam Vuruş</small></div><div class="st-box"><b>${s.b}</b><small>Açılan Kutu</small></div><div class="st-box"><b>${uc}/${DB.length}</b><small>Kart Koleksiyonu</small></div>`;
-  document.getElementById('l-cards').innerHTML=DB.map(x=>{const n=s.cards[x.id]||0;return `<div class="card ${x.r} ${n?'':'lock'}">${n?`<span class="n">x${n}</span>`:''}<div style="font-size:40px">${n?x.e:'❓'}</div><b>${n?x.n:'Kilitli'}</b><small>${x.r}</small>${n>1?`<button onclick="s.cards[${x.id}]--;s.c+=50;sv();up()">Sat +50</button>`:''}</div>`;}).join('');
-  let dot=false;
-  document.getElementById('l-tasks').innerHTML=TS.map(t=>{
-    const cur=Math.min(t.t,t.k==='tp'?s.tp:t.k==='b'?s.b:t.k==='uc'?uc:s.msgs.filter(m=>m.me).length),dn=cur>=t.t,cl=!!s.cl[t.id];
-    if(dn&&!cl)dot=true;
-    return `<div class="row"><div class="ic">${t.ic}</div><div class="tx"><b>${t.n}</b><small>+${t.rw} ⚽ (${cur}/${t.t})</small></div>${cl?'<button disabled>Alındı</button>':dn?`<button onclick="s.cl['${t.id}']=1;s.c+=${t.rw};sv();up()">Al +${t.rw}</button>`:`<button disabled>${cur}/${t.t}</button>`}</div>`;
+
+// Canlı Firestore Sohbet
+document.getElementById('c-send').onclick = async () => {
+  const inp = document.getElementById('c-in'), txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = ''; s.ms = (s.ms || 0) + 1; sv(); up();
+  try {
+    await addDoc(collection(db, 'chat'), { uid, name: myName, text: txt, ts: serverTimestamp() });
+  } catch (e) { toast('Mesaj gönderilemedi (Firestore kurallarını kontrol edin)'); }
+};
+
+onSnapshot(query(collection(db, 'chat'), orderBy('ts', 'desc'), limit(35)), snap => {
+  const box = document.getElementById('chat-box');
+  const items = [];
+  snap.forEach(d => items.push(d.data()));
+  items.reverse();
+  box.innerHTML = items.length ? items.map(m => `<div class="msg ${m.uid === uid ? 'me' : ''}"><b>${m.name || 'Oyuncu'}</b><p>${(m.text || '').replace(/</g, '&lt;')}</p></div>`).join('') : '<div style="text-align:center;color:var(--mu);margin-top:20px">Henüz mesaj yok, ilk sen yaz! ⚽</div>';
+  box.scrollTop = box.scrollHeight;
+});
+
+// Canlı Liderlik Tablosu
+onSnapshot(query(collection(db, 'users'), orderBy('coins', 'desc'), limit(20)), snap => {
+  const rows = [];
+  snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+  document.getElementById('l-lg').innerHTML = rows.map((r, i) => `<div class="row" style="${r.id === uid ? 'outline:2px solid var(--g)' : ''}"><b>#${i + 1}</b><div class="tx"><b>${r.name || 'Oyuncu'}</b><small>${r.boxes || 0} Kutu</small></div><b>${Math.floor(r.coins || 0)} ⚽</b></div>`).join('');
+});
+
+window.sellCard = id => { if ((s.cards[id] || 0) > 1) { s.cards[id]--; s.c += 50; sv(); up(); toast('+50 ⚽'); } };
+window.claimT = (id, rw) => { if (!s.cl[id]) { s.cl[id] = 1; s.c += rw; sv(); up(); toast('+' + rw + ' ⚽!'); } };
+window.buyU = (k, cost) => { if (s.c >= cost) { s.c -= cost; s[k]++; sv(); up(); toast('Geliştirildi!'); } };
+
+function up() {
+  document.getElementById('u-c').textContent = Math.floor(s.c);
+  document.getElementById('u-l').textContent = 'Lvl ' + (Math.floor(s.b / 3) + 1);
+  document.getElementById('u-pt').textContent = s.p + '/' + s.pm;
+  document.getElementById('u-pb').style.width = (s.p / s.pm * 100) + '%';
+  document.getElementById('u-et').textContent = s.e + '/' + me();
+  document.getElementById('u-eb').style.width = (s.e / me() * 100) + '%';
+  const bo = document.getElementById('btn-open'), bx = document.getElementById('box');
+  if (s.p >= s.pm) { bx.classList.add('ready'); bo.disabled = false; bo.className = 'cta mint'; bo.textContent = '🎁 KUTUYU AÇ!'; }
+  else { bx.classList.remove('ready'); bo.disabled = true; bo.className = 'cta'; bo.textContent = `Kutu Kilitli (${s.p}/${s.pm})`; }
+  const uc = Object.values(s.cards).filter(v => v > 0).length;
+  document.getElementById('l-stats').innerHTML = `<div class="st-box"><b>${s.tp}</b><small>Vuruş</small></div><div class="st-box"><b>${s.b}</b><small>Kutu</small></div><div class="st-box"><b>${uc}/${DB.length}</b><small>Koleksiyon</small></div>`;
+  document.getElementById('l-cards').innerHTML = DB.map(x => { const n = s.cards[x.id] || 0; return `<div class="card ${x.r} ${n ? '' : 'lock'}">${n ? `<span class="n">x${n}</span>` : ''}<div style="font-size:40px">${n ? x.e : '❓'}</div><b>${n ? x.n : 'Kilitli'}</b><small>${x.r}</small>${n > 1 ? `<button onclick="sellCard(${x.id})">Sat +50</button>` : ''}</div>`; }).join('');
+  let dot = false;
+  document.getElementById('l-tasks').innerHTML = TS.map(t => {
+    const cur = Math.min(t.t, t.k === 'tp' ? s.tp : t.k === 'b' ? s.b : t.k === 'uc' ? uc : (s.ms || 0)), dn = cur >= t.t, cl = !!s.cl[t.id];
+    if (dn && !cl) dot = true;
+    return `<div class="row"><div class="ic">${t.ic}</div><div class="tx"><b>${t.n}</b><small>+${t.rw} ⚽ (${cur}/${t.t})</small></div>${cl ? '<button disabled>Alındı</button>' : dn ? `<button onclick="claimT('${t.id}',${t.rw})">Al +${t.rw}</button>` : `<button disabled>${cur}/${t.t}</button>`}</div>`;
   }).join('');
-  document.getElementById('d-tk').style.display=dot?'block':'none';
-  const c1=100*s.tap,c2=150*(s.eng+1),c3=200*s.reg;
-  document.getElementById('l-shop').innerHTML=`<div class="row"><div class="ic">💥</div><div class="tx"><b>Vuruş Gücü (Sv.${s.tap})</b><small>+1 dokunuş puanı</small></div><button ${s.c<c1?'disabled':''} onclick="s.c-=${c1};s.tap++;sv();up()">${c1} ⚽</button></div><div class="row"><div class="ic">🔋</div><div class="tx"><b>Maks Enerji (Sv.${s.eng+1})</b><small>+50 kapasite</small></div><button ${s.c<c2?'disabled':''} onclick="s.c-=${c2};s.eng++;sv();up()">${c2} ⚽</button></div><div class="row"><div class="ic">⚡</div><div class="tx"><b>Enerji Hızı (Sv.${s.reg})</b><small>+1/sn dolum</small></div><button ${s.c<c3?'disabled':''} onclick="s.c-=${c3};s.reg++;sv();up()">${c3} ⚽</button></div>`;
-  document.getElementById('l-lg').innerHTML=[{n:'Arda_10',s:14500},{n:'GoalMachine',s:8200},{n:'StrikerPro',s:4100},{n:myName,s:Math.floor(s.c),me:1},{n:'Kaptan',s:400}].sort((a,b)=>b.s-a.s).map((r,i)=>`<div class="row" style="${r.me?'outline:2px solid var(--g)':''}"><b>#${i+1}</b><div class="tx"><b>${r.n}</b></div><b>${r.s} ⚽</b></div>`).join('');
+  document.getElementById('d-tk').style.display = dot ? 'block' : 'none';
+  const c1 = 100 * s.tap, c2 = 150 * (s.eng + 1), c3 = 200 * s.reg;
+  document.getElementById('l-shop').innerHTML = `<div class="row"><div class="ic">💥</div><div class="tx"><b>Vuruş Gücü (Sv.${s.tap})</b><small>+1 dokunuş</small></div><button ${s.c < c1 ? 'disabled' : ''} onclick="buyU('tap',${c1})">${c1} ⚽</button></div><div class="row"><div class="ic">🔋</div><div class="tx"><b>Maks Enerji (Sv.${s.eng + 1})</b><small>+50 kapasite</small></div><button ${s.c < c2 ? 'disabled' : ''} onclick="buyU('eng',${c2})">${c2} ⚽</button></div><div class="row"><div class="ic">⚡</div><div class="tx"><b>Enerji Hızı (Sv.${s.reg})</b><small>+1/sn dolum</small></div><button ${s.c < c3 ? 'disabled' : ''} onclick="buyU('reg',${c3})">${c3} ⚽</button></div>`;
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.view').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('v-'+b.dataset.v).classList.add('on');if(b.dataset.v==='chat')upChat();});
-setInterval(()=>{if(s.e<me()){s.e=Math.min(me(),s.e+s.reg);up();}},1000);
-upChat();up();
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button,.view').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); document.getElementById('v-' + b.dataset.v).classList.add('on');
+});
+setInterval(() => { if (s.e < me()) { s.e = Math.min(me(), s.e + s.reg); up(); } }, 1000);
+up();
 </script>
 </body>
 </html>
