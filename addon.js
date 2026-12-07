@@ -1,5 +1,4 @@
 (async function () {
-  // 1. Firebase SDK kontrolü (varsa mevcut olanı kullanır, yoksa yükler)
   if (!window.firebase) {
     await new Promise((resolve) => {
       const s1 = document.createElement('script');
@@ -31,20 +30,17 @@
   const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
   const UID = user ? String(user.id) : (localStorage.getItem('gf_uid') || 'g_' + Math.random().toString(36).slice(2, 8));
   const UNAME = user ? (user.first_name + (user.username ? ' (@' + user.username + ')' : '')) : 'Kaptan_' + UID.slice(-4);
-
   const now = new Date();
   const DAILY_CODE = 'GF' + String(now.getDate()).padStart(2, '0') + String(now.getMonth() + 1).padStart(2, '0');
   let leadersText = '';
-
-  // 2. Seviye, Sahne, Ses ve Müzik Ayarları
-  const SKINS = [
-    { lv: 1, min: 0, icon: '🎁', name: 'Çaylak', bg: 'radial-gradient(circle at 50% 6%, #4a1296, #140736 52%, #050210)', freq: 280, notes:, tempo: 650 },
-    { lv: 2, min: 2500, icon: '⚽', name: 'Bronz', bg: 'radial-gradient(circle at 50% 6%, #005f99, #0b1d48 52%, #03091a)', freq: 350, notes:, tempo: 550 },
-    { lv: 3, min: 10000, icon: '🧳', name: 'Gümüş', bg: 'radial-gradient(circle at 50% 6%, #334155, #1e1b4b 52%, #060814)', freq: 420, notes:, tempo: 480 },
-    { lv: 4, min: 35000, icon: '🏆', name: 'Altın', bg: 'radial-gradient(circle at 50% 6%, #78350f, #2e1065 52%, #090414)', freq: 490, notes:, tempo: 420 },
-    { lv: 5, min: 100000, icon: '💎', name: 'Elmas', bg: 'radial-gradient(circle at 50% 6%, #065f46, #0f172a 52%, #020617)', freq: 560, notes:, tempo: 370 },
-    { lv: 6, min: 250000, icon: '👑', name: '8K Galaksi', bg: 'radial-gradient(circle at 50% 6%, #701a75, #311042 45%, #090214)', freq: 650, notes:, tempo: 320 }
-  ];
+  const SKINS = new Array(
+    { lv: 1, min: 0, icon: '🎁', name: 'Çaylak', bg: 'radial-gradient(circle at 50% 6%, #4a1296, #140736 52%, #050210)', notes: new Array(261, 329, 392), tempo: 650 },
+    { lv: 2, min: 2500, icon: '⚽', name: 'Bronz', bg: 'radial-gradient(circle at 50% 6%, #005f99, #0b1d48 52%, #03091a)', notes: new Array(293, 370, 440), tempo: 550 },
+    { lv: 3, min: 10000, icon: '🧳', name: 'Gümüş', bg: 'radial-gradient(circle at 50% 6%, #334155, #1e1b4b 52%, #060814)', notes: new Array(329, 392, 494), tempo: 480 },
+    { lv: 4, min: 35000, icon: '🏆', name: 'Altın', bg: 'radial-gradient(circle at 50% 6%, #78350f, #2e1065 52%, #090414)', notes: new Array(392, 494, 587), tempo: 420 },
+    { lv: 5, min: 100000, icon: '💎', name: 'Elmas', bg: 'radial-gradient(circle at 50% 6%, #065f46, #0f172a 52%, #020617)', notes: new Array(440, 554, 659), tempo: 370 },
+    { lv: 6, min: 250000, icon: '👑', name: '8K Galaksi', bg: 'radial-gradient(circle at 50% 6%, #701a75, #311042 45%, #090214)', notes: new Array(523, 659, 784), tempo: 320 }
+  );
 
   function getState() {
     return JSON.parse(localStorage.getItem('gf_8k') || '{}');
@@ -60,11 +56,7 @@
     return (chosen && chosen <= unlocked.lv) ? SKINS[chosen - 1] : unlocked;
   }
 
-  // 3. Dinamik Ses ve Arka Plan Müziği
-  let audioCtx = null;
-  let noteStep = 0;
-  let currentTempo = 0;
-  let bgmTimer = null;
+  let audioCtx = null, noteStep = 0, currentTempo = 0, bgmTimer = null;
 
   function startMusic(ms) {
     if (bgmTimer) clearInterval(bgmTimer);
@@ -72,17 +64,13 @@
     bgmTimer = setInterval(() => {
       if (getState().sound === false || !audioCtx || audioCtx.state !== 'running') return;
       const skin = getCurrentSkin();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime;
       osc.type = 'sine';
       osc.frequency.setValueAtTime(skin.notes[noteStep++ % skin.notes.length] * 0.5, t);
       gain.gain.setValueAtTime(0.02, t);
       gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.4);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + 0.4);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.4);
     }, ms);
   }
 
@@ -92,7 +80,6 @@
     if (!bgmTimer) startMusic(getCurrentSkin().tempo);
   }, { once: true });
 
-  // 4. Ekrana Sabit Butonları Yerleştirme (Silinse bile otomatik yeniler)
   function syncUI() {
     if (!document.getElementById('gf-rb-fab')) {
       const rbBtn = document.createElement('button');
@@ -102,7 +89,6 @@
       rbBtn.onclick = () => window.openRB('');
       document.body.appendChild(rbBtn);
     }
-
     if (!document.getElementById('gf-sk-fab')) {
       const skBtn = document.createElement('button');
       skBtn.id = 'gf-sk-fab';
@@ -111,7 +97,6 @@
       skBtn.onclick = () => window.openSkins();
       document.body.appendChild(skBtn);
     }
-
     const skin = getCurrentSkin();
     document.body.style.background = skin.bg;
     const skEl = document.getElementById('gf-sk-fab');
@@ -121,8 +106,6 @@
 
   setInterval(syncUI, 1000);
   syncUI();
-
-  // 5. Sahne & Kostüm Seçim Penceresi
   window.openSkins = function () {
     const coins = getState().c || 0;
     const modal = document.getElementById('modal');
@@ -147,7 +130,6 @@
     modal.classList.add('on');
   };
 
-  // 6. Binance RedBox Sistemi
   window.openRB = function (prefillCode = '') {
     const modal = document.getElementById('modal');
     const inner = document.getElementById('m-in');
@@ -182,7 +164,7 @@
     localStorage.setItem('gf_8k', JSON.stringify(st));
     if (typeof up === 'function') up();
 
-    await db.collection('redboxes').doc(code).set({ code, rem: total, cnt: count, users: [] });
+    await db.collection('redboxes').doc(code).set({ code, rem: total, cnt: count, users: new Array() });
     await db.collection('chat').add({
       uid: UID,
       name: UNAME,
@@ -206,7 +188,7 @@
         if (!snap.exists) throw 'Geçersiz kod!';
         const data = snap.data();
         if (data.cnt <= 0) throw 'Bu kutu tükenmiş!';
-        if ((data.users || []).includes(UID)) throw 'Bu kutuyu zaten aldın!';
+        if ((data.users || new Array()).includes(UID)) throw 'Bu kutuyu zaten aldın!';
 
         reward = data.cnt === 1
           ? data.rem
@@ -215,7 +197,7 @@
         tx.update(ref, {
           rem: data.rem - reward,
           cnt: data.cnt - 1,
-          users: [...(data.users || []), UID]
+          users: (data.users || new Array()).concat(UID)
         });
       });
 
@@ -229,3 +211,102 @@
     } catch (err) {
       alert('❌ ' + err);
     }
+  };
+
+  window.shareSoc = function (platform) {
+    const gameUrl = 'https:' + 'https://github.io';
+    const text = `⚽ GOALFIESTA Günlük Şifre: ${DAILY_CODE} (+10.000 ⚽)\n🏆 Liderler:\n${leadersText}\n👇 Oyna:`;
+    const shareUrl = platform === 'x'
+      ? 'https:' + 'https://twitter.com' + encodeURIComponent(text) + '&url=' + encodeURIComponent(gameUrl)
+      : 'https:' + 'https://t.me' + encodeURIComponent(gameUrl) + '&text=' + encodeURIComponent(text);
+    window.open(shareUrl, '_blank');
+  };
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, a');
+    if (!btn) return;
+    const label = (btn.innerText || '').toLowerCase();
+
+    if (label.includes('tiktok') && !label.includes('şifre')) {
+      window.open('https:' + 'https://tiktok.com', '_blank');
+    } else if (label.includes('twitter') || label.includes('x ')) {
+      window.open('https:' + 'https://share.google', '_blank');
+    } else if (label.includes('telegram') && !label.includes('duyur')) {
+      window.open('https:' + 'https://t.me', '_blank');
+    }
+
+    if (label.includes('şifreyi kullan')) {
+      const input = document.querySelector('#modal input');
+      const code = input ? input.value.trim().toUpperCase() : '';
+      const used = JSON.parse(localStorage.getItem('gf_codes') || '{}');
+      if (code && !used[code] && (code === DAILY_CODE || code === 'GOAL2026')) {
+        used[code] = true;
+        localStorage.setItem('gf_codes', JSON.stringify(used));
+        const st = getState();
+        st.c = (st.c || 0) + 10000;
+        localStorage.setItem('gf_8k', JSON.stringify(st));
+        if (typeof up === 'function') up();
+        alert(`🔑 ${code} Onaylandı! +10.000 ⚽`);
+      }
+    }
+  }, true);
+
+  db.collection('chat').orderBy('ts', 'desc').limit(35).onSnapshot((snap) => {
+    const box = document.getElementById('chat-box');
+    if (!box) return;
+    const msgs = new Array();
+    snap.forEach((doc) => msgs.push(doc.data()));
+    msgs.reverse();
+
+    box.innerHTML = msgs.map((m) => `
+      <div class="msg ${m.uid === UID ? 'me' : ''}">
+        <b>${m.name}</b>
+        <p data-rb="${m.text || ''}" onclick="const mt=this.dataset.rb.match(/GF-[A-Z0-9]{4}/);if(mt)openRB(mt[0])">
+          ${String(m.text || '').replace(/</g, '&lt;')}
+        </p>
+      </div>`
+    ).join('');
+    box.scrollTop = box.scrollHeight;
+  });
+
+  db.collection('users').orderBy('coins', 'desc').limit(50).onSnapshot((snap) => {
+    const list = new Array();
+    snap.forEach((doc) => list.push({ id: doc.id, ...doc.data() }));
+
+    if (list.length) {
+      leadersText = list.slice(0, 3).map((x, i) => `${i + 1}. ${x.name}: ${Math.floor(x.coins || 0)} ⚽`).join('\n');
+    }
+
+    const lg = document.getElementById('l-lg');
+    if (!lg) return;
+
+    lg.innerHTML = `
+      <div class="st-box" style="margin-bottom:8px">
+        <b>🏆 Canlı Lig • Günlük Şifre: ${DAILY_CODE}</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+          <button class="cta ton" style="margin:0;padding:7px" onclick="shareSoc('tg')">✈️ Telegram Duyur</button>
+          <button class="cta" style="margin:0;padding:7px;background:#1da1f2" onclick="shareSoc('x')">𝕏 Twitter Paylaş</button>
+        </div>
+      </div>` +
+      list.map((x, i) => `
+        <div class="row" ${x.id === UID ? 'style="border:2px solid var(--g)"' : ''}>
+          <div class="ic">#${i + 1}</div>
+          <div class="tx">
+            <b>${x.name}</b>
+            <small>${Math.floor(x.coins || 0).toLocaleString()} ⚽</small>
+          </div>
+        </div>`
+      ).join('');
+  });
+
+  setInterval(() => {
+    const raw = localStorage.getItem('gf_8k');
+    if (!raw) return;
+    const st = JSON.parse(raw);
+    db.collection('users').doc(UID).set({
+      name: UNAME,
+      coins: Math.floor(st.c || 0),
+      updatedAt: Date.now()
+    }, { merge: true }).catch(() => {});
+  }, 4000);
+})();
