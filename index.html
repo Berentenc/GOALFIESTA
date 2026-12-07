@@ -728,7 +728,8 @@ function redeemPromo() {
 
   const stg=document.querySelector('.stage');
   if(stg&&!document.getElementById('sk-b'))stg.insertAdjacentHTML('beforeend','<button id="sk-b" type="button" style="position:absolute;bottom:2px;z-index:5;background:rgba(20,10,50,.88);border:1px solid #ffd500;color:#ffd500;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:900" onclick="openSkins()">✨ Lv.1 ▾</button>');
-  function evo(){const sk=curSkin(),bx=document.getElementById('box'),bg=document.getElementById('sk-b');if(bx)bx.textContent=sk.ic;document.body.style.background=sk.bg;if(bg)bg.textContent=`✨ Lv.${sk.lv} ${sk.n} • 🎵 Sahne ${sk.lv} ▾`;if(sk.t!==lastT&&bgm)startBgm(sk.t);}
+  function evo(){const sk=curSkin(),au=document.getElementById('u-aura'),bg=document.getElementById('sk-b');if(au)au.style.background=`radial-gradient(circle,${sk.au},transparent 72%)`;document.body.style.background=sk.bg;if(bg)bg.textContent=`✨ Lv.${sk.lv} ${sk.n} • 🎵 Sahne ${sk.lv} ▾`;if(sk.t!==lastT&&bgm)startBgm(sk.t);}
+
   setInterval(evo,1000);evo();
 
   window.openSkins=()=>{const c=(JSON.parse(localStorage.getItem('gf_8k')||'{}')).c||0;document.getElementById('m-in').innerHTML=`<h3>🎨 Sahne & Kostüm</h3>`+SKINS.map(x=>{const ok=c>=x.min;return`<div class="row" style="margin:0;opacity:${ok?1:.4}"><div class="ic">${x.ic}</div><div class="tx"><b>Lv.${x.lv} ${x.n}</b><small>${ok?'Açık':x.min+' ⚽'}</small></div>${ok?`<button onclick="localStorage.setItem('gf_cs','${x.lv}');document.getElementById('modal').classList.remove('on')">Seç</button>`:'🔒'}</div>`;}).join('')+`<button class="cta" onclick="document.getElementById('modal').classList.remove('on')">Kapat</button>`;document.getElementById('modal').classList.add('on');};
