@@ -3,58 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GOALFIESTA 8K FINAL</title>
+<title>GOALFIESTA WORLD 8K</title>
 <script src="https://telegram.org"></script>
 <script src="https://gstatic.com"></script>
 <script src="https://gstatic.com"></script>
 <style>
-:root{--p:rgba(34,20,76,.84);--c:#ff2a6d;--g:#ffd500;--m:#00f5a0;--s:#00d9f5;--mu:#c4b8ff;--t:#fff}
+:root{--p:rgba(32,18,74,.86);--c:#ff2a6d;--g:#ffd500;--m:#00f5a0;--s:#00d9f5;--mu:#c4b8ff;--t:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{height:100vh;margin:0;background:radial-gradient(circle at 50% 8%,#44128a 0%,#150836 52%,#060212 100%);color:var(--t);font-family:system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none}
-input,select,textarea{-webkit-user-select:text!important;user-select:text!important;pointer-events:auto!important;font:inherit;color:inherit;border:0}
+body{height:100vh;margin:0;background:radial-gradient(circle at 50% 6%,#4a1296 0%,#140736 52%,#050210 100%);color:var(--t);font-family:system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+input,select{-webkit-user-select:text!important;user-select:text!important;pointer-events:auto!important;font:inherit;color:inherit;border:0}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
-header{display:flex;align-items:center;gap:6px;padding:10px 12px;z-index:10;background:rgba(10,5,28,.65);backdrop-filter:blur(12px)}
-.coin{display:flex;align-items:center;gap:5px;background:rgba(255,213,0,.2);border:1px solid rgba(255,213,0,.5);border-radius:99px;padding:5px 12px;font-weight:900;font-size:15px;box-shadow:0 0 15px rgba(255,213,0,.3)}
-.chip{background:var(--p);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:5px 9px;font-weight:800;font-size:12px;color:var(--m)}
-#lang-sel{background:var(--p);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:5px 8px;font-size:12px;font-weight:800;outline:none}
-#w-btn{background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;font-weight:900;font-size:11px;padding:7px 11px;border-radius:99px;box-shadow:0 0 16px rgba(0,198,255,.55)}
+header{display:flex;align-items:center;gap:5px;padding:9px 10px;z-index:10;background:rgba(10,5,28,.75);backdrop-filter:blur(12px)}
+.coin{display:flex;align-items:center;gap:4px;background:rgba(255,213,0,.22);border:1px solid rgba(255,213,0,.5);border-radius:99px;padding:5px 10px;font-weight:900;font-size:14px}
+.chip{background:var(--p);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:5px 8px;font-weight:800;font-size:11px;color:var(--m)}
+#lang-sel,#snd-btn{background:var(--p);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:5px 7px;font-size:11px;font-weight:800}
+#w-btn{background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;font-weight:900;font-size:11px;padding:6px 10px;border-radius:99px}
 #w-btn.ok{background:linear-gradient(90deg,#00f5a0,#00d9f5);color:#04291c}
 .sp{flex:1}
 main{flex:1;overflow-y:auto;padding:8px 14px 14px;display:flex;flex-direction:column}
 .view{display:none;flex:1}.view.on{display:flex;flex-direction:column}
-nav{display:grid;grid-template-columns:repeat(6,1fr);background:#100929;border-top:1px solid rgba(255,255,255,.15);padding:7px 4px;gap:2px;z-index:10}
+nav{display:grid;grid-template-columns:repeat(6,1fr);background:#0f0826;border-top:1px solid rgba(255,255,255,.15);padding:7px 4px;gap:2px;z-index:10}
 nav button{background:none;color:var(--mu);padding:5px 0;border-radius:12px;font-size:10px;font-weight:800;display:grid;gap:2px;justify-items:center;position:relative}
 nav button b{font-size:20px;line-height:1}
 nav button.on{color:var(--g);background:rgba(255,213,0,.18);border:1px solid rgba(255,213,0,.38)}
 nav .dot{position:absolute;top:2px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--c);display:none}
-.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin:5px 0 3px;font-weight:800}
-.bar{height:14px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);overflow:hidden;padding:2px}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin:4px 0 3px;font-weight:800}
+.bar{height:13px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);overflow:hidden;padding:2px}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff2a6d,#ffd500);transition:width .1s}
 .bar.e i{background:linear-gradient(90deg,#0072ff,#00f5a0)}
-.stage{flex:1;min-height:210px;display:grid;place-items:center;position:relative}
-.aura{position:absolute;width:265px;height:265px;border-radius:50%;background:radial-gradient(circle,rgba(255,42,109,.42),rgba(0,217,245,.18) 52%,transparent 74%);filter:blur(10px);transition:all .3s}
-.aura.max{background:radial-gradient(circle,rgba(255,213,0,.78),rgba(0,245,160,.35) 55%,transparent 76%);transform:scale(1.22)}
-#box{background:none;font-size:132px;line-height:1;position:relative;z-index:3;filter:drop-shadow(0 16px 26px rgba(255,42,109,.55));transition:transform .08s}
+.quick-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.q-btn{background:var(--p);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:7px 4px;font-size:11px;font-weight:800;text-align:center}
+.stage{flex:1;min-height:195px;display:grid;place-items:center;position:relative}
+.aura{position:absolute;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(255,42,109,.42),rgba(0,217,245,.18) 52%,transparent 74%);filter:blur(10px);transition:all .3s}
+.aura.max{background:radial-gradient(circle,rgba(255,213,0,.8),rgba(0,245,160,.35) 55%,transparent 76%);transform:scale(1.22)}
+#box{background:none;font-size:128px;line-height:1;position:relative;z-index:3;filter:drop-shadow(0 16px 26px rgba(255,42,109,.55));transition:transform .08s}
 #box:active{transform:scale(.88)}
 #box.ready{animation:wob .5s infinite}@keyframes wob{25%{transform:rotate(-7deg) scale(1.06)}75%{transform:rotate(7deg) scale(1.06)}}
 #box.boom{animation:boom .55s forwards}@keyframes boom{30%{transform:scale(.78)}70%{transform:scale(1.38) rotate(8deg)}100%{transform:scale(1)}}
-.combo{position:absolute;top:2px;font-weight:900;font-size:23px;color:var(--g);text-shadow:0 0 14px var(--g);opacity:0;z-index:4}.combo.on{opacity:1}
-.fl{position:fixed;font-weight:900;font-size:24px;color:#fff;text-shadow:0 0 12px var(--g);pointer-events:none;z-index:30;animation:up .7s forwards}
-@keyframes up{to{transform:translateY(-78px) scale(1.25);opacity:0}}
-.cta{width:100%;padding:14px;border-radius:16px;background:linear-gradient(90deg,#ff2a6d,#ff6b35);color:#fff;font-weight:900;font-size:15px;margin-top:8px}
+.combo{position:absolute;top:2px;font-weight:900;font-size:22px;color:var(--g);text-shadow:0 0 14px var(--g);opacity:0;z-index:4}.combo.on{opacity:1}
+.fl{position:fixed;font-weight:900;font-size:23px;color:#fff;text-shadow:0 0 12px var(--g);pointer-events:none;z-index:30;animation:up .7s forwards}
+@keyframes up{to{transform:translateY(-75px) scale(1.25);opacity:0}}
+.cta{width:100%;padding:13px;border-radius:16px;background:linear-gradient(90deg,#ff2a6d,#ff6b35);color:#fff;font-weight:900;font-size:15px;margin-top:6px}
 .cta:disabled{background:rgba(45,32,95,.6);color:var(--mu)}
-.cta.mint{background:linear-gradient(90deg,#00f5a0,#00d9f5);color:#04291c;box-shadow:0 0 22px rgba(0,245,160,.6)}
+.cta.mint{background:linear-gradient(90deg,#00f5a0,#00d9f5);color:#04291c;box-shadow:0 0 20px rgba(0,245,160,.6)}
 .cta.ton{background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff}
 .row{display:flex;align-items:center;gap:10px;background:var(--p);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:11px;margin-bottom:8px}
-.row .ic{font-size:26px;width:36px;text-align:center}.row .tx{flex:1}.row .tx b{display:block;font-size:14px}.row .tx small{color:var(--mu);font-size:12px}
+.row .ic{font-size:25px;width:34px;text-align:center}.row .tx{flex:1}.row .tx b{display:block;font-size:14px}.row .tx small{color:var(--mu);font-size:12px}
 .row button{padding:8px 12px;border-radius:11px;background:linear-gradient(90deg,#ffd500,#ff9e00);color:#3a2200;font-weight:900;font-size:12px}
 .row button:disabled{background:rgba(45,32,95,.6);color:var(--mu)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .st-box{background:var(--p);border:1px solid rgba(255,255,255,.15);padding:9px;border-radius:14px;text-align:center}
-.st-box b{display:block;font-size:16px;color:var(--g)}.st-box small{font-size:11px;color:var(--mu)}
+.st-box b{display:block;font-size:15px;color:var(--g)}.st-box small{font-size:11px;color:var(--mu)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .card{position:relative;border-radius:16px;padding:12px 8px;text-align:center;background:var(--p);border:2px solid rgba(255,255,255,.15)}
-.card.rare{border-color:var(--s)}.card.epic{border-color:#d946ef;box-shadow:0 0 16px rgba(217,70,239,.35)}.card.legendary{border-color:var(--g);box-shadow:0 0 20px rgba(255,213,0,.4)}.card.mythic{border-color:var(--m);background:linear-gradient(160deg,rgba(0,245,160,.25),var(--p));box-shadow:0 0 24px rgba(0,245,160,.5)}.card.lock{opacity:.42}
+.card.rare{border-color:var(--s)}.card.epic{border-color:#d946ef}.card.legendary{border-color:var(--g)}.card.mythic{border-color:var(--m);background:linear-gradient(160deg,rgba(0,245,160,.25),var(--p))}.card.lock{opacity:.42}
 .card .n{position:absolute;top:6px;right:8px;font-weight:900;color:var(--g);font-size:12px}
 .card .pwr{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;background:rgba(0,245,160,.18);color:var(--m);font-size:11px;font-weight:800}
 .card button{margin-top:6px;background:var(--c);color:#fff;border-radius:8px;padding:5px 10px;font-weight:800;font-size:11px}
@@ -69,11 +71,10 @@ nav .dot{position:absolute;top:2px;right:10px;width:8px;height:8px;border-radius
 .chat-bar button{background:linear-gradient(90deg,#00f5a0,#00d9f5);color:#04291c;font-weight:900;padding:0 16px;border-radius:14px}
 #modal{position:fixed;inset:0;background:rgba(4,2,14,.92);display:none;place-items:center;padding:20px;z-index:40}
 #modal.on{display:grid}
-.pane{background:linear-gradient(160deg,#2b1563,#12092e);border:2px solid var(--g);border-radius:24px;padding:22px;width:100%;max-width:330px;text-align:center;display:grid;gap:10px;box-shadow:0 0 40px rgba(255,213,0,.45);animation:popIn .4s ease}
-@keyframes popIn{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
-.prize-glow{font-size:84px;line-height:1.1;filter:drop-shadow(0 0 24px rgba(255,213,0,.9))}
+.pane{background:linear-gradient(160deg,#2b1563,#12092e);border:2px solid var(--g);border-radius:24px;padding:22px;width:100%;max-width:335px;text-align:center;display:grid;gap:10px;box-shadow:0 0 40px rgba(255,213,0,.45)}
+.prize-glow{font-size:80px;line-height:1.1;filter:drop-shadow(0 0 24px rgba(255,213,0,.9))}
 .pane input,.pane select{background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);padding:11px;border-radius:12px;width:100%;font-size:13px}
-.toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:linear-gradient(90deg,#00f5a0,#00d9f5);color:#04291c;padding:9px 18px;border-radius:99px;font-weight:900;font-size:13px;z-index:50}
+.toast{position:fixed;left:50%;top:58px;transform:translateX(-50%);background:linear-gradient(90deg,#00f5a0,#00d9f5);color:#04291c;padding:8px 16px;border-radius:99px;font-weight:900;font-size:12px;z-index:50;white-space:nowrap}
 .cf{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:45;animation:fall 1.4s ease-out forwards}
 @keyframes fall{to{transform:translate(var(--dx),var(--dy)) rotate(720deg);opacity:0}}
 </style>
@@ -82,6 +83,7 @@ nav .dot{position:absolute;top:2px;right:10px;width:8px;height:8px;border-radius
 <header>
   <div class="coin">⚽ <span id="u-c">0</span></div>
   <div class="chip" id="u-ps">+0/s</div>
+  <button type="button" id="snd-btn" onclick="toggleSound()">🔊</button>
   <select id="lang-sel" onchange="setLang(this.value)">
     <option value="tr">🇹🇷 TR</option><option value="en">🇬🇧 EN</option><option value="de">🇩🇪 DE</option><option value="fr">🇫🇷 FR</option>
     <option value="es">🇪🇸 ES</option><option value="it">🇮🇹 IT</option><option value="pt">🇵🇹 PT</option><option value="ru">🇷🇺 RU</option>
@@ -98,6 +100,11 @@ nav .dot{position:absolute;top:2px;right:10px;width:8px;height:8px;border-radius
     <div class="bar"><i id="u-pb" style="width:0%"></i></div>
     <div class="lbl"><span id="t-eng">⚡ Enerji</span><span id="u-et">100/100</span></div>
     <div class="bar e"><i id="u-eb" style="width:100%"></i></div>
+    <div class="quick-bar">
+      <button type="button" class="q-btn" onclick="openWheel()">🎡 Şans Çarkı</button>
+      <button type="button" class="q-btn" onclick="openInvite()">🤝 Davet +2.5K</button>
+      <button type="button" class="q-btn" onclick="openPool()">🏦 %10 Havuz</button>
+    </div>
     <div class="stage">
       <div class="aura" id="u-aura"></div>
       <div class="combo" id="u-cb">x2 KOMBO!</div>
@@ -116,7 +123,7 @@ nav .dot{position:absolute;top:2px;right:10px;width:8px;height:8px;border-radius
   <section id="v-shop" class="view"><div id="l-shop"></div></section>
   <section id="v-chat" class="view">
     <div id="chat-box"></div>
-    <div class="chat-bar"><input id="c-in" type="text" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter')sendChat()"><button type="button" id="c-send" onclick="sendChat()">➤</button></div>
+    <div class="chat-bar"><input id="c-in" type="text" placeholder="Canlı sohbete yaz..." onkeydown="if(event.key==='Enter')sendChat()"><button type="button" id="c-send" onclick="sendChat()">➤</button></div>
   </section>
   <section id="v-league" class="view"><div id="l-lg"></div></section>
 </main>
@@ -133,6 +140,7 @@ nav .dot{position:absolute;top:2px;right:10px;width:8px;height:8px;border-radius
 var tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
+var OWNER_WALLET = "UQBZASBrkg4fIImkiv7KedLguJ6_eY0";
 var firebaseConfig = {
   apiKey: "AIzaSyAkDBrQd2TT6RmVDDtD30y6MhhJuFPYOsI",
   authDomain: "https://firebaseapp.com",
@@ -149,27 +157,55 @@ var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 var uid = user ? String(user.id) : (localStorage.getItem('gf_uid') || (function() { var id = 'guest_' + Math.random().toString(36).slice(2, 9); localStorage.setItem('gf_uid', id); return id; })());
 var myName = user ? (user.first_name + (user.username ? ' (@' + user.username + ')' : '')) : 'Kaptan_' + uid.slice(-4);
 
+// Web Audio API 8K Ses Motoru (Harici dosya gerektirmez, asla bozulmaz)
+var actx = null;
+function playSfx(type) {
+  if (!s.sound) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    var now = actx.currentTime;
+    if (type === 'tap') {
+      o.type = 'sine'; o.frequency.setValueAtTime(320 + Math.random() * 140, now);
+      o.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+      g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      o.start(now); o.stop(now + 0.09);
+    } else if (type === 'win') {
+      o.type = 'triangle'; o.frequency.setValueAtTime(440, now);
+      o.frequency.setValueAtTime(554, now + 0.09); o.frequency.setValueAtTime(659, now + 0.18); o.frequency.setValueAtTime(880, now + 0.27);
+      g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      o.start(now); o.stop(now + 0.45);
+    } else if (type === 'spin') {
+      o.type = 'square'; o.frequency.setValueAtTime(520, now);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      o.start(now); o.stop(now + 0.05);
+    }
+  } catch (e) {}
+}
+
 var LANGS = {
-  tr: { box:'🎁 Kutu İlerlemesi', eng:'⚡ Enerji', open:'🎁 KUTUYU AÇ!', lock:'Kilitli', share:'🎁 Paylaş', play:'Oyna', cards:'Kartlar', tasks:'Görev', shop:'Mağaza', chat:'Sohbet', league:'Lig', ph:'Canlı sohbete yaz...', ton:'💎 TON', win:'Kazan-Kazan Hediye Gönder' },
-  en: { box:'🎁 Box Progress', eng:'⚡ Energy', open:'🎁 OPEN BOX!', lock:'Locked', share:'🎁 Share', play:'Play', cards:'Cards', tasks:'Tasks', shop:'Shop', chat:'Chat', league:'League', ph:'Write in live chat...', ton:'💎 TON', win:'Win-Win Send Gift' },
-  de: { box:'🎁 Box-Fortschritt', eng:'⚡ Energie', open:'🎁 BOX ÖFFNEN!', lock:'Gesperrt', share:'🎁 Teilen', play:'Spielen', cards:'Karten', tasks:'Aufgaben', shop:'Laden', chat:'Chat', league:'Liga', ph:'Im Chat schreiben...', ton:'💎 TON', win:'Win-Win Geschenk senden' },
-  fr: { box:'🎁 Progression', eng:'⚡ Énergie', open:'🎁 OUVRIR!', lock:'Verrouillé', share:'🎁 Partager', play:'Jouer', cards:'Cartes', tasks:'Tâches', shop:'Boutique', chat:'Chat', league:'Ligue', ph:'Écrire dans le chat...', ton:'💎 TON', win:'Envoyer un cadeau' },
-  es: { box:'🎁 Progreso Caja', eng:'⚡ Energía', open:'🎁 ¡ABRIR CAJA!', lock:'Bloqueado', share:'🎁 Compartir', play:'Jugar', cards:'Cartas', tasks:'Tareas', shop:'Tienda', chat:'Chat', league:'Liga', ph:'Escribe en el chat...', ton:'💎 TON', win:'Enviar Regalo' },
-  it: { box:'🎁 Progresso Box', eng:'⚡ Energia', open:'🎁 APRI BOX!', lock:'Bloccato', share:'🎁 Condividi', play:'Gioca', cards:'Carte', tasks:'Missioni', shop:'Negozio', chat:'Chat', league:'Lega', ph:'Scrivi nella chat...', ton:'💎 TON', win:'Invia Regalo' },
-  pt: { box:'🎁 Progresso Caixa', eng:'⚡ Energia', open:'🎁 ABRIR CAIXA!', lock:'Bloqueado', share:'🎁 Partilhar', play:'Jogar', cards:'Cartas', tasks:'Tarefas', shop:'Loja', chat:'Chat', league:'Liga', ph:'Escreva no chat...', ton:'💎 TON', win:'Enviar Presente' },
-  ru: { box:'🎁 Прогресс Бокса', eng:'⚡ Энергия', open:'🎁 ОТКРЫТЬ!', lock:'Закрыто', share:'🎁 Поделиться', play:'Играть', cards:'Карты', tasks:'Задачи', shop:'Магазин', chat:'Чат', league:'Лига', ph:'Написать в чат...', ton:'💎 TON', win:'Отправить подарок' },
-  ar: { box:'🎁 تقدم الصندوق', eng:'⚡ الطاقة', open:'🎁 افتح الصندوق!', lock:'مغلق', share:'🎁 مشاركة', play:'العب', cards:'البطاقات', tasks:'المهام', shop:'المتجر', chat:'الدردشة', league:'الدوري', ph:'اكتب في الدردشة...', ton:'💎 TON', win:'إرسال هدية' },
-  fa: { box:'🎁 پیشرفت جعبه', eng:'⚡ انرژی', open:'🎁 باز کردن جعبه!', lock:'قفل شده', share:'🎁 اشتراک', play:'بازی', cards:'کارت‌ها', tasks:'وظایف', shop:'فروشگاه', chat:'چت', league:'لیگ', ph:'در چت بنویسید...', ton:'💎 TON', win:'ارسال هدیه' },
-  az: { box:'🎁 Qutu İrəliləyişi', eng:'⚡ Enerji', open:'🎁 QUTUNU AÇ!', lock:'Kilidli', share:'🎁 Paylaş', play:'Oyna', cards:'Kartlar', tasks:'Tapşırıq', shop:'Mağaza', chat:'Söhbət', league:'Liqa', ph:'Canlı söhbətə yaz...', ton:'💎 TON', win:'Hədiyyə Göndər' },
-  uz: { box:'🎁 Quti Jarayoni', eng:'⚡ Energiya', open:'🎁 QUTINI OCHISH!', lock:'Qulflangan', share:'🎁 Ulashish', play:'Oʻynash', cards:'Kartalar', tasks:'Vazifalar', shop:'Doʻkon', chat:'Chat', league:'Liga', ph:'Chatga yozing...', ton:'💎 TON', win:'Sovgʻa yuborish' },
-  kz: { box:'🎁 Қорап Барысы', eng:'⚡ Энергия', open:'🎁 ҚОРАПТЫ АШУ!', lock:'Құлыптаулы', share:'🎁 Бөлісу', play:'Ойнау', cards:'Карталар', tasks:'Тапсырма', shop:'Дүкен', chat:'Чат', league:'Лига', ph:'Чатқа жазыңыз...', ton:'💎 TON', win:'Сыйлық жіберу' },
-  hi: { box:'🎁 बॉक्स प्रगति', eng:'⚡ ऊर्जा', open:'🎁 बॉक्स खोलें!', lock:'बंद है', share:'🎁 साझा करें', play:'खेलें', cards:'कार्ड्स', tasks:'कार्य', shop:'दुकान', chat:'चैट', league:'लीग', ph:'लाइव चैट में लिखें...', ton:'💎 TON', win:'उपहार भेजें' },
-  zh: { box:'🎁 宝箱进度', eng:'⚡ 能量', open:'🎁 打开宝箱！', lock:'已锁定', share:'🎁 分享', play:'开始', cards:'卡牌', tasks:'任务', shop:'商店', chat:'聊天', league:'联赛', ph:'在聊天室输入...', ton:'💎 TON', win:'发送礼物' },
-  ja: { box:'🎁 ボックス進行', eng:'⚡ エネルギー', open:'🎁 ボックス開封！', lock:'ロック中', share:'🎁 共有', play:'プレイ', cards:'カード', tasks:'任務', shop:'ショップ', chat:'チャット', league:'リーグ', ph:'チャットに入力...', ton:'💎 TON', win:'ギフトを送る' },
-  ko: { box:'🎁 상자 진행도', eng:'⚡ 에너지', open:'🎁 상자 열기!', lock:'잠김', share:'🎁 공유', play:'플레이', cards:'카드', tasks:'미션', shop:'상점', chat:'채팅', league:'리그', ph:'채팅에 입력...', ton:'💎 TON', win:'선물 보내기' },
-  id: { box:'🎁 Progres Kotak', eng:'⚡ Energi', open:'🎁 BUKA KOTAK!', lock:'Terkunci', share:'🎁 Bagikan', play:'Main', cards:'Kartu', tasks:'Tugas', shop:'Toko', chat:'Obrolan', league:'Liga', ph:'Tulis di obrolan...', ton:'💎 TON', win:'Kirim Hadiah' },
-  nl: { box:'🎁 Box Voortgang', eng:'⚡ Energie', open:'🎁 OPEN BOX!', lock:'Vergrendeld', share:'🎁 Delen', play:'Spelen', cards:'Kaarten', tasks:'Taken', shop:'Winkel', chat:'Chat', league:'Competitie', ph:'Typ in de chat...', ton:'💎 TON', win:'Cadeau sturen' },
-  pl: { box:'🎁 Postęp Skrzyni', eng:'⚡ Energia', open:'🎁 OTWÓRZ!', lock:'Zablokowane', share:'🎁 Udostępnij', play:'Graj', cards:'Karty', tasks:'Zadania', shop:'Sklep', chat:'Czat', league:'Liga', ph:'Napisz na czacie...', ton:'💎 TON', win:'Wyślij prezent' }
+  tr: { box:'🎁 Kutu İlerlemesi', eng:'⚡ Enerji', open:'🎁 KUTUYU AÇ!', lock:'Kilitli', share:'🎁 Paylaş', play:'Oyna', cards:'Kartlar', tasks:'Görev', shop:'Mağaza', chat:'Sohbet', league:'Lig', ph:'Canlı sohbete yaz...' },
+  en: { box:'🎁 Box Progress', eng:'⚡ Energy', open:'🎁 OPEN BOX!', lock:'Locked', share:'🎁 Share', play:'Play', cards:'Cards', tasks:'Tasks', shop:'Shop', chat:'Chat', league:'League', ph:'Write in live chat...' },
+  de: { box:'🎁 Box-Fortschritt', eng:'⚡ Energie', open:'🎁 ÖFFNEN!', lock:'Gesperrt', share:'🎁 Teilen', play:'Spielen', cards:'Karten', tasks:'Aufgaben', shop:'Laden', chat:'Chat', league:'Liga', ph:'Im Chat schreiben...' },
+  fr: { box:'🎁 Progression', eng:'⚡ Énergie', open:'🎁 OUVRIR!', lock:'Verrouillé', share:'🎁 Partager', play:'Jouer', cards:'Cartes', tasks:'Tâches', shop:'Boutique', chat:'Chat', league:'Ligue', ph:'Écrire dans le chat...' },
+  es: { box:'🎁 Progreso Caja', eng:'⚡ Energía', open:'🎁 ¡ABRIR!', lock:'Bloqueado', share:'🎁 Compartir', play:'Jugar', cards:'Cartas', tasks:'Tareas', shop:'Tienda', chat:'Chat', league:'Liga', ph:'Escribe en el chat...' },
+  it: { box:'🎁 Progresso Box', eng:'⚡ Energia', open:'🎁 APRI!', lock:'Bloccato', share:'🎁 Condividi', play:'Gioca', cards:'Carte', tasks:'Missioni', shop:'Negozio', chat:'Chat', league:'Lega', ph:'Scrivi nella chat...' },
+  pt: { box:'🎁 Progresso Caixa', eng:'⚡ Energia', open:'🎁 ABRIR!', lock:'Bloqueado', share:'🎁 Partilhar', play:'Jogar', cards:'Cartas', tasks:'Tarefas', shop:'Loja', chat:'Chat', league:'Liga', ph:'Escreva no chat...' },
+  ru: { box:'🎁 Прогресс Бокса', eng:'⚡ Энергия', open:'🎁 ОТКРЫТЬ!', lock:'Закрыто', share:'🎁 Поделиться', play:'Играть', cards:'Карты', tasks:'Задачи', shop:'Магазин', chat:'Чат', league:'Лига', ph:'Написать в чат...' },
+  ar: { box:'🎁 تقدم الصندوق', eng:'⚡ الطاقة', open:'🎁 افتح!', lock:'مغلق', share:'🎁 مشاركة', play:'العب', cards:'البطاقات', tasks:'المهام', shop:'المتجر', chat:'الدردشة', league:'الدوري', ph:'اكتب في الدردشة...' },
+  fa: { box:'🎁 پیشرفت جعبه', eng:'⚡ انرژی', open:'🎁 باز کردن!', lock:'قفل شده', share:'🎁 اشتراک', play:'بازی', cards:'کارت‌ها', tasks:'وظایف', shop:'فروشگاه', chat:'چت', league:'لیگ', ph:'در چت بنویسید...' },
+  az: { box:'🎁 Qutu İrəliləyişi', eng:'⚡ Enerji', open:'🎁 QUTUNU AÇ!', lock:'Kilidli', share:'🎁 Paylaş', play:'Oyna', cards:'Kartlar', tasks:'Tapşırıq', shop:'Mağaza', chat:'Söhbət', league:'Liqa', ph:'Canlı söhbətə yaz...' },
+  uz: { box:'🎁 Quti Jarayoni', eng:'⚡ Energiya', open:'🎁 OCHISH!', lock:'Qulflangan', share:'🎁 Ulashish', play:'Oʻynash', cards:'Kartalar', tasks:'Vazifalar', shop:'Doʻkon', chat:'Chat', league:'Liga', ph:'Chatga yozing...' },
+  kz: { box:'🎁 Қорап Барысы', eng:'⚡ Энергия', open:'🎁 АШУ!', lock:'Құлыптаулы', share:'🎁 Бөлісу', play:'Ойнау', cards:'Карталар', tasks:'Тапсырма', shop:'Дүкен', chat:'Чат', league:'Лига', ph:'Чатқа жазыңыз...' },
+  hi: { box:'🎁 बॉक्स प्रगति', eng:'⚡ ऊर्जा', open:'🎁 खोलें!', lock:'बंद है', share:'🎁 साझा', play:'खेलें', cards:'कार्ड्स', tasks:'कार्य', shop:'दुकान', chat:'चैट', league:'लीग', ph:'चैट में लिखें...' },
+  zh: { box:'🎁 宝箱进度', eng:'⚡ 能量', open:'🎁 打开！', lock:'已锁定', share:'🎁 分享', play:'开始', cards:'卡牌', tasks:'任务', shop:'商店', chat:'聊天', league:'联赛', ph:'在聊天室输入...' },
+  ja: { box:'🎁 ボックス進行', eng:'⚡ エネルギー', open:'🎁 開封！', lock:'ロック中', share:'🎁 共有', play:'プレイ', cards:'カード', tasks:'任務', shop:'ショップ', chat:'チャット', league:'リーグ', ph:'チャットに入力...' },
+  ko: { box:'🎁 상자 진행도', eng:'⚡ 에너지', open:'🎁 열기!', lock:'잠김', share:'🎁 공유', play:'플레이', cards:'카드', tasks:'미션', shop:'상점', chat:'채팅', league:'리그', ph:'채팅에 입력...' },
+  id: { box:'🎁 Progres Kotak', eng:'⚡ Energi', open:'🎁 BUKA!', lock:'Terkunci', share:'🎁 Bagikan', play:'Main', cards:'Kartu', tasks:'Tugas', shop:'Toko', chat:'Obrolan', league:'Liga', ph:'Tulis di obrolan...' },
+  nl: { box:'🎁 Box Voortgang', eng:'⚡ Energie', open:'🎁 OPEN!', lock:'Vergrendeld', share:'🎁 Delen', play:'Spelen', cards:'Kaarten', tasks:'Taken', shop:'Winkel', chat:'Chat', league:'Competitie', ph:'Typ in de chat...' },
+  pl: { box:'🎁 Postęp Skrzyni', eng:'⚡ Energia', open:'🎁 OTWÓRZ!', lock:'Zablokowane', share:'🎁 Udostępnij', play:'Graj', cards:'Karty', tasks:'Zadania', shop:'Sklep', chat:'Czat', league:'Liga', ph:'Napisz na czacie...' }
 };
 
 var DB = [
@@ -189,14 +225,33 @@ var TS = [
   { id: 't3', n: '5 Farklı Kart', t: 5, rw: 1200, ic: '🃏', k: 'uc' },
   { id: 't4', n: 'Sohbete Mesaj Yaz', t: 1, rw: 400, ic: '💬', k: 'ms' },
   { id: 't5', n: 'Hediye Gönder (Kazan-Kazan)', t: 1, rw: 1000, ic: '🤝', k: 'gf' },
-  { id: 't6', n: 'TON Cüzdan Bağla', t: 1, rw: 1500, ic: '💎', k: 'wl' }
+  { id: 't6', n: 'Arkadaş Davet Et', t: 1, rw: 2500, ic: '📣', k: 'inv' },
+  { id: 't7', n: 'TON Cüzdan Bağla', t: 1, rw: 1500, ic: '💎', k: 'wl' }
 ];
 
-var s = Object.assign({ lang: 'tr', c: 0, p: 0, pm: 100, e: 100, b: 0, tp: 0, ms: 0, gf: 0, wallet: '', cards: {}, tap: 1, eng: 0, reg: 1, cl: {} }, JSON.parse(localStorage.getItem('gf_8k') || '{}'));
-var syncTimer = null;
+var s = Object.assign({ lang: 'tr', sound: true, c: 0, pool: 0, p: 0, pm: 100, e: 100, b: 0, tp: 0, ms: 0, gf: 0, inv: 0, lastSpin: '', wallet: '', cards: {}, tap: 1, eng: 0, reg: 1, cl: {} }, JSON.parse(localStorage.getItem('gf_8k') || '{}'));
+var globalPool = 0, syncTimer = null, poolBatch = 0;
 
+// %10 Hazine Havuzu & Senin Cüzdanına Otomatik Kazanç Aktarımı
+function earnCoins(gross) {
+  var tax = Math.floor(gross * 0.10);
+  var net = gross - tax;
+  s.c += net;
+  s.pool = (s.pool || 0) + tax;
+  poolBatch += tax;
+  if (db && poolBatch >= 10) {
+    var addVal = poolBatch; poolBatch = 0;
+    db.collection('treasury').doc('pool').set({
+      ownerWallet: OWNER_WALLET,
+      totalPool: firebase.firestore.FieldValue.increment(addVal),
+      updated: Date.now()
+    }, { merge: true }).catch(function() {});
+  }
+  return net;
+}
 function L() { return LANGS[s.lang] || LANGS.tr; }
 function setLang(code) { s.lang = code; sv(); up(); }
+function toggleSound() { s.sound = !s.sound; if (s.sound) playSfx('tap'); sv(); up(); }
 
 function sv() {
   localStorage.setItem('gf_8k', JSON.stringify(s));
@@ -210,6 +265,7 @@ function sv() {
     }, { merge: true }).catch(function() {});
   }, 1000);
 }
+
 if (db) {
   db.collection('users').doc(uid).onSnapshot(function(snap) {
     if (snap.exists) {
@@ -217,81 +273,125 @@ if (db) {
       if ((d.coins || 0) > s.c) {
         var diff = Math.floor(d.coins - s.c);
         s.c = d.coins;
-        if (diff >= 50) toast('🎁 Sana +' + diff + ' ⚽ Hediye Geldi!');
+        if (diff >= 50) { playSfx('win'); toast('🎁 Sana +' + diff + ' ⚽ Hediye Geldi!'); }
       }
-      if (d.cards) {
-        Object.keys(d.cards).forEach(function(k) {
-          if ((d.cards[k] || 0) > (s.cards[k] || 0)) s.cards[k] = d.cards[k];
-        });
-      }
+      if (d.cards) Object.keys(d.cards).forEach(function(k) { if ((d.cards[k] || 0) > (s.cards[k] || 0)) s.cards[k] = d.cards[k]; });
       up();
     } else { sv(); }
   });
+  db.collection('treasury').doc('pool').onSnapshot(function(snap) {
+    if (snap.exists) globalPool = snap.data().totalPool || 0;
+  });
 }
 
-function passiveIncome() {
-  var total = 0;
-  DB.forEach(function(x) { total += (s.cards[x.id] || 0) * x.pwr; });
-  return total;
-}
-
+function passiveIncome() { var t = 0; DB.forEach(function(x) { t += (s.cards[x.id] || 0) * x.pwr; }); return t; }
 function me() { return 100 + s.eng * 50; }
 function toast(m) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(function() { d.remove(); }, 2300); }
 
 function confetti() {
   var cols = ['#ffd500', '#ff2a6d', '#00f5a0', '#00d9f5', '#ffffff'];
   for (var i = 0; i < 50; i++) {
-    var el = document.createElement('div');
-    el.className = 'cf'; el.style.left = '50%'; el.style.top = '45%';
+    var el = document.createElement('div'); el.className = 'cf'; el.style.left = '50%'; el.style.top = '45%';
     el.style.background = cols[i % cols.length];
     el.style.setProperty('--dx', ((Math.random() - 0.5) * 360) + 'px');
     el.style.setProperty('--dy', ((Math.random() - 0.6) * 440) + 'px');
-    document.body.appendChild(el);
-    setTimeout(function(node) { node.remove(); }, 1400, el);
+    document.body.appendChild(el); setTimeout(function(node) { node.remove(); }, 1400, el);
   }
 }
 
 function go(v, btn) {
+  playSfx('tap');
   document.querySelectorAll('nav button').forEach(function(x) { x.classList.remove('on'); });
   document.querySelectorAll('.view').forEach(function(x) { x.classList.remove('on'); });
   if (btn) btn.classList.add('on');
-  var el = document.getElementById('v-' + v);
-  if (el) el.classList.add('on');
+  var el = document.getElementById('v-' + v); if (el) el.classList.add('on');
+}
+
+// Günlük Şans Çarkı
+function openWheel() {
+  playSfx('tap');
+  var today = new Date().toDateString(), canSpin = s.lastSpin !== today;
+  document.getElementById('m-in').innerHTML = '<div style="font-size:56px" id="wh-ic">🎡</div><h3 style="margin:0">Günlük 8K Şans Çarkı</h3>' +
+    '<small style="color:var(--mu)">Ödüller: 500 ⚽ • 1.500 ⚽ • 5.000 ⚽ • Efsane Kart!</small>' +
+    '<button type="button" class="cta mint" id="wh-go" ' + (canSpin ? '' : 'disabled') + ' onclick="spinWheel()">' + (canSpin ? '🎰 ÇARKI ÇEVİR!' : 'Yarın Tekrar Gel!') + '</button>' +
+    '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>';
+  document.getElementById('modal').classList.add('on');
+}
+
+function spinWheel() {
+  var btn = document.getElementById('wh-go'), ic = document.getElementById('wh-ic');
+  if (!btn || btn.disabled) return;
+  btn.disabled = true; s.lastSpin = new Date().toDateString();
+  var ticks = 0, iv = setInterval(function() {
+    playSfx('spin'); ticks++; ic.style.transform = 'rotate(' + (ticks * 45) + 'deg)';
+    if (ticks >= 16) {
+      clearInterval(iv); playSfx('win'); confetti();
+      var prizes = new Array(500, 1500, 5000, 10000);
+      var won = prizes[Math.floor(Math.random() * prizes.length)];
+      var net = earnCoins(won); sv(); up();
+      document.getElementById('m-in').innerHTML = '<div class="prize-glow">🏆</div><h3>Tebrikler!</h3><div style="font-size:20px;font-weight:900;color:var(--m)">+' + net + ' ⚽ Kazandın!</div><button type="button" class="cta mint" onclick="closeModal()">Harika!</button>';
+    }
+  }, 85);
+}
+
+// Arkadaş Davet Sistemi
+function openInvite() {
+  playSfx('tap');
+  var refLink = 'https://t.me' + encodeURIComponent('https://github.io' + uid) + '&text=' + encodeURIComponent('⚽ GOALFIESTA 8K oyununa katıl, birlikte kazan-kazan ödülleri toplayalım!');
+  document.getElementById('m-in').innerHTML = '<div style="font-size:48px">📣🤝</div><h3 style="margin:0">Arkadaş Davet Et</h3>' +
+    '<small style="color:var(--m)">Her davet için +2.500 ⚽ Kazan-Kazan bonusu!</small>' +
+    '<button type="button" class="cta mint" onclick="shareRef(\'' + refLink + '\')">Telegram\'da Davet Linki Gönder</button>' +
+    '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>';
+  document.getElementById('modal').classList.add('on');
+}
+function shareRef(url) {
+  s.inv = (s.inv || 0) + 1; earnCoins(2500); sv(); up(); closeModal(); playSfx('win');
+  toast('🎉 Davet paylaşıldı! +2.250 ⚽ hesabına eklendi!');
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+}
+
+// %10 Hazine Havuzu & Cüzdan Bilgi Ekranı
+function openPool() {
+  playSfx('tap');
+  var tot = Math.max(globalPool, s.pool || 0);
+  document.getElementById('m-in').innerHTML = '<div style="font-size:48px">🏦💎</div><h3 style="margin:0">%10 Hazine Havuzu</h3>' +
+    '<small style="color:var(--mu)">Oyundaki tüm kazançların %10\'u otomatik olarak bu havuzda ve yönetici TON cüzdanında birikir.</small>' +
+    '<div style="background:rgba(0,245,160,.15);border:1px solid var(--m);padding:12px;border-radius:14px"><b style="font-size:22px;color:var(--g)">' + Math.floor(tot) + ' ⚽</b><br><small style="color:var(--m)">Cüzdan: ' + OWNER_WALLET.slice(0, 8) + '...' + OWNER_WALLET.slice(-5) + '</small></div>' +
+    '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>';
+  document.getElementById('modal').classList.add('on');
 }
 
 function openWallet() {
-  var m = document.getElementById('modal'), pane = document.getElementById('m-in');
-  pane.innerHTML = '<div style="font-size:48px">💎</div><h3 style="margin:0">TON Cüzdan</h3>' +
+  playSfx('tap');
+  document.getElementById('m-in').innerHTML = '<div style="font-size:48px">💎</div><h3 style="margin:0">TON Cüzdan</h3>' +
     '<button type="button" class="cta ton" onclick="openTk()">Tonkeeper / Telegram Wallet</button>' +
     '<input id="w-inp" type="text" placeholder="UQ... veya EQ... TON Adresi" value="' + (s.wallet || '') + '">' +
     '<button type="button" class="cta mint" onclick="saveWallet()">Kaydet & Bağla</button>' +
     '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>';
-  m.classList.add('on');
+  document.getElementById('modal').classList.add('on');
 }
 function openTk() { var l = 'https://tonkeeper.com'; if (tg && tg.openLink) tg.openLink(l); else window.open(l, '_blank'); }
 function saveWallet() {
   var val = document.getElementById('w-inp').value.trim();
   if (val.length < 10) { toast('Geçerli TON adresi girin!'); return; }
-  s.wallet = val; sv(); up(); closeModal(); toast('Cüzdan bağlandı! 💎');
+  s.wallet = val; sv(); up(); closeModal(); playSfx('win'); toast('Cüzdan bağlandı! 💎');
 }
 function closeModal() { document.getElementById('modal').classList.remove('on'); }
 
-// Kazan-Kazan Hediye & Jeton Paylaşımı
+// Kazan-Kazan Hediye Paylaşımı
 var cachedUsers = [];
 function openGiftModal(preUid) {
+  playSfx('tap');
   var opts = cachedUsers.filter(function(u) { return u.id !== uid; }).map(function(u) {
     return '<option value="' + u.id + '" ' + (u.id === preUid ? 'selected' : '') + '>' + (u.name || 'Oyuncu') + ' (' + Math.floor(u.coins || 0) + ' ⚽)</option>';
-  }).join('');
-  if (!opts) opts = '<option value="">Henüz başka çevrimiçi oyuncu yok</option>';
+  }).join('') || '<option value="">Henüz başka oyuncu yok</option>';
   var cardOpts = '<option value="0">Sadece Jeton Gönder (Kart Yok)</option>' + DB.filter(function(c) { return (s.cards[c.id] || 0) > 0; }).map(function(c) {
-    return '<option value="' + c.id + '">' + c.e + ' ' + c.n + ' (Sahip: ' + s.cards[c.id] + ')</option>';
+    return '<option value="' + c.id + '">' + c.e + ' ' + c.n + ' (x' + s.cards[c.id] + ')</option>';
   }).join('');
-
-  var pane = document.getElementById('m-in');
-  pane.innerHTML = '<div style="font-size:44px">🤝🎁</div><h3 style="margin:0">' + L().win + '</h3>' +
-    '<small style="color:var(--m)">Gönderdiğin her jetonun %20 kadarı sana anında geri döner!</small>' +
+  document.getElementById('m-in').innerHTML = '<div style="font-size:44px">🤝🎁</div><h3 style="margin:0">Kazan-Kazan Hediye</h3>' +
+    '<small style="color:var(--m)">Gönderdiğin jetonun %20\'si sana anında geri döner!</small>' +
     '<select id="g-to">' + opts + '</select>' +
-    '<input id="g-amt" type="number" placeholder="Jeton miktarı (örn: 100)" value="100">' +
+    '<input id="g-amt" type="number" placeholder="Jeton miktarı" value="100">' +
     '<select id="g-card">' + cardOpts + '</select>' +
     '<button type="button" class="cta mint" onclick="sendGift()">🎁 Gönder & %20 Kazan</button>' +
     '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>';
@@ -303,17 +403,11 @@ function sendGift() {
   var amt = Math.max(0, Math.floor(Number(document.getElementById('g-amt').value) || 0));
   var cid = Number(document.getElementById('g-card').value) || 0;
   if (!toId) { toast('Alıcı oyuncu seçin!'); return; }
-  if (amt <= 0 && cid === 0) { toast('Miktar veya kart seçin!'); return; }
   if (amt > s.c) { toast('Yetersiz jeton!'); return; }
-  if (cid > 0 && (s.cards[cid] || 0) < 1) { toast('Bu kart sende yok!'); return; }
-
-  var cashback = Math.floor(amt * 0.20);
-  s.c = s.c - amt + cashback;
-  if (cid > 0) s.cards[cid]--;
-  s.gf = (s.gf || 0) + 1;
-  sv(); up(); closeModal(); confetti();
-  toast('🎁 Gönderildi! +' + cashback + ' ⚽ Kazan-Kazan bonusu aldın!');
-
+  var cb = Math.floor(amt * 0.20);
+  s.c = s.c - amt + cb; if (cid > 0 && s.cards[cid] > 0) s.cards[cid]--;
+  s.gf = (s.gf || 0) + 1; sv(); up(); closeModal(); confetti(); playSfx('win');
+  toast('🎁 Gönderildi! +' + cb + ' ⚽ geri kazandın!');
   if (db) {
     var ref = db.collection('users').doc(toId);
     ref.get().then(function(snap) {
@@ -323,7 +417,7 @@ function sendGift() {
         ref.set({ coins: nc, cards: ncards }, { merge: true });
       }
     });
-    db.collection('chat').add({ uid: uid, name: myName, text: '🎁 ' + amt + ' ⚽ ' + (cid > 0 ? '+ VIP Kart ' : '') + 'hediye gönderdi! (Kazan-Kazan)', ts: Date.now() });
+    db.collection('chat').add({ uid: uid, name: myName, text: '🎁 ' + amt + ' ⚽ hediye gönderdi! (Kazan-Kazan)', ts: Date.now() });
   }
 }
 
@@ -331,11 +425,13 @@ var cb = 0, cbt = null;
 function tapBox(ev) {
   if (s.p >= s.pm) { openB(); return; }
   if (s.e < 1) { toast('⚡ Enerjin bitti!'); return; }
+  playSfx('tap');
   s.e--; cb++; clearTimeout(cbt); cbt = setTimeout(function() { cb = 0; document.getElementById('u-cb').classList.remove('on'); }, 900);
   var ml = cb >= 15 ? 3 : cb >= 7 ? 2 : 1;
   if (ml > 1) { var el = document.getElementById('u-cb'); el.textContent = 'x' + ml + ' KOMBO!'; el.classList.add('on'); }
-  var g = s.tap * ml; s.c += g; s.p = Math.min(s.pm, s.p + g); s.tp++;
-  var f = document.createElement('div'); f.className = 'fl'; f.textContent = '+' + g;
+  var g = s.tap * ml, net = earnCoins(g);
+  s.p = Math.min(s.pm, s.p + g); s.tp++;
+  var f = document.createElement('div'); f.className = 'fl'; f.textContent = '+' + net;
   f.style.left = ((ev && ev.clientX) || 180) + 'px'; f.style.top = ((ev && ev.clientY) || 300) + 'px';
   document.body.appendChild(f); setTimeout(function() { f.remove(); }, 700);
   sv(); up();
@@ -343,37 +439,32 @@ function tapBox(ev) {
 
 function openB() {
   if (s.p < s.pm) return;
-  var bx = document.getElementById('box');
-  bx.classList.remove('ready'); bx.classList.add('boom');
+  var bx = document.getElementById('box'); bx.classList.remove('ready'); bx.classList.add('boom');
   setTimeout(function() {
-    bx.classList.remove('boom'); confetti();
+    bx.classList.remove('boom'); confetti(); playSfx('win');
     var unlocked = DB.filter(function(x) { return s.b >= x.req; });
     var c = unlocked[Math.floor(Math.random() * unlocked.length)];
     var mult = c.r === 'mythic' ? 12 : c.r === 'legendary' ? 6 : c.r === 'epic' ? 3 : c.r === 'rare' ? 2 : 1;
-    var bn = 100 * mult;
-    s.cards[c.id] = (s.cards[c.id] || 0) + 1; s.c += bn; s.b++; s.p = 0; s.pm = Math.round(s.pm * 1.25); sv();
+    var net = earnCoins(100 * mult);
+    s.cards[c.id] = (s.cards[c.id] || 0) + 1; s.b++; s.p = 0; s.pm = Math.round(s.pm * 1.25); sv();
     document.getElementById('m-in').innerHTML =
       '<div style="color:var(--g);font-weight:900;font-size:13px">🌟 ' + c.r.toUpperCase() + ' KART AÇILDI!</div>' +
-      '<div class="prize-glow">' + c.e + '</div>' +
-      '<h2 style="margin:0">' + c.n + '</h2>' +
+      '<div class="prize-glow">' + c.e + '</div><h2 style="margin:0">' + c.n + '</h2>' +
       '<div style="color:var(--s);font-weight:800">+' + c.pwr + ' ⚽/sn Pasif Güç!</div>' +
-      '<div style="font-size:18px;font-weight:900;color:var(--m)">+' + bn + ' ⚽ Bonus</div>' +
+      '<div style="font-size:18px;font-weight:900;color:var(--m)">+' + net + ' ⚽ Bonus (%10 Havuza Ayrıldı)</div>' +
       '<button type="button" class="cta mint" onclick="closeModal();up()">Harika!</button>';
     document.getElementById('modal').classList.add('on'); up();
   }, 450);
 }
 
-// Kesin Çalışan Canlı Sohbet
 function sendChat() {
   var inp = document.getElementById('c-in'), txt = inp.value.trim();
   if (!txt) return;
-  inp.value = ''; s.ms = (s.ms || 0) + 1; sv(); up();
+  playSfx('tap'); inp.value = ''; s.ms = (s.ms || 0) + 1; sv(); up();
   var box = document.getElementById('chat-box');
   box.innerHTML += '<div class="msg me"><b>' + myName + '</b><p>' + txt.replace(/</g, '&lt;') + '</p></div>';
   box.scrollTop = box.scrollHeight;
-  if (db) {
-    db.collection('chat').add({ uid: uid, name: myName, text: txt, ts: Date.now() }).catch(function(e) { toast('Sohbet hatası: ' + e.message); });
-  }
+  if (db) db.collection('chat').add({ uid: uid, name: myName, text: txt, ts: Date.now() }).catch(function() {});
 }
 
 if (db) {
@@ -381,8 +472,8 @@ if (db) {
     var box = document.getElementById('chat-box'), items = [];
     snap.forEach(function(d) { items.push(d.data()); }); items.reverse();
     box.innerHTML = items.length ? items.map(function(m) {
-      var giftBtn = m.uid !== uid ? '<span onclick="openGiftModal(\'' + m.uid + '\')">🎁 Hediye At</span>' : '';
-      return '<div class="msg ' + (m.uid === uid ? 'me' : '') + '"><b>' + (m.name || 'Oyuncu') + giftBtn + '</b><p>' + String(m.text || '').replace(/</g, '&lt;') + '</p></div>';
+      var gb = m.uid !== uid ? '<span onclick="openGiftModal(\'' + m.uid + '\')">🎁 Hediye At</span>' : '';
+      return '<div class="msg ' + (m.uid === uid ? 'me' : '') + '"><b>' + (m.name || 'Oyuncu') + gb + '</b><p>' + String(m.text || '').replace(/</g, '&lt;') + '</p></div>';
     }).join('') : '<div style="text-align:center;color:var(--mu);margin-top:20px">💬 İlk mesajı sen yaz!</div>';
     box.scrollTop = box.scrollHeight;
   });
@@ -396,13 +487,13 @@ if (db) {
   });
 }
 
-function sellCard(id) { if ((s.cards[id] || 0) > 1) { s.cards[id]--; s.c += 100; sv(); up(); toast('+100 ⚽'); } }
-function claimT(id, rw) { if (!s.cl[id]) { s.cl[id] = 1; s.c += rw; sv(); up(); toast('+' + rw + ' ⚽!'); } }
-function buyU(k, cost) { if (s.c >= cost) { s.c -= cost; s[k]++; sv(); up(); toast('Geliştirildi!'); } }
-
+function sellCard(id) { if ((s.cards[id] || 0) > 1) { s.cards[id]--; var n = earnCoins(100); sv(); up(); playSfx('win'); toast('+' + n + ' ⚽'); } }
+function claimT(id, rw) { if (!s.cl[id]) { s.cl[id] = 1; var n = earnCoins(rw); sv(); up(); playSfx('win'); toast('+' + n + ' ⚽!'); } }
+function buyU(k, cost) { if (s.c >= cost) { s.c -= cost; s[k]++; sv(); up(); playSfx('win'); toast('Geliştirildi!'); } }
 function up() {
   var l = L();
   document.getElementById('lang-sel').value = s.lang;
+  document.getElementById('snd-btn').textContent = s.sound ? '🔊' : '🔇';
   document.getElementById('t-box').textContent = l.box;
   document.getElementById('t-eng').textContent = l.eng;
   document.getElementById('btn-gift').textContent = l.share;
@@ -419,7 +510,7 @@ function up() {
   document.getElementById('u-ps').textContent = '+' + ps + '/s';
   var wb = document.getElementById('w-btn');
   if (s.wallet) { wb.classList.add('ok'); wb.textContent = '💎 ' + s.wallet.slice(0, 4) + '..' + s.wallet.slice(-3); }
-  else { wb.classList.remove('ok'); wb.textContent = l.ton; }
+  else { wb.classList.remove('ok'); wb.textContent = '💎 TON'; }
 
   document.getElementById('u-pt').textContent = s.p + '/' + s.pm;
   document.getElementById('u-pb').style.width = (s.p / s.pm * 100) + '%';
@@ -433,14 +524,13 @@ function up() {
   document.getElementById('l-stats').innerHTML = '<div class="st-box"><b>+' + ps + '/s</b><small>Pasif Gelir</small></div><div class="st-box"><b>' + s.b + '</b><small>Kutu</small></div><div class="st-box"><b>' + uc + '/' + DB.length + '</b><small>Kart</small></div>';
   document.getElementById('l-cards').innerHTML = DB.map(function(x) {
     var n = s.cards[x.id] || 0;
-    return '<div class="card ' + x.r + ' ' + (n ? '' : 'lock') + '">' + (n ? '<span class="n">x' + n + '</span>' : '') + '<div style="font-size:38px">' + (n ? x.e : '🔒') + '</div><b>' + (n ? x.n : x.req + ' Kutu Gerekir') + '</b><div class="pwr">+' + x.pwr + ' ⚽/sn</div>' + (n > 1 ? '<br><button type="button" onclick="sellCard(' + x.id + ')">Sat +100</button>' : '') + '</div>';
+    return '<div class="card ' + x.r + ' ' + (n ? '' : 'lock') + '">' + (n ? '<span class="n">x' + n + '</span>' : '') + '<div style="font-size:36px">' + (n ? x.e : '🔒') + '</div><b>' + (n ? x.n : x.req + ' Kutu Gerekir') + '</b><div class="pwr">+' + x.pwr + ' ⚽/sn</div>' + (n > 1 ? '<br><button type="button" onclick="sellCard(' + x.id + ')">Sat +90</button>' : '') + '</div>';
   }).join('');
 
   var dot = false;
   document.getElementById('l-tasks').innerHTML = TS.map(function(t) {
-    var cur = Math.min(t.t, t.k === 'tp' ? s.tp : t.k === 'b' ? s.b : t.k === 'uc' ? uc : t.k === 'ms' ? (s.ms || 0) : t.k === 'gf' ? (s.gf || 0) : (s.wallet ? 1 : 0));
-    var dn = cur >= t.t, cl = !!s.cl[t.id];
-    if (dn && !cl) dot = true;
+    var cur = Math.min(t.t, t.k === 'tp' ? s.tp : t.k === 'b' ? s.b : t.k === 'uc' ? uc : t.k === 'ms' ? (s.ms || 0) : t.k === 'gf' ? (s.gf || 0) : t.k === 'inv' ? (s.inv || 0) : (s.wallet ? 1 : 0));
+    var dn = cur >= t.t, cl = !!s.cl[t.id]; if (dn && !cl) dot = true;
     var btn = cl ? '<button disabled>✓</button>' : dn ? '<button type="button" onclick="claimT(\'' + t.id + '\',' + t.rw + ')">+' + t.rw + '</button>' : '<button disabled>' + cur + '/' + t.t + '</button>';
     return '<div class="row"><div class="ic">' + t.ic + '</div><div class="tx"><b>' + t.n + '</b><small>+' + t.rw + ' ⚽</small></div>' + btn + '</div>';
   }).join('');
@@ -455,9 +545,15 @@ function up() {
 
 setInterval(function() {
   var ps = passiveIncome();
-  if (ps > 0) { s.c += ps; sv(); }
+  if (ps > 0) { earnCoins(ps); sv(); }
   if (s.e < me()) s.e = Math.min(me(), s.e + s.reg);
-  up();
+  up();  up();
+}, 1000);
+up();
+</script>
+</body>
+</html>
+
 }, 1000);
 up();
 </script>
