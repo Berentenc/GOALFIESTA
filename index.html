@@ -670,3 +670,390 @@ function claimDaily() {
 function openTournament() {
   document.getElementById('m-in').innerHTML = `
     <h3 style="color:var(--gold)">🏆 GENESIS ELEME TURNUVASI</h3>
+    <h3 style="color:var(--gold)">🏆 CANLI ELEME TURNUVASI</h3>
+    <small style="color:var(--muted)">Çeyrek Finalden başla, 3 maç üst üste kazan ve <b>250.000 ⚽</b> Büyük Ödülü kap!</small>
+    <div style="background:rgba(0,0,0,.45);padding:12px;border-radius:14px;font-size:12px;display:grid;gap:6px">
+      <div>1️⃣ Çeyrek Final: <b>SEN</b> vs Berlin Titans</div>
+      <div>2️⃣ Yarı Final: Kazanan vs Madrid Galacticos</div>
+      <div>3️⃣ Final: Kazanan vs Tokyo Samurai</div>
+    </div>
+    <button class="cta mint" onclick="playTournamentRound()">⚽ TURNUVA MAÇINA ÇIK (Giriş: 10.000 ⚽)</button>
+    <button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>`;
+  document.getElementById('modal').classList.add('on');
+}
+
+function playTournamentRound() {
+  if (s.c < 10000) return toast('❌ Turnuva girişi için 10.000 ⚽ gerekli!');
+  s.c -= 10000;
+  var winChance = 0.55 + (s.activeSkin * 0.05);
+  if (Math.random() < winChance) {
+    var net = earnCoins(85000);
+    playSfx('win'); spawnParticles(190, 260, 55);
+    toast(`🏆 ŞAMPİYON OLDUN! +${net.toLocaleString('tr-TR')} ⚽ Kazandın!`);
+  } else {
+    toast('😢 Yarı finalde elendin! Kostümünü güçlendirip tekrar dene.');
+  }
+  up(); sv(); closeModal();
+}
+
+/* CÜZDAN, ÇEKİM TALEBİ & GİZLİ YÖNETİCİ PANELİ */
+function openWalletModal() {
+  var tonBal = (s.c / 1000000).toFixed(3);
+  document.getElementById('m-in').innerHTML = `
+    <h3 style="color:var(--cyan)">💎 GERÇEK TON CÜZDAN & ÇEKİM</h3>
+    <div style="background:rgba(0,217,245,.12);border:1px solid var(--cyan);padding:10px;border-radius:12px">
+      <small style="color:var(--muted)">Tahmini Çekilebilir Değer (1M ⚽ = 1 TON)</small>
+      <div style="font-size:20px;font-weight:900;color:var(--mint)">≈ ${tonBal} TON</div>
+    </div>
+    <button class="cta ton" onclick="connectRealTon()">${s.wallet ? '✅ Bağlı: ' + s.wallet.slice(0,6) + '...' + s.wallet.slice(-4) : '🔗 Telegram / Tonkeeper Bağla'}</button>
+    <div style="border-top:1px solid var(--border);padding-top:8px;margin-top:2px">
+      <b style="font-size:12px;color:var(--gold)">💸 ÇEKİM TALEBİ OLUŞTUR</b>
+      <input id="wd-addr" type="text" placeholder="TON Cüzdan Adresin (UQ...)" value="${s.wallet || ''}" style="margin-top:6px">
+      <input id="wd-amt" type="number" placeholder="Çekilecek Coin (Min 500.000)" value="500000" style="margin-top:6px">
+      <button class="cta mint" style="margin-top:6px" onclick="requestWithdraw()">🚀 TON ÇEKİM TALEBİ GÖNDER</button>
+    </div>
+    <button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>`;
+  document.getElementById('modal').classList.add('on');
+}
+
+var adminTaps = 0, adminTimer = null;
+function tapAdminSecret() {
+  adminTaps++;
+  clearTimeout(adminTimer);
+  adminTimer = setTimeout(() => { adminTaps = 0; }, 1500);
+  if (adminTaps >= 5) { adminTaps = 0; openAdminPanel(); }
+}
+
+function openAdminPanel() {
+  var wds = JSON.parse(localStorage.getItem('gf_wd_list') || '[]');
+  document.getElementById('m-in').innerHTML = `
+    <h3 style="color:var(--pink)">🛡️ YÖNETİCİ (ADMIN) PANELİ</h3>
+    <small style="color:var(--mint)">%10 Hazine Havuzu: ${s.pool.toLocaleString('tr-TR')} ⚽</small>
+    <input id="adm-ticker" type="text" placeholder="Canlı Duyuru Bandını Değiştir...">
+    <button class="cta ton" onclick="var v=document.getElementById('adm-ticker').value;if(v){document.getElementById('live-ticker').textContent=v;toast('Duyuru güncellendi!');}">📢 Duyuruyu Yayınla</button>
+    <div style="text-align:left;font-size:11px;max-height:140px;overflow-y:auto;background:rgba(0,0,0,.4);padding:8px;border-radius:10px">
+      <b>Son Çekim Talepleri (${wds.length}):</b><br>
+      ${wds.map(w => `• ${w.name}: <b>${w.tonAmount} TON</b> (${w.wallet.slice(0,8)}...)`).join('<br>') || 'Henüz talep yok.'}
+    </div>
+    <button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>`;
+  document.getElementById('modal').classList.add('on');
+}
+
+/* SWIPE-TO-SHOOT 3D PENALTI */
+var pkStreak = 0;
+function openPenalty3D() {
+  document.getElementById('m-in').innerHTML = `
+    <h3 style="color:var(--mint)">🥅 SWIPE 3D PENALTI (${pkStreak + 1}x)</h3>
+    <small style="color:var(--muted)">Topun üzerinden kaleye doğru parmağınla kaydır!</small>
+    <canvas id="pk-canvas" width="300" height="200"></canvas>
+    <button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>`;
+  document.getElementById('modal').classList.add('on');
+  var c = document.getElementById('pk-canvas'), ctx = c.getContext('2d');
+  var ball = { x: 150, y: 170 }, keeperX = 150, startPt = null, shot = false;
+  function draw() {
+    ctx.clearRect(0, 0, 300, 200);
+    ctx.fillStyle = '#15803d'; ctx.fillRect(0, 0, 300, 200);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.strokeRect(55, 18, 190, 72);
+    ctx.font = '32px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🧤', keeperX, 75);
+    ctx.font = '24px sans-serif'; ctx.fillText('⚽', ball.x, ball.y);
+  }
+  draw();
+  c.onpointerdown = e => { if (!shot) startPt = { x: e.offsetX, y: e.offsetY }; };
+  c.onpointerup = e => {
+    if (!startPt || shot) return;
+    var dx = e.offsetX - startPt.x, dy = e.offsetY - startPt.y;
+    if (dy > -20) return;
+    shot = true;
+    var targetX = Math.max(30, Math.min(270, 150 + dx * 1.4));
+    var targetY = Math.max(25, Math.min(85, 170 + dy * 0.9));
+    var dive = [85, 150, 215][Math.floor(Math.random() * 3)];
+    var step = 0, anim = setInterval(() => {
+      step++; ball.x += (targetX - ball.x) * 0.25; ball.y += (targetY - ball.y) * 0.25; keeperX += (dive - keeperX) * 0.25;
+      draw();
+      if (step >= 12) {
+        clearInterval(anim);
+        var inGoal = targetX > 58 && targetX < 242 && targetY < 90;
+        var saved = Math.abs(targetX - dive) < 34;
+        if (inGoal && !saved) {
+          pkStreak++; var mult = Math.min(5, pkStreak);
+          var win = earnCoins(10000 * mult); playSfx('win'); spawnParticles(180, 260, 35);
+          toast(`⚽ GOOOL! (${mult}x Seri) +${win.toLocaleString('tr-TR')} ⚽`);
+        } else { pkStreak = 0; toast(saved ? '🧤 Kaleci çıkardı!' : '❌ Auta gitti!'); }
+        up(); sv(); closeModal();
+      }
+    }, 30);
+  };
+}
+
+/* DERBİ, KULÜP, GOALDROP & SOSYAL PAYLAŞIM */
+function openMatchBet() {
+  document.getElementById('m-in').innerHTML = `
+    <h3 style="color:var(--gold)">⚽ CANLI DERBİ TAHMİNİ (2.5x)</h3>
+    <input id="bet-amt" type="number" value="5000" placeholder="Yatırılacak Coin">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="cta mint" onclick="placeBet('İstanbul')">🇹🇷 İstanbul</button>
+      <button class="cta ton" onclick="placeBet('Madrid')">🇪🇸 Madrid</button>
+    </div>
+    <button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>`;
+  document.getElementById('modal').classList.add('on');
+}
+function placeBet(team) {
+  var amt = parseInt(document.getElementById('bet-amt').value) || 0;
+  if (amt < 500 || amt > s.c) return toast('❌ Geçersiz tutar veya yetersiz bakiye!');
+  s.c -= amt; var winner = Math.random() > 0.48 ? 'İstanbul' : 'Madrid';
+  if (team === winner) { var win = earnCoins(Math.floor(amt * 2.5)); playSfx('win'); toast(`🏆 ${winner} Kazandı! +${win.toLocaleString('tr-TR')} ⚽`); }
+  else toast(`😢 Maçı ${winner} kazandı!`);
+  up(); sv(); closeModal();
+}
+
+function openClubModal() {
+  document.getElementById('m-in').innerHTML = `
+    <h3 style="color:var(--cyan)">🛡️ KÜRESEL KULÜP SAVAŞLARI</h3>
+    ${CLUBS.map(c => `<button class="cta ${s.club===c.id?'mint':''}" onclick="s.club='${c.id}';up();sv();closeModal();toast('Kulüp: ${c.name}')">${c.name}</button>`).join('')}
+    <button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>`;
+  document.getElementById('modal').classList.add('on');
+}
+
+function openGoalDrop(mode) {
+  var m = document.getElementById('m-in');
+  if (mode === 'create') {
+    m.innerHTML = `
+      <h3 style="color:var(--gold)">🧧 GOALDROP PAKETİ OLUŞTUR</h3>
+      <input id="gd-amt" type="number" value="5000" placeholder="Toplam Coin">
+      <input id="gd-cnt" type="number" value="5" placeholder="Kişi Sayısı">
+      <select id="gd-type"><option value="random">🎲 Şanslı Havuz</option><option value="equal">⚖️ Eşit Paylaşım</option></select>
+      <button class="cta mint" onclick="createGoalDrop()">🚀 OLUŞTUR & SOHBETE AT</button>
+      <button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>`;
+  } else {
+    m.innerHTML = `
+      <h3 style="color:var(--pink)">🧧 GOALDROP HEDİYE AÇ</h3>
+      <small style="color:var(--muted)">Lansman Kodu: <b>GOAL2026</b> veya <b>SUPERNOVA</b></small>
+      <input id="gd-code" type="text" placeholder="DROP KODU..." style="text-transform:uppercase;text-align:center;font-weight:900">
+      <button class="cta mint" onclick="claimGoalDrop()">🎁 PAKETİ AÇ</button>
+      <button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>`;
+  }
+  document.getElementById('modal').classList.add('on');
+}
+function createGoalDrop() {
+  var amt = parseInt(document.getElementById('gd-amt').value) || 0, cnt = parseInt(document.getElementById('gd-cnt').value) || 1, type = document.getElementById('gd-type').value;
+  if (amt < 1000 || amt > s.c) return toast('❌ Yetersiz bakiye!');
+  s.c -= amt; var code = 'DROP-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  s.drops[code] = { total: amt, left: amt, count: cnt, type: type, creator: myName };
+  postChatMessage(`🧧 CANLI GOALDROP! Kod: ${code} • Havuz: ${amt.toLocaleString('tr-TR')} ⚽ (${cnt} Kişilik)`, 'drop', code);
+  closeModal(); up(); sv();
+}
+function claimGoalDrop(directCode) {
+  var code = (directCode || document.getElementById('gd-code').value || '').trim().toUpperCase();
+  var d = s.drops[code];
+  if (!d) return toast('❌ Geçersiz GoalDrop kodu!');
+  if (s.usedDrops[code] || d.count <= 0 || d.left <= 0) return toast('⚠️ Bu paketi zaten açtın veya tükendi!');
+  var win = Math.min(d.left, d.type === 'equal' ? Math.floor(d.left / d.count) : Math.max(200, Math.floor((d.left / d.count) * (0.6 + Math.random()))));
+  d.left -= win; d.count--; s.usedDrops[code] = 1;
+  var net = earnCoins(win); s.tasks.t4 = true; playSfx('win'); spawnParticles(190, 300, 40); closeModal(); up(); sv();
+  toast('🧧 GoalDrop Açıldı! +' + net.toLocaleString('tr-TR') + ' ⚽');
+}
+
+function openSocialShare() {
+  var shareText = encodeURIComponent(`⚽ GOALFIESTA V14.0 GENESIS Başladı! ${Math.floor(s.c).toLocaleString('tr-TR')} ⚽ topladım! Lansman Kodu: GOAL2026 🚀`);
+  var shareUrl = encodeURIComponent(window.location.href);
+  document.getElementById('m-in').innerHTML = `
+    <h3 style="color:var(--cyan)">🚀 TEK TIKLA SOSYAL PAYLAŞIM</h3>
+    <button class="cta ton" onclick="doSocialShare('https://t.me{shareUrl}&text=${shareText}')">✈️ Telegram'da Paylaş</button>
+    <button class="cta" style="background:#1da1f2" onclick="doSocialShare('https://twitter.com{shareText}&url=${shareUrl}')">🐦 X (Twitter) Paylaş</button>
+    <button class="cta" style="background:#25d366;color:#000" onclick="doSocialShare('https://whatsapp.com{shareText}%20${shareUrl}')">💬 WhatsApp'ta Paylaş</button>
+    <button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>`;
+  document.getElementById('modal').classList.add('on');
+}
+function doSocialShare(url) {
+  if (!s.tasks.t2) { s.tasks.t2 = true; earnCoins(35000); }
+  up(); sv(); closeModal();
+  if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank');
+}
+
+var currentRoom = 'global';
+var localMessages = JSON.parse(localStorage.getItem('gf_chat_v14') || 'null') || [
+  { id: 1, room: 'global', uid: 'sys1', name: 'GolMakinesi 🇹🇷', badge: '👑 Kraliyet NFT', text: 'V14 Genesis Turnuva ve Günlük Takvim efsane olmuş! 🔥', likes: 4, ts: Date.now() },
+  { id: 2, room: 'drops', uid: 'sys3', name: 'Lansman Botu', badge: '🧧 Resmi Drop', text: '🎁 LANSMAN GOALDROP PAKETİ! Kodu kap ve aç!', type: 'drop', code: 'GOAL2026', ts: Date.now() }
+];
+
+function switchRoom(r, btn) {
+  currentRoom = r;
+  document.querySelectorAll('.room-tab').forEach(b => b.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  renderChat();
+}
+function reactMsg(id) {
+  var m = localMessages.find(x => x.id === id);
+  if (m) { m.likes = (m.likes || 0) + 1; localStorage.setItem('gf_chat_v14', JSON.stringify(localMessages)); renderChat(); }
+}
+function inspectProfile(name, badge) {
+  document.getElementById('m-in').innerHTML = `
+    <div style="font-size:48px">🛡️</div><h3 style="color:var(--gold)">${name}</h3>
+    <div class="chip" style="margin:0 auto">${badge}</div>
+    <button class="cta mint" onclick="tipUser('${name}');closeModal()">💸 +1.000 ⚽ Bahşiş Gönder</button>
+    <button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>`;
+  document.getElementById('modal').classList.add('on');
+}
+function postChatMessage(text, type, code) {
+  var skin = getActiveSkin(), evo = s.skins[s.activeSkin] || 1;
+  var msgObj = {
+    id: Date.now(), room: type === 'drop' ? 'drops' : currentRoom,
+    uid: uid, name: myName, badge: `${s.vip ? '💎 VIP • ' : ''}${skin.e} ${skin.n} (Evo ${evo})`,
+    text: text, type: type || 'text', code: code || '', likes: 0, ts: Date.now()
+  };
+  localMessages.push(msgObj);
+  if (localMessages.length > 60) localMessages.shift();
+  localStorage.setItem('gf_chat_v14', JSON.stringify(localMessages));
+  if (db) db.collection('chat_rooms').add(msgObj).catch(() => {});
+  if (type === 'gift') document.getElementById('live-ticker').textContent = `🌟 CANLI SAHNE: ${myName} -> ${text}`;
+  if (type === 'drop') switchRoom('drops', document.querySelector('[data-r="drops"]'));
+  else renderChat();
+}
+function sendChat() {
+  var inp = document.getElementById('c-in'), txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = ''; s.tasks.t3 = true; playSfx('tap');
+  postChatMessage(txt, 'text'); sv();
+}
+function sendLiveGift(giftName, cost) {
+  if (s.c < cost) return toast('❌ Yetersiz bakiye!');
+  s.c -= cost; var cb = Math.floor(cost * 0.20); s.c += cb;
+  playSfx('win'); spawnParticles(190, 400, 45);
+  postChatMessage(`Odaya ${giftName} gönderdi! (+${cb} ⚽ Cashback)`, 'gift');
+  up(); sv();
+}
+function tipUser(targetName) {
+  if (s.c < 1000) return toast('❌ En az 1.000 ⚽ gerekli!');
+  s.c -= 1000; playSfx('win');
+  postChatMessage(`${targetName} adlı oyuncuya +1.000 ⚽ bahşiş attı!`, 'gift');
+  up(); sv();
+}
+if (db) {
+  db.collection('chat_rooms').orderBy('ts', 'desc').limit(40).onSnapshot(snap => {
+    var arr = []; snap.forEach(doc => arr.unshift(doc.data()));
+    if (arr.length) { localMessages = arr; renderChat(); }
+  });
+}
+function renderChat() {
+  var box = document.getElementById('chat-box');
+  var list = localMessages.filter(m => m.room === currentRoom || (currentRoom === 'global' && m.type === 'gift'));
+  box.innerHTML = list.map(m => {
+    var isMe = m.uid === uid;
+    if (m.type === 'drop') {
+      return `<div class="msg drop-card">
+        <div style="font-weight:900;font-size:13px">${m.name}</div>
+        <p style="margin:4px 0;font-weight:800">${m.text}</p>
+        <button class="cta mint" style="padding:8px;font-size:12px" onclick="claimGoalDrop('${m.code}')">🧧 TIKLA & PAKETİ AÇ (${m.code})</button>
+      </div>`;
+    }
+    return `<div class="msg ${isMe ? 'me' : ''}">
+      <div class="msg-head">
+        <span class="msg-user" onclick="inspectProfile('${m.name}','${m.badge||'⚽'}')">${m.name} <span class="badge-nft">${m.badge || '⚽'}</span></span>
+        ${!isMe ? `<button class="tip-btn" onclick="tipUser('${m.name}')">🎁 Bahşiş</button>` : ''}
+      </div>
+      <p>${m.text}</p>
+      <div class="react-row"><button class="r-chip" onclick="reactMsg(${m.id})">🔥 ${m.likes || 0}</button></div>
+    </div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('on'); }
+function go(v, btn) {
+  playSfx('tap');
+  document.querySelectorAll('nav button').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  document.getElementById('v-' + v).classList.add('on');
+  if (v === 'chat') renderChat();
+  up();
+}
+function buyOrEvoSkin(id) {
+  var item = NFT_SKINS.find(x => x.id === id);
+  if (!item) return;
+  var curEvo = s.skins[id] || 0;
+  var price = curEvo === 0 ? item.cost : Math.floor(item.cost * Math.pow(1.8, curEvo));
+  if (curEvo > 0 && s.activeSkin !== id) { s.activeSkin = id; up(); sv(); toast('👕 Kostüm kuşanıldı: ' + item.n); return; }
+  if (curEvo >= 5) return toast('🌟 Maksimum Evo 5!');
+  if (s.c < price) return toast('❌ Yetersiz bakiye!');
+  s.c -= price; s.skins[id] = curEvo + 1; s.activeSkin = id;
+  playSfx('win'); spawnParticles(190, 260, 30); up(); sv();
+  toast(curEvo === 0 ? '👑 NFT Kostüm Alındı!' : `🔥 Evo ${curEvo + 1} Füzyon Başarılı!`);
+}
+function claimTask(id, rw) {
+  if (s.tasks[id + '_cl']) return;
+  if (id === 't1') s.tasks.t1 = true;
+  if (!s.tasks[id]) return toast('⏳ Önce görevi tamamla!');
+  s.tasks[id + '_cl'] = true;
+  var net = earnCoins(rw); playSfx('win'); up(); sv();
+  toast('🎯 Görev Ödülü: +' + net.toLocaleString('tr-TR') + ' ⚽');
+}
+
+function up() {
+  document.getElementById('u-c').textContent = Math.floor(s.c).toLocaleString('tr-TR');
+  document.getElementById('u-ps').textContent = '+' + passiveIncome().toLocaleString('tr-TR') + '/s';
+  document.getElementById('u-lv').textContent = 'Lv.' + s.lv;
+  document.getElementById('u-skin-ic').textContent = getActiveSkin().e;
+  document.getElementById('u-pt').textContent = `${s.p}/${s.pm}`;
+  document.getElementById('u-pb').style.width = Math.min(100, (s.p / s.pm) * 100) + '%';
+  document.getElementById('u-et').textContent = `${s.e}/${maxEnergy()}`;
+  document.getElementById('u-eb').style.width = Math.min(100, (s.e / maxEnergy()) * 100) + '%';
+
+  var bOpen = document.getElementById('btn-open');
+  if (s.p >= s.pm) { bOpen.disabled = false; bOpen.classList.add('mint'); bOpen.textContent = '🎁 KUTUYU AÇ!'; }
+  else { bOpen.disabled = true; bOpen.classList.remove('mint'); bOpen.textContent = `🔒 Kilitli (${s.p}/${s.pm})`; }
+
+  if (s.wallet) { var wb = document.getElementById('w-btn'); wb.classList.add('ok'); wb.textContent = s.wallet.slice(0, 5) + '..'; }
+
+  document.getElementById('l-cards').innerHTML = NFT_SKINS.map(x => {
+    var evo = s.skins[x.id] || 0, active = s.activeSkin === x.id;
+    var price = evo === 0 ? x.cost : Math.floor(x.cost * Math.pow(1.8, evo));
+    var btnTxt = evo === 0 ? `🪙 ${price.toLocaleString('tr-TR')}` : (!active ? '👕 Kuşan' : (evo >= 5 ? '🌟 MAX EVO 5' : `🔥 Evo ${evo+1} (${price.toLocaleString('tr-TR')})`));
+    return `<div class="card ${x.r}">
+      <span class="n">${evo > 0 ? 'Evo ' + evo : 'x' + x.mult}</span>
+      <div style="font-size:36px">${x.e}</div>
+      <b style="font-size:12px;display:block;margin-top:4px">${x.n}</b>
+      <small style="color:var(--mint);font-size:11px">+${x.pwr * (evo || 1)}/s Güç</small>
+      <button onclick="buyOrEvoSkin(${x.id})">${btnTxt}</button>
+    </div>`;
+  }).join('');
+
+  document.getElementById('l-tasks').innerHTML = TASKS.map(t => {
+    var cl = !!s.tasks[t.id + '_cl'];
+    return `<div class="row">
+      <div class="tx"><b>${t.n}</b><small>+${t.rw.toLocaleString('tr-TR')} ⚽ Ödül</small></div>
+      <button ${cl ? 'disabled' : ''} onclick="claimTask('${t.id}',${t.rw})">${cl ? 'Alındı' : 'Ödül Al'}</button>
+    </div>`;
+  }).join('');
+
+    document.getElementById('l-shop').innerHTML = `
+    <div class="row" style="border-color:var(--cyan)"><div class="tx"><b>💎 SÜPER VIP PAKETİ (2x Kalıcı Hız)</b><small>+250.000 ⚽ Anında + VIP Rozeti</small></div><button style="background:#00d9f5" onclick="sendRealTonPayment(0.1, 250000, 'Süper VIP')">0.1 TON</button></div>
+    <div class="row" style="border-color:var(--gold)"><div class="tx"><b>👑 İMPARATOR KASA (1.5M Coin)</b><small>Gerçek TON ile Anında Yükle</small></div><button style="background:#ffd500" onclick="sendRealTonPayment(0.5, 1500000, 'İmparator Kasa')">0.5 TON</button></div>
+    <div class="row"><div class="tx"><b>👆 +15 Dokunuş Gücü</b><small>Mevcut: ${s.tap}</small></div><button onclick="if(s.c>=15000){s.c-=15000;s.tap+=15;up();sv();}">15.000</button></div>
+    <div class="row"><div class="tx"><b>⚡ +250 Max Enerji</b><small>Mevcut: ${maxEnergy()}</small></div><button onclick="if(s.c>=20000){s.c-=20000;s.eng++;s.e=maxEnergy();up();sv();}">20.000</button></div>`;
+
+  var lg = [
+    { n: myName + ' (SEN)', c: s.c, me: true },
+    { n: 'GolMakinesi 🇹🇷', c: 18500000 },
+    { n: 'KralAlex 🇩🇪', c: 12400000 },
+    { n: 'TokyoStriker 🇯🇵', c: 9100000 }
+  ].sort((a, b) => b.c - a.c);
+  document.getElementById('l-lg').innerHTML = `
+    <div style="font-size:11px;font-weight:900;color:var(--cyan);margin-bottom:2px">🛡️ KULÜP SIRALAMASI</div>
+    ${CLUBS.sort((a,b)=>b.score-a.score).map((c,i)=>`<div class="row" style="${s.club===c.id?'border-color:var(--mint)':''}"><div class="tx"><b>#${i+1} ${c.name}</b></div><b style="color:var(--mint)">${Math.floor(c.score/1000000)}M ⚽</b></div>`).join('')}
+    <div style="font-size:11px;font-weight:900;color:var(--gold);margin-top:6px">👤 BİREYSEL LİDERLER</div>
+    ${lg.map((r, i) => `<div class="row" style="${r.me ? 'border-color:var(--gold)' : ''}"><div class="tx"><b>#${i + 1} ${r.n}</b></div><b style="color:var(--gold)">⚽ ${Math.floor(r.c).toLocaleString('tr-TR')}</b></div>`).join('')}`;
+}
+
+setInterval(() => {
+  var inc = Math.floor(passiveIncome() / 60);
+  if (inc > 0) earnCoins(inc);
+  if (s.e < maxEnergy()) s.e = Math.min(maxEnergy(), s.e + 8);
+  up();
+}, 1000);
+
+up();
+</script>
+</body>
+</html>
+
