@@ -672,6 +672,21 @@ document.addEventListener('click', function(ev) {
     connectTonNow();
   }
 }, true);
+
+/* === TELEGRAM WEBVIEW %100 UYUMLU DOGAL <A> CUZDAN BAGLANTISI === */
+var _nativeWalletModal = openWallet;
+openWallet = function() {
+  _nativeWalletModal();
+  var btn = document.querySelector('#m-in .cta.ton');
+  if (btn) {
+    var box = document.createElement('div');
+    box.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px';
+    box.innerHTML =
+      '<a href="https://t.me" target="_blank" onclick="if(tg&&tg.openTelegramLink){tg.openTelegramLink(\'https://t.me\');return false;}" class="cta ton" style="padding:10px;font-size:11px">✈️ Telegram Wallet</a>' +
+      '<a href="https://tonkeeper.com" target="_blank" onclick="if(tg&&tg.openLink){tg.openLink(\'https://tonkeeper.com\');return false;}" class="cta" style="background:#0098ea;color:#fff;padding:10px;font-size:11px">💎 Tonkeeper Aç</a>';
+    btn.replaceWith(box);
+  }
+};
 </script>
 </body>
 </html>
