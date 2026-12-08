@@ -636,6 +636,33 @@ document.addEventListener('click', function(ev) {
     connectTonNow();
   }
 }, true);
+
+/* === KESIN TON WALLET & TONKEEPER BAGLANTI MOTORU === */
+(function loadTonBackup() {
+  if (!window.TON_CONNECT_UI) {
+    var sc = document.createElement('script');
+    sc.src = 'https://jsdelivr.net';
+    document.head.appendChild(sc);
+  }
+})();
+
+connectTonNow = function() {
+  if (window.TON_CONNECT_UI) {
+    try {
+      if (!tcUI) {
+        tcUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: 'https://github.io' });
+        tcUI.onStatusChange(function(w) {
+          if (w && w.account) { s.wallet = w.account.address; s.tasks.t5 = true; up(); sv(); toast('💎 TON Cüzdan Bağlandı!'); }
+        });
+      }
+      closeM(); tcUI.openModal(); return;
+    } catch(e){}
+  }
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink('https://t.me');
+    toast('💎 Telegram Wallet açılıyor! Adresini kopyalayıp kutuya yapıştırabilirsin.');
+  }
+};
 </script>
 </body>
 </html>
