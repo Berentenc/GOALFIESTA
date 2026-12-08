@@ -598,6 +598,57 @@ function openShare() {
     '<button type="button" class="cta" style="background:rgba(255,255,255,.08)" onclick="closeM()">Kapat</button>';
   showM(h);
 }
+
+/* === SON DOKUNUS: 1M UYE TASARRUF + CANLI ADMIN + OTOMATIK DIL (TR/EN) === */
+var isEN = user && user.language_code && user.language_code.indexOf('tr') !== 0;
+
+// 1. 1 Milyon Uye Icin Akilli Veritabani Tasarruf Senkronizasyonu (3 Dakikada 1)
+var lastSyncTime = 0;
+function syncLeaderSmart() {
+  var now = Date.now();
+  if (gfDb && s.c > 0 && (now - lastSyncTime > 180000)) {
+    lastSyncTime = now;
+    try {
+      gfDb.collection('leaderboard').doc(uid).set({
+        uid: uid, name: myName, coins: Math.floor(s.c), skin: getSkin().e, vip: !!s.vip, updated: now
+      }, { merge: true });
+    } catch(e){}
+  }
+}
+setInterval(syncLeaderSmart, 30000);
+
+// 2. Canli Firebase Istatistikli Gelismis Admin Paneli
+tapAdmin = function() {
+  admC++; setTimeout(function(){ admC = 0; }, 1500);
+  if (admC >= 5) {
+    admC = 0;
+    var wds = JSON.parse(localStorage.getItem('gf_wd') || '[]');
+    var totalPlayers = liveLeaders.length || 1;
+    showM('<h3 style="color:var(--pink)">🛡️ CANLI YÖNETİCİ PANELİ</h3>' +
+      '<div style="background:rgba(0,245,160,.12);padding:10px;border-radius:12px;font-size:12px">' +
+        'Aktif Lider Tablosu Oyuncusu: <b style="color:var(--mint)">' + totalPlayers + '+ Oyuncu</b><br>' +
+        'Hazine Havuzu (%10): <b style="color:var(--gold)">' + s.pool.toLocaleString('tr-TR') + ' ⚽</b>' +
+      '</div>' +
+      '<div style="font-size:11px;text-align:left;max-height:110px;overflow-y:auto">' +
+        '<b>Son Çekim Talepleri:</b><br>' +
+        (wds.map(function(w){ return '• ' + w.name + ': ' + w.ton + ' TON (' + w.addr.slice(0,8) + '...)'; }).join('<br>') || 'Bekleyen talep yok.') +
+      '</div>' +
+      '<button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeM()">Kapat</button>');
+  }
+};
+
+// 3. Yabanci Oyuncular Icin Otomatik Ingilizce Arayuz Cevirisi
+if (isEN) {
+  var navNames = new Array('Play', 'NFT/Evo', 'Tasks', 'Shop', 'Chat', 'League');
+  document.querySelectorAll('nav button span').forEach(function(sp, i){ if (navNames[i]) sp.textContent = navNames[i]; });
+  var qBtns = document.querySelectorAll('.q-btn');
+  if (qBtns[0]) qBtns[0].textContent = '🥅 3D Shot';
+  if (qBtns[1]) qBtns[1].textContent = '🏆 Tourney';
+  if (qBtns[2]) qBtns[2].textContent = '⚽ Derby 5x';
+  if (qBtns[3]) qBtns[3].textContent = '🚀 Invite';
+  var wb = document.getElementById('w-btn');
+  if (wb && !s.wallet) wb.textContent = '💎 Wallet';
+}
 </script>
 </body>
 </html>
