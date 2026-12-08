@@ -649,8 +649,104 @@ if (isEN) {
   var wb = document.getElementById('w-btn');
   if (wb && !s.wallet) wb.textContent = '💎 Wallet';
 }
+/* === ULTIMATE FINAL: 3D KAPAK + TUM SOSYAL YAYIN + KANAL GOREVLERI + 2X TURBO === */
+
+// 1. GERCEK 2 PARCALI KAPAGI ACILAN 3D HEDIYE KUTUSU
+(function buildSplitBox() {
+  var b = document.getElementById('box');
+  if (!b || b.dataset.split) return;
+  b.dataset.split = '1';
+  b.style.cssText = 'font-size:16px;width:120px;height:120px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:4';
+  b.innerHTML =
+    '<div id="box-glow" style="position:absolute;width:85px;height:85px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd500,transparent);opacity:0;transform:scale(0.3);transition:all 0.4s;pointer-events:none"></div>' +
+    '<div id="box-prize" style="position:absolute;font-size:48px;opacity:0;transform:translateY(10px) scale(0.4);transition:all 0.5s cubic-bezier(.17,.89,.32,1.49);pointer-events:none">💎</div>' +
+    '<div id="box-lid" style="width:108px;height:28px;background:linear-gradient(90deg,#ff2a6d,#ff6b35);border:2px solid #ffd500;border-radius:8px;position:relative;z-index:3;box-shadow:0 4px 10px rgba(0,0,0,.45);transition:transform 0.55s cubic-bezier(.17,.89,.32,1.49)">' +
+      '<div style="position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:24px">🎀</div>' +
+      '<div style="width:18px;height:100%;background:#ffd500;margin:0 auto"></div>' +
+    '</div>' +
+    '<div id="box-body" style="width:94px;height:68px;background:linear-gradient(180deg,#f59e0b,#d97706);border:2px solid #ffd500;border-top:0;border-radius:0 0 12px 12px;position:relative;z-index:2;box-shadow:0 12px 24px rgba(255,42,109,.55)">' +
+      '<div style="width:18px;height:100%;background:#ffd500;margin:0 auto"></div>' +
+    '</div>';
+})();
+
+openBox = function() {
+  if (s.p < s.pm) return;
+  playHDExplosion();
+  if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch(e){} }
+  var lid = document.getElementById('box-lid'), prize = document.getElementById('box-prize'), glow = document.getElementById('box-glow');
+  if (lid && prize && glow) {
+    lid.style.transform = 'translateY(-70px) translateX(28px) rotate(32deg)';
+    glow.style.opacity = '1'; glow.style.transform = 'scale(1.65)';
+    prize.style.opacity = '1'; prize.style.transform = 'translateY(-38px) scale(1.25)';
+    setTimeout(function() {
+      lid.style.transform = 'translateY(0) translateX(0) rotate(0deg)';
+      glow.style.opacity = '0'; glow.style.transform = 'scale(0.3)';
+      prize.style.opacity = '0'; prize.style.transform = 'translateY(10px) scale(0.4)';
+    }, 1350);
+  }
+  boom(window.innerWidth / 2, window.innerHeight / 2, 120);
+  setTimeout(function(){ boom(window.innerWidth * 0.25, window.innerHeight * 0.35, 60); }, 180);
+  setTimeout(function(){ boom(window.innerWidth * 0.75, window.innerHeight * 0.35, 60); }, 320);
+  var net = earn(s.pm * 3);
+  s.lv++; s.p = 0; s.pm = Math.floor(s.pm * 1.45);
+  toast('🎊 KUTUNUN KAPAĞI AÇILDI! +' + net.toLocaleString('tr-TR') + ' ⚽');
+  up(); sv();
+};
+
+// 2. TUM SOSYAL MEDYA PLATFORMLARINDA TEK TIKLA YAYINLAMA MOTORU
+function shareToPlatform(plat) {
+  var msg = '⚽ GOALFIESTA ARENA Başladı! 🎁 Hediye kutularını aç, NFT kostümlerini kuşan ve TON kazan! Lansman Kodu: GOAL2026 🚀\n👉 Hemen Oyna: ' + myRefLink;
+  var encMsg = encodeURIComponent(msg), encUrl = encodeURIComponent(myRefLink);
+  if (!s.tasks['sh_' + plat]) {
+    s.tasks['sh_' + plat] = true;
+    var net = earn(35000); playHDExplosion();
+    toast('🎉 ' + plat.toUpperCase() + ' Yayın Ödülü: +' + net.toLocaleString('tr-TR') + ' ⚽!');
+    up(); sv();
+  }
+  closeM();
+  if (plat === 'whatsapp') window.open('https://whatsapp.com' + encMsg, '_blank');
+  else if (plat === 'twitter') window.open('https://twitter.com' + encMsg, '_blank');
+  else if (plat === 'telegram') {
+    var tgUrl = 'https://t.me' + encUrl + '&text=' + encodeURIComponent('⚽ GOALFIESTA ARENA Başladı! +25.000 ⚽ Hoş Geldin Hediyesiyle Başla! 🎁🚀');
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(tgUrl); else window.open(tgUrl, '_blank');
+  } else if (plat === 'tiktok') {
+    try { navigator.clipboard.writeText(msg); } catch(e){}
+    if (navigator.share) navigator.share({ title: 'GOALFIESTA ARENA', text: msg, url: myRefLink }).catch(function(){});
+    else { toast('📋 TikTok/Instagram açıklaması kopyalandı!'); window.open('https://tiktok.com', '_blank'); }
+  }
+}
+
+openShare = function() {
+  var h = '<h3 style="color:var(--gold)">🚀 TEK TIKLA SOSYAL MEDYADA YAYINLA</h3>' +
+    '<div style="background:rgba(0,245,160,.12);border:1px solid var(--mint);padding:8px;border-radius:12px;font-size:12px">' +
+      'Davet Edilen Arkadaş: <b style="color:var(--mint);font-size:15px">' + (s.refCount || 0) + ' Kişi</b> (+50K/kişi)' +
+    '</div>' +
+    '<button type="button" class="cta mint" onclick="nativeShare()">📲 Tüm Uygulamalarda Yayınla (+40K)</button>' +
+    '<button type="button" class="cta ton" onclick="shareToPlatform(\'telegram\')">✈️ Telegram\'da Yayınla (+35K)</button>' +
+    '<button type="button" class="cta" style="background:#25d366;color:#000" onclick="shareToPlatform(\'whatsapp\')">💬 WhatsApp\'ta Yayınla (+35K)</button>' +
+    '<button type="button" class="cta" style="background:#1da1f2" onclick="shareToPlatform(\'twitter\')">🐦 X (Twitter)\'da Yayınla (+35K)</button>' +
+    '<button type="button" class="cta" style="background:#000;border:1px solid #ff2a6d" onclick="shareToPlatform(\'tiktok\')">🎵 TikTok & Instagram\'da Yayınla (+35K)</button>' +
+    '<button type="button" class="cta" style="background:rgba(255,255,255,.15)" onclick="copyMyRefLink()">📋 Davet Linkini & Metni Kopyala</button>' +
+    '<button type="button" class="cta" style="background:rgba(255,255,255,.08)" onclick="closeM()">Kapat</button>';
+  showM(h);
+};
+
+// 3. GOREVLER SEKMESINE KALICI SOSYAL KANAL GOREVLERI EKLEME
+var _finalUp = up;
+up = function() {
+  _finalUp();
+  var tEl = document.getElementById('l-tasks');
+  if (tEl && !tEl.dataset.socAdded) {
+    tEl.innerHTML +=
+      '<div class="row" style="border-color:var(--cyan)"><div class="tx"><b>✈️ Resmi Telegram Grubuna Katıl</b><small>+45.000 ⚽ Ödül</small></div><a href="https://t.me" target="_blank" onclick="if(!s.tasks.soc_tg){s.tasks.soc_tg=true;earn(45000);sv();toast(\'🎉 +45.000 ⚽!\');}" style="padding:7px 11px;border-radius:10px;background:var(--cyan);color:#000;font-weight:900;font-size:11px;text-decoration:none">Katıl</a></div>' +
+      '<div class="row" style="border-color:var(--pink)"><div class="tx"><b>🎵 TikTok @goal.fiesta Takip Et</b><small>+45.000 ⚽ Ödül</small></div><a href="https://tiktok.com" target="_blank" onclick="if(!s.tasks.soc_tt){s.tasks.soc_tt=true;earn(45000);sv();toast(\'🎉 +45.000 ⚽!\');}" style="padding:7px 11px;border-radius:10px;background:var(--pink);color:#fff;font-weight:900;font-size:11px;text-decoration:none">Takip Et</a></div>' +
+      '<div class="row"><div class="tx"><b>🐦 X (Twitter) Resmi Hesabı Takip Et</b><small>+45.000 ⚽ Ödül</small></div><a href="https://share.google" target="_blank" onclick="if(!s.tasks.soc_x){s.tasks.soc_x=true;earn(45000);sv();toast(\'🎉 +45.000 ⚽!\');}" style="padding:7px 11px;border-radius:10px;background:#1da1f2;color:#fff;font-weight:900;font-size:11px;text-decoration:none">Takip Et</a></div>';
+  }
+};
+up();
 </script>
 </body>
 </html>
+
 
 
