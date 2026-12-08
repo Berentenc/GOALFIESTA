@@ -482,7 +482,80 @@ up = function() {
   }
 };
 up();
+/* === UST YAZI SERIDINI KALDIRMA & 20 DIL SECICI IKONU === */
+(function cleanTopAndAddLang() {
+  var strip = document.querySelector('.top-strip');
+  if (strip) strip.remove();
+})();
+
+var LANGS = {
+  tr: { name: '🇹🇷 Türkçe', nav: ['Kasa','Geliştir','Görev','VIP','Sohbet','Lig'], lock: '🔒 Kasa Kilitli', open: '🎊 KASAYI AÇ', inv: '🚀 Davet', daily: 'Günlük' },
+  en: { name: '🇬🇧 English', nav: ['Vault','Upgrade','Tasks','VIP','Chat','League'], lock: '🔒 Vault Locked', open: '🎊 OPEN VAULT', inv: '🚀 Invite', daily: 'Daily' },
+  ru: { name: '🇷🇺 Русский', nav: ['Сейф','Апгрейд','Задачи','VIP','Чат','Лига'], lock: '🔒 Сейф закрыт', open: '🎊 ОТКРЫТЬ СЕЙФ', inv: '🚀 Друзья', daily: 'Бонус' },
+  es: { name: '🇪🇸 Español', nav: ['Cofre','Mejorar','Tareas','VIP','Chat','Liga'], lock: '🔒 Cofre Cerrado', open: '🎊 ABRIR COFRE', inv: '🚀 Invitar', daily: 'Diario' },
+  ar: { name: '🇸🇦 العربية', nav: ['الخزنة','تطوير','المهام','VIP','الدردشة','الدوري'], lock: '🔒 الخزنة مغلقة', open: '🎊 افتح الخزنة', inv: '🚀 دعوة', daily: 'يومي' },
+  de: { name: '🇩🇪 Deutsch', nav: ['Tresor','Upgrade','Aufgaben','VIP','Chat','Liga'], lock: '🔒 Tresor Gesperrt', open: '🎊 TRESOR ÖFFNEN', inv: '🚀 Einladen', daily: 'Täglich' },
+  fr: { name: '🇫🇷 Français', nav: ['Coffre','Améliorer','Tâches','VIP','Chat','Ligue'], lock: '🔒 Coffre Verrouillé', open: '🎊 OUVRIR COFFRE', inv: '🚀 Inviter', daily: 'Quotidien' },
+  pt: { name: '🇧🇷 Português', nav: ['Cofre','Evoluir','Tarefas','VIP','Chat','Liga'], lock: '🔒 Cofre Bloqueado', open: '🎊 ABRIR COFRE', inv: '🚀 Convidar', daily: 'Diário' },
+  it: { name: '🇮🇹 Italiano', nav: ['Forziere','Potenzia','Missioni','VIP','Chat','Lega'], lock: '🔒 Bloccato', open: '🎊 APRI FORZIERE', inv: '🚀 Invita', daily: 'Giornaliero' },
+  hi: { name: '🇮🇳 हिन्दी', nav: ['तिजोरी','अपग्रेड','टास्क','VIP','चैट','लीग'], lock: '🔒 तिजोरी बंद', open: '🎊 तिजोरी खोलें', inv: '🚀 आमंत्रित', daily: 'दैनिक' },
+  id: { name: '🇮🇩 Indonesia', nav: ['Brankas','Upgrade','Tugas','VIP','Obrolan','Liga'], lock: '🔒 Terkunci', open: '🎊 BUKA BRANKAS', inv: '🚀 Undang', daily: 'Harian' },
+  vi: { name: '🇻🇳 Tiếng Việt', nav: ['Két Sắt','Nâng Cấp','Nhiệm Vụ','VIP','Trò Chuyện','Giải Đấu'], lock: '🔒 Đã Khóa', open: '🎊 MỞ KÉT SẮT', inv: '🚀 Mời Bạn', daily: 'Hàng Ngày' },
+  ko: { name: '🇰🇷 한국어', nav: ['금고','업그레이드','미션','VIP','채팅','리그'], lock: '🔒 금고 잠김', open: '🎊 금고 열기', inv: '🚀 초대', daily: '출석' },
+  ja: { name: '🇯🇵 日本語', nav: ['金庫','強化','タスク','VIP','チャット','リーグ'], lock: '🔒 ロック中', open: '🎊 金庫を開ける', inv: '🚀 招待', daily: '毎日' },
+  zh: { name: '🇨🇳 中文', nav: ['宝箱','升级','任务','VIP','聊天','联赛'], lock: '🔒 宝箱已锁定', open: '🎊 开启宝箱', inv: '🚀 邀请', daily: '每日' },
+  fa: { name: '🇮🇷 فارسی', nav: ['گاوصندوق','ارتقا','ماموریت','VIP','چت','لیگ'], lock: '🔒 قفل است', open: '🎊 باز کردن', inv: '🚀 دعوت', daily: 'روزانه' },
+  az: { name: '🇦🇿 Azərbaycan', nav: ['Kassa','İnkişaf','Tapşırıq','VIP','Söhbət','Liqa'], lock: '🔒 Kassa Bağlıdır', open: '🎊 KASSANI AÇ', inv: '🚀 Dəvət', daily: 'Gündəlik' },
+  uz: { name: '🇺🇿 Oʻzbekcha', nav: ['Seys','Kuchaytirish','Vazifalar','VIP','Chat','Liga'], lock: '🔒 Qulflangan', open: '🎊 SEYFNI OCHISH', inv: '🚀 Taklif', daily: 'Kunlik' },
+  kk: { name: '🇰🇿 Қазақша', nav: ['Сейф','Дамыту','Тапсырма','VIP','Чат','Лига'], lock: '🔒 Құлыптаулы', open: '🎊 СЕЙФТІ АШУ', inv: '🚀 Шақыру', daily: 'Күнделікті' },
+  uk: { name: '🇺🇦 Українська', nav: ['Сейф','Апгрейд','Завдання','VIP','Чат','Ліга'], lock: '🔒 Сейф закрито', open: '🎊 ВІДКРИТИ СЕЙФ', inv: '🚀 Друзі', daily: 'Бонус' }
+};
+
+var tgLang = (user && user.language_code) ? user.language_code.slice(0, 2).toLowerCase() : 'tr';
+s.lang = s.lang || (LANGS[tgLang] ? tgLang : 'en');
+
+(function injectLangBtn() {
+  var hdr = document.querySelector('header');
+  if (hdr && !document.getElementById('lang-btn')) {
+    var b = document.createElement('button');
+    b.id = 'lang-btn'; b.type = 'button'; b.className = 'ic-btn';
+    b.textContent = '🌐 ' + s.lang.toUpperCase();
+    b.onclick = openLangMenu;
+    hdr.insertBefore(b, document.getElementById('w-btn'));
+  }
+})();
+
+function openLangMenu() {
+  var keys = Object.keys(LANGS);
+  var h = '<h3 style="color:var(--cyan)">🌐 SELECT LANGUAGE (20 DİL)</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+  keys.forEach(function(k) {
+    h += '<button type="button" class="cta ' + (s.lang === k ? 'mint' : '') + '" style="padding:8px;font-size:11px" onclick="setLang(\'' + k + '\')">' + LANGS[k].name + '</button>';
+  });
+  h += '</div><button type="button" class="cta" onclick="closeM()">Kapat / Close</button>';
+  showM(h);
+}
+
+function setLang(k) {
+  if (!LANGS[k]) return;
+  s.lang = k; sv();
+  var lb = document.getElementById('lang-btn'); if (lb) lb.textContent = '🌐 ' + k.toUpperCase();
+  closeM(); up();
+  toast('🌐 ' + LANGS[k].name);
+}
+
+var _langUp = up;
+up = function() {
+  _langUp();
+  var L = LANGS[s.lang] || LANGS.tr;
+  document.querySelectorAll('nav button span').forEach(function(sp, i) { if (L.nav[i]) sp.textContent = L.nav[i]; });
+  var bo = document.getElementById('btn-open');
+  if (bo) bo.textContent = (s.p >= s.pm) ? (L.open + ' (Lv.' + (s.lv+1) + ')!') : (L.lock + ' (' + s.p + '/' + s.pm + ')');
+  var invBtn = document.querySelector('.mult-bar button:last-child');
+  if (invBtn) invBtn.textContent = L.inv;
+  var dLbl = document.querySelector('.arena .side-pill span:last-child');
+  if (dLbl) dLbl.textContent = L.daily;
+};
+up();
 </script>
 </body>
 </html>
-
