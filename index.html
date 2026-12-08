@@ -561,10 +561,45 @@ up = function() {
   }
 };
 up();
+
+/* === RESMI @goalfiesta_arena_bot PAYLASIM & KANAL BAGLANTILARI === */
+var OFFICIAL_BOT = 'https://t.me/goalfiesta_arena_bot';
+
+function copyViralPost() {
+  var txt = '⚽ GOALFIESTA ARENA Başladı! 🎁 Hediye kutularını aç, NFT kostümlerini kuşan ve TON kazan! Lansman Kodu: GOAL2026 🚀\n👉 Hemen Oyna: ' + OFFICIAL_BOT;
+  try { navigator.clipboard.writeText(txt); toast('📋 Resmi bot linki ve davet metni kopyalandı!'); }
+  catch(e) { prompt('Metni kopyalayıp paylaş:', txt); }
+  if (!s.tasks.sm_copy) { s.tasks.sm_copy = true; earn(40000); playHDExplosion(); up(); sv(); }
+}
+
+function nativeShare() {
+  var txt = '⚽ GOALFIESTA ARENA Başladı! Lansman Kodu: GOAL2026 🚀';
+  if (navigator.share) {
+    navigator.share({ title: 'GOALFIESTA', text: txt, url: OFFICIAL_BOT }).then(function(){
+      if (!s.tasks.sm_nat) { s.tasks.sm_nat = true; earn(40000); up(); sv(); }
+    }).catch(function(){});
+  } else { copyViralPost(); }
+}
+
+function openShare() {
+  var tweetTxt = encodeURIComponent('⚽ GOALFIESTA ARENA Başladı! 🎁 Kutu aç, NFT kostüm kazan! Kod: GOAL2026 🚀 ' + OFFICIAL_BOT);
+  var tgTxt = encodeURIComponent('⚽ GOALFIESTA ARENA Başladı! 🎁 Lansman Hediye Kodu: GOAL2026 🚀');
+  var appUrl = encodeURIComponent(OFFICIAL_BOT);
+
+  var h = '<h3 style="color:var(--cyan)">🚀 GOALFIESTA RESMİ PAYLAŞIM</h3>' +
+    '<small style="color:var(--muted)">Arkadaşlarını davet et veya resmi kanallarımıza katıl, anında ödül kap!</small>' +
+    '<button type="button" class="cta mint" onclick="nativeShare()">📲 Tüm Uygulamalarda Yayınla (+40K)</button>' +
+    '<button type="button" class="cta" style="background:#7209b7" onclick="copyViralPost()">📋 TikTok/Reels Açıklamasını Kopyala (+40K)</button>' +
+    '<a href="https://t.me' + appUrl + '&text=' + tgTxt + '" target="_blank" onclick="openSocialLink(\'\',\'sm_tg_sh\',35000)" class="cta ton" style="display:block;text-decoration:none">✈️ Telegram\'da Arkadaşlarını Davet Et (+35K)</a>' +
+    '<a href="https://twitter.com' + tweetTxt + '" target="_blank" onclick="openSocialLink(\'\',\'sm_x_sh\',35000)" class="cta" style="display:block;text-decoration:none;background:#1da1f2">🐦 X (Twitter)\'da Yayınla (+35K)</a>' +
+    '<a href="https://tiktok.com" target="_blank" onclick="openSocialLink(\'\',\'sm_tt\',35000)" class="cta" style="display:block;text-decoration:none;background:#000;border:1px solid #ff2a6d">🎵 TikTok @goal.fiesta Takip Et (+35K)</a>' +
+    '<a href="https://t.me/+OTFJ3Ac1h4cyMTE8" target="_blank" onclick="openSocialLink(\'\',\'sm_tg\',35000)" class="cta" style="display:block;text-decoration:none;background:rgba(255,255,255,.15)">📢 Resmi Telegram Grubuna Katıl (+35K)</a>' +
+    '<a href="https://share.google/FmayMCRsqElEVFUD2" target="_blank" onclick="openSocialLink(\'\',\'sm_x_acc\',35000)" class="cta" style="display:block;text-decoration:none;background:rgba(255,255,255,.1)">🌐 Resmi X Hesabını Takip Et (+35K)</a>' +
+    '<button type="button" class="cta" style="background:rgba(255,255,255,.08)" onclick="closeM()">Kapat</button>';
+  showM(h);
+}
 </script>
 </body>
 </html>
-
-
 
 
