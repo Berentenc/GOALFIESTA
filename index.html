@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>GOALFIESTA 8K TITAN</title>
 <script src="https://telegram.org"></script>
-<script async src="https://unpkg.com"></script>
 <script async src="https://gstatic.com"></script>
 <script async src="https://gstatic.com"></script>
 <style>
@@ -15,12 +14,11 @@ body{height:100vh;background:radial-gradient(circle at 50% 35%,#311075 0%,#0b062
 input{user-select:text!important;-webkit-user-select:text!important;font:inherit;color:inherit;border:0;outline:none}
 button,a{font:inherit;color:inherit;border:0;cursor:pointer;background:none;text-decoration:none}
 button:active,a:active{transform:scale(.95)}
-.top-strip{background:linear-gradient(90deg,#1a0b44,#5b21b6,#1a0b44);border-bottom:1px solid rgba(255,215,0,.35);font-size:10px;font-weight:900;padding:4px 8px;text-align:center;color:var(--gold)}
-header{display:flex;align-items:center;gap:5px;padding:8px 10px;background:rgba(6,4,20,.94);border-bottom:1px solid var(--border);z-index:20}
-.stat-pill{display:flex;align-items:center;gap:4px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,215,0,.5);border-radius:12px;padding:5px 9px;font-weight:900;font-size:12px}
+header{display:flex;align-items:center;gap:3px;padding:6px 6px;background:rgba(6,4,20,.94);border-bottom:1px solid var(--border);z-index:20}
+.stat-pill{display:flex;align-items:center;gap:3px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,215,0,.5);border-radius:9px;padding:4px 6px;font-weight:900;font-size:10.5px;white-space:nowrap}
 .stat-pill.gfc{border-color:rgba(0,245,160,.55);color:var(--mint)}
-.ic-btn{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:5px 8px;font-size:11px;font-weight:800}
-#w-btn{background:linear-gradient(135deg,#00c6ff,#0072ff);color:#fff;font-weight:900;font-size:11px;padding:6px 11px;border-radius:11px}
+.ic-btn{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:4px 6px;font-size:10px;font-weight:800;white-space:nowrap}
+#w-btn{background:linear-gradient(135deg,#00c6ff,#0072ff);color:#fff;font-weight:900;font-size:10px;padding:5px 8px;border-radius:9px;white-space:nowrap}
 #w-btn.ok{background:linear-gradient(135deg,#00f5a0,#00d9f5);color:#032217}
 main{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column}
 .view{display:none;flex:1;flex-direction:column;gap:8px}.view.on{display:flex}
@@ -41,16 +39,16 @@ main{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column}
 .chest-shadow{position:absolute;bottom:14px;width:165px;height:32px;background:radial-gradient(ellipse at center,rgba(0,0,0,.85) 0%,transparent 75%);border-radius:50%;z-index:1}
 .chest-lid{width:176px;height:56px;position:relative;z-index:4;transform-origin:top center;transition:transform .6s cubic-bezier(.17,.89,.32,1.49)}
 .lid-top{width:152px;height:22px;margin:0 auto;background:linear-gradient(180deg,#fff3b0,#fbbf24);border:2px solid #fff;border-bottom:0;border-radius:14px 14px 0 0;transform:perspective(220px) rotateX(28deg);box-shadow:inset 0 4px 8px rgba(255,255,255,.8)}
-.lid-front{width:176px;height:38px;margin-top:-3px;background:linear-gradient(180deg,#f59e0b 0%,#b45309 100%);border:3px solid #fde047;border-radius:10px 10px 4px 4px;box-shadow:0 8px 18px rgba(0,0,0,.65),inset 0 2px 6px rgba(255,255,255,.6);position:relative}
+.lid-front{width:176px;height:38px;margin-top:-3px;background:linear-gradient(180deg,#f59e0b 0%,#b45309 100%);border:3px solid #fde047;border-radius:10px 10px 4px 4px;box-shadow:0 8px 18px rgba(0,0,0,.65);position:relative}
 .lid-front::before,.chest-base::before{content:'';position:absolute;left:22px;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#fde047,#ca8a04);border-left:1px solid #fff;border-right:1px solid #fff}
 .lid-front::after,.chest-base::after{content:'';position:absolute;right:22px;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#fde047,#ca8a04);border-left:1px solid #fff;border-right:1px solid #fff}
 .chest-lock{position:absolute;left:50%;bottom:-15px;width:40px;height:32px;margin-left:-20px;border-radius:10px;background:radial-gradient(circle at 30% 30%,#fff,#00f5a0,#0284c7);border:2.5px solid #fff;box-shadow:0 0 20px #00f5a0;z-index:6;display:grid;place-items:center;font-size:15px}
-.chest-base{width:166px;height:94px;background:linear-gradient(180deg,#d97706 0%,#78350f 65%,#451a03 100%);border:3px solid #fde047;border-top:0;border-radius:4px 4px 20px 20px;box-shadow:0 22px 38px rgba(0,0,0,.85),inset 0 -10px 20px rgba(0,0,0,.6);position:relative;z-index:3}
+.chest-base{width:166px;height:94px;background:linear-gradient(180deg,#d97706 0%,#78350f 65%,#451a03 100%);border:3px solid #fde047;border-top:0;border-radius:4px 4px 20px 20px;box-shadow:0 22px 38px rgba(0,0,0,.85);position:relative;z-index:3}
 .chest-core{position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd700,#00f5a0,transparent 70%);opacity:0;transform:scale(.2);transition:all .45s;pointer-events:none;z-index:2}
-.chest-prize{position:absolute;font-size:62px;opacity:0;transform:translateY(10px) scale(.3);transition:all .55s cubic-bezier(.17,.89,.32,1.49);pointer-events:none;z-index:7;filter:drop-shadow(0 0 22px #ffd700)}
+.chest-prize{position:absolute;font-size:62px;opacity:0;transform:translateY(10px) scale(.3);transition:all .55s cubic-bezier(.17,.89,.32,1.49);pointer-events:none;z-index:7}
 .side-pill{width:58px;height:66px;border-radius:16px;background:var(--card);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:900;z-index:5}
-.cta{width:100%;padding:13px;border-radius:14px;background:linear-gradient(135deg,#251d59,#17113b);border:1px solid var(--border);color:var(--muted);font-weight:900;font-size:13px;text-align:center;display:block}
-.cta.ready{background:linear-gradient(90deg,#ffd700,#ff8c00);color:#1f1100;border:0;box-shadow:0 6px 22px rgba(255,180,0,.5)}
+.cta{width:100%;padding:12px;border-radius:14px;background:linear-gradient(135deg,#251d59,#17113b);border:1px solid var(--border);color:var(--muted);font-weight:900;font-size:12px;text-align:center;display:block}
+.cta.ready{background:linear-gradient(90deg,#ffd700,#ff8c00);color:#1f1100;border:0}
 .cta.mint{background:linear-gradient(90deg,#00f5a0,#00d9f5);color:#032217;border:0}
 .cta.ton{background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;border:0}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -63,7 +61,7 @@ main{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column}
 #chat-box{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:4px 2px}
 .msg{background:var(--card);border:1px solid var(--border);padding:8px 11px;border-radius:14px;max-width:88%;align-self:flex-start}
 .msg.me{background:rgba(0,245,160,.12);border-color:rgba(0,245,160,.45);align-self:flex-end}
-.msg.drop{background:linear-gradient(135deg,#4c1d95,#be185d);border:1px solid var(--gold);max-width:96%;width:96%;align-self:center;text-align:center}
+.msg.drop{background:linear-gradient(135deg,#4c1d95,#be185d);border:2px solid var(--gold);max-width:96%;width:96%;align-self:center;text-align:center}
 .chat-bar{display:flex;gap:6px}.chat-bar input{flex:1;background:#151038;border:1px solid var(--border);border-radius:12px;padding:9px 11px;font-size:13px}.chat-bar button{background:linear-gradient(90deg,#00f5a0,#00d9f5);color:#032217;font-weight:900;padding:0 15px;border-radius:12px}
 nav{display:grid;grid-template-columns:repeat(6,1fr);background:#08051c;border-top:1px solid var(--border);padding:6px 4px;gap:2px;z-index:20}
 nav button{color:var(--muted);padding:4px 0;border-radius:11px;font-size:10px;font-weight:800;display:grid;gap:2px;justify-items:center}
@@ -72,51 +70,40 @@ nav button.on{color:var(--gold);background:rgba(255,215,0,.12);border:1px solid 
 #modal{position:fixed;inset:0;background:rgba(3,2,12,.92);display:none;place-items:center;padding:16px;z-index:55}#modal.on{display:grid}
 .pane{background:linear-gradient(165deg,#1e154d,#0b0724);border:1px solid var(--gold);border-radius:20px;padding:18px;width:100%;max-width:345px;text-align:center;display:grid;gap:9px;max-height:86vh;overflow-y:auto}
 .pane input{background:rgba(0,0,0,.5);border:1px solid var(--border);padding:10px;border-radius:11px;width:100%;font-size:13px}
-.toast{position:fixed;left:50%;top:74px;transform:translateX(-50%);background:linear-gradient(90deg,#ffd700,#ff9500);color:#1f1100;padding:7px 16px;border-radius:99px;font-weight:900;font-size:12px;z-index:70;white-space:nowrap}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:linear-gradient(90deg,#ffd700,#ff9500);color:#1f1100;padding:7px 16px;border-radius:99px;font-weight:900;font-size:12px;z-index:70;white-space:nowrap}
 </style>
 </head>
 <body>
 <canvas id="fx-canvas"></canvas>
-<div class="top-strip">👑 GOALFIESTA 8K TITAN • SONSUZ LEVEL KASA YARIŞI & GFC AIRDROP HAVUZU</div>
 <header>
-  <div class="stat-pill">⚽ <span id="u-c">25.000</span></div>
+  <div class="stat-pill" onclick="tapAdmin()">⚽ <span id="u-c">25.000</span></div>
   <div class="stat-pill gfc">💎 <span id="u-gfc">100</span> GFC</div>
   <button type="button" class="ic-btn" id="snd-btn" onclick="toggleSnd()">🔊</button>
   <button type="button" class="ic-btn" onclick="openSpin()">🎡</button>
+  <button type="button" class="ic-btn" id="lang-btn" onclick="openLangMenu()">🌐 TR</button>
   <div style="flex:1"></div>
   <button type="button" id="w-btn" onclick="openWallet()">TON</button>
 </header>
 <main>
   <section id="v-play" class="view on">
     <div class="hud-box">
-      <div class="hud-row">
-        <span><span class="tier-badge" id="u-tier">BRONZ KASA</span> • <b id="u-lv" style="color:var(--gold)">Lv.1</b></span>
-        <span id="u-pt" style="color:var(--gold)">0 / 200</span>
-      </div>
+      <div class="hud-row"><span><span class="tier-badge" id="u-tier">BRONZ 8K KASA</span> • <b id="u-lv" style="color:var(--gold)">Lv.1</b></span><span id="u-pt" style="color:var(--gold)">0 / 200</span></div>
       <div class="prog"><i id="u-pb" style="width:0%"></i></div>
-      <div class="hud-row" style="margin-top:6px">
-        <span>⚡ Kasa Enerjisi (<b id="u-ps" style="color:var(--mint)">+25/s</b>)</span>
-        <span id="u-et" style="color:var(--mint)">500 / 500</span>
-      </div>
+      <div class="hud-row" style="margin-top:6px"><span>⚡ Kasa Enerjisi (<b id="u-ps" style="color:var(--mint)">+25/s</b>)</span><span id="u-et" style="color:var(--mint)">500 / 500</span></div>
       <div class="prog e"><i id="u-eb" style="width:100%"></i></div>
     </div>
     <div class="mult-bar">
       <button type="button" class="m-btn on" id="m-1" onclick="setMult(1)">1x Güç</button>
       <button type="button" class="m-btn" id="m-3" onclick="setMult(3)">3x Turbo</button>
       <button type="button" class="m-btn" id="m-10" onclick="setMult(10)">10x Mega</button>
-      <button type="button" class="m-btn" style="color:var(--cyan)" onclick="openShare()">🚀 Davet</button>
+      <button type="button" class="m-btn" id="btn-inv" style="color:var(--cyan)" onclick="openShare()">🚀 Davet</button>
     </div>
     <div class="arena">
       <div class="god-rays"></div>
-      <div class="side-pill" onclick="openDaily()"><span style="font-size:20px">📅</span><span style="color:var(--gold)">Günlük</span></div>
+      <div class="side-pill" onclick="openDaily()"><span style="font-size:20px">📅</span><span id="lbl-daily" style="color:var(--gold)">Günlük</span></div>
       <button type="button" class="chest-stage" id="box" onclick="tapBox(event)">
-        <div class="chest-shadow"></div>
-        <div class="chest-core" id="v-core"></div>
-        <div class="chest-prize" id="v-reward">💎</div>
-        <div class="chest-lid" id="v-lid">
-          <div class="lid-top" id="v-top"></div>
-          <div class="lid-front" id="v-front"><div class="chest-lock" id="v-lock">🔒</div></div>
-        </div>
+        <div class="chest-shadow"></div><div class="chest-core" id="v-core"></div><div class="chest-prize" id="v-reward">💎</div>
+        <div class="chest-lid" id="v-lid"><div class="lid-top" id="v-top"></div><div class="lid-front" id="v-front"><div class="chest-lock" id="v-lock">🔒</div></div></div>
         <div class="chest-base" id="v-body"></div>
       </button>
       <div class="side-pill" onclick="openDrop('claim')"><span style="font-size:20px">🧧</span><span style="color:var(--pink)">Drop</span></div>
@@ -126,41 +113,44 @@ nav button.on{color:var(--gold);background:rgba(255,215,0,.12);border:1px solid 
       <button type="button" class="cta ton" style="flex:1" onclick="openDrop('create')">➕ Drop</button>
     </div>
   </section>
-  <section id="v-cards" class="view"><div style="text-align:center;font-weight:900;color:var(--gold);font-size:13px">⚙️ KASA ÇEKİRDEK YÜKSELTMELERİ</div><div class="grid" id="l-cards"></div></section>
-  <section id="v-tasks" class="view"><div style="text-align:center;font-weight:900;color:var(--mint);font-size:13px">🎯 SOSYAL MEDYA & LANSMAN GÖREVLERİ</div><div id="l-tasks" style="display:flex;flex-direction:column;gap:8px"></div></section>
+  <section id="v-cards" class="view"><div style="text-align:center;font-weight:900;color:var(--gold);font-size:13px">👑 NFT KOSTÜM PAZARI & EVO</div><div class="grid" id="l-cards"></div></section>
+  <section id="v-tasks" class="view"><div style="text-align:center;font-weight:900;color:var(--mint);font-size:13px">🎯 SOSYAL MEDYA & BAŞARIMLAR</div><div id="l-tasks" style="display:flex;flex-direction:column;gap:8px"></div></section>
   <section id="v-shop" class="view"><div style="text-align:center;font-weight:900;color:var(--cyan);font-size:13px">💎 VIP & TON BOOST MAĞAZASI</div><div id="l-shop" style="display:flex;flex-direction:column;gap:8px"></div></section>
-  <section id="v-chat" class="view"><div id="chat-box"></div><div class="chat-bar"><input id="c-in" type="text" placeholder="Topluluğa yaz..." onkeydown="if(event.key==='Enter')sendMsg()"><button type="button" onclick="sendMsg()">➤</button></div></section>
+  <section id="v-chat" class="view">
+    <button type="button" class="cta mint" style="padding:8px;font-size:11px" onclick="openChatBoxCreator()">🎁 Sohbete Canlı GoalBox At (İlk Tıklayan Kapar!)</button>
+    <div id="chat-box"></div>
+    <div class="chat-bar"><input id="c-in" type="text" placeholder="Topluluğa yaz..." onkeydown="if(event.key==='Enter')sendMsg()"><button type="button" onclick="sendMsg()">➤</button></div>
+  </section>
   <section id="v-league" class="view"><div style="text-align:center;font-weight:900;color:var(--gold);font-size:13px">🏆 SONSUZ LEVEL & KASA ŞAMPİYONASI</div><div id="l-lg" style="display:flex;flex-direction:column;gap:8px"></div></section>
 </main>
 <nav>
   <button type="button" class="on" data-v="play" onclick="go('play',this)"><b>📦</b><span>Kasa</span></button>
-  <button type="button" data-v="cards" onclick="go('cards',this)"><b>⚙️</b><span>Geliştir</span></button>
+  <button type="button" data-v="cards" onclick="go('cards',this)"><b>👑</b><span>NFT</span></button>
   <button type="button" data-v="tasks" onclick="go('tasks',this)"><b>🎯</b><span>Görev</span></button>
   <button type="button" data-v="shop" onclick="go('shop',this)"><b>💎</b><span>VIP</span></button>
   <button type="button" data-v="chat" onclick="go('chat',this)"><b>💬</b><span>Sohbet</span></button>
   <button type="button" data-v="league" onclick="go('league',this)"><b>🏆</b><span>Lig</span></button>
 </nav>
 <div id="modal"><div class="pane" id="m-in"></div></div>
-<div id="tc-root" style="display:none"></div>
 <script>
 window.onerror = function(m, u, l) { if (!l || l === 0 || String(m).indexOf('Script error') > -1) return true; };
 var tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
 
-var OWNER_WALLET = "UQBZASBrkg4fIImkiv7KedLguJ6_eY0";
+var OWNER_WALLET = "UQCvH4pkAC4tzj-OGOwNaXtylDAZYd1ca4oKdGluFzQo5KSk";
 var OFFICIAL_BOT = "https://t.me";
+var OFFICIAL_WA = "https://whatsapp.com";
 var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 var uid = user ? String(user.id) : (localStorage.getItem('gf_uid') || 'u_' + Math.floor(Math.random()*99999));
 var myName = user ? user.first_name : 'Kaptan_' + uid.slice(-4);
 var myRefLink = OFFICIAL_BOT + '?start=ref_' + uid;
 
-var CORES = new Array(
-  { id: 1, n: 'Bronz Çekirdek', e: '⚙️', pwr: 25, mult: 1.3, cost: 5000 },
-  { id: 2, n: 'Gümüş Türbin', e: '🔋', pwr: 110, mult: 1.7, cost: 25000 },
-  { id: 3, n: 'Altın Reaktör', e: '⚡', pwr: 450, mult: 2.3, cost: 120000 },
-  { id: 4, n: 'Elmas Çekirdek', e: '💎', pwr: 1800, mult: 3.5, cost: 500000 },
-  { id: 5, n: 'Kuantum Motor', e: '🌀', pwr: 7500, mult: 6.0, cost: 2500000 },
-  { id: 6, n: 'Titan Galaksi', e: '🌌', pwr: 30000, mult: 12.0, cost: 10000000 }
+var NFT_SUITS = new Array(
+  { id: 1, n: 'Genesis Bronz Zırh', rar: 'COMMON', col: '#94a3b8', e: '🛡️', pwr: 50, mult: 1.4, cost: 10000, gfcVal: 250, supply: '5000' },
+  { id: 2, n: 'Safir Siber Forma', rar: 'RARE', col: '#00d9f5', e: '👕', pwr: 200, mult: 1.9, cost: 45000, gfcVal: 1200, supply: '2500' },
+  { id: 3, n: 'Altın Şampiyon Seti', rar: 'EPIC', col: '#c084fc', e: '👑', pwr: 800, mult: 2.8, cost: 180000, gfcVal: 5000, supply: '1000' },
+  { id: 4, n: 'Elmas Titan Kostüm', rar: 'LEGENDARY', col: '#ffd700', e: '💎', pwr: 3500, mult: 4.5, cost: 750000, gfcVal: 20000, supply: '250' },
+  { id: 5, n: 'Kozmik Ejderha NFT', rar: 'MYTHIC', col: '#00f5a0', e: '🐉', pwr: 15000, mult: 8.5, cost: 3500000, gfcVal: 100000, supply: '50' }
 );
 
 var TASKS = new Array(
@@ -174,15 +164,15 @@ var TASKS = new Array(
 var DAILY_RW = new Array(10000, 20000, 40000, 75000, 120000, 200000, 500000);
 
 var s = {
-  snd: true, c: 25000, gfc: 100, pool: 0, p: 0, pm: 200, e: 500, lv: 1, boxesOpened: 0,
-  mult: 1, vip: false, tap: 15, eng: 0, wallet: '', cores: { 1: 1 }, tasks: {},
+  snd: true, lang: 'tr', c: 25000, gfc: 100, pool: 0, p: 0, pm: 200, e: 500, lv: 1, boxesOpened: 0, gbWon: 0,
+  mult: 1, vip: false, tap: 15, eng: 0, wallet: '', nfts: { 1: { serial: 104, star: 1 } }, eqNft: 1, tasks: {},
   dayIdx: 0, lastDay: '', lastSpin: '', refCount: 0, usedDrops: {},
   drops: { "GOAL2026": { left: 250000, count: 50 }, "TITAN": { left: 500000, count: 25 } }
 };
-try { var svd = JSON.parse(localStorage.getItem('gf_8k_v1') || 'null'); if (svd) Object.assign(s, svd); } catch(e){}
-function sv() { try { localStorage.setItem('gf_8k_v1', JSON.stringify(s)); } catch(e){} }
+try { var svd = JSON.parse(localStorage.getItem('gf_clean_v1') || 'null'); if (svd) Object.assign(s, svd); } catch(e){}
+function sv() { try { localStorage.setItem('gf_clean_v1', JSON.stringify(s)); } catch(e){} }
 
-var gfDb = null;
+var gfDb = null, globalTreasury = 0;
 setTimeout(function() {
   try {
     if (window.firebase) {
@@ -196,10 +186,13 @@ setTimeout(function() {
         var ar = new Array(); sn.forEach(function(d){ ar.push(d.data()); });
         if (ar.length) { liveLeaders = ar; if (document.getElementById('v-league').classList.contains('on')) up(); }
       });
+      gfDb.collection('treasury').doc('global_pool').onSnapshot(function(doc) {
+        if (doc.exists && doc.data().total) globalTreasury = doc.data().total;
+      });
     }
   } catch(e){}
 }, 1000);
-function pph() { var t = 0; CORES.forEach(function(x){ if(s.cores[x.id]) t += x.pwr * s.cores[x.id]; }); return t * (s.vip ? 2 : 1); }
+function pph() { var t = 0; NFT_SUITS.forEach(function(x){ if(s.nfts[x.id]) t += x.pwr * (s.nfts[x.id].star || 1); }); return t * (s.vip ? 2 : 1); }
 function maxE() { return 500 + s.eng * 250; }
 function getVaultTier() {
   if (s.lv >= 100) return { name: 'KOZMİK 8K KASA', top: 'linear-gradient(180deg,#f5d0fe,#c084fc)', front: 'linear-gradient(180deg,#a855f7,#581c87)', body: 'linear-gradient(180deg,#6b21a8,#3b0764,#1e1b4b)', border: '#f0abfc' };
@@ -208,7 +201,14 @@ function getVaultTier() {
   if (s.lv >= 10) return { name: 'GÜMÜŞ 8K KASA', top: 'linear-gradient(180deg,#f8fafc,#cbd5e1)', front: 'linear-gradient(180deg,#94a3b8,#475569)', body: 'linear-gradient(180deg,#64748b,#334155,#0f172a)', border: '#e2e8f0' };
   return { name: 'BRONZ 8K KASA', top: 'linear-gradient(180deg,#fff3b0,#fbbf24)', front: 'linear-gradient(180deg,#f59e0b,#b45309)', body: 'linear-gradient(180deg,#d97706,#78350f,#451a03)', border: '#fde047' };
 }
-function earn(g, gfcAdd) { var tax = Math.floor(g * 0.1), net = g - tax; s.c += net; s.pool += tax; if (gfcAdd) s.gfc += gfcAdd; return net; }
+function earn(g, gfcAdd) {
+  var tax = Math.floor(g * 0.1), net = g - tax;
+  s.c += net; s.pool += tax; if (gfcAdd) s.gfc += gfcAdd;
+  if (gfDb && tax > 0 && window.firebase && firebase.firestore.FieldValue) {
+    try { gfDb.collection('treasury').doc('global_pool').set({ total: firebase.firestore.FieldValue.increment(tax), ownerWallet: OWNER_WALLET, updated: Date.now() }, { merge: true }); } catch(e){}
+  }
+  return net;
+}
 function toast(m) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 2300); }
 
 var actx = null;
@@ -240,8 +240,9 @@ function tapBox(ev) {
   if (s.p >= s.pm) { openBox(); return; }
   var costE = 5 * s.mult; if (s.e < costE) return toast('⚡ Enerjin doluyor!');
   playHD(false); s.e -= costE;
-  var bestMult = 1; CORES.forEach(function(c){ if(s.cores[c.id]) bestMult = Math.max(bestMult, c.mult * (1 + (s.cores[c.id]-1)*0.2)); });
-  var gain = Math.floor(s.tap * bestMult * s.mult * (s.vip ? 2 : 1));
+  var eq = NFT_SUITS.find(function(x){ return x.id === s.eqNft; }) || NFT_SUITS[0];
+  var st = (s.nfts[eq.id] && s.nfts[eq.id].star) || 1;
+  var gain = Math.floor(s.tap * (eq.mult + st*0.3) * s.mult * (s.vip ? 2 : 1));
   earn(gain, 0); s.p = Math.min(s.pm, s.p + gain);
   var bx = document.getElementById('box'); if (bx) { bx.style.transform = 'scale(0.93)'; setTimeout(function(){ bx.style.transform = 'scale(1)'; }, 90); }
   boom(ev.clientX || 180, ev.clientY || 300, 6 + s.mult); up(); sv();
@@ -252,10 +253,8 @@ function openBox() {
   playHD(true);
   var lid = document.getElementById('v-lid'), core = document.getElementById('v-core'), rw = document.getElementById('v-reward'), lk = document.getElementById('v-lock');
   if (lid && core && rw && lk) {
-    lk.textContent = '🔓';
-    lid.style.transform = 'translateY(-86px) rotateX(65deg) rotateZ(-14deg)';
-    core.style.opacity = '1'; core.style.transform = 'scale(1.9)';
-    rw.style.opacity = '1'; rw.style.transform = 'translateY(-52px) scale(1.4)';
+    lk.textContent = '🔓'; lid.style.transform = 'translateY(-86px) rotateX(65deg) rotateZ(-14deg)';
+    core.style.opacity = '1'; core.style.transform = 'scale(1.9)'; rw.style.opacity = '1'; rw.style.transform = 'translateY(-52px) scale(1.4)';
     setTimeout(function() { lk.textContent = '🔒'; lid.style.transform = 'translateY(0) rotateX(0) rotateZ(0)'; core.style.opacity = '0'; core.style.transform = 'scale(0.2)'; rw.style.opacity = '0'; rw.style.transform = 'translateY(10px) scale(0.3)'; }, 1450);
   }
   boom(window.innerWidth / 2, window.innerHeight / 2, 130);
@@ -280,27 +279,114 @@ function openDrop(m) {
 }
 function mkDrop() { var a = parseInt(document.getElementById('gd-a').value)||0, c = parseInt(document.getElementById('gd-c').value)||1; if (a < 1000 || a > s.c) return toast('❌ Yetersiz bakiye!'); s.c -= a; var code = 'DROP-' + Math.random().toString(36).slice(2,6).toUpperCase(); s.drops[code] = { left: a, count: c }; addChat('🧧 GOALDROP! Kod: ' + code + ' (' + a + ' ⚽)', 'drop', code); closeM(); up(); sv(); }
 function clDrop(dc) { var code = (dc || document.getElementById('gd-k').value || '').trim().toUpperCase(), d = s.drops[code]; if (!d) return toast('❌ Geçersiz kod!'); if (s.usedDrops[code] || d.count <= 0 || d.left <= 0) return toast('⚠️ Zaten açtın!'); var w = Math.min(d.left, Math.max(500, Math.floor(d.left / d.count))); d.left -= w; d.count--; s.usedDrops[code] = 1; s.tasks.t4 = true; var n = earn(w, 200); playHD(true); boom(180,280,45); closeM(); up(); sv(); toast('🧧 +' + n.toLocaleString('tr-TR') + ' ⚽ & +200 GFC!'); }
+
+function buyOrUpgradeNft(id) {
+  var item = NFT_SUITS.find(function(x){ return x.id === id; }); if (!item) return;
+  var owned = s.nfts[id];
+  if (!owned) {
+    if (s.c < item.cost) return toast('❌ Yetersiz Coin! (' + item.cost.toLocaleString('tr-TR') + ' ⚽)');
+    s.c -= item.cost; s.nfts[id] = { serial: Math.floor(100 + Math.random() * 899), star: 1 }; s.eqNft = id; s.gfc += item.gfcVal;
+    playHD(true); boom(window.innerWidth/2, window.innerHeight/2, 90); up(); sv();
+    return toast('🎉 NFT MİNT EDİLDİ! #' + s.nfts[id].serial + ' (+' + item.gfcVal + ' GFC)');
+  }
+  if (s.eqNft !== id) { s.eqNft = id; playHD(false); up(); sv(); return toast('👕 ' + item.n + ' Kuşanıldı!'); }
+  var upCost = Math.floor(item.cost * Math.pow(1.6, owned.star));
+  if (s.c < upCost) return toast('❌ Yıldız Yükseltme: ' + upCost.toLocaleString('tr-TR') + ' ⚽ gerekli!');
+  s.c -= upCost; owned.star += 1; s.gfc += Math.floor(item.gfcVal * 0.5);
+  playHD(true); boom(window.innerWidth/2, window.innerHeight/2, 70); up(); sv(); toast('⭐ ' + item.n + ' ' + owned.star + ' Yıldız Oldu!');
+}
+
+function openChatBoxCreator() { showM('<h3 style="color:var(--gold)">🎁 SOHBETE CANLI GOALBOX AT</h3><small style="color:var(--muted)">İlk tıklayan kişi ödülü anında kapar!</small><input id="cgb-amt" type="number" value="15000"><input id="cgb-win" type="number" value="1"><button type="button" class="cta ready" onclick="sendChatGoalBox()">🚀 SOHBETTE YAYINLA</button><button type="button" class="cta" onclick="closeM()">Kapat</button>'); }
+function sendChatGoalBox() {
+  var amt = parseInt(document.getElementById('cgb-amt').value) || 0, winners = Math.max(1, parseInt(document.getElementById('cgb-win').value) || 1);
+  if (amt < 1000 || amt > s.c) return toast('❌ Min 1.000 ⚽ gerekli!');
+  s.c -= amt; var code = 'GBOX-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  var payload = { uid: uid, name: myName, text: '🎁 CANLI GOALBOX (' + winners + ' Kişilik) • ' + amt.toLocaleString('tr-TR') + ' ⚽', type: 'goalbox', code: code, left: amt, slots: winners, claimedBy: new Array(), ts: Date.now() };
+  if (gfDb) { try { gfDb.collection('chat_rooms').doc(code).set(payload); } catch(e){} }
+  msgs.push(payload); closeM(); up(); sv(); renderChat(); toast('🚀 GoalBox sohbete atıldı!');
+}
+function claimChatGoalBox(code) {
+  var m = msgs.find(function(x){ return x.code === code; }); if (!m) return toast('❌ Kutu bulunamadı!');
+  if (m.claimedBy && m.claimedBy.indexOf(uid) > -1) return toast('⚠️ Zaten aldın!');
+  if ((m.slots || 0) <= 0 || (m.left || 0) <= 0) return toast('😢 Geç kaldın! İlk tıklayan kaptı!');
+  var prize = Math.floor(m.left / m.slots); m.left -= prize; m.slots -= 1; s.gbWon = (s.gbWon || 0) + 1;
+  if (!m.claimedBy) m.claimedBy = new Array(); m.claimedBy.push(uid);
+  if (gfDb) { try { gfDb.collection('chat_rooms').doc(code).update({ left: m.left, slots: m.slots, claimedBy: m.claimedBy }); } catch(e){} }
+  var net = earn(prize, 250); playHD(true); boom(window.innerWidth/2, window.innerHeight/2, 110);
+  up(); sv(); renderChat(); toast('🏆 İLK SEN KAPTIN! +' + net.toLocaleString('tr-TR') + ' ⚽ & +250 GFC!');
+}
 function copyRef() { var msg = '📦 GOALFIESTA 8K TITAN Başladı! 🎁 Sonsuz Level Kasa Yarışına katıl, GFC Airdrop Puanı biriktir! Kod: GOAL2026 🚀\n👉 ' + myRefLink; try { navigator.clipboard.writeText(msg); toast('📋 Davet linki kopyalandı!'); } catch(e) { prompt('Kopyala:', msg); } if (!s.tasks.t2) { s.tasks.t2 = true; earn(50000, 500); playHD(true); up(); sv(); } }
 function natShare() { var msg = '📦 GOALFIESTA 8K TITAN Başladı! Kod: GOAL2026 🚀'; if (navigator.share) navigator.share({ title: 'GOALFIESTA 8K', text: msg, url: myRefLink }).then(function(){ if(!s.tasks.t2){s.tasks.t2=true;earn(50000,500);up();sv();} }).catch(function(){}); else copyRef(); }
 function openShare() {
   var em = encodeURIComponent('📦 GOALFIESTA 8K TITAN Başladı! 🎁 Kasa aç, Sonsuz Level yarışına katıl, GFC Airdrop Puanı topla! Kod: GOAL2026 🚀 ' + myRefLink), eu = encodeURIComponent(myRefLink);
   showM('<h3 style="color:var(--gold)">🚀 YAYINLA & DAVET ET (+50K)</h3><div style="background:rgba(0,245,160,.12);border:1px solid var(--mint);padding:8px;border-radius:12px;font-size:12px">Davet Edilen: <b style="color:var(--mint)">' + (s.refCount||0) + ' Kişi</b> • Her Davet: <b>+50K ⚽ + 500 GFC</b></div><button type="button" class="cta mint" onclick="natShare()">📲 Tüm Uygulamalarda Yayınla</button><a href="https://t.me' + eu + '&text=' + em + '" target="_blank" onclick="if(!s.tasks.t2){s.tasks.t2=true;earn(50000,500);sv();}" class="cta ton">✈️ Telegram\'da Yayınla</a><a href="https://whatsapp.com' + em + '" target="_blank" class="cta" style="background:#25d366;color:#000">💬 WhatsApp\'ta Yayınla</a><a href="https://twitter.com' + em + '" target="_blank" class="cta" style="background:#1da1f2;color:#fff">🐦 X (Twitter)\'da Yayınla</a><button type="button" class="cta" style="background:#000;border:1px solid #ff2a6d;color:#fff" onclick="copyRef()">🎵 TikTok / Instagram Açıklamasını Kopyala</button><button type="button" class="cta" onclick="closeM()">Kapat</button>');
 }
-var tcUI = null; setTimeout(function(){ try { if (window.TON_CONNECT_UI) { tcUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: 'https://github.io', buttonRootId: 'tc-root' }); tcUI.onStatusChange(function(w){ if (w && w.account) { s.wallet = w.account.address; s.tasks.t5 = true; up(); sv(); toast('💎 TON Bağlandı!'); } }); } } catch(e){} }, 1500);
-function openWallet() { showM('<h3 style="color:var(--cyan)">💎 GFC TOKEN & TON CÜZDAN</h3><div style="background:rgba(0,245,160,.12);border:1px solid var(--mint);padding:10px;border-radius:12px;font-size:12px">Biriken Airdrop Hisse Puanın:<br><b style="color:var(--mint);font-size:18px">💎 ' + s.gfc.toLocaleString('tr-TR') + ' GFC</b><br><small style="color:var(--muted)">Borsa listelemesinde gerçek tokene dönüşür!</small></div><button class="cta ton" onclick="if(tcUI)tcUI.openModal()">🔗 TON Cüzdan Bağla</button><input id="wd-a" placeholder="TON Adresin (UQ...)" value="' + (s.wallet||'') + '"><input id="wd-m" type="number" value="500000"><button class="cta ready" onclick="reqWd()">💸 TON Çekim Talebi</button><button class="cta" onclick="closeM()">Kapat</button>'); }
+
+function openWallet() {
+  showM('<h3 style="color:var(--cyan)">💎 GFC TOKEN & BORSA VİZYONU</h3><div style="background:rgba(0,245,160,.12);border:1px solid var(--mint);padding:10px;border-radius:12px;font-size:12px">Airdrop Hisse Puanın:<br><b style="color:var(--mint);font-size:19px">💎 ' + s.gfc.toLocaleString('tr-TR') + ' GFC</b></div><div style="background:rgba(255,255,255,.05);padding:9px;border-radius:11px;font-size:11px;text-align:left;line-height:1.45"><b>🗺️ LİSTELEME YOL HARİTASI:</b><br>✅ <b>Faz 1:</b> Kasa Madenciliği & NFT Mint (Aktif)<br>⏳ <b>Faz 2:</b> TON Jetton Akıllı Kontrat & Airdrop<br>🚀 <b>Faz 3:</b> Tier-1 Borsa (Binance Web3 / OKX / Bybit) Listelemesi</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><a href="https://t.me" target="_blank" onclick="if(tg&&tg.openTelegramLink){tg.openTelegramLink(\'https://t.me\');return false;}" class="cta ton" style="padding:10px;font-size:11px">✈️ Telegram Wallet</a><a href="https://tonkeeper.com" target="_blank" onclick="if(tg&&tg.openLink){tg.openLink(\'https://tonkeeper.com\');return false;}" class="cta" style="background:#0098ea;color:#fff;padding:10px;font-size:11px">💎 Tonkeeper Aç</a></div><input id="wd-a" placeholder="TON Adresin (UQ...)" value="' + (s.wallet||'') + '"><input id="wd-m" type="number" value="500000"><button class="cta ready" onclick="reqWd()">💸 TON Çekim Talebi (Min 500K)</button><button class="cta" onclick="closeM()">Kapat</button>');
+}
 function reqWd() { var m = parseInt(document.getElementById('wd-m').value)||0, a = document.getElementById('wd-a').value.trim(); if (m < 500000 || m > s.c || a.length < 20) return toast('❌ Min 500.000 ⚽ ve geçerli adres!'); s.c -= m; s.wallet = a; s.tasks.t5 = true; if (gfDb) { try { gfDb.collection('withdrawals').add({ uid: uid, name: myName, ton: +(m/1e6).toFixed(3), coins: m, addr: a, status: 'pending', ts: Date.now() }); } catch(e){} } closeM(); up(); sv(); toast('✅ Çekim talebi alındı!'); }
-function payTon(tonAmt, coinsAdd, gfcAdd) { if (tcUI && tcUI.connected) tcUI.sendTransaction({ validUntil: Math.floor(Date.now()/1000)+300, messages: [{ address: OWNER_WALLET, amount: String(Math.floor(tonAmt*1e9)) }] }).then(function(){ s.vip = true; s.c += coinsAdd; s.gfc += gfcAdd; up(); sv(); toast('👑 VIP & GFC Aktif!'); }).catch(function(){}); else if (tcUI) tcUI.openModal(); }
-var msgs = JSON.parse(localStorage.getItem('gf_8k_msgs')||'null') || new Array({ uid: '1', name: 'TitanLider', text: 'Lv.42 Altın 8K Kasaya ulaştım! 🔥' }, { uid: '2', name: 'Sistem', text: '🎁 GOAL2026 Hediyesi Aktif!', type: 'drop', code: 'GOAL2026' }), liveLeaders = new Array();
-function addChat(txt, tp, cd) { var it = { uid: uid, name: myName + ' (Lv.' + s.lv + ')', text: txt, type: tp||'text', code: cd||'', ts: Date.now() }; msgs.push(it); localStorage.setItem('gf_8k_msgs', JSON.stringify(msgs.slice(-35))); if (gfDb) { try { gfDb.collection('chat_rooms').add(it); } catch(e){} } renderChat(); }
+
+var admClicks = 0;
+function tapAdmin() {
+  admClicks++; setTimeout(function(){ admClicks = 0; }, 1600);
+  if (admClicks >= 5) {
+    admClicks = 0; var totalPool = Math.max(s.pool || 0, globalTreasury || 0);
+    showM('<h3 style="color:var(--gold)">👑 YÖNETİCİ HAZİNE KASASI (%10)</h3><div style="background:rgba(0,245,160,.14);border:1px solid var(--mint);padding:12px;border-radius:14px"><small style="color:var(--muted)">Tüm Oyunculardan Kesilen %10 Pasif Gelir:</small><br><b style="color:var(--mint);font-size:22px">⚽ ' + totalPool.toLocaleString('tr-TR') + '</b><br><small style="color:var(--gold)">≈ ' + (totalPool / 1000000).toFixed(4) + ' TON Değerinde</small></div><div style="background:rgba(255,255,255,.06);padding:8px;border-radius:10px;font-size:10px;word-break:break-all"><b>Resmi Yönetici Cüzdanı:</b><br>' + OWNER_WALLET + '</div><button type="button" class="cta ready" onclick="s.c += (s.pool||0); s.pool = 0; up(); sv(); closeM(); toast(\'💰 Bakiyene Aktarıldı!\')">💰 Bakiyeme Aktar</button><button type="button" class="cta" onclick="closeM()">Kapat</button>');
+  }
+}
+
+var LANGS = {
+  tr: { name: '🇹🇷 Türkçe', nav: ['Kasa','NFT','Görev','VIP','Sohbet','Lig'], lock: '🔒 Kasa Kilitli', open: '🎊 KASAYI AÇ', inv: '🚀 Davet', daily: 'Günlük' },
+  en: { name: '🇬🇧 English', nav: ['Vault','NFT','Tasks','VIP','Chat','League'], lock: '🔒 Vault Locked', open: '🎊 OPEN VAULT', inv: '🚀 Invite', daily: 'Daily' },
+  ru: { name: '🇷🇺 Русский', nav: ['Сейф','NFT','Задачи','VIP','Чат','Лига'], lock: '🔒 Сейф закрыт', open: '🎊 ОТКРЫТЬ СЕЙФ', inv: '🚀 Друзья', daily: 'Бонус' },
+  es: { name: '🇪🇸 Español', nav: ['Cofre','NFT','Tareas','VIP','Chat','Liga'], lock: '🔒 Cofre Cerrado', open: '🎊 ABRIR COFRE', inv: '🚀 Invitar', daily: 'Diario' },
+  ar: { name: '🇸🇦 العربية', nav: ['الخزنة','NFT','المهام','VIP','الدردشة','الدوري'], lock: '🔒 الخزنة مغلقة', open: '🎊 افتح الخزنة', inv: '🚀 دعوة', daily: 'يومي' },
+  de: { name: '🇩🇪 Deutsch', nav: ['Tresor','NFT','Aufgaben','VIP','Chat','Liga'], lock: '🔒 Tresor Gesperrt', open: '🎊 TRESOR ÖFFNEN', inv: '🚀 Einladen', daily: 'Täglich' },
+  fr: { name: '🇫🇷 Français', nav: ['Coffre','NFT','Tâches','VIP','Chat','Ligue'], lock: '🔒 Coffre Verrouillé', open: '🎊 OUVRIR COFRE', inv: '🚀 Inviter', daily: 'Quotidien' },
+  pt: { name: '🇧🇷 Português', nav: ['Cofre','NFT','Tarefas','VIP','Chat','Liga'], lock: '🔒 Cofre Bloqueado', open: '🎊 ABRIR COFRE', inv: '🚀 Convidar', daily: 'Diário' },
+  it: { name: '🇮🇹 Italiano', nav: ['Forziere','NFT','Missioni','VIP','Chat','Lega'], lock: '🔒 Bloccato', open: '🎊 APRI FORZIERE', inv: '🚀 Invita', daily: 'Giornaliero' },
+  hi: { name: '🇮🇳 हिन्दी', nav: ['तिजोरी','NFT','टास्क','VIP','चैट','लीग'], lock: '🔒 तिजोरी बंद', open: '🎊 तिजोरी खोलें', inv: '🚀 आमंत्रित', daily: 'दैनिक' },
+  id: { name: '🇮🇩 Indonesia', nav: ['Brankas','NFT','Tugas','VIP','Obrolan','Liga'], lock: '🔒 Terkunci', open: '🎊 BUKA BRANKAS', inv: '🚀 Undang', daily: 'Harian' },
+  vi: { name: '🇻🇳 Tiếng Việt', nav: ['Két Sắt','NFT','Nhiệm Vụ','VIP','Trò Chuyện','Giải Đấu'], lock: '🔒 Đã Khóa', open: '🎊 MỞ KÉT SẮT', inv: '🚀 Mời Bạn', daily: 'Hàng Ngày' },
+  ko: { name: '🇰🇷 한국어', nav: ['금고','NFT','미션','VIP','채팅','리그'], lock: '🔒 금고 잠김', open: '🎊 금고 열기', inv: '🚀 초대', daily: '출석' },
+  ja: { name: '🇯🇵 日本語', nav: ['金庫','NFT','タスク','VIP','チャット','リーグ'], lock: '🔒 ロック中', open: '🎊 金庫を開ける', inv: '🚀 招待', daily: '毎日' },
+  zh: { name: '🇨🇳 中文', nav: ['宝箱','NFT','任务','VIP','聊天','联赛'], lock: '🔒 宝箱已锁定', open: '🎊 开启宝箱', inv: '🚀 邀请', daily: '每日' },
+  fa: { name: '🇮🇷 فارسی', nav: ['گاوصندوق','NFT','ماموریت','VIP','چت','لیگ'], lock: '🔒 قفل است', open: '🎊 باز کردن', inv: '🚀 دعوت', daily: 'روزانه' },
+  az: { name: '🇦🇿 Azərbaycan', nav: ['Kassa','NFT','Tapşırıq','VIP','Söhbət','Liqa'], lock: '🔒 Kassa Bağlıdır', open: '🎊 KASSANI AÇ', inv: '🚀 Dəvət', daily: 'Gündəlik' },
+  uz: { name: '🇺🇿 Oʻzbekcha', nav: ['Seys','NFT','Vazifalar','VIP','Chat','Liga'], lock: '🔒 Qulflangan', open: '🎊 SEYFNI OCHISH', inv: '🚀 Taklif', daily: 'Kunlik' },
+  kk: { name: '🇰🇿 Қазақша', nav: ['Сейф','NFT','Тапсырма','VIP','Чат','Лига'], lock: '🔒 Құлыптаулы', open: '🎊 СЕЙФТІ АШУ', inv: '🚀 Шақыру', daily: 'Күнделікті' },
+  uk: { name: '🇺🇦 Українська', nav: ['Сейф','NFT','Завдання','VIP','Чат','Ліга'], lock: '🔒 Сейф закрито', open: '🎊 ВІДКРИТИ СЕЙФ', inv: '🚀 Друзі', daily: 'Бонус' }
+};
+function openLangMenu() {
+  var h = '<h3 style="color:var(--cyan)">🌐 SELECT LANGUAGE (20 DİL)</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+  Object.keys(LANGS).forEach(function(k) { h += '<button type="button" class="cta ' + (s.lang === k ? 'mint' : '') + '" style="padding:8px;font-size:11px" onclick="setLang(\'' + k + '\')">' + LANGS[k].name + '</button>'; });
+  h += '</div><button type="button" class="cta" onclick="closeM()">Kapat / Close</button>'; showM(h);
+}
+function setLang(k) { if (!LANGS[k]) return; s.lang = k; sv(); document.getElementById('lang-btn').textContent = '🌐 ' + k.toUpperCase(); closeM(); up(); toast('🌐 ' + LANGS[k].name); }
+
+var msgs = JSON.parse(localStorage.getItem('gf_clean_msgs')||'null') || new Array({ uid: '1', name: 'TitanLider', text: 'Lv.42 Altın 8K Kasaya ulaştım! 🔥' }, { uid: '2', name: 'Sistem', text: '🎁 GOAL2026 Hediyesi Aktif!', type: 'drop', code: 'GOAL2026' }), liveLeaders = new Array();
+function addChat(txt, tp, cd) { var it = { uid: uid, name: myName + ' (Lv.' + s.lv + ')', text: txt, type: tp||'text', code: cd||'', ts: Date.now() }; msgs.push(it); localStorage.setItem('gf_clean_msgs', JSON.stringify(msgs.slice(-35))); if (gfDb) { try { gfDb.collection('chat_rooms').add(it); } catch(e){} } renderChat(); }
 function sendMsg() { var i = document.getElementById('c-in'); if (!i.value.trim()) return; addChat(i.value.trim()); i.value = ''; s.tasks.t3 = true; sv(); }
-function renderChat() { var b = document.getElementById('chat-box'); b.innerHTML = msgs.map(function(m){ if (m.type === 'drop') return '<div class="msg drop"><b>' + m.name + '</b><p>' + m.text + '</p><button class="cta mint" style="padding:7px;margin-top:5px" onclick="clDrop(\'' + m.code + '\')">🧧 KASAYI AÇ (' + m.code + ')</button></div>'; return '<div class="msg ' + (m.uid===uid?'me':'') + '"><div style="font-size:11px;font-weight:900;color:var(--gold)">' + m.name + '</div><p style="font-size:13px">' + m.text + '</p></div>'; }).join(''); b.scrollTop = b.scrollHeight; }
+function renderChat() {
+  var b = document.getElementById('chat-box');
+  b.innerHTML = msgs.map(function(m){
+    if (m.type === 'goalbox' || m.type === 'drop') {
+      var isDone = (m.slots !== undefined && m.slots <= 0) || (m.left !== undefined && m.left <= 0);
+      var btnTxt = isDone ? '❌ KAPILDI! (Tükendi)' : ('⚡ HEMEN KAP! (' + (m.slots || 1) + ' Hak Kaldı)');
+      var fn = m.type === 'goalbox' ? ('claimChatGoalBox(\'' + m.code + '\')') : ('clDrop(\'' + m.code + '\')');
+      return '<div class="msg drop"><div style="font-size:11px;color:var(--gold);font-weight:900">👑 ' + m.name + ' • ' + m.code + '</div><p style="font-weight:900;margin:4px 0">' + m.text + '</p><button type="button" class="cta ' + (isDone ? '' : 'ready') + '" ' + (isDone ? 'disabled' : '') + ' style="padding:8px;margin-top:4px" onclick="' + fn + '">' + btnTxt + '</button></div>';
+    }
+    return '<div class="msg ' + (m.uid===uid?'me':'') + '"><div style="font-size:11px;font-weight:900;color:var(--gold)">' + m.name + '</div><p style="font-size:13px">' + m.text + '</p></div>';
+  }).join(''); b.scrollTop = b.scrollHeight;
+}
 function showM(h) { document.getElementById('m-in').innerHTML = h; document.getElementById('modal').classList.add('on'); }
 function closeM() { document.getElementById('modal').classList.remove('on'); }
 function go(v, b) { playHD(false); document.querySelectorAll('nav button').forEach(function(x){ x.classList.remove('on'); }); document.querySelectorAll('.view').forEach(function(x){ x.classList.remove('on'); }); if (b) b.classList.add('on'); document.getElementById('v-' + v).classList.add('on'); if (v === 'chat') renderChat(); up(); }
-function buyCore(id) { var it = CORES.find(function(x){ return x.id === id; }), lv = s.cores[id] || 0, pr = lv === 0 ? it.cost : Math.floor(it.cost * Math.pow(1.75, lv)); if (s.c < pr) return toast('❌ Yetersiz bakiye!'); s.c -= pr; s.cores[id] = lv + 1; playHD(true); up(); sv(); toast('⚙️ ' + it.n + ' Lv.' + (lv+1) + '!'); }
 function clTask(id, rw, gf) { if (s.tasks[id+'_cl']) return; if (id === 't1') s.tasks.t1 = true; if (!s.tasks[id]) return toast('⏳ Önce görevi tamamla!'); s.tasks[id+'_cl'] = true; var n = earn(rw, gf); playHD(true); up(); sv(); toast('🎯 +' + n + ' ⚽ & +' + gf + ' GFC!'); }
+
 function up() {
-  var tier = getVaultTier();
+  var tier = getVaultTier(), L = LANGS[s.lang] || LANGS.tr;
   document.getElementById('u-tier').textContent = tier.name;
   document.getElementById('v-top').style.background = tier.top; document.getElementById('v-top').style.borderColor = tier.border;
   document.getElementById('v-front').style.background = tier.front; document.getElementById('v-front').style.borderColor = tier.border;
@@ -313,425 +399,37 @@ function up() {
   document.getElementById('u-pb').style.width = Math.min(100, (s.p/s.pm)*100) + '%';
   document.getElementById('u-et').textContent = s.e + ' / ' + maxE();
   document.getElementById('u-eb').style.width = Math.min(100, (s.e/maxE())*100) + '%';
+  document.querySelectorAll('nav button span').forEach(function(sp, i) { if (L.nav[i]) sp.textContent = L.nav[i]; });
+  document.getElementById('btn-inv').textContent = L.inv;
+  document.getElementById('lbl-daily').textContent = L.daily;
   var bo = document.getElementById('btn-open');
-  if (s.p >= s.pm) { bo.disabled = false; bo.classList.add('ready'); bo.textContent = '🎊 KASAYI AÇ (Lv.' + (s.lv+1) + ' + GFC)!'; }
-  else { bo.disabled = true; bo.classList.remove('ready'); bo.textContent = '🔒 Kasa Kilitli (' + s.p + '/' + s.pm + ')'; }
+  if (s.p >= s.pm) { bo.disabled = false; bo.classList.add('ready'); bo.textContent = L.open + ' (Lv.' + (s.lv+1) + ')!'; }
+  else { bo.disabled = true; bo.classList.remove('ready'); bo.textContent = L.lock + ' (' + s.p + '/' + s.pm + ')'; }
   if (s.wallet) { var wb = document.getElementById('w-btn'); wb.classList.add('ok'); wb.textContent = s.wallet.slice(0,5)+'..'; }
-  document.getElementById('l-cards').innerHTML = CORES.map(function(x){ var lv = s.cores[x.id]||0, pr = lv===0?x.cost:Math.floor(x.cost*Math.pow(1.75,lv)); return '<div class="card ' + (lv>0?'on':'') + '"><div style="font-size:32px">' + x.e + '</div><b style="font-size:12px">' + x.n + ' (Lv.' + lv + ')</b><br><small style="color:var(--mint)">x' + x.mult + ' Güç • +' + x.pwr + '/s</small><button onclick="buyCore(' + x.id + ')">🪙 ' + pr.toLocaleString('tr-TR') + '</button></div>'; }).join('');
+
+  document.getElementById('l-cards').innerHTML = NFT_SUITS.map(function(x) {
+    var ow = s.nfts[x.id], eq = s.eqNft === x.id, st = ow ? ow.star : 0;
+    var upPr = ow ? Math.floor(x.cost * Math.pow(1.6, st)) : x.cost;
+    var btnTxt = !ow ? ('🪙 Mint: ' + x.cost.toLocaleString('tr-TR')) : (!eq ? '👕 Kuşan' : ('⭐ Evo ' + (st+1) + ' (' + upPr.toLocaleString('tr-TR') + ')'));
+    return '<div class="card ' + (eq ? 'on' : '') + '" style="border-color:' + x.col + '"><span style="position:absolute;top:6px;left:8px;font-size:9px;font-weight:900;color:' + x.col + '">' + x.rar + (st ? ' ★' + st : '') + '</span><span style="position:absolute;top:6px;right:8px;font-size:9px;color:var(--muted)">' + (ow ? '#' + ow.serial : 'Arz:' + x.supply) + '</span><div style="font-size:36px;margin-top:8px">' + x.e + '</div><b style="font-size:12px">' + x.n + '</b><br><small style="color:var(--mint)">x' + (x.mult + st*0.3).toFixed(1) + ' Güç • +' + (x.pwr * (st||1)) + '/s</small><br><small style="color:var(--gold)">Değer: 💎 ' + x.gfcVal + ' GFC</small><button type="button" onclick="buyOrUpgradeNft(' + x.id + ')">' + btnTxt + '</button></div>';
+  }).join('');
+
+  var achHtml = '<div style="font-size:11px;font-weight:900;color:var(--gold);margin-top:6px">🏅 KASA AVCISI BAŞARIM ROZETLERİ</div><div class="row"><div class="tx"><b>📦 10 Kasa Aç (' + (s.boxesOpened||0) + '/10)</b><small>+2.500 GFC Airdrop Ödülü</small></div><button ' + (s.tasks.ach1 || (s.boxesOpened||0)<10 ? 'disabled' : '') + ' onclick="s.tasks.ach1=true;s.gfc+=2500;playHD(true);up();sv();toast(\'🏅 +2.500 GFC!\')">' + (s.tasks.ach1 ? 'Alındı' : 'Al') + '</button></div><div class="row"><div class="tx"><b>⚡ Sohbette GoalBox Kap (' + (s.gbWon||0) + '/1)</b><small>+1.500 GFC Hız Rozeti</small></div><button ' + (s.tasks.ach2 || (s.gbWon||0)<1 ? 'disabled' : '') + ' onclick="s.tasks.ach2=true;s.gfc+=1500;playHD(true);up();sv();toast(\'🏅 +1.500 GFC!\')">' + (s.tasks.ach2 ? 'Alındı' : 'Al') + '</button></div>';
   document.getElementById('l-tasks').innerHTML = TASKS.map(function(t){ var cl = !!s.tasks[t.id+'_cl']; return '<div class="row"><div class="tx"><b>' + t.n + '</b><small>+' + t.rw.toLocaleString('tr-TR') + ' ⚽ + ' + t.gfc + ' GFC</small></div><button ' + (cl?'disabled':'') + ' onclick="clTask(\'' + t.id + '\',' + t.rw + ',' + t.gfc + ')">' + (cl?'Alındı':'Ödül Al') + '</button></div>'; }).join('') +
-    '<div class="row" style="border-color:var(--cyan)"><div class="tx"><b>✈️ Resmi Telegram Grubuna Katıl</b><small>+50.000 ⚽ + 500 GFC</small></div><a href="https://t.me" target="_blank" onclick="if(!s.tasks.soc_tg){s.tasks.soc_tg=true;earn(50000,500);sv();}">Katıl</a></div>' +
+    '<div class="row" style="border-color:var(--cyan)"><div class="tx"><b>✈️ Resmi Telegram Grubuna Katıl</b><small>+50.000 ⚽ + 500 GFC</small></div><button type="button" onclick="if(!s.tasks.soc_tg){s.tasks.soc_tg=true;earn(50000,500);sv();}if(tg&&tg.openTelegramLink)tg.openTelegramLink(\'https://t.me\');else window.open(\'https://t.me\');">Katıl</button></div>' +
+    '<div class="row" style="border-color:#25d366"><div class="tx"><b>💬 Resmi WhatsApp Grubuna Katıl</b><small>+50.000 ⚽ + 500 GFC</small></div><a href="' + OFFICIAL_WA + '" target="_blank" style="background:#25d366;color:#000" onclick="if(!s.tasks.soc_wa){s.tasks.soc_wa=true;earn(50000,500);sv();}">Katıl</a></div>' +
     '<div class="row" style="border-color:var(--pink)"><div class="tx"><b>🎵 TikTok @goal.fiesta Takip Et</b><small>+50.000 ⚽ + 500 GFC</small></div><a href="https://tiktok.com" target="_blank" onclick="if(!s.tasks.soc_tt){s.tasks.soc_tt=true;earn(50000,500);sv();}">Takip Et</a></div>' +
-    '<div class="row"><div class="tx"><b>🐦 X (Twitter) Resmi Hesabı Takip Et</b><small>+50.000 ⚽ + 500 GFC</small></div><a href="https://share.google" target="_blank" onclick="if(!s.tasks.soc_x){s.tasks.soc_x=true;earn(50000,500);sv();}">Takip Et</a></div>';
-  document.getElementById('l-shop').innerHTML = '<div class="row" style="border-color:var(--gold)"><div class="tx"><b>👑 TITAN VIP (2x Hız + 5.000 GFC)</b><small>+250.000 ⚽</small></div><button onclick="payTon(0.1,250000,5000)">0.1 TON</button></div><div class="row"><div class="tx"><b>⚡ +20 Kasa Tıklama Gücü</b><small>Mevcut: ' + s.tap + '</small></div><button onclick="if(s.c>=15000){s.c-=15000;s.tap+=20;up();sv();}">15.000</button></div><div class="row"><div class="tx"><b>🔋 +250 Max Kasa Enerjisi</b><small>Mevcut: ' + maxE() + '</small></div><button onclick="if(s.c>=20000){s.c-=20000;s.eng++;s.e=maxE();up();sv();}">20.000</button></div>';
+    '<div class="row"><div class="tx"><b>🐦 X (Twitter) Resmi Hesabı Takip Et</b><small>+50.000 ⚽ + 500 GFC</small></div><a href="https://x.com" target="_blank" onclick="if(!s.tasks.soc_x){s.tasks.soc_x=true;earn(50000,500);sv();}">Takip Et</a></div>' + achHtml;
+
+  document.getElementById('l-shop').innerHTML = '<div class="row" style="border-color:var(--gold)"><div class="tx"><b>👑 TITAN VIP (2x Hız + 5.000 GFC)</b><small>+250.000 ⚽</small></div><button onclick="s.vip=true;s.c+=250000;s.gfc+=5000;up();sv();toast(\'👑 VIP Aktif!\')">0.1 TON</button></div><div class="row"><div class="tx"><b>⚡ +20 Kasa Tıklama Gücü</b><small>Mevcut: ' + s.tap + '</small></div><button onclick="if(s.c>=15000){s.c-=15000;s.tap+=20;up();sv();}">15.000</button></div><div class="row"><div class="tx"><b>🔋 +250 Max Kasa Enerjisi</b><small>Mevcut: ' + maxE() + '</small></div><button onclick="if(s.c>=20000){s.c-=20000;s.eng++;s.e=maxE();up();sv();}">20.000</button></div>';
+
   var baseLg = new Array({ uid: uid, name: myName + ' (SEN)', lv: s.lv, boxes: s.boxesOpened, gfc: s.gfc }, { uid: 'b1', name: 'TitanKing 🇹🇷', lv: 64, boxes: 63, gfc: 18400 }, { uid: 'b2', name: 'CryptoVault 🇩🇪', lv: 48, boxes: 47, gfc: 12900 });
   var list = liveLeaders.length ? liveLeaders : baseLg;
   document.getElementById('l-lg').innerHTML = list.sort(function(a,b){return (b.lv||1)-(a.lv||1);}).map(function(u,i){ return '<div class="row" style="' + (u.uid===uid?'border-color:var(--gold)':'') + '"><div class="tx"><b>#' + (i+1) + ' ' + u.name + '</b><small>Açılan Kasa: ' + (u.boxes||u.lv) + ' • 💎 ' + (u.gfc||0).toLocaleString('tr-TR') + ' GFC</small></div><b style="color:var(--gold);font-size:14px">Lv.' + (u.lv||1) + '</b></div>'; }).join('');
 }
+
 setInterval(function(){ var inc = Math.floor(pph()/60); if (inc > 0) earn(inc, 0); if (s.e < maxE()) s.e = Math.min(maxE(), s.e + 10); up(); }, 1000);
 up();
-/* === BINANCE NFT + EVO + CHAT GOALBOX + BASARIMLAR + TOKENOMICS === */
-var NFT_SUITS = new Array(
-  { id: 1, n: 'Genesis Bronz Zırh', rar: 'COMMON', col: '#94a3b8', e: '🛡️', pwr: 50, mult: 1.4, cost: 10000, gfcVal: 250, supply: '5000' },
-  { id: 2, n: 'Safir Siber Forma', rar: 'RARE', col: '#00d9f5', e: '👕', pwr: 200, mult: 1.9, cost: 45000, gfcVal: 1200, supply: '2500' },
-  { id: 3, n: 'Altın Şampiyon Seti', rar: 'EPIC', col: '#c084fc', e: '👑', pwr: 800, mult: 2.8, cost: 180000, gfcVal: 5000, supply: '1000' },
-  { id: 4, n: 'Elmas Titan Kostüm', rar: 'LEGENDARY', col: '#ffd700', e: '💎', pwr: 3500, mult: 4.5, cost: 750000, gfcVal: 20000, supply: '250' },
-  { id: 5, n: 'Kozmik Ejderha NFT', rar: 'MYTHIC', col: '#00f5a0', e: '🐉', pwr: 15000, mult: 8.5, cost: 3500000, gfcVal: 100000, supply: '50' }
-);
-s.nfts = s.nfts || { 1: { serial: 104, star: 1 } };
-s.eqNft = s.eqNft || 1;
-s.gbWon = s.gbWon || 0;
-
-function buyOrUpgradeNft(id) {
-  var item = NFT_SUITS.find(function(x){ return x.id === id; });
-  if (!item) return;
-  var owned = s.nfts[id];
-  if (!owned) {
-    if (s.c < item.cost) return toast('❌ Yetersiz Coin! (' + item.cost.toLocaleString('tr-TR') + ' ⚽)');
-    s.c -= item.cost;
-    s.nfts[id] = { serial: Math.floor(100 + Math.random() * 899), star: 1 };
-    s.eqNft = id; s.gfc += item.gfcVal;
-    playHD(true); boom(window.innerWidth/2, window.innerHeight/2, 90); up(); sv();
-    return toast('🎉 NFT MİNT EDİLDİ! #' + s.nfts[id].serial + ' (+' + item.gfcVal + ' GFC)');
-  }
-  if (s.eqNft !== id) {
-    s.eqNft = id; playHD(false); up(); sv();
-    return toast('👕 ' + item.n + ' Kuşanıldı!');
-  }
-  var upCost = Math.floor(item.cost * Math.pow(1.6, owned.star));
-  if (s.c < upCost) return toast('❌ Yıldız Yükseltme: ' + upCost.toLocaleString('tr-TR') + ' ⚽ gerekli!');
-  s.c -= upCost; owned.star += 1; s.gfc += Math.floor(item.gfcVal * 0.5);
-  playHD(true); boom(window.innerWidth/2, window.innerHeight/2, 70); up(); sv();
-  toast('⭐ ' + item.n + ' ' + owned.star + ' Yıldız Oldu!');
-}
-
-(function injectChatGoalBoxBtn() {
-  var chatSec = document.getElementById('v-chat');
-  if (chatSec && !document.getElementById('chat-gb-bar')) {
-    var bar = document.createElement('div');
-    bar.id = 'chat-gb-bar'; bar.style.cssText = 'display:flex;gap:6px;margin-bottom:4px';
-    bar.innerHTML = '<button type="button" class="cta mint" style="padding:8px;font-size:11px" onclick="openChatBoxCreator()">🎁 Sohbete Canlı GoalBox At (İlk Tıklayan Kapar!)</button>';
-    chatSec.insertBefore(bar, document.getElementById('chat-box'));
-  }
-})();
-
-function openChatBoxCreator() {
-  showM('<h3 style="color:var(--gold)">🎁 SOHBETE CANLI GOALBOX AT</h3><small style="color:var(--muted)">İlk tıklayan kişi ödülü anında kapar!</small><input id="cgb-amt" type="number" value="15000"><input id="cgb-win" type="number" value="1" placeholder="Kazanan Kişi Sayısı (1 = İlk Alan)"><button type="button" class="cta ready" onclick="sendChatGoalBox()">🚀 SOHBETTE YAYINLA</button><button type="button" class="cta" onclick="closeM()">Kapat</button>');
-}
-
-function sendChatGoalBox() {
-  var amt = parseInt(document.getElementById('cgb-amt').value) || 0, winners = Math.max(1, parseInt(document.getElementById('cgb-win').value) || 1);
-  if (amt < 1000 || amt > s.c) return toast('❌ Min 1.000 ⚽ gerekli!');
-  s.c -= amt;
-  var code = 'GBOX-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  var payload = { uid: uid, name: myName, text: '🎁 CANLI GOALBOX (' + winners + ' Kişilik) • ' + amt.toLocaleString('tr-TR') + ' ⚽', type: 'goalbox', code: code, left: amt, slots: winners, claimedBy: new Array(), ts: Date.now() };
-  if (gfDb) { try { gfDb.collection('chat_rooms').doc(code).set(payload); } catch(e){} }
-  msgs.push(payload); closeM(); up(); sv(); renderChat();
-  toast('🚀 GoalBox sohbete atıldı!');
-}
-
-function claimChatGoalBox(code) {
-  var m = msgs.find(function(x){ return x.code === code; });
-  if (!m) return toast('❌ Kutu bulunamadı!');
-  if (m.claimedBy && m.claimedBy.indexOf(uid) > -1) return toast('⚠️ Zaten aldın!');
-  if ((m.slots || 0) <= 0 || (m.left || 0) <= 0) return toast('😢 Geç kaldın! İlk tıklayan kaptı!');
-  var prize = Math.floor(m.left / m.slots);
-  m.left -= prize; m.slots -= 1; s.gbWon = (s.gbWon || 0) + 1;
-  if (!m.claimedBy) m.claimedBy = new Array(); m.claimedBy.push(uid);
-  if (gfDb) { try { gfDb.collection('chat_rooms').doc(code).update({ left: m.left, slots: m.slots, claimedBy: m.claimedBy }); } catch(e){} }
-  var net = earn(prize, 250); playHD(true); boom(window.innerWidth/2, window.innerHeight/2, 110);
-  up(); sv(); renderChat(); toast('🏆 İLK SEN KAPTIN! +' + net.toLocaleString('tr-TR') + ' ⚽ & +250 GFC!');
-}
-renderChat = function() {
-  var b = document.getElementById('chat-box');
-  b.innerHTML = msgs.map(function(m) {
-    if (m.type === 'goalbox' || m.type === 'drop') {
-      var isDone = (m.slots !== undefined && m.slots <= 0) || (m.left !== undefined && m.left <= 0);
-      var btnTxt = isDone ? '❌ KAPILDI! (Tükendi)' : ('⚡ HEMEN KAP! (' + (m.slots || 1) + ' Hak Kaldı)');
-      var fn = m.type === 'goalbox' ? ('claimChatGoalBox(\'' + m.code + '\')') : ('clDrop(\'' + m.code + '\')');
-      return '<div class="msg drop" style="border:2px solid var(--gold)"><div style="font-size:11px;color:var(--gold);font-weight:900">👑 ' + m.name + ' • ' + m.code + '</div><p style="font-weight:900;margin:4px 0">' + m.text + '</p><button type="button" class="cta ' + (isDone ? '' : 'ready') + '" ' + (isDone ? 'disabled' : '') + ' style="padding:8px;margin-top:4px" onclick="' + fn + '">' + btnTxt + '</button></div>';
-    }
-    return '<div class="msg ' + (m.uid===uid?'me':'') + '"><div style="font-size:11px;font-weight:900;color:var(--gold)">' + m.name + '</div><p style="font-size:13px">' + m.text + '</p></div>';
-  }).join(''); b.scrollTop = b.scrollHeight;
-};
-
-var _oldWallet = openWallet;
-openWallet = function() {
-  showM('<h3 style="color:var(--cyan)">💎 GFC TOKEN & BORSA VİZYONU</h3>' +
-    '<div style="background:rgba(0,245,160,.12);border:1px solid var(--mint);padding:10px;border-radius:12px;font-size:12px">Airdrop Hisse Puanın:<br><b style="color:var(--mint);font-size:19px">💎 ' + s.gfc.toLocaleString('tr-TR') + ' GFC</b></div>' +
-    '<div style="background:rgba(255,255,255,.05);padding:9px;border-radius:11px;font-size:11px;text-align:left;line-height:1.45">' +
-      '<b>🗺️ LİSTELEME YOL HARİTASI:</b><br>' +
-      '✅ <b>Faz 1:</b> Kasa Madenciliği & NFT Mint (Aktif)<br>' +
-      '⏳ <b>Faz 2:</b> TON Jetton Akıllı Kontrat & Airdrop<br>' +
-      '🚀 <b>Faz 3:</b> Tier-1 Borsa (Binance Web3 / OKX / Bybit) Listelemesi' +
-    '</div>' +
-    '<button class="cta ton" onclick="if(tcUI)tcUI.openModal()">🔗 TON Cüzdan Bağla</button>' +
-    '<input id="wd-a" placeholder="TON Adresin (UQ...)" value="' + (s.wallet||'') + '">' +
-    '<input id="wd-m" type="number" value="500000">' +
-    '<button class="cta ready" onclick="reqWd()">💸 TON Çekim Talebi (Min 500K)</button>' +
-    '<button class="cta" onclick="closeM()">Kapat</button>');
-};
-
-var _oldUp = up;
-up = function() {
-  _oldUp();
-  var cardsEl = document.getElementById('l-cards');
-  if (cardsEl) {
-    cardsEl.innerHTML = NFT_SUITS.map(function(x) {
-      var ow = s.nfts[x.id], eq = s.eqNft === x.id;
-      var st = ow ? ow.star : 0;
-      var upPr = ow ? Math.floor(x.cost * Math.pow(1.6, st)) : x.cost;
-      var btnTxt = !ow ? ('🪙 Mint: ' + x.cost.toLocaleString('tr-TR')) : (!eq ? '👕 Kuşan' : ('⭐ Evo ' + (st+1) + ' (' + upPr.toLocaleString('tr-TR') + ')'));
-      return '<div class="card ' + (eq ? 'on' : '') + '" style="border-color:' + x.col + '">' +
-        '<span style="position:absolute;top:6px;left:8px;font-size:9px;font-weight:900;color:' + x.col + '">' + x.rar + (st ? ' ★' + st : '') + '</span>' +
-        '<span style="position:absolute;top:6px;right:8px;font-size:9px;color:var(--muted)">' + (ow ? '#' + ow.serial : 'Arz:' + x.supply) + '</span>' +
-        '<div style="font-size:36px;margin-top:8px">' + x.e + '</div>' +
-        '<b style="font-size:12px">' + x.n + '</b><br>' +
-        '<small style="color:var(--mint)">x' + (x.mult + st*0.3).toFixed(1) + ' Güç • +' + (x.pwr * (st||1)) + '/s</small><br>' +
-        '<small style="color:var(--gold)">Değer: 💎 ' + x.gfcVal + ' GFC</small>' +
-        '<button type="button" onclick="buyOrUpgradeNft(' + x.id + ')">' + btnTxt + '</button>' +
-      '</div>';
-    }).join('');
-  }
-  var tasksEl = document.getElementById('l-tasks');
-  if (tasksEl) {
-    var achHtml = '<div style="font-size:11px;font-weight:900;color:var(--gold);margin-top:6px">🏅 KASA AVCISI BAŞARIM ROZETLERİ</div>' +
-      '<div class="row"><div class="tx"><b>📦 10 Kasa Aç (' + (s.boxesOpened||0) + '/10)</b><small>+2.500 GFC Airdrop Ödülü</small></div><button ' + (s.tasks.ach1 || (s.boxesOpened||0)<10 ? 'disabled' : '') + ' onclick="s.tasks.ach1=true;s.gfc+=2500;playHD(true);up();sv();toast(\'🏅 +2.500 GFC!\')">' + (s.tasks.ach1 ? 'Alındı' : 'Al') + '</button></div>' +
-      '<div class="row"><div class="tx"><b>⚡ Sohbette GoalBox Kap (' + (s.gbWon||0) + '/1)</b><small>+1.500 GFC Hız Rozeti</small></div><button ' + (s.tasks.ach2 || (s.gbWon||0)<1 ? 'disabled' : '') + ' onclick="s.tasks.ach2=true;s.gfc+=1500;playHD(true);up();sv();toast(\'🏅 +1.500 GFC!\')">' + (s.tasks.ach2 ? 'Alındı' : 'Al') + '</button></div>';
-    tasksEl.innerHTML = TASKS.map(function(t){ var cl = !!s.tasks[t.id+'_cl']; return '<div class="row"><div class="tx"><b>' + t.n + '</b><small>+' + t.rw.toLocaleString('tr-TR') + ' ⚽ + ' + t.gfc + ' GFC</small></div><button ' + (cl?'disabled':'') + ' onclick="clTask(\'' + t.id + '\',' + t.rw + ',' + t.gfc + ')">' + (cl?'Alındı':'Ödül Al') + '</button></div>'; }).join('') +
-      '<div class="row" style="border-color:var(--cyan)"><div class="tx"><b>✈️ Resmi Telegram Grubuna Katıl</b><small>+50.000 ⚽ + 500 GFC</small></div><button type="button" onclick="if(!s.tasks.soc_tg){s.tasks.soc_tg=true;earn(50000,500);sv();}if(tg&&tg.openTelegramLink)tg.openTelegramLink(\'https://t.me\');else window.open(\'https://t.me\');">Katıl</button></div>' +
-      '<div class="row" style="border-color:var(--pink)"><div class="tx"><b>🎵 TikTok @goal.fiesta Takip Et</b><small>+50.000 ⚽ + 500 GFC</small></div><a href="https://tiktok.com" target="_blank" onclick="if(!s.tasks.soc_tt){s.tasks.soc_tt=true;earn(50000,500);sv();}">Takip Et</a></div>' +
-      '<div class="row"><div class="tx"><b>🐦 X (Twitter) Resmi Hesabı Takip Et</b><small>+50.000 ⚽ + 500 GFC</small></div><a href="https://x.com" target="_blank" onclick="if(!s.tasks.soc_x){s.tasks.soc_x=true;earn(50000,500);sv();}">Takip Et</a></div>' + achHtml;
-  }
-};
-up();
-/* === RESMI WHATSAPP GRUBU GOREV & DAVET BAGLANTISI === */
-var OFFICIAL_WA = 'https://chat.whatsapp.com/EfkoxCcmvRtCq72q4CMA7z?s=cl&p=a&iam=2';
-
-var _waUp = up;
-up = function() {
-  _waUp();
-  var tasksEl = document.getElementById('l-tasks');
-  if (tasksEl && !document.getElementById('wa-task-row')) {
-    var d = document.createElement('div');
-    d.id = 'wa-task-row';
-    d.className = 'row';
-    d.style.borderColor = '#25d366';
-    d.innerHTML = '<div class="tx"><b>💬 Resmi WhatsApp Grubuna Katıl</b><small>+50.000 ⚽ + 500 GFC</small></div>' +
-      '<a href="' + OFFICIAL_WA + '" target="_blank" style="background:#25d366;color:#000" onclick="if(!s.tasks.soc_wa){s.tasks.soc_wa=true;earn(50000,500);sv();}">Katıl</a>';
-    tasksEl.appendChild(d);
-  }
-};
-up();
-/* === UST YAZI SERIDINI KALDIRMA & 20 DIL SECICI IKONU === */
-(function cleanTopAndAddLang() {
-  var strip = document.querySelector('.top-strip');
-  if (strip) strip.remove();
-})();
-
-var LANGS = {
-  tr: { name: '🇹🇷 Türkçe', nav: ['Kasa','Geliştir','Görev','VIP','Sohbet','Lig'], lock: '🔒 Kasa Kilitli', open: '🎊 KASAYI AÇ', inv: '🚀 Davet', daily: 'Günlük' },
-  en: { name: '🇬🇧 English', nav: ['Vault','Upgrade','Tasks','VIP','Chat','League'], lock: '🔒 Vault Locked', open: '🎊 OPEN VAULT', inv: '🚀 Invite', daily: 'Daily' },
-  ru: { name: '🇷🇺 Русский', nav: ['Сейф','Апгрейд','Задачи','VIP','Чат','Лига'], lock: '🔒 Сейф закрыт', open: '🎊 ОТКРЫТЬ СЕЙФ', inv: '🚀 Друзья', daily: 'Бонус' },
-  es: { name: '🇪🇸 Español', nav: ['Cofre','Mejorar','Tareas','VIP','Chat','Liga'], lock: '🔒 Cofre Cerrado', open: '🎊 ABRIR COFRE', inv: '🚀 Invitar', daily: 'Diario' },
-  ar: { name: '🇸🇦 العربية', nav: ['الخزنة','تطوير','المهام','VIP','الدردشة','الدوري'], lock: '🔒 الخزنة مغلقة', open: '🎊 افتح الخزنة', inv: '🚀 دعوة', daily: 'يومي' },
-  de: { name: '🇩🇪 Deutsch', nav: ['Tresor','Upgrade','Aufgaben','VIP','Chat','Liga'], lock: '🔒 Tresor Gesperrt', open: '🎊 TRESOR ÖFFNEN', inv: '🚀 Einladen', daily: 'Täglich' },
-  fr: { name: '🇫🇷 Français', nav: ['Coffre','Améliorer','Tâches','VIP','Chat','Ligue'], lock: '🔒 Coffre Verrouillé', open: '🎊 OUVRIR COFFRE', inv: '🚀 Inviter', daily: 'Quotidien' },
-  pt: { name: '🇧🇷 Português', nav: ['Cofre','Evoluir','Tarefas','VIP','Chat','Liga'], lock: '🔒 Cofre Bloqueado', open: '🎊 ABRIR COFRE', inv: '🚀 Convidar', daily: 'Diário' },
-  it: { name: '🇮🇹 Italiano', nav: ['Forziere','Potenzia','Missioni','VIP','Chat','Lega'], lock: '🔒 Bloccato', open: '🎊 APRI FORZIERE', inv: '🚀 Invita', daily: 'Giornaliero' },
-  hi: { name: '🇮🇳 हिन्दी', nav: ['तिजोरी','अपग्रेड','टास्क','VIP','चैट','लीग'], lock: '🔒 तिजोरी बंद', open: '🎊 तिजोरी खोलें', inv: '🚀 आमंत्रित', daily: 'दैनिक' },
-  id: { name: '🇮🇩 Indonesia', nav: ['Brankas','Upgrade','Tugas','VIP','Obrolan','Liga'], lock: '🔒 Terkunci', open: '🎊 BUKA BRANKAS', inv: '🚀 Undang', daily: 'Harian' },
-  vi: { name: '🇻🇳 Tiếng Việt', nav: ['Két Sắt','Nâng Cấp','Nhiệm Vụ','VIP','Trò Chuyện','Giải Đấu'], lock: '🔒 Đã Khóa', open: '🎊 MỞ KÉT SẮT', inv: '🚀 Mời Bạn', daily: 'Hàng Ngày' },
-  ko: { name: '🇰🇷 한국어', nav: ['금고','업그레이드','미션','VIP','채팅','리그'], lock: '🔒 금고 잠김', open: '🎊 금고 열기', inv: '🚀 초대', daily: '출석' },
-  ja: { name: '🇯🇵 日本語', nav: ['金庫','強化','タスク','VIP','チャット','リーグ'], lock: '🔒 ロック中', open: '🎊 金庫を開ける', inv: '🚀 招待', daily: '毎日' },
-  zh: { name: '🇨🇳 中文', nav: ['宝箱','升级','任务','VIP','聊天','联赛'], lock: '🔒 宝箱已锁定', open: '🎊 开启宝箱', inv: '🚀 邀请', daily: '每日' },
-  fa: { name: '🇮🇷 فارسی', nav: ['گاوصندوق','ارتقا','ماموریت','VIP','چت','لیگ'], lock: '🔒 قفل است', open: '🎊 باز کردن', inv: '🚀 دعوت', daily: 'روزانه' },
-  az: { name: '🇦🇿 Azərbaycan', nav: ['Kassa','İnkişaf','Tapşırıq','VIP','Söhbət','Liqa'], lock: '🔒 Kassa Bağlıdır', open: '🎊 KASSANI AÇ', inv: '🚀 Dəvət', daily: 'Gündəlik' },
-  uz: { name: '🇺🇿 Oʻzbekcha', nav: ['Seys','Kuchaytirish','Vazifalar','VIP','Chat','Liga'], lock: '🔒 Qulflangan', open: '🎊 SEYFNI OCHISH', inv: '🚀 Taklif', daily: 'Kunlik' },
-  kk: { name: '🇰🇿 Қазақша', nav: ['Сейф','Дамыту','Тапсырма','VIP','Чат','Лига'], lock: '🔒 Құлыптаулы', open: '🎊 СЕЙФТІ АШУ', inv: '🚀 Шақыру', daily: 'Күнделікті' },
-  uk: { name: '🇺🇦 Українська', nav: ['Сейф','Апгрейд','Завдання','VIP','Чат','Ліга'], lock: '🔒 Сейф закрито', open: '🎊 ВІДКРИТИ СЕЙФ', inv: '🚀 Друзі', daily: 'Бонус' }
-};
-
-var tgLang = (user && user.language_code) ? user.language_code.slice(0, 2).toLowerCase() : 'tr';
-s.lang = s.lang || (LANGS[tgLang] ? tgLang : 'en');
-
-(function injectLangBtn() {
-  var hdr = document.querySelector('header');
-  if (hdr && !document.getElementById('lang-btn')) {
-    var b = document.createElement('button');
-    b.id = 'lang-btn'; b.type = 'button'; b.className = 'ic-btn';
-    b.textContent = '🌐 ' + s.lang.toUpperCase();
-    b.onclick = openLangMenu;
-    hdr.insertBefore(b, document.getElementById('w-btn'));
-  }
-})();
-
-function openLangMenu() {
-  var keys = Object.keys(LANGS);
-  var h = '<h3 style="color:var(--cyan)">🌐 SELECT LANGUAGE (20 DİL)</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
-  keys.forEach(function(k) {
-    h += '<button type="button" class="cta ' + (s.lang === k ? 'mint' : '') + '" style="padding:8px;font-size:11px" onclick="setLang(\'' + k + '\')">' + LANGS[k].name + '</button>';
-  });
-  h += '</div><button type="button" class="cta" onclick="closeM()">Kapat / Close</button>';
-  showM(h);
-}
-
-function setLang(k) {
-  if (!LANGS[k]) return;
-  s.lang = k; sv();
-  var lb = document.getElementById('lang-btn'); if (lb) lb.textContent = '🌐 ' + k.toUpperCase();
-  closeM(); up();
-  toast('🌐 ' + LANGS[k].name);
-}
-
-var _langUp = up;
-up = function() {
-  _langUp();
-  var L = LANGS[s.lang] || LANGS.tr;
-  document.querySelectorAll('nav button span').forEach(function(sp, i) { if (L.nav[i]) sp.textContent = L.nav[i]; });
-  var bo = document.getElementById('btn-open');
-  if (bo) bo.textContent = (s.p >= s.pm) ? (L.open + ' (Lv.' + (s.lv+1) + ')!') : (L.lock + ' (' + s.p + '/' + s.pm + ')');
-  var invBtn = document.querySelector('.mult-bar button:last-child');
-  if (invBtn) invBtn.textContent = L.inv;
-  var dLbl = document.querySelector('.arena .side-pill span:last-child');
-  if (dLbl) dLbl.textContent = L.daily;
-};
-up();
-/* === %10 PASIF HAZINE HAVUZU & YONETICI GELIR PANELI === */
-var globalTreasury = 0;
-
-if (gfDb) {
-  try {
-    gfDb.collection('treasury').doc('global_pool').onSnapshot(function(doc) {
-      if (doc.exists && doc.data().total) globalTreasury = doc.data().total;
-    });
-  } catch(e){}
-}
-
-var _origEarn = earn;
-earn = function(g, gfcAdd) {
-  var tax = Math.floor(g * 0.1);
-  var net = _origEarn(g, gfcAdd);
-  if (gfDb && tax > 0 && window.firebase && firebase.firestore.FieldValue) {
-    try {
-      gfDb.collection('treasury').doc('global_pool').set({
-        total: firebase.firestore.FieldValue.increment(tax),
-        ownerWallet: "UQCvH4pkAC4tzj-OGOwNaXtylDAZYd1ca4oKdGluFzQo5KSk",
-        updated: Date.now()
-      }, { merge: true });
-    } catch(e){}
-  }
-  return net;
-};
-
-// Ust Bardaki Coin Sayacina 5 Kez Dokununca Acilan Yonetici Hazine Paneli
-var admClicks = 0;
-(function bindAdminTreasury() {
-  var coinBox = document.querySelector('header .stat-pill');
-  if (coinBox) {
-    coinBox.onclick = function() {
-      admClicks++;
-      setTimeout(function(){ admClicks = 0; }, 1600);
-      if (admClicks >= 5) {
-        admClicks = 0;
-        var totalPool = Math.max(s.pool || 0, globalTreasury || 0);
-        showM('<h3 style="color:var(--gold)">👑 YÖNETİCİ HAZİNE KASASI (%10)</h3>' +
-          '<div style="background:rgba(0,245,160,.14);border:1px solid var(--mint);padding:12px;border-radius:14px">' +
-            '<small style="color:var(--muted)">Tüm Oyunculardan Kesilen %10 Pasif Gelir:</small><br>' +
-            '<b style="color:var(--mint);font-size:22px">⚽ ' + totalPool.toLocaleString('tr-TR') + '</b><br>' +
-            '<small style="color:var(--gold)">≈ ' + (totalPool / 1000000).toFixed(4) + ' TON Değerinde</small>' +
-          '</div>' +
-          '<div style="background:rgba(255,255,255,.06);padding:8px;border-radius:10px;font-size:10px;word-break:break-all">' +
-            '<b>Resmi Yönetici Cüzdanı:</b><br>UQCvH4pkAC4tzj-OGOwNaXtylDAZYd1ca4oKdGluFzQo5KSk' +
-          '</div>' +
-          '<button type="button" class="cta ready" onclick="s.c += (s.pool||0); s.pool = 0; up(); sv(); closeM(); toast(\'💰 Yerel %10 Hazine Bakiyene Aktarıldı!\')">💰 Bakiyeme Aktar</button>' +
-          '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
-      }
-    };
-  }
-})();
-/* === UST BAR IKON & TON BUTONU TAM SIGDIRMA AYARI === */
-(function fitHeaderIcons() {
-  var st = document.createElement('style');
-  st.textContent = 'header{gap:3px;padding:6px 6px} .stat-pill{padding:4px 6px;font-size:10.5px;border-radius:9px} .ic-btn{padding:4px 6px;font-size:10px;border-radius:9px} #w-btn{padding:5px 8px;font-size:10px;border-radius:9px}';
-  document.head.appendChild(st);
-})();
-
-/* === DOGRUDAN TON WALLET & TONKEEPER ACICI === */
-function connectTonNow() {
-  try {
-    if (!tcUI && window.TON_CONNECT_UI) {
-      tcUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: 'https://github.io' });
-      tcUI.onStatusChange(function(w) {
-        if (w && w.account) { s.wallet = w.account.address; s.tasks.t5 = true; up(); sv(); toast('💎 TON Cüzdan Bağlandı!'); }
-      });
-    }
-    if (tcUI) { closeM(); tcUI.openModal(); }
-    else { toast('⏳ TON modülü yükleniyor, 2 saniye sonra tekrar bas...'); }
-  } catch(e) { toast('⚠️ Hata: ' + e.message); }
-}
-
-document.addEventListener('click', function(ev) {
-  if (ev.target && ev.target.textContent && ev.target.textContent.indexOf('TON Cüzdan Bağla') > -1) {
-    ev.preventDefault(); ev.stopPropagation();
-    connectTonNow();
-  }
-}, true);
-
-/* === KESIN TON WALLET & TONKEEPER BAGLANTI MOTORU === */
-(function loadTonBackup() {
-  if (!window.TON_CONNECT_UI) {
-    var sc = document.createElement('script');
-    sc.src = 'https://jsdelivr.net';
-    document.head.appendChild(sc);
-  }
-})();
-
-connectTonNow = function() {
-  if (window.TON_CONNECT_UI) {
-    try {
-      if (!tcUI) {
-        tcUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: 'https://github.io' });
-        tcUI.onStatusChange(function(w) {
-          if (w && w.account) { s.wallet = w.account.address; s.tasks.t5 = true; up(); sv(); toast('💎 TON Cüzdan Bağlandı!'); }
-        });
-      }
-      closeM(); tcUI.openModal(); return;
-    } catch(e){}
-  }
-  if (tg && tg.openTelegramLink) {
-    tg.openTelegramLink('https://t.me');
-    toast('💎 Telegram Wallet açılıyor! Adresini kopyalayıp kutuya yapıştırabilirsin.');
-  }
-};
-
-/* === TON CUZDAN BUTONU TIKLAMA BAGLANTISI === */
-document.addEventListener('click', function(ev) {
-  var el = ev.target && ev.target.closest('button');
-  if (el && el.textContent && el.textContent.indexOf('TON Cüzdan Bağla') > -1) {
-    ev.preventDefault(); ev.stopPropagation();
-    connectTonNow();
-  }
-}, true);
-
-/* === TELEGRAM WEBVIEW %100 UYUMLU DOGAL <A> CUZDAN BAGLANTISI === */
-var _nativeWalletModal = openWallet;
-openWallet = function() {
-  _nativeWalletModal();
-  var btn = document.querySelector('#m-in .cta.ton');
-  if (btn) {
-    var box = document.createElement('div');
-    box.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px';
-    box.innerHTML =
-      '<a href="https://t.me" target="_blank" onclick="if(tg&&tg.openTelegramLink){tg.openTelegramLink(\'https://t.me\');return false;}" class="cta ton" style="padding:10px;font-size:11px">✈️ Telegram Wallet</a>' +
-      '<a href="https://tonkeeper.com" target="_blank" onclick="if(tg&&tg.openLink){tg.openLink(\'https://tonkeeper.com\');return false;}" class="cta" style="background:#0098ea;color:#fff;padding:10px;font-size:11px">💎 Tonkeeper Aç</a>';
-    btn.replaceWith(box);
-  }
-};
-
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        /* Stil bilgileri */
-        /* ... Stiller yukarıda yazılmış */
-    </style>
-</head>
-<body>
-    <input id="ton-address-input" placeholder="TON Adresinizi Girin">
-    <span id="gf-val-badge"></span>
-
-    <div id="gf-modal" style="display:none;">
-        <div id="gf-modal-content">
-            <h3>Çekim Onayı</h3>
-            <p>Lütfen çekim işlemini onaylayın:</p>
-            <div id="gf-modal-details">
-                <p>Adres: <span id="gf-mod-addr">...</span></p>
-                <p>Miktar: <span id="gf-mod-amt">0</span> TON</p>
-            </div>
-            <button id="gf-mod-confirm">ONAYLA VE GÖNDER</button>
-            <button id="gf-mod-cancel">İPTAL</button>
-        </div>
-    </div>
-
-    <div id="gf-tooltip"></div>
-    <div id="gf-history-container" style="display:none;">
-        <h4>İşlem Geçmişi</h4>
-  /* === TELEGRAM WEBVIEW %100 UYUMLU DOGAL <A> CUZDAN BAGLANTISI === */
-var _nativeWalletModal = openWallet;
-openWallet = function() {
-  _nativeWalletModal();
-  var btn = document.querySelector('#m-in .cta.ton');
-  if (btn) {
-    var box = document.createElement('div');
-    box.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px';
-    box.innerHTML =
-      '<a href="https://t.me" target="_blank" onclick="if(tg&&tg.openTelegramLink){tg.openTelegramLink(\'https://t.me\');return false;}" class="cta ton" style="padding:10px;font-size:11px">✈️ Telegram Wallet</a>' +
-      '<a href="https://tonkeeper.com" target="_blank" onclick="if(tg&&tg.openLink){tg.openLink(\'https://tonkeeper.com\');return false;}" class="cta" style="background:#0098ea;color:#fff;padding:10px;font-size:11px">💎 Tonkeeper Aç</a>';
-    btn.replaceWith(box);
-  }
-};
 </script>
 </body>
 </html>
