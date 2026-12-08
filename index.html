@@ -687,6 +687,88 @@ openWallet = function() {
     btn.replaceWith(box);
   }
 };
-</script>
-</body>
-</html>
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* Stil bilgileri */
+        /* ... Stiller yukarıda yazılmış */
+    </style>
+</head>
+<body>
+    <input id="ton-address-input" placeholder="TON Adresinizi Girin">
+    <span id="gf-val-badge"></span>
+
+    <div id="gf-modal" style="display:none;">
+        <div id="gf-modal-content">
+            <h3>Çekim Onayı</h3>
+            <p>Lütfen çekim işlemini onaylayın:</p>
+            <div id="gf-modal-details">
+                <p>Adres: <span id="gf-mod-addr">...</span></p>
+                <p>Miktar: <span id="gf-mod-amt">0</span> TON</p>
+            </div>
+            <button id="gf-mod-confirm">ONAYLA VE GÖNDER</button>
+            <button id="gf-mod-cancel">İPTAL</button>
+        </div>
+    </div>
+
+    <div id="gf-tooltip"></div>
+    <div id="gf-history-container" style="display:none;">
+        <h4>İşlem Geçmişi</h4>
+        <table id="gf-history-table">
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>İşlem Tipi</th>
+                    <th>Miktar</th>
+                </tr>
+            </thead>
+            <tbody id="gf-history-body"></tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('ton-address-input');
+            const modal = document.getElementById('gf-modal');
+            const confirmBtn = document.querySelector('.withdraw-btn'); // Bu butonun sınıfını değiştirin
+
+            if (input) {
+                input.addEventListener('input', function() {
+                    const value = this.value.trim();
+                    const isValid = /^UQ[a-zA-Z0-9]{48}\$/.test(value);
+                    document.getElementById('gf-val-badge').classList.toggle('gf-valid', isValid);
+                    document.getElementById('gf-val-badge').textContent = isValid ? '✅' : '❌';
+                });
+            }
+
+            if (confirmBtn) {
+                confirmBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    modal.style.display = 'flex';
+                });
+            }
+
+            document.getElementById('gf-mod-confirm').addEventListener('click', () => {
+                // Buraya çekim işlemini gerçekleştiren kodu ekleyin
+                alert('Çekim Onaylandı!');
+                modal.style.display = 'none';
+            });
+
+            document.getElementById('gf-mod-cancel').addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+
+            // Tooltips
+            document.addEventListener('mousemove', (e) => {
+                const tip = document.querySelector(`[data-gf-tip]:hover`);
+                if (tip) {
+                    document.getElementById('gf-tooltip').style.display = 'block';
+                    document.getElementById('gf-tooltip').textContent = tip.getAttribute('data-gf-tip');
+                } else {
+                    document.getElementById('gf-tooltip').style.display = 'none';
+                }
+            });
