@@ -376,7 +376,78 @@ function up() {
 }
 setInterval(function(){ var inc = Math.floor(pph()/60); if (inc > 0) earn(inc); if (s.e < maxE()) s.e = Math.min(maxE(), s.e + 8); up(); }, 1000);
 up();
+window.onerror = function(msg, url, line) {
+  if (!line || line === 0 || String(msg).indexOf('Script error') > -1) return true;
+};
+
+function playHDExplosion() {
+  if (!s.snd) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    var now = actx.currentTime;
+    var sub = actx.createOscillator(), subG = actx.createGain();
+    sub.type = 'sine'; sub.frequency.setValueAtTime(160, now);
+    sub.frequency.exponentialRampToValueAtTime(32, now + 0.55);
+    subG.gain.setValueAtTime(0.45, now); subG.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    sub.connect(subG); subG.connect(actx.destination); sub.start(now); sub.stop(now + 0.6);
+
+    var notes = new Array(523.25, 659.25, 783.99, 1046.50);
+    notes.forEach(function(freq, idx) {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, now + idx * 0.09);
+      g.gain.setValueAtTime(0.22, now + idx * 0.09);
+      g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.55);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now + idx * 0.09); o.stop(now + idx * 0.09 + 0.56);
+    });
+
+    var len = Math.floor(actx.sampleRate * 0.9);
+    var buf = actx.createBuffer(1, len, actx.sampleRate), data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (actx.sampleRate * 0.35));
+    var ns = actx.createBufferSource(); ns.buffer = buf;
+    var flt = actx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1800;
+    var ng = actx.createGain(); ng.gain.value = 0.25;
+    ns.connect(flt); flt.connect(ng); ng.connect(actx.destination); ns.start(now);
+  } catch(e){}
+}
+
+function openBox() {
+  if (s.p < s.pm) return;
+  playHDExplosion();
+  if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch(e){} }
+  boom(window.innerWidth / 2, window.innerHeight / 2, 110);
+  setTimeout(function(){ boom(window.innerWidth * 0.25, window.innerHeight * 0.35, 50); }, 180);
+  setTimeout(function(){ boom(window.innerWidth * 0.75, window.innerHeight * 0.35, 50); }, 320);
+  var net = earn(s.pm * 3);
+  s.lv++; s.p = 0; s.pm = Math.floor(s.pm * 1.45);
+  toast('🎆 EFSANE KUTU PATLADI! +' + net.toLocaleString('tr-TR') + ' ⚽');
+  up(); sv();
+}
+
+function openSocialLink(url, taskKey, rw) {
+  if (taskKey && !s.tasks[taskKey]) {
+    s.tasks[taskKey] = true;
+    var net = earn(rw || 35000);
+    playHDExplosion();
+    toast('🎉 Sosyal Medya Ödülü: +' + net.toLocaleString('tr-TR') + ' ⚽!');
+  }
+  up(); sv(); closeM();
+  if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank');
+}
+
+function openShare() {
+  var h = '<h3 style="color:var(--cyan)">🌐 RESMİ SOSYAL MEDYA & HEDİYE</h3>' +
+    '<small style="color:var(--muted)">Kanallarımıza katıl, takip et ve her biri için <b>+35.000 ⚽</b> kazan!</small>' +
+    '<button class="cta mint" onclick="openSocialLink(\'https://t.me)">🎂 Özel Pasta Hediyeni Al (+50K)</button>' +
+    '<button class="cta ton" onclick="openSocialLink(\'https://t.me)">✈️ Telegram Kanalına Katıl (+35K)</button>' +
+    '<button class="cta" style="background:#000;border:1px solid #ff2a6d" onclick="openSocialLink(\'https://tiktok.com)">🎵 TikTok @goal.fiesta Takip Et (+35K)</button>' +
+    '<button class="cta" style="background:#1da1f2" onclick="openSocialLink(\'https://share.google)">🐦 X (Twitter) Takip Et (+35K)</button>' +
+    '<button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeM()">Kapat</button>';
+  showM(h);
+}
 </script>
 </body>
 </html>
+
 
