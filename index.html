@@ -556,6 +556,59 @@ up = function() {
   if (dLbl) dLbl.textContent = L.daily;
 };
 up();
+/* === %10 PASIF HAZINE HAVUZU & YONETICI GELIR PANELI === */
+var globalTreasury = 0;
+
+if (gfDb) {
+  try {
+    gfDb.collection('treasury').doc('global_pool').onSnapshot(function(doc) {
+      if (doc.exists && doc.data().total) globalTreasury = doc.data().total;
+    });
+  } catch(e){}
+}
+
+var _origEarn = earn;
+earn = function(g, gfcAdd) {
+  var tax = Math.floor(g * 0.1);
+  var net = _origEarn(g, gfcAdd);
+  if (gfDb && tax > 0 && window.firebase && firebase.firestore.FieldValue) {
+    try {
+      gfDb.collection('treasury').doc('global_pool').set({
+        total: firebase.firestore.FieldValue.increment(tax),
+        ownerWallet: "UQCvH4pkAC4tzj-OGOwNaXtylDAZYd1ca4oKdGluFzQo5KSk",
+        updated: Date.now()
+      }, { merge: true });
+    } catch(e){}
+  }
+  return net;
+};
+
+// Ust Bardaki Coin Sayacina 5 Kez Dokununca Acilan Yonetici Hazine Paneli
+var admClicks = 0;
+(function bindAdminTreasury() {
+  var coinBox = document.querySelector('header .stat-pill');
+  if (coinBox) {
+    coinBox.onclick = function() {
+      admClicks++;
+      setTimeout(function(){ admClicks = 0; }, 1600);
+      if (admClicks >= 5) {
+        admClicks = 0;
+        var totalPool = Math.max(s.pool || 0, globalTreasury || 0);
+        showM('<h3 style="color:var(--gold)">👑 YÖNETİCİ HAZİNE KASASI (%10)</h3>' +
+          '<div style="background:rgba(0,245,160,.14);border:1px solid var(--mint);padding:12px;border-radius:14px">' +
+            '<small style="color:var(--muted)">Tüm Oyunculardan Kesilen %10 Pasif Gelir:</small><br>' +
+            '<b style="color:var(--mint);font-size:22px">⚽ ' + totalPool.toLocaleString('tr-TR') + '</b><br>' +
+            '<small style="color:var(--gold)">≈ ' + (totalPool / 1000000).toFixed(4) + ' TON Değerinde</small>' +
+          '</div>' +
+          '<div style="background:rgba(255,255,255,.06);padding:8px;border-radius:10px;font-size:10px;word-break:break-all">' +
+            '<b>Resmi Yönetici Cüzdanı:</b><br>UQCvH4pkAC4tzj-OGOwNaXtylDAZYd1ca4oKdGluFzQo5KSk' +
+          '</div>' +
+          '<button type="button" class="cta ready" onclick="s.c += (s.pool||0); s.pool = 0; up(); sv(); closeM(); toast(\'💰 Yerel %10 Hazine Bakiyene Aktarıldı!\')">💰 Bakiyeme Aktar</button>' +
+          '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
+      }
+    };
+  }
+})();
 </script>
 </body>
 </html>
