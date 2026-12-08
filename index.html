@@ -512,6 +512,55 @@ function openShare() {
     '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeM()">Kapat</button>';
   showM(h);
 }
+
+/* === GERCEK OYUNCU LIDERLIK TABLOSU & FIREBASE CEKIM KUYRUGU === */
+var liveLeaders = new Array();
+
+if (gfDb) {
+  try {
+    gfDb.collection('leaderboard').orderBy('coins', 'desc').limit(25).onSnapshot(function(snap) {
+      var arr = new Array();
+      snap.forEach(function(doc) { arr.push(doc.data()); });
+      if (arr.length > 0) { liveLeaders = arr; if (document.getElementById('v-league').classList.contains('on')) up(); }
+    });
+  } catch(e){}
+}
+
+setInterval(function() {
+  if (gfDb && s.c > 0) {
+    try {
+      gfDb.collection('leaderboard').doc(uid).set({
+        uid: uid, name: myName, coins: Math.floor(s.c), skin: getSkin().e, vip: !!s.vip, updated: Date.now()
+      }, { merge: true });
+    } catch(e){}
+  }
+}, 20000);
+
+function reqWd() {
+  var m = parseInt(document.getElementById('wd-m').value) || 0, a = document.getElementById('wd-a').value.trim();
+  if (m < 500000 || m > s.c || a.length < 10) return toast('❌ Min 500.000 ⚽ ve geçerli adres!');
+  s.c -= m; s.wallet = a; s.tasks.t5 = true;
+  var item = { uid: uid, name: myName, ton: +(m / 1000000).toFixed(3), coins: m, addr: a, status: 'pending', ts: Date.now() };
+  var list = JSON.parse(localStorage.getItem('gf_wd') || '[]');
+  list.unshift(item); localStorage.setItem('gf_wd', JSON.stringify(list));
+  if (gfDb) { try { gfDb.collection('withdrawals').add(item); } catch(e){} }
+  closeM(); up(); sv(); toast('✅ Çekim talebi Firebase kuyruğuna eklendi!');
+}
+
+var _origUp = up;
+up = function() {
+  _origUp();
+  var lgEl = document.getElementById('l-lg');
+  if (lgEl && liveLeaders.length > 0) {
+    var topHtml = '<div style="font-size:11px;font-weight:900;color:var(--gold);margin:6px 0 2px">🌍 CANLI GERÇEK OYUNCULAR (TOP 25)</div>' +
+      liveLeaders.map(function(u, idx) {
+        var me = u.uid === uid;
+        return '<div class="row" style="' + (me ? 'border-color:var(--gold)' : '') + '"><div class="tx"><b>#' + (idx + 1) + ' ' + (u.skin || '⚽') + ' ' + u.name + (me ? ' (SEN)' : '') + '</b></div><b style="color:var(--gold)">⚽ ' + Math.floor(u.coins || 0).toLocaleString('tr-TR') + '</b></div>';
+      }).join('');
+    lgEl.innerHTML += topHtml;
+  }
+};
+up();
 </script>
 </body>
 </html>
