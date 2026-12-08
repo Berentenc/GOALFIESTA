@@ -3,51 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GOALFIESTA AAA TITAN</title>
+<title>GOALFIESTA 8K TITAN</title>
 <script src="https://telegram.org"></script>
 <script async src="https://unpkg.com"></script>
 <script async src="https://gstatic.com"></script>
 <script async src="https://gstatic.com"></script>
 <style>
-:root{--bg:#060412;--card:rgba(18,14,42,.9);--border:rgba(255,255,255,.14);--gold:#ffd700;--amber:#ff9500;--mint:#00f5a0;--cyan:#00d9f5;--pink:#ff2a6d;--muted:#9b94c9}
+:root{--card:rgba(16,12,38,.92);--border:rgba(255,255,255,.15);--gold:#ffd700;--mint:#00f5a0;--cyan:#00d9f5;--pink:#ff2a6d;--muted:#a29bd4}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-body{height:100vh;background:radial-gradient(circle at 50% 25%,#2b1266 0%,#0b0724 55%,#03020a 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+body{height:100vh;background:radial-gradient(circle at 50% 35%,#311075 0%,#0b0624 55%,#020108 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none}
 input{user-select:text!important;-webkit-user-select:text!important;font:inherit;color:inherit;border:0;outline:none}
 button,a{font:inherit;color:inherit;border:0;cursor:pointer;background:none;text-decoration:none}
 button:active,a:active{transform:scale(.95)}
-.top-strip{background:linear-gradient(90deg,#1a0b44,#4c1d95,#1a0b44);border-bottom:1px solid rgba(255,215,0,.35);font-size:10px;font-weight:900;padding:4px 8px;text-align:center;color:var(--gold)}
-header{display:flex;align-items:center;gap:5px;padding:8px 10px;background:rgba(8,6,24,.92);border-bottom:1px solid var(--border);z-index:20}
-.stat-pill{display:flex;align-items:center;gap:4px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,215,0,.45);border-radius:12px;padding:5px 9px;font-weight:900;font-size:12px}
-.stat-pill.gfc{border-color:rgba(0,245,160,.5);color:var(--mint)}
+.top-strip{background:linear-gradient(90deg,#1a0b44,#5b21b6,#1a0b44);border-bottom:1px solid rgba(255,215,0,.35);font-size:10px;font-weight:900;padding:4px 8px;text-align:center;color:var(--gold)}
+header{display:flex;align-items:center;gap:5px;padding:8px 10px;background:rgba(6,4,20,.94);border-bottom:1px solid var(--border);z-index:20}
+.stat-pill{display:flex;align-items:center;gap:4px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,215,0,.5);border-radius:12px;padding:5px 9px;font-weight:900;font-size:12px}
+.stat-pill.gfc{border-color:rgba(0,245,160,.55);color:var(--mint)}
 .ic-btn{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:5px 8px;font-size:11px;font-weight:800}
 #w-btn{background:linear-gradient(135deg,#00c6ff,#0072ff);color:#fff;font-weight:900;font-size:11px;padding:6px 11px;border-radius:11px}
 #w-btn.ok{background:linear-gradient(135deg,#00f5a0,#00d9f5);color:#032217}
-main{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column}
-.view{display:none;flex:1;flex-direction:column;gap:9px}.view.on{display:flex}
-.hud-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:9px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+main{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column}
+.view{display:none;flex:1;flex-direction:column;gap:8px}.view.on{display:flex}
+.hud-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .hud-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;margin-bottom:4px}
 .tier-badge{background:linear-gradient(90deg,#ffd700,#ff8c00);color:#1f1100;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:900}
-.prog{height:10px;border-radius:99px;background:rgba(0,0,0,.65);overflow:hidden;padding:1.5px;border:1px solid rgba(255,255,255,.08)}
-.prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8c00,#ffd700,#fff3a1);transition:width .15s}
+.prog{height:10px;border-radius:99px;background:rgba(0,0,0,.65);overflow:hidden;padding:1.5px;border:1px solid rgba(255,255,255,.1)}
+.prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8c00,#ffd700,#fff);transition:width .15s}
 .prog.e i{background:linear-gradient(90deg,#0072ff,#00f5a0)}
 .mult-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .m-btn{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:7px 4px;font-size:11px;font-weight:900;text-align:center;color:var(--muted)}
-.m-btn.on{background:linear-gradient(135deg,rgba(255,215,0,.22),rgba(255,140,0,.12));border-color:var(--gold);color:var(--gold)}
-.arena{flex:1;min-height:195px;display:flex;align-items:center;justify-content:space-between;position:relative;padding:0 6px}
+.m-btn.on{background:linear-gradient(135deg,rgba(255,215,0,.25),rgba(255,140,0,.15));border-color:var(--gold);color:var(--gold)}
+.arena{flex:1;min-height:220px;display:flex;align-items:center;justify-content:space-between;position:relative;padding:0 4px}
 #fx-canvas{position:fixed;inset:0;pointer-events:none;z-index:60}
-.god-rays{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;background:conic-gradient(from 0deg,transparent 0deg,rgba(255,215,0,.16) 15deg,transparent 30deg,rgba(0,217,245,.14) 60deg,transparent 75deg,rgba(255,215,0,.16) 120deg,transparent 135deg,rgba(0,245,160,.14) 180deg,transparent 195deg,rgba(255,215,0,.16) 240deg,transparent 255deg,rgba(0,217,245,.14) 300deg,transparent 315deg);border-radius:50%;animation:spinRays 18s linear infinite;pointer-events:none}
+.god-rays{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;background:conic-gradient(from 0deg,transparent 0deg,rgba(255,215,0,.2) 15deg,transparent 30deg,rgba(0,217,245,.18) 60deg,transparent 75deg,rgba(255,215,0,.2) 120deg,transparent 135deg,rgba(0,245,160,.18) 180deg,transparent 195deg,rgba(255,215,0,.2) 240deg,transparent 255deg,rgba(0,217,245,.18) 300deg,transparent 315deg);border-radius:50%;animation:spinRays 16s linear infinite;pointer-events:none}
 @keyframes spinRays{to{transform:rotate(360deg)}}
-.vault-wrap{position:relative;width:154px;height:154px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5}
-.v-lid{width:136px;height:36px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#ffe066 0%,#f59e0b 45%,#b45309 100%);border:2px solid #fff3b0;box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 2px 4px rgba(255,255,255,.7);position:relative;z-index:4;transition:transform .55s cubic-bezier(.17,.89,.32,1.49)}
-.v-lid::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:24px;margin-left:-12px;background:linear-gradient(90deg,#00d9f5,#0072ff);border-left:1px solid #fff;border-right:1px solid #fff}
-.v-lock{position:absolute;left:50%;bottom:-12px;width:32px;height:26px;margin-left:-16px;border-radius:8px;background:radial-gradient(circle at 30% 30%,#fff,#00d9f5,#00509d);border:2px solid #fff;box-shadow:0 0 16px #00d9f5;z-index:5;display:grid;place-items:center;font-size:13px}
-.v-body{width:124px;height:82px;border-radius:4px 4px 18px 18px;background:linear-gradient(180deg,#d97706 0%,#92400e 60%,#451a03 100%);border:2px solid #fcd34d;border-top:0;box-shadow:0 20px 35px rgba(0,0,0,.75),0 0 30px rgba(255,215,0,.3);position:relative;z-index:3}
-.v-body::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:24px;margin-left:-12px;background:linear-gradient(90deg,#00d9f5,#0072ff);border-left:1px solid #fff;border-right:1px solid #fff}
-.v-core{position:absolute;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#fff,#00f5a0,transparent 70%);opacity:0;transform:scale(.2);transition:all .45s;pointer-events:none;z-index:2}
-.v-reward{position:absolute;font-size:52px;opacity:0;transform:translateY(10px) scale(.3);transition:all .5s cubic-bezier(.17,.89,.32,1.49);pointer-events:none;z-index:6}
-.side-pill{width:62px;height:66px;border-radius:16px;background:var(--card);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:900;z-index:5}
+.chest-stage{position:relative;width:190px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;perspective:700px}
+.chest-shadow{position:absolute;bottom:14px;width:165px;height:32px;background:radial-gradient(ellipse at center,rgba(0,0,0,.85) 0%,transparent 75%);border-radius:50%;z-index:1}
+.chest-lid{width:176px;height:56px;position:relative;z-index:4;transform-origin:top center;transition:transform .6s cubic-bezier(.17,.89,.32,1.49)}
+.lid-top{width:152px;height:22px;margin:0 auto;background:linear-gradient(180deg,#fff3b0,#fbbf24);border:2px solid #fff;border-bottom:0;border-radius:14px 14px 0 0;transform:perspective(220px) rotateX(28deg);box-shadow:inset 0 4px 8px rgba(255,255,255,.8)}
+.lid-front{width:176px;height:38px;margin-top:-3px;background:linear-gradient(180deg,#f59e0b 0%,#b45309 100%);border:3px solid #fde047;border-radius:10px 10px 4px 4px;box-shadow:0 8px 18px rgba(0,0,0,.65),inset 0 2px 6px rgba(255,255,255,.6);position:relative}
+.lid-front::before,.chest-base::before{content:'';position:absolute;left:22px;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#fde047,#ca8a04);border-left:1px solid #fff;border-right:1px solid #fff}
+.lid-front::after,.chest-base::after{content:'';position:absolute;right:22px;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#fde047,#ca8a04);border-left:1px solid #fff;border-right:1px solid #fff}
+.chest-lock{position:absolute;left:50%;bottom:-15px;width:40px;height:32px;margin-left:-20px;border-radius:10px;background:radial-gradient(circle at 30% 30%,#fff,#00f5a0,#0284c7);border:2.5px solid #fff;box-shadow:0 0 20px #00f5a0;z-index:6;display:grid;place-items:center;font-size:15px}
+.chest-base{width:166px;height:94px;background:linear-gradient(180deg,#d97706 0%,#78350f 65%,#451a03 100%);border:3px solid #fde047;border-top:0;border-radius:4px 4px 20px 20px;box-shadow:0 22px 38px rgba(0,0,0,.85),inset 0 -10px 20px rgba(0,0,0,.6);position:relative;z-index:3}
+.chest-core{position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd700,#00f5a0,transparent 70%);opacity:0;transform:scale(.2);transition:all .45s;pointer-events:none;z-index:2}
+.chest-prize{position:absolute;font-size:62px;opacity:0;transform:translateY(10px) scale(.3);transition:all .55s cubic-bezier(.17,.89,.32,1.49);pointer-events:none;z-index:7;filter:drop-shadow(0 0 22px #ffd700)}
+.side-pill{width:58px;height:66px;border-radius:16px;background:var(--card);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:900;z-index:5}
 .cta{width:100%;padding:13px;border-radius:14px;background:linear-gradient(135deg,#251d59,#17113b);border:1px solid var(--border);color:var(--muted);font-weight:900;font-size:13px;text-align:center;display:block}
-.cta.ready{background:linear-gradient(90deg,#ffd700,#ff8c00);color:#1f1100;border:0}
+.cta.ready{background:linear-gradient(90deg,#ffd700,#ff8c00);color:#1f1100;border:0;box-shadow:0 6px 22px rgba(255,180,0,.5)}
 .cta.mint{background:linear-gradient(90deg,#00f5a0,#00d9f5);color:#032217;border:0}
 .cta.ton{background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;border:0}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -74,7 +77,7 @@ nav button.on{color:var(--gold);background:rgba(255,215,0,.12);border:1px solid 
 </head>
 <body>
 <canvas id="fx-canvas"></canvas>
-<div class="top-strip">👑 GOALFIESTA AAA TITAN • SONSUZ LEVEL KASA YARIŞI & GFC AIRDROP HAVUZU AKTİF</div>
+<div class="top-strip">👑 GOALFIESTA 8K TITAN • SONSUZ LEVEL KASA YARIŞI & GFC AIRDROP HAVUZU</div>
 <header>
   <div class="stat-pill">⚽ <span id="u-c">25.000</span></div>
   <div class="stat-pill gfc">💎 <span id="u-gfc">100</span> GFC</div>
@@ -106,11 +109,15 @@ nav button.on{color:var(--gold);background:rgba(255,215,0,.12);border:1px solid 
     <div class="arena">
       <div class="god-rays"></div>
       <div class="side-pill" onclick="openDaily()"><span style="font-size:20px">📅</span><span style="color:var(--gold)">Günlük</span></div>
-      <button type="button" class="vault-wrap" id="box" onclick="tapBox(event)">
-        <div class="v-core" id="v-core"></div>
-        <div class="v-reward" id="v-reward">💎</div>
-        <div class="v-lid" id="v-lid"><div class="v-lock" id="v-lock">🔒</div></div>
-        <div class="v-body" id="v-body"></div>
+      <button type="button" class="chest-stage" id="box" onclick="tapBox(event)">
+        <div class="chest-shadow"></div>
+        <div class="chest-core" id="v-core"></div>
+        <div class="chest-prize" id="v-reward">💎</div>
+        <div class="chest-lid" id="v-lid">
+          <div class="lid-top" id="v-top"></div>
+          <div class="lid-front" id="v-front"><div class="chest-lock" id="v-lock">🔒</div></div>
+        </div>
+        <div class="chest-base" id="v-body"></div>
       </button>
       <div class="side-pill" onclick="openDrop('claim')"><span style="font-size:20px">🧧</span><span style="color:var(--pink)">Drop</span></div>
     </div>
@@ -122,10 +129,7 @@ nav button.on{color:var(--gold);background:rgba(255,215,0,.12);border:1px solid 
   <section id="v-cards" class="view"><div style="text-align:center;font-weight:900;color:var(--gold);font-size:13px">⚙️ KASA ÇEKİRDEK YÜKSELTMELERİ</div><div class="grid" id="l-cards"></div></section>
   <section id="v-tasks" class="view"><div style="text-align:center;font-weight:900;color:var(--mint);font-size:13px">🎯 SOSYAL MEDYA & LANSMAN GÖREVLERİ</div><div id="l-tasks" style="display:flex;flex-direction:column;gap:8px"></div></section>
   <section id="v-shop" class="view"><div style="text-align:center;font-weight:900;color:var(--cyan);font-size:13px">💎 VIP & TON BOOST MAĞAZASI</div><div id="l-shop" style="display:flex;flex-direction:column;gap:8px"></div></section>
-  <section id="v-chat" class="view">
-    <div id="chat-box"></div>
-    <div class="chat-bar"><input id="c-in" type="text" placeholder="Topluluğa mesaj yaz..." onkeydown="if(event.key==='Enter')sendMsg()"><button type="button" onclick="sendMsg()">➤</button></div>
-  </section>
+  <section id="v-chat" class="view"><div id="chat-box"></div><div class="chat-bar"><input id="c-in" type="text" placeholder="Topluluğa yaz..." onkeydown="if(event.key==='Enter')sendMsg()"><button type="button" onclick="sendMsg()">➤</button></div></section>
   <section id="v-league" class="view"><div style="text-align:center;font-weight:900;color:var(--gold);font-size:13px">🏆 SONSUZ LEVEL & KASA ŞAMPİYONASI</div><div id="l-lg" style="display:flex;flex-direction:column;gap:8px"></div></section>
 </main>
 <nav>
@@ -160,7 +164,7 @@ var CORES = new Array(
 );
 
 var TASKS = new Array(
-  { id: 't1', n: 'AAA Sezon Katılım Ödülü', rw: 50000, gfc: 250 },
+  { id: 't1', n: '8K Sezon Katılım Ödülü', rw: 50000, gfc: 250 },
   { id: 't2', n: 'Arkadaşını Davet Et', rw: 50000, gfc: 500 },
   { id: 't3', n: 'Canlı Sohbete Mesaj Yaz', rw: 20000, gfc: 100 },
   { id: 't4', n: 'GoalDrop Kasası Aç', rw: 40000, gfc: 200 },
@@ -175,8 +179,8 @@ var s = {
   dayIdx: 0, lastDay: '', lastSpin: '', refCount: 0, usedDrops: {},
   drops: { "GOAL2026": { left: 250000, count: 50 }, "TITAN": { left: 500000, count: 25 } }
 };
-try { var svd = JSON.parse(localStorage.getItem('gf_aaa_v4') || 'null'); if (svd) Object.assign(s, svd); } catch(e){}
-function sv() { try { localStorage.setItem('gf_aaa_v4', JSON.stringify(s)); } catch(e){} }
+try { var svd = JSON.parse(localStorage.getItem('gf_8k_v1') || 'null'); if (svd) Object.assign(s, svd); } catch(e){}
+function sv() { try { localStorage.setItem('gf_8k_v1', JSON.stringify(s)); } catch(e){} }
 
 var gfDb = null;
 setTimeout(function() {
@@ -195,21 +199,16 @@ setTimeout(function() {
     }
   } catch(e){}
 }, 1000);
-
 function pph() { var t = 0; CORES.forEach(function(x){ if(s.cores[x.id]) t += x.pwr * s.cores[x.id]; }); return t * (s.vip ? 2 : 1); }
 function maxE() { return 500 + s.eng * 250; }
 function getVaultTier() {
-  if (s.lv >= 100) return { name: 'KOZMİK KASA', lid: 'linear-gradient(180deg,#e879f9,#7e22ce,#3b0764)', body: 'linear-gradient(180deg,#6b21a8,#3b0764,#1e1b4b)', border: '#f0abfc' };
-  if (s.lv >= 50) return { name: 'ELMAS KASA', lid: 'linear-gradient(180deg,#67e8f9,#0284c7,#1e3a8a)', body: 'linear-gradient(180deg,#0369a1,#1e3a8a,#0f172a)', border: '#bae6fd' };
-  if (s.lv >= 25) return { name: 'ALTIN KASA', lid: 'linear-gradient(180deg,#fde047,#eab308,#854d0e)', body: 'linear-gradient(180deg,#ca8a04,#854d0e,#422006)', border: '#fef08a' };
-  if (s.lv >= 10) return { name: 'GÜMÜŞ KASA', lid: 'linear-gradient(180deg,#f1f5f9,#94a3b8,#475569)', body: 'linear-gradient(180deg,#64748b,#334155,#0f172a)', border: '#e2e8f0' };
-  return { name: 'BRONZ KASA', lid: 'linear-gradient(180deg,#fdba74,#ea580c,#7c2d12)', body: 'linear-gradient(180deg,#c2410c,#7c2d12,#431407)', border: '#fed7aa' };
+  if (s.lv >= 100) return { name: 'KOZMİK 8K KASA', top: 'linear-gradient(180deg,#f5d0fe,#c084fc)', front: 'linear-gradient(180deg,#a855f7,#581c87)', body: 'linear-gradient(180deg,#6b21a8,#3b0764,#1e1b4b)', border: '#f0abfc' };
+  if (s.lv >= 50) return { name: 'ELMAS 8K KASA', top: 'linear-gradient(180deg,#bae6fd,#38bdf8)', front: 'linear-gradient(180deg,#0284c7,#1e3a8a)', body: 'linear-gradient(180deg,#0369a1,#1e3a8a,#0f172a)', border: '#7dd3fc' };
+  if (s.lv >= 25) return { name: 'ALTIN 8K KASA', top: 'linear-gradient(180deg,#fef08a,#facc15)', front: 'linear-gradient(180deg,#eab308,#854d0e)', body: 'linear-gradient(180deg,#ca8a04,#854d0e,#422006)', border: '#fde047' };
+  if (s.lv >= 10) return { name: 'GÜMÜŞ 8K KASA', top: 'linear-gradient(180deg,#f8fafc,#cbd5e1)', front: 'linear-gradient(180deg,#94a3b8,#475569)', body: 'linear-gradient(180deg,#64748b,#334155,#0f172a)', border: '#e2e8f0' };
+  return { name: 'BRONZ 8K KASA', top: 'linear-gradient(180deg,#fff3b0,#fbbf24)', front: 'linear-gradient(180deg,#f59e0b,#b45309)', body: 'linear-gradient(180deg,#d97706,#78350f,#451a03)', border: '#fde047' };
 }
-function earn(g, gfcAdd) {
-  var tax = Math.floor(g * 0.1), net = g - tax;
-  s.c += net; s.pool += tax; if (gfcAdd) s.gfc += gfcAdd;
-  return net;
-}
+function earn(g, gfcAdd) { var tax = Math.floor(g * 0.1), net = g - tax; s.c += net; s.pool += tax; if (gfcAdd) s.gfc += gfcAdd; return net; }
 function toast(m) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 2300); }
 
 var actx = null;
@@ -218,8 +217,7 @@ function playHD(boomMode) {
   try {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
-    var now = actx.currentTime;
-    var o = actx.createOscillator(), g = actx.createGain();
+    var now = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
     o.type = boomMode ? 'triangle' : 'sine';
     o.frequency.setValueAtTime(boomMode ? 180 : 320, now);
     o.frequency.exponentialRampToValueAtTime(boomMode ? 880 : 620, now + (boomMode ? 0.45 : 0.08));
@@ -229,70 +227,43 @@ function playHD(boomMode) {
   } catch(e){}
 }
 function toggleSnd() { s.snd = !s.snd; document.getElementById('snd-btn').textContent = s.snd ? '🔊' : '🔇'; sv(); }
+
 var fxC = document.getElementById('fx-canvas'), fxCtx = fxC.getContext('2d'), pts = new Array();
 function rsz(){ fxC.width = window.innerWidth; fxC.height = window.innerHeight; }
 window.addEventListener('resize', rsz); rsz();
-function boom(x, y, n) {
-  var cols = new Array('#ffd700','#00f5a0','#00d9f5','#ff2a6d');
-  for (var i = 0; i < n; i++) pts.push({ x:x, y:y, vx:(Math.random()-.5)*12, vy:(Math.random()-.85)*12, r:4+Math.random()*5, c:cols[i%4], l:1 });
-}
-(function loop(){
-  fxCtx.clearRect(0,0,fxC.width,fxC.height);
-  for (var i = pts.length-1; i >= 0; i--) {
-    var p = pts[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.l -= 0.028;
-    if (p.l <= 0) { pts.splice(i,1); continue; }
-    fxCtx.globalAlpha = p.l; fxCtx.fillStyle = p.c; fxCtx.beginPath(); fxCtx.arc(p.x,p.y,p.r,0,6.28); fxCtx.fill();
-  }
-  fxCtx.globalAlpha = 1; requestAnimationFrame(loop);
-})();
+function boom(x, y, n) { var cols = new Array('#ffd700','#00f5a0','#00d9f5','#ff2a6d'); for (var i = 0; i < n; i++) pts.push({ x:x, y:y, vx:(Math.random()-.5)*12, vy:(Math.random()-.85)*12, r:4+Math.random()*5, c:cols[i%4], l:1 }); }
+(function loop(){ fxCtx.clearRect(0,0,fxC.width,fxC.height); for (var i = pts.length-1; i >= 0; i--) { var p = pts[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.l -= 0.028; if (p.l <= 0) { pts.splice(i,1); continue; } fxCtx.globalAlpha = p.l; fxCtx.fillStyle = p.c; fxCtx.beginPath(); fxCtx.arc(p.x,p.y,p.r,0,6.28); fxCtx.fill(); } fxCtx.globalAlpha = 1; requestAnimationFrame(loop); })();
 
-function setMult(m) {
-  s.mult = m;
-  document.querySelectorAll('.m-btn').forEach(function(b){ b.classList.remove('on'); });
-  var el = document.getElementById('m-' + m); if (el) el.classList.add('on');
-  toast('⚡ ' + m + 'x Kasa Çarpanı Seçildi!');
-}
+function setMult(m) { s.mult = m; document.querySelectorAll('.m-btn').forEach(function(b){ b.classList.remove('on'); }); var el = document.getElementById('m-' + m); if (el) el.classList.add('on'); toast('⚡ ' + m + 'x Güç Seçildi!'); }
 
 function tapBox(ev) {
   if (s.p >= s.pm) { openBox(); return; }
-  var costE = 5 * s.mult;
-  if (s.e < costE) return toast('⚡ Enerjin doluyor!');
+  var costE = 5 * s.mult; if (s.e < costE) return toast('⚡ Enerjin doluyor!');
   playHD(false); s.e -= costE;
   var bestMult = 1; CORES.forEach(function(c){ if(s.cores[c.id]) bestMult = Math.max(bestMult, c.mult * (1 + (s.cores[c.id]-1)*0.2)); });
   var gain = Math.floor(s.tap * bestMult * s.mult * (s.vip ? 2 : 1));
   earn(gain, 0); s.p = Math.min(s.pm, s.p + gain);
-  var bx = document.getElementById('box');
-  if (bx) { bx.style.transform = 'scale(0.93)'; setTimeout(function(){ bx.style.transform = 'scale(1)'; }, 90); }
-  boom(ev.clientX || 180, ev.clientY || 300, 6 + s.mult);
-  up(); sv();
+  var bx = document.getElementById('box'); if (bx) { bx.style.transform = 'scale(0.93)'; setTimeout(function(){ bx.style.transform = 'scale(1)'; }, 90); }
+  boom(ev.clientX || 180, ev.clientY || 300, 6 + s.mult); up(); sv();
 }
 
 function openBox() {
   if (s.p < s.pm) return;
   playHD(true);
-  if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch(e){} }
   var lid = document.getElementById('v-lid'), core = document.getElementById('v-core'), rw = document.getElementById('v-reward'), lk = document.getElementById('v-lock');
   if (lid && core && rw && lk) {
     lk.textContent = '🔓';
-    lid.style.transform = 'translateY(-78px) translateX(32px) rotate(34deg)';
-    core.style.opacity = '1'; core.style.transform = 'scale(1.8)';
-    rw.style.opacity = '1'; rw.style.transform = 'translateY(-44px) scale(1.35)';
-    setTimeout(function() {
-      lk.textContent = '🔒';
-      lid.style.transform = 'translateY(0) translateX(0) rotate(0deg)';
-      core.style.opacity = '0'; core.style.transform = 'scale(0.2)';
-      rw.style.opacity = '0'; rw.style.transform = 'translateY(10px) scale(0.3)';
-    }, 1400);
+    lid.style.transform = 'translateY(-86px) rotateX(65deg) rotateZ(-14deg)';
+    core.style.opacity = '1'; core.style.transform = 'scale(1.9)';
+    rw.style.opacity = '1'; rw.style.transform = 'translateY(-52px) scale(1.4)';
+    setTimeout(function() { lk.textContent = '🔒'; lid.style.transform = 'translateY(0) rotateX(0) rotateZ(0)'; core.style.opacity = '0'; core.style.transform = 'scale(0.2)'; rw.style.opacity = '0'; rw.style.transform = 'translateY(10px) scale(0.3)'; }, 1450);
   }
   boom(window.innerWidth / 2, window.innerHeight / 2, 130);
-  var gfcWon = Math.max(5, Math.floor(s.lv * 3.5));
-  var net = earn(s.pm * 3, gfcWon);
+  var gfcWon = Math.max(5, Math.floor(s.lv * 3.5)), net = earn(s.pm * 3, gfcWon);
   s.lv++; s.boxesOpened++; s.p = 0; s.pm = Math.floor(s.pm * 1.38);
   if (gfDb) { try { gfDb.collection('leaderboard').doc(uid).set({ uid: uid, name: myName, lv: s.lv, boxes: s.boxesOpened, gfc: s.gfc, coins: Math.floor(s.c) }, { merge: true }); } catch(e){} }
-  toast('🎊 Lv.' + s.lv + ' KASA AÇILDI! +' + net.toLocaleString('tr-TR') + ' ⚽ & +' + gfcWon + ' GFC!');
-  up(); sv();
+  toast('🎊 Lv.' + s.lv + ' KASA AÇILDI! +' + net.toLocaleString('tr-TR') + ' ⚽ & +' + gfcWon + ' GFC!'); up(); sv();
 }
-
 function openDaily() {
   var today = new Date().toDateString(), done = s.lastDay === today;
   var h = '<h3 style="color:var(--gold)">📅 7 GÜNLÜK KASA TAKVİMİ</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">';
@@ -300,123 +271,40 @@ function openDaily() {
   h += '</div><button class="cta mint" ' + (done?'disabled':'') + ' onclick="claimDaily()">' + (done?'✅ Bugün Alındı':'🎁 ÖDÜLÜ AL') + '</button><button class="cta" onclick="closeM()">Kapat</button>';
   showM(h);
 }
-function claimDaily() {
-  var today = new Date().toDateString(); if (s.lastDay === today) return;
-  var net = earn(DAILY_RW[s.dayIdx] || 10000, 100); s.lastDay = today; s.dayIdx = (s.dayIdx + 1) % 7;
-  playHD(true); boom(180,260,45); closeM(); up(); sv(); toast('📅 +' + net.toLocaleString('tr-TR') + ' ⚽ & +100 GFC!');
-}
-function openSpin() {
-  var today = new Date().toDateString(), used = s.lastSpin === today;
-  showM('<h3 style="color:var(--gold)">🎡 GÜNLÜK ŞANS ÇARKI</h3><div id="wh-ic" style="font-size:62px;transition:transform 1.2s cubic-bezier(.17,.67,.21,1)">🎡</div><small>15K • 50K • 150K • 500K ⚽ + GFC</small><button id="sp-bt" class="cta mint" ' + (used?'disabled':'') + ' onclick="doSpin()">' + (used?'✅ Yarın Gel':'🎰 ÇEVİR!') + '</button><button class="cta" onclick="closeM()">Kapat</button>');
-}
-function doSpin() {
-  var b = document.getElementById('sp-bt'), ic = document.getElementById('wh-ic');
-  if (!b || b.disabled) return; b.disabled = true; s.lastSpin = new Date().toDateString();
-  if (ic) ic.style.transform = 'rotate(1440deg)';
-  setTimeout(function(){ var pr = new Array(15000,50000,150000,500000), w = earn(pr[Math.floor(Math.random()*4)], 150); playHD(true); boom(180,260,75); up(); sv(); closeM(); toast('🎡 +' + w.toLocaleString('tr-TR') + ' ⚽ & +150 GFC!'); }, 1250);
-}
+function claimDaily() { var today = new Date().toDateString(); if (s.lastDay === today) return; var net = earn(DAILY_RW[s.dayIdx] || 10000, 100); s.lastDay = today; s.dayIdx = (s.dayIdx + 1) % 7; playHD(true); boom(180,260,45); closeM(); up(); sv(); toast('📅 +' + net.toLocaleString('tr-TR') + ' ⚽ & +100 GFC!'); }
+function openSpin() { var today = new Date().toDateString(), used = s.lastSpin === today; showM('<h3 style="color:var(--gold)">🎡 GÜNLÜK ŞANS ÇARKI</h3><div id="wh-ic" style="font-size:62px;transition:transform 1.2s cubic-bezier(.17,.67,.21,1)">🎡</div><small>15K • 50K • 150K • 500K ⚽ + GFC</small><button id="sp-bt" class="cta mint" ' + (used?'disabled':'') + ' onclick="doSpin()">' + (used?'✅ Yarın Gel':'🎰 ÇEVİR!') + '</button><button class="cta" onclick="closeM()">Kapat</button>'); }
+function doSpin() { var b = document.getElementById('sp-bt'), ic = document.getElementById('wh-ic'); if (!b || b.disabled) return; b.disabled = true; s.lastSpin = new Date().toDateString(); if (ic) ic.style.transform = 'rotate(1440deg)'; setTimeout(function(){ var pr = new Array(15000,50000,150000,500000), w = earn(pr[Math.floor(Math.random()*4)], 150); playHD(true); boom(180,260,75); up(); sv(); closeM(); toast('🎡 +' + w.toLocaleString('tr-TR') + ' ⚽ & +150 GFC!'); }, 1250); }
 function openDrop(m) {
   if (m === 'create') showM('<h3 style="color:var(--gold)">🧧 GOALDROP OLUŞTUR</h3><input id="gd-a" type="number" value="10000"><input id="gd-c" type="number" value="5"><button class="cta mint" onclick="mkDrop()">🚀 SOHBETE AT</button><button class="cta" onclick="closeM()">Kapat</button>');
   else showM('<h3 style="color:var(--pink)">🧧 GOALDROP AÇ</h3><small>Kod: <b>GOAL2026</b> veya <b>TITAN</b></small><input id="gd-k" type="text" placeholder="KOD..." style="text-transform:uppercase;text-align:center"><button class="cta mint" onclick="clDrop()">🎁 AÇ</button><button class="cta" onclick="closeM()">Kapat</button>');
 }
-function mkDrop() {
-  var a = parseInt(document.getElementById('gd-a').value)||0, c = parseInt(document.getElementById('gd-c').value)||1;
-  if (a < 1000 || a > s.c) return toast('❌ Yetersiz bakiye!');
-  s.c -= a; var code = 'DROP-' + Math.random().toString(36).slice(2,6).toUpperCase();
-  s.drops[code] = { left: a, count: c }; addChat('🧧 GOALDROP! Kod: ' + code + ' (' + a + ' ⚽)', 'drop', code); closeM(); up(); sv();
-}
-function clDrop(dc) {
-  var code = (dc || document.getElementById('gd-k').value || '').trim().toUpperCase(), d = s.drops[code];
-  if (!d) return toast('❌ Geçersiz kod!');
-  if (s.usedDrops[code] || d.count <= 0 || d.left <= 0) return toast('⚠️ Zaten açtın!');
-  var w = Math.min(d.left, Math.max(500, Math.floor(d.left / d.count)));
-  d.left -= w; d.count--; s.usedDrops[code] = 1; s.tasks.t4 = true;
-  var n = earn(w, 200); playHD(true); boom(180,280,45); closeM(); up(); sv(); toast('🧧 +' + n.toLocaleString('tr-TR') + ' ⚽ & +200 GFC!');
-}
-
-function copyRef() {
-  var msg = '📦 GOALFIESTA AAA TITAN Başladı! 🎁 Sonsuz Level Kasa Yarışına katıl, GFC Airdrop Hisse Puanı biriktir! Kod: GOAL2026 🚀\n👉 ' + myRefLink;
-  try { navigator.clipboard.writeText(msg); toast('📋 Davet linki ve metin kopyalandı!'); } catch(e) { prompt('Kopyala:', msg); }
-  if (!s.tasks.t2) { s.tasks.t2 = true; earn(50000, 500); playHD(true); up(); sv(); }
-}
-function natShare() {
-  var msg = '📦 GOALFIESTA AAA TITAN Başladı! Kod: GOAL2026 🚀';
-  if (navigator.share) navigator.share({ title: 'GOALFIESTA TITAN', text: msg, url: myRefLink }).then(function(){ if(!s.tasks.t2){s.tasks.t2=true;earn(50000,500);up();sv();} }).catch(function(){});
-  else copyRef();
-}
+function mkDrop() { var a = parseInt(document.getElementById('gd-a').value)||0, c = parseInt(document.getElementById('gd-c').value)||1; if (a < 1000 || a > s.c) return toast('❌ Yetersiz bakiye!'); s.c -= a; var code = 'DROP-' + Math.random().toString(36).slice(2,6).toUpperCase(); s.drops[code] = { left: a, count: c }; addChat('🧧 GOALDROP! Kod: ' + code + ' (' + a + ' ⚽)', 'drop', code); closeM(); up(); sv(); }
+function clDrop(dc) { var code = (dc || document.getElementById('gd-k').value || '').trim().toUpperCase(), d = s.drops[code]; if (!d) return toast('❌ Geçersiz kod!'); if (s.usedDrops[code] || d.count <= 0 || d.left <= 0) return toast('⚠️ Zaten açtın!'); var w = Math.min(d.left, Math.max(500, Math.floor(d.left / d.count))); d.left -= w; d.count--; s.usedDrops[code] = 1; s.tasks.t4 = true; var n = earn(w, 200); playHD(true); boom(180,280,45); closeM(); up(); sv(); toast('🧧 +' + n.toLocaleString('tr-TR') + ' ⚽ & +200 GFC!'); }
+function copyRef() { var msg = '📦 GOALFIESTA 8K TITAN Başladı! 🎁 Sonsuz Level Kasa Yarışına katıl, GFC Airdrop Puanı biriktir! Kod: GOAL2026 🚀\n👉 ' + myRefLink; try { navigator.clipboard.writeText(msg); toast('📋 Davet linki kopyalandı!'); } catch(e) { prompt('Kopyala:', msg); } if (!s.tasks.t2) { s.tasks.t2 = true; earn(50000, 500); playHD(true); up(); sv(); } }
+function natShare() { var msg = '📦 GOALFIESTA 8K TITAN Başladı! Kod: GOAL2026 🚀'; if (navigator.share) navigator.share({ title: 'GOALFIESTA 8K', text: msg, url: myRefLink }).then(function(){ if(!s.tasks.t2){s.tasks.t2=true;earn(50000,500);up();sv();} }).catch(function(){}); else copyRef(); }
 function openShare() {
-  var em = encodeURIComponent('📦 GOALFIESTA AAA TITAN Başladı! 🎁 Kasa aç, Sonsuz Level yarışına katıl, GFC Airdrop Puanı topla! Kod: GOAL2026 🚀 ' + myRefLink);
-  var eu = encodeURIComponent(myRefLink);
-  showM('<h3 style="color:var(--gold)">🚀 YAYINLA & DAVET ET (+50K)</h3>' +
-    '<div style="background:rgba(0,245,160,.12);border:1px solid var(--mint);padding:8px;border-radius:12px;font-size:12px">Davet Edilen: <b style="color:var(--mint)">' + (s.refCount||0) + ' Kişi</b> • Her Davet: <b>+50K ⚽ + 500 GFC</b></div>' +
-    '<button type="button" class="cta mint" onclick="natShare()">📲 Tüm Uygulamalarda Yayınla</button>' +
-    '<a href="https://t.me' + eu + '&text=' + em + '" target="_blank" onclick="if(!s.tasks.t2){s.tasks.t2=true;earn(50000,500);sv();}" class="cta ton">✈️ Telegram\'da Yayınla</a>' +
-    '<a href="https://whatsapp.com' + em + '" target="_blank" class="cta" style="background:#25d366;color:#000">💬 WhatsApp\'ta Yayınla</a>' +
-    '<a href="https://twitter.com' + em + '" target="_blank" class="cta" style="background:#1da1f2;color:#fff">🐦 X (Twitter)\'da Yayınla</a>' +
-    '<button type="button" class="cta" style="background:#000;border:1px solid #ff2a6d;color:#fff" onclick="copyRef()">🎵 TikTok / Instagram Açıklamasını Kopyala</button>' +
-    '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
+  var em = encodeURIComponent('📦 GOALFIESTA 8K TITAN Başladı! 🎁 Kasa aç, Sonsuz Level yarışına katıl, GFC Airdrop Puanı topla! Kod: GOAL2026 🚀 ' + myRefLink), eu = encodeURIComponent(myRefLink);
+  showM('<h3 style="color:var(--gold)">🚀 YAYINLA & DAVET ET (+50K)</h3><div style="background:rgba(0,245,160,.12);border:1px solid var(--mint);padding:8px;border-radius:12px;font-size:12px">Davet Edilen: <b style="color:var(--mint)">' + (s.refCount||0) + ' Kişi</b> • Her Davet: <b>+50K ⚽ + 500 GFC</b></div><button type="button" class="cta mint" onclick="natShare()">📲 Tüm Uygulamalarda Yayınla</button><a href="https://t.me' + eu + '&text=' + em + '" target="_blank" onclick="if(!s.tasks.t2){s.tasks.t2=true;earn(50000,500);sv();}" class="cta ton">✈️ Telegram\'da Yayınla</a><a href="https://whatsapp.com' + em + '" target="_blank" class="cta" style="background:#25d366;color:#000">💬 WhatsApp\'ta Yayınla</a><a href="https://twitter.com' + em + '" target="_blank" class="cta" style="background:#1da1f2;color:#fff">🐦 X (Twitter)\'da Yayınla</a><button type="button" class="cta" style="background:#000;border:1px solid #ff2a6d;color:#fff" onclick="copyRef()">🎵 TikTok / Instagram Açıklamasını Kopyala</button><button type="button" class="cta" onclick="closeM()">Kapat</button>');
 }
-
-var tcUI = null;
-setTimeout(function(){ try { if (window.TON_CONNECT_UI) { tcUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: 'https://github.io', buttonRootId: 'tc-root' }); tcUI.onStatusChange(function(w){ if (w && w.account) { s.wallet = w.account.address; s.tasks.t5 = true; up(); sv(); toast('💎 TON Bağlandı!'); } }); } } catch(e){} }, 1500);
-function openWallet() {
-  showM('<h3 style="color:var(--cyan)">💎 GFC TOKEN & TON CÜZDAN</h3>' +
-    '<div style="background:rgba(0,245,160,.12);border:1px solid var(--mint);padding:10px;border-radius:12px;font-size:12px">Biriken Airdrop Hisse Puanın:<br><b style="color:var(--mint);font-size:18px">💎 ' + s.gfc.toLocaleString('tr-TR') + ' GFC</b><br><small style="color:var(--muted)">Borsa listelemesinde gerçek tokene dönüşür!</small></div>' +
-    '<button class="cta ton" onclick="if(tcUI)tcUI.openModal()">🔗 TON Cüzdan Bağla</button>' +
-function openWallet() {
-  showM('<h3 style="color:var(--cyan)">💎 GFC TOKEN & TON CÜZDAN</h3>' +
-    '<div style="background:rgba(0,245,160,.12);border:1px solid var(--mint);padding:10px;border-radius:12px;font-size:12px">Biriken Airdrop Hisse Puanın:<br><b style="color:var(--mint);font-size:18px">💎 ' + s.gfc.toLocaleString('tr-TR') + ' GFC</b><br><small style="color:var(--muted)">Borsa listelemesinde gerçek tokene dönüşür!</small></div>' +
-    '<button class="cta ton" onclick="if(tcUI)tcUI.openModal()">🔗 TON Cüzdan Bağla</button>' +
-    '<input id="wd-a" placeholder="TON Adresin (UQ...)" value="' + (s.wallet||'') + '">' +
-    '<input id="wd-m" type="number" value="500000">' +
-    '<button class="cta ready" onclick="reqWd()">💸 TON Çekim Talebi (Min 500K)</button>' +
-    '<button class="cta" onclick="closeM()">Kapat</button>');
-}
-function reqWd() {
-  var m = parseInt(document.getElementById('wd-m').value)||0, a = document.getElementById('wd-a').value.trim();
-  if (m < 500000 || m > s.c || a.length < 20) return toast('❌ Min 500.000 ⚽ ve geçerli adres!');
-  s.c -= m; s.wallet = a; s.tasks.t5 = true;
-  if (gfDb) { try { gfDb.collection('withdrawals').add({ uid: uid, name: myName, ton: +(m/1e6).toFixed(3), coins: m, addr: a, status: 'pending', ts: Date.now() }); } catch(e){} }
-  closeM(); up(); sv(); toast('✅ Çekim talebi alındı!');
-}
-function payTon(tonAmt, coinsAdd, gfcAdd) {
-  if (tcUI && tcUI.connected) tcUI.sendTransaction({ validUntil: Math.floor(Date.now()/1000)+300, messages: [{ address: OWNER_WALLET, amount: String(Math.floor(tonAmt*1e9)) }] }).then(function(){ s.vip = true; s.c += coinsAdd; s.gfc += gfcAdd; up(); sv(); toast('👑 VIP & GFC Aktif!'); }).catch(function(){});
-  else if (tcUI) tcUI.openModal();
-}
-
-var msgs = JSON.parse(localStorage.getItem('gf_aaa_msgs')||'null') || new Array({ uid: '1', name: 'TitanLider', text: 'Lv.42 Altın Kasaya ulaştım! GFC havuzu efsane 🔥' }, { uid: '2', name: 'Sistem', text: '🎁 GOAL2026 Hediyesi Aktif!', type: 'drop', code: 'GOAL2026' });
-var liveLeaders = new Array();
-function addChat(txt, tp, cd) {
-  var it = { uid: uid, name: myName + ' (Lv.' + s.lv + ')', text: txt, type: tp||'text', code: cd||'', ts: Date.now() };
-  msgs.push(it); localStorage.setItem('gf_aaa_msgs', JSON.stringify(msgs.slice(-35)));
-  if (gfDb) { try { gfDb.collection('chat_rooms').add(it); } catch(e){} }
-  renderChat();
-}
+var tcUI = null; setTimeout(function(){ try { if (window.TON_CONNECT_UI) { tcUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: 'https://github.io', buttonRootId: 'tc-root' }); tcUI.onStatusChange(function(w){ if (w && w.account) { s.wallet = w.account.address; s.tasks.t5 = true; up(); sv(); toast('💎 TON Bağlandı!'); } }); } } catch(e){} }, 1500);
+function openWallet() { showM('<h3 style="color:var(--cyan)">💎 GFC TOKEN & TON CÜZDAN</h3><div style="background:rgba(0,245,160,.12);border:1px solid var(--mint);padding:10px;border-radius:12px;font-size:12px">Biriken Airdrop Hisse Puanın:<br><b style="color:var(--mint);font-size:18px">💎 ' + s.gfc.toLocaleString('tr-TR') + ' GFC</b><br><small style="color:var(--muted)">Borsa listelemesinde gerçek tokene dönüşür!</small></div><button class="cta ton" onclick="if(tcUI)tcUI.openModal()">🔗 TON Cüzdan Bağla</button><input id="wd-a" placeholder="TON Adresin (UQ...)" value="' + (s.wallet||'') + '"><input id="wd-m" type="number" value="500000"><button class="cta ready" onclick="reqWd()">💸 TON Çekim Talebi</button><button class="cta" onclick="closeM()">Kapat</button>'); }
+function reqWd() { var m = parseInt(document.getElementById('wd-m').value)||0, a = document.getElementById('wd-a').value.trim(); if (m < 500000 || m > s.c || a.length < 20) return toast('❌ Min 500.000 ⚽ ve geçerli adres!'); s.c -= m; s.wallet = a; s.tasks.t5 = true; if (gfDb) { try { gfDb.collection('withdrawals').add({ uid: uid, name: myName, ton: +(m/1e6).toFixed(3), coins: m, addr: a, status: 'pending', ts: Date.now() }); } catch(e){} } closeM(); up(); sv(); toast('✅ Çekim talebi alındı!'); }
+function payTon(tonAmt, coinsAdd, gfcAdd) { if (tcUI && tcUI.connected) tcUI.sendTransaction({ validUntil: Math.floor(Date.now()/1000)+300, messages: [{ address: OWNER_WALLET, amount: String(Math.floor(tonAmt*1e9)) }] }).then(function(){ s.vip = true; s.c += coinsAdd; s.gfc += gfcAdd; up(); sv(); toast('👑 VIP & GFC Aktif!'); }).catch(function(){}); else if (tcUI) tcUI.openModal(); }
+var msgs = JSON.parse(localStorage.getItem('gf_8k_msgs')||'null') || new Array({ uid: '1', name: 'TitanLider', text: 'Lv.42 Altın 8K Kasaya ulaştım! 🔥' }, { uid: '2', name: 'Sistem', text: '🎁 GOAL2026 Hediyesi Aktif!', type: 'drop', code: 'GOAL2026' }), liveLeaders = new Array();
+function addChat(txt, tp, cd) { var it = { uid: uid, name: myName + ' (Lv.' + s.lv + ')', text: txt, type: tp||'text', code: cd||'', ts: Date.now() }; msgs.push(it); localStorage.setItem('gf_8k_msgs', JSON.stringify(msgs.slice(-35))); if (gfDb) { try { gfDb.collection('chat_rooms').add(it); } catch(e){} } renderChat(); }
 function sendMsg() { var i = document.getElementById('c-in'); if (!i.value.trim()) return; addChat(i.value.trim()); i.value = ''; s.tasks.t3 = true; sv(); }
-function renderChat() {
-  var b = document.getElementById('chat-box');
-  b.innerHTML = msgs.map(function(m){
-    if (m.type === 'drop') return '<div class="msg drop"><b>' + m.name + '</b><p>' + m.text + '</p><button class="cta mint" style="padding:7px;margin-top:5px" onclick="clDrop(\'' + m.code + '\')">🧧 KASAYI AÇ (' + m.code + ')</button></div>';
-    return '<div class="msg ' + (m.uid===uid?'me':'') + '"><div style="font-size:11px;font-weight:900;color:var(--gold)">' + m.name + '</div><p style="font-size:13px">' + m.text + '</p></div>';
-  }).join(''); b.scrollTop = b.scrollHeight;
-}
+function renderChat() { var b = document.getElementById('chat-box'); b.innerHTML = msgs.map(function(m){ if (m.type === 'drop') return '<div class="msg drop"><b>' + m.name + '</b><p>' + m.text + '</p><button class="cta mint" style="padding:7px;margin-top:5px" onclick="clDrop(\'' + m.code + '\')">🧧 KASAYI AÇ (' + m.code + ')</button></div>'; return '<div class="msg ' + (m.uid===uid?'me':'') + '"><div style="font-size:11px;font-weight:900;color:var(--gold)">' + m.name + '</div><p style="font-size:13px">' + m.text + '</p></div>'; }).join(''); b.scrollTop = b.scrollHeight; }
 function showM(h) { document.getElementById('m-in').innerHTML = h; document.getElementById('modal').classList.add('on'); }
 function closeM() { document.getElementById('modal').classList.remove('on'); }
 function go(v, b) { playHD(false); document.querySelectorAll('nav button').forEach(function(x){ x.classList.remove('on'); }); document.querySelectorAll('.view').forEach(function(x){ x.classList.remove('on'); }); if (b) b.classList.add('on'); document.getElementById('v-' + v).classList.add('on'); if (v === 'chat') renderChat(); up(); }
-function buyCore(id) {
-  var it = CORES.find(function(x){ return x.id === id; }), lv = s.cores[id] || 0, pr = lv === 0 ? it.cost : Math.floor(it.cost * Math.pow(1.75, lv));
-  if (s.c < pr) return toast('❌ Yetersiz bakiye!');
-  s.c -= pr; s.cores[id] = lv + 1; playHD(true); up(); sv(); toast('⚙️ ' + it.n + ' Lv.' + (lv+1) + '!');
-}
+function buyCore(id) { var it = CORES.find(function(x){ return x.id === id; }), lv = s.cores[id] || 0, pr = lv === 0 ? it.cost : Math.floor(it.cost * Math.pow(1.75, lv)); if (s.c < pr) return toast('❌ Yetersiz bakiye!'); s.c -= pr; s.cores[id] = lv + 1; playHD(true); up(); sv(); toast('⚙️ ' + it.n + ' Lv.' + (lv+1) + '!'); }
 function clTask(id, rw, gf) { if (s.tasks[id+'_cl']) return; if (id === 't1') s.tasks.t1 = true; if (!s.tasks[id]) return toast('⏳ Önce görevi tamamla!'); s.tasks[id+'_cl'] = true; var n = earn(rw, gf); playHD(true); up(); sv(); toast('🎯 +' + n + ' ⚽ & +' + gf + ' GFC!'); }
-
 function up() {
   var tier = getVaultTier();
   document.getElementById('u-tier').textContent = tier.name;
-  document.getElementById('v-lid').style.background = tier.lid;
-  document.getElementById('v-lid').style.borderColor = tier.border;
-  document.getElementById('v-body').style.background = tier.body;
-  document.getElementById('v-body').style.borderColor = tier.border;
+  document.getElementById('v-top').style.background = tier.top; document.getElementById('v-top').style.borderColor = tier.border;
+  document.getElementById('v-front').style.background = tier.front; document.getElementById('v-front').style.borderColor = tier.border;
+  document.getElementById('v-body').style.background = tier.body; document.getElementById('v-body').style.borderColor = tier.border;
   document.getElementById('u-c').textContent = Math.floor(s.c).toLocaleString('tr-TR');
   document.getElementById('u-gfc').textContent = Math.floor(s.gfc).toLocaleString('tr-TR');
   document.getElementById('u-ps').textContent = '+' + pph().toLocaleString('tr-TR') + '/s';
@@ -429,32 +317,16 @@ function up() {
   if (s.p >= s.pm) { bo.disabled = false; bo.classList.add('ready'); bo.textContent = '🎊 KASAYI AÇ (Lv.' + (s.lv+1) + ' + GFC)!'; }
   else { bo.disabled = true; bo.classList.remove('ready'); bo.textContent = '🔒 Kasa Kilitli (' + s.p + '/' + s.pm + ')'; }
   if (s.wallet) { var wb = document.getElementById('w-btn'); wb.classList.add('ok'); wb.textContent = s.wallet.slice(0,5)+'..'; }
-
-  document.getElementById('l-cards').innerHTML = CORES.map(function(x){
-    var lv = s.cores[x.id]||0, pr = lv===0?x.cost:Math.floor(x.cost*Math.pow(1.75,lv));
-    return '<div class="card ' + (lv>0?'on':'') + '"><div style="font-size:32px">' + x.e + '</div><b style="font-size:12px">' + x.n + ' (Lv.' + lv + ')</b><br><small style="color:var(--mint)">x' + x.mult + ' Güç • +' + x.pwr + '/s</small><button onclick="buyCore(' + x.id + ')">🪙 ' + pr.toLocaleString('tr-TR') + '</button></div>';
-  }).join('');
-
-  document.getElementById('l-tasks').innerHTML = TASKS.map(function(t){
-    var cl = !!s.tasks[t.id+'_cl'];
-    return '<div class="row"><div class="tx"><b>' + t.n + '</b><small>+' + t.rw.toLocaleString('tr-TR') + ' ⚽ + ' + t.gfc + ' GFC</small></div><button ' + (cl?'disabled':'') + ' onclick="clTask(\'' + t.id + '\',' + t.rw + ',' + t.gfc + ')">' + (cl?'Alındı':'Ödül Al') + '</button></div>';
-  }).join('') +
+  document.getElementById('l-cards').innerHTML = CORES.map(function(x){ var lv = s.cores[x.id]||0, pr = lv===0?x.cost:Math.floor(x.cost*Math.pow(1.75,lv)); return '<div class="card ' + (lv>0?'on':'') + '"><div style="font-size:32px">' + x.e + '</div><b style="font-size:12px">' + x.n + ' (Lv.' + lv + ')</b><br><small style="color:var(--mint)">x' + x.mult + ' Güç • +' + x.pwr + '/s</small><button onclick="buyCore(' + x.id + ')">🪙 ' + pr.toLocaleString('tr-TR') + '</button></div>'; }).join('');
+  document.getElementById('l-tasks').innerHTML = TASKS.map(function(t){ var cl = !!s.tasks[t.id+'_cl']; return '<div class="row"><div class="tx"><b>' + t.n + '</b><small>+' + t.rw.toLocaleString('tr-TR') + ' ⚽ + ' + t.gfc + ' GFC</small></div><button ' + (cl?'disabled':'') + ' onclick="clTask(\'' + t.id + '\',' + t.rw + ',' + t.gfc + ')">' + (cl?'Alındı':'Ödül Al') + '</button></div>'; }).join('') +
     '<div class="row" style="border-color:var(--cyan)"><div class="tx"><b>✈️ Resmi Telegram Grubuna Katıl</b><small>+50.000 ⚽ + 500 GFC</small></div><a href="https://t.me" target="_blank" onclick="if(!s.tasks.soc_tg){s.tasks.soc_tg=true;earn(50000,500);sv();}">Katıl</a></div>' +
     '<div class="row" style="border-color:var(--pink)"><div class="tx"><b>🎵 TikTok @goal.fiesta Takip Et</b><small>+50.000 ⚽ + 500 GFC</small></div><a href="https://tiktok.com" target="_blank" onclick="if(!s.tasks.soc_tt){s.tasks.soc_tt=true;earn(50000,500);sv();}">Takip Et</a></div>' +
     '<div class="row"><div class="tx"><b>🐦 X (Twitter) Resmi Hesabı Takip Et</b><small>+50.000 ⚽ + 500 GFC</small></div><a href="https://share.google" target="_blank" onclick="if(!s.tasks.soc_x){s.tasks.soc_x=true;earn(50000,500);sv();}">Takip Et</a></div>';
-
-  document.getElementById('l-shop').innerHTML =
-    '<div class="row" style="border-color:var(--gold)"><div class="tx"><b>👑 TITAN VIP (2x Hız + 5.000 GFC)</b><small>+250.000 ⚽ Anında</small></div><button onclick="payTon(0.1,250000,5000)">0.1 TON</button></div>' +
-    '<div class="row"><div class="tx"><b>⚡ +20 Kasa Tıklama Gücü</b><small>Mevcut: ' + s.tap + '</small></div><button onclick="if(s.c>=15000){s.c-=15000;s.tap+=20;up();sv();}">15.000</button></div>' +
-    '<div class="row"><div class="tx"><b>🔋 +250 Max Kasa Enerjisi</b><small>Mevcut: ' + maxE() + '</small></div><button onclick="if(s.c>=20000){s.c-=20000;s.eng++;s.e=maxE();up();sv();}">20.000</button></div>';
-
+  document.getElementById('l-shop').innerHTML = '<div class="row" style="border-color:var(--gold)"><div class="tx"><b>👑 TITAN VIP (2x Hız + 5.000 GFC)</b><small>+250.000 ⚽</small></div><button onclick="payTon(0.1,250000,5000)">0.1 TON</button></div><div class="row"><div class="tx"><b>⚡ +20 Kasa Tıklama Gücü</b><small>Mevcut: ' + s.tap + '</small></div><button onclick="if(s.c>=15000){s.c-=15000;s.tap+=20;up();sv();}">15.000</button></div><div class="row"><div class="tx"><b>🔋 +250 Max Kasa Enerjisi</b><small>Mevcut: ' + maxE() + '</small></div><button onclick="if(s.c>=20000){s.c-=20000;s.eng++;s.e=maxE();up();sv();}">20.000</button></div>';
   var baseLg = new Array({ uid: uid, name: myName + ' (SEN)', lv: s.lv, boxes: s.boxesOpened, gfc: s.gfc }, { uid: 'b1', name: 'TitanKing 🇹🇷', lv: 64, boxes: 63, gfc: 18400 }, { uid: 'b2', name: 'CryptoVault 🇩🇪', lv: 48, boxes: 47, gfc: 12900 });
   var list = liveLeaders.length ? liveLeaders : baseLg;
-  document.getElementById('l-lg').innerHTML = list.sort(function(a,b){return (b.lv||1)-(a.lv||1);}).map(function(u,i){
-    return '<div class="row" style="' + (u.uid===uid?'border-color:var(--gold)':'') + '"><div class="tx"><b>#' + (i+1) + ' ' + u.name + '</b><small>Açılan Kasa: ' + (u.boxes||u.lv) + ' • 💎 ' + (u.gfc||0).toLocaleString('tr-TR') + ' GFC</small></div><b style="color:var(--gold);font-size:14px">Lv.' + (u.lv||1) + '</b></div>';
-  }).join('');
+  document.getElementById('l-lg').innerHTML = list.sort(function(a,b){return (b.lv||1)-(a.lv||1);}).map(function(u,i){ return '<div class="row" style="' + (u.uid===uid?'border-color:var(--gold)':'') + '"><div class="tx"><b>#' + (i+1) + ' ' + u.name + '</b><small>Açılan Kasa: ' + (u.boxes||u.lv) + ' • 💎 ' + (u.gfc||0).toLocaleString('tr-TR') + ' GFC</small></div><b style="color:var(--gold);font-size:14px">Lv.' + (u.lv||1) + '</b></div>'; }).join('');
 }
-
 setInterval(function(){ var inc = Math.floor(pph()/60); if (inc > 0) earn(inc, 0); if (s.e < maxE()) s.e = Math.min(maxE(), s.e + 10); up(); }, 1000);
 up();
 </script>
