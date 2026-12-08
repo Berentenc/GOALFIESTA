@@ -446,8 +446,65 @@ function openShare() {
     '<button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeM()">Kapat</button>';
   showM(h);
 }
+/* === SOSYAL MEDYA LINK MOTORU & KUTU PATLAMA GUNCELLEMESI === */
+function tapBox(ev) {
+  if (s.p >= s.pm) { openBox(); return; }
+  if (s.e < 5) { toast('⚡ Enerjin doluyor, biraz bekle!'); return; }
+  if (s.snd) {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(280 + Math.random()*120, actx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(580, actx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.18, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.09);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.09);
+    } catch(e){}
+  }
+  s.e -= 5; cb++;
+  clearTimeout(cbT); cbT = setTimeout(function(){ cb = 0; document.getElementById('u-cb').classList.remove('on'); }, 900);
+  var evo = s.skins[s.skin] || 1;
+  var gain = Math.floor(s.tap * getSkin().mult * (1 + (evo-1)*0.25) * (s.vip ? 2 : 1) * (cb > 5 ? 2 : 1));
+  earn(gain); s.p = Math.min(s.pm, s.p + gain);
+  if (cb > 2) { var el = document.getElementById('u-cb'); el.textContent = 'x' + cb + ' KOMBO!'; el.classList.add('on'); }
+  boom(ev.clientX || 180, ev.clientY || 300, 12);
+  up(); sv();
+}
+
+function openSocialLink(url, taskKey, rw) {
+  if (taskKey && !s.tasks[taskKey]) {
+    s.tasks[taskKey] = true;
+    var net = earn(rw || 35000);
+    playHDExplosion();
+    toast('🎉 Sosyal Medya Ödülü: +' + net.toLocaleString('tr-TR') + ' ⚽!');
+  }
+  up(); sv(); closeM();
+  try {
+    if (tg && url.indexOf('t.me') > -1 && tg.openTelegramLink) {
+      tg.openTelegramLink(url);
+    } else if (tg && tg.openLink) {
+      tg.openLink(url, { try_instant_view: false });
+    } else {
+      window.open(url, '_blank');
+    }
+  } catch(e) {
+    window.location.href = url;
+  }
+}
+
+function openShare() {
+  var h = '<h3 style="color:var(--cyan)">🌐 RESMİ SOSYAL MEDYA & HEDİYE</h3>' +
+    '<small style="color:var(--muted)">Kanallarımıza katıl, takip et ve her biri için <b>+35.000 ⚽</b> kazan!</small>' +
+    '<button type="button" class="cta mint" onclick="openSocialLink(\'https://t.me)">🎂 Özel Pasta Hediyeni Al (+50K)</button>' +
+    '<button type="button" class="cta ton" onclick="openSocialLink(\'https://t.me)">✈️ Telegram Kanalına Katıl (+35K)</button>' +
+    '<button type="button" class="cta" style="background:#000;border:1px solid #ff2a6d" onclick="openSocialLink(\'https://tiktok.com)">🎵 TikTok @goal.fiesta Takip Et (+35K)</button>' +
+    '<button type="button" class="cta" style="background:#1da1f2" onclick="openSocialLink(\'https://share.google)">🐦 X (Twitter) Takip Et (+35K)</button>' +
+    '<button type="button" class="cta" style="background:rgba(255,255,255,.12)" onclick="closeM()">Kapat</button>';
+  showM(h);
+}
 </script>
 </body>
 </html>
+
 
 
