@@ -615,6 +615,27 @@ var admClicks = 0;
   st.textContent = 'header{gap:3px;padding:6px 6px} .stat-pill{padding:4px 6px;font-size:10.5px;border-radius:9px} .ic-btn{padding:4px 6px;font-size:10px;border-radius:9px} #w-btn{padding:5px 8px;font-size:10px;border-radius:9px}';
   document.head.appendChild(st);
 })();
+
+/* === DOGRUDAN TON WALLET & TONKEEPER ACICI === */
+function connectTonNow() {
+  try {
+    if (!tcUI && window.TON_CONNECT_UI) {
+      tcUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: 'https://github.io' });
+      tcUI.onStatusChange(function(w) {
+        if (w && w.account) { s.wallet = w.account.address; s.tasks.t5 = true; up(); sv(); toast('💎 TON Cüzdan Bağlandı!'); }
+      });
+    }
+    if (tcUI) { closeM(); tcUI.openModal(); }
+    else { toast('⏳ TON modülü yükleniyor, 2 saniye sonra tekrar bas...'); }
+  } catch(e) { toast('⚠️ Hata: ' + e.message); }
+}
+
+document.addEventListener('click', function(ev) {
+  if (ev.target && ev.target.textContent && ev.target.textContent.indexOf('TON Cüzdan Bağla') > -1) {
+    ev.preventDefault(); ev.stopPropagation();
+    connectTonNow();
+  }
+}, true);
 </script>
 </body>
 </html>
