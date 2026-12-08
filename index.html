@@ -744,6 +744,44 @@ up = function() {
   }
 };
 up();
+
+/* === KESIN COZUM: WINDOW.OPENBOX & 2 PARCALI KAPAKLI KUTU === */
+(function init3DBox() {
+  var b = document.getElementById('box');
+  if (!b) return;
+  b.style.cssText = 'font-size:16px;width:124px;height:124px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:4;background:none;border:0';
+  b.innerHTML =
+    '<div id="box-glow" style="position:absolute;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd500,transparent);opacity:0;transform:scale(0.3);transition:all 0.4s;pointer-events:none"></div>' +
+    '<div id="box-prize" style="position:absolute;font-size:50px;opacity:0;transform:translateY(10px) scale(0.4);transition:all 0.5s cubic-bezier(.17,.89,.32,1.49);pointer-events:none">💎</div>' +
+    '<div id="box-lid" style="width:110px;height:30px;background:linear-gradient(90deg,#ff2a6d,#ff6b35);border:2px solid #ffd500;border-radius:8px;position:relative;z-index:3;box-shadow:0 4px 10px rgba(0,0,0,.45);transition:transform 0.55s cubic-bezier(.17,.89,.32,1.49)">' +
+      '<div style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:26px">🎀</div>' +
+      '<div style="width:18px;height:100%;background:#ffd500;margin:0 auto"></div>' +
+    '</div>' +
+    '<div id="box-body" style="width:96px;height:70px;background:linear-gradient(180deg,#f59e0b,#d97706);border:2px solid #ffd500;border-top:0;border-radius:0 0 12px 12px;position:relative;z-index:2;box-shadow:0 12px 24px rgba(255,42,109,.55)">' +
+      '<div style="width:18px;height:100%;background:#ffd500;margin:0 auto"></div>' +
+    '</div>';
+})();
+
+window.openBox = function() {
+  if (s.p < s.pm) return;
+  playHDExplosion();
+  var lid = document.getElementById('box-lid'), prize = document.getElementById('box-prize'), glow = document.getElementById('box-glow');
+  if (lid && prize && glow) {
+    lid.style.transform = 'translateY(-75px) translateX(30px) rotate(35deg)';
+    glow.style.opacity = '1'; glow.style.transform = 'scale(1.7)';
+    prize.style.opacity = '1'; prize.style.transform = 'translateY(-42px) scale(1.3)';
+    setTimeout(function() {
+      lid.style.transform = 'translateY(0) translateX(0) rotate(0deg)';
+      glow.style.opacity = '0'; glow.style.transform = 'scale(0.3)';
+      prize.style.opacity = '0'; prize.style.transform = 'translateY(10px) scale(0.4)';
+    }, 1400);
+  }
+  boom(window.innerWidth / 2, window.innerHeight / 2, 120);
+  var net = earn(s.pm * 3);
+  s.lv++; s.p = 0; s.pm = Math.floor(s.pm * 1.45);
+  toast('🎊 KUTUNUN KAPAĞI AÇILDI! +' + net.toLocaleString('tr-TR') + ' ⚽');
+  up(); sv();
+};
 </script>
 </body>
 </html>
