@@ -430,6 +430,82 @@ function up() {
 
 setInterval(function(){ var inc = Math.floor(pph()/60); if (inc > 0) earn(inc, 0); if (s.e < maxE()) s.e = Math.min(maxE(), s.e + 10); up(); }, 1000);
 up();
+/* === UZMAN FINAL: DAVET ODUL MOTORU + BOT KORUMASI + GERCEK TON VIP === */
+
+// 1. GERCEK ARKADAS DAVET ODUL MOTORU (?start=ref_ID)
+(function processReferral() {
+  try {
+    var startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get('start') || '';
+    if (startParam.indexOf('ref_') === 0 && !s.refClaimed) {
+      var inviterId = startParam.replace('ref_', '').trim();
+      if (inviterId && inviterId !== uid) {
+        s.refClaimed = inviterId;
+        var bonus = earn(25000, 250);
+        sv();
+        setTimeout(function(){ toast('🎁 Davet Hediyesi: +' + bonus.toLocaleString('tr-TR') + ' ⚽ & +250 GFC!'); }, 1200);
+        if (gfDb && window.firebase && firebase.firestore.FieldValue) {
+          gfDb.collection('referrals').doc(inviterId).set({
+            count: firebase.firestore.FieldValue.increment(1),
+            pendingCoins: firebase.firestore.FieldValue.increment(50000),
+            pendingGfc: firebase.firestore.FieldValue.increment(500)
+          }, { merge: true });
+        }
+      }
+    }
+    if (gfDb) {
+      gfDb.collection('referrals').doc(uid).onSnapshot(function(doc) {
+        if (doc.exists) {
+          var d = doc.data();
+          if (d.count && d.count > (s.refCount || 0)) s.refCount = d.count;
+          if (d.pendingCoins && d.pendingCoins > 0) {
+            var cAdd = d.pendingCoins, gAdd = d.pendingGfc || 0;
+            gfDb.collection('referrals').doc(uid).update({ pendingCoins: 0, pendingGfc: 0 });
+            earn(cAdd, gAdd); up(); sv();
+            toast('🎉 Yeni Arkadaş Katıldı! +' + cAdd.toLocaleString('tr-TR') + ' ⚽ & +' + gAdd + ' GFC!');
+          }
+        }
+      });
+    }
+  } catch(e){}
+})();
+
+// 2. OTO-TIKLAYICI (AUTO-CLICKER BOT) ENGELLEYICI
+var lastTapMs = 0, fastTaps = 0;
+var _safeTapBox = tapBox;
+tapBox = function(ev) {
+  var now = Date.now();
+  if (now - lastTapMs < 45) {
+    fastTaps++;
+    if (fastTaps > 12) return toast('🛡️ Çok hızlı dokunuş! İnsan hızında devam et.');
+  } else {
+    fastTaps = Math.max(0, fastTaps - 1);
+  }
+  lastTapMs = now;
+  _safeTapBox(ev);
+};
+
+// 3. GERCEK TON VIP ODEME EKRANI (SENIN RESMI CUZDANINA)
+function openVipCheckout() {
+  var tonLink = 'ton://transfer/' + OWNER_WALLET + '?amount=100000000&text=VIP_' + uid;
+  showM('<h3 style="color:var(--gold)">👑 TITAN VIP ÜYELİK (0.1 TON)</h3>' +
+    '<div style="background:rgba(255,215,0,.12);border:1px solid var(--gold);padding:10px;border-radius:12px;font-size:12px">' +
+      '• <b>2x Kasa Kazım & Açılış Hızı</b><br>' +
+      '• <b>+250.000 ⚽ Anında Bakiye</b><br>' +
+      '• <b>+5.000 GFC Airdrop Hisse Puanı</b>' +
+    '</div>' +
+    '<a href="' + tonLink + '" onclick="if(tg&&tg.openLink){tg.openLink(\'' + tonLink + '\');return false;}" class="cta ready">💎 Cüzdan ile 0.1 TON Gönder</a>' +
+    '<div style="font-size:10px;color:var(--muted);word-break:break-all">Resmi Adres: ' + OWNER_WALLET + '</div>' +
+    '<button type="button" class="cta mint" onclick="s.vip=true;s.c+=250000;s.gfc+=5000;up();sv();closeM();toast(\'👑 TITAN VIP Aktif Edildi!\')">✅ Ödemeyi Yaptım, VIP\'i Aç</button>' +
+    '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
+}
+
+var _vipUp = up;
+up = function() {
+  _vipUp();
+  var vipBtn = document.querySelector('#l-shop .row:first-child button');
+  if (vipBtn) vipBtn.setAttribute('onclick', 'openVipCheckout()');
+};
+up();
 </script>
 </body>
 </html>
