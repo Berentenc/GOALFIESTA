@@ -718,59 +718,20 @@ openWallet = function() {
     <div id="gf-tooltip"></div>
     <div id="gf-history-container" style="display:none;">
         <h4>İşlem Geçmişi</h4>
-        <table id="gf-history-table">
-            <thead>
-                <tr>
-                    <th>Tarih</th>
-                    <th>İşlem Tipi</th>
-                    <th>Miktar</th>
-                </tr>
-            </thead>
-            <tbody id="gf-history-body"></tbody>
-        </table>
-    </div>
-
-   
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-  var input = document.getElementById('ton-address-input');
-  var badge = document.getElementById('gf-val-badge');
-  var modal = document.getElementById('gf-modal');
-  var btn = document.querySelector('.withdraw-btn');
-  var onay = document.getElementById('gf-mod-confirm');
-  var iptal = document.getElementById('gf-mod-cancel');
-
-  if (input && badge) {
-    input.addEventListener('input', function () {
-      var v = input.value.trim();
-      var ok = /^UQ[a-zA-Z0-9]{48}$/.test(v);
-      badge.textContent = ok ? '✅ Geçerli' : '❌ Hatalı';
-    });
+  /* === TELEGRAM WEBVIEW %100 UYUMLU DOGAL <A> CUZDAN BAGLANTISI === */
+var _nativeWalletModal = openWallet;
+openWallet = function() {
+  _nativeWalletModal();
+  var btn = document.querySelector('#m-in .cta.ton');
+  if (btn) {
+    var box = document.createElement('div');
+    box.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px';
+    box.innerHTML =
+      '<a href="https://t.me" target="_blank" onclick="if(tg&&tg.openTelegramLink){tg.openTelegramLink(\'https://t.me\');return false;}" class="cta ton" style="padding:10px;font-size:11px">✈️ Telegram Wallet</a>' +
+      '<a href="https://tonkeeper.com" target="_blank" onclick="if(tg&&tg.openLink){tg.openLink(\'https://tonkeeper.com\');return false;}" class="cta" style="background:#0098ea;color:#fff;padding:10px;font-size:11px">💎 Tonkeeper Aç</a>';
+    btn.replaceWith(box);
   }
-
-  if (btn && modal) {
-    btn.addEventListener('click', function (e) {
-      e.preventDefault();
-      modal.style.display = 'flex';
-    });
-  }
-
-  if (onay) {
-    onay.addEventListener('click', function () {
-      alert('Çekim onaylandı!');
-      modal.style.display = 'none';
-    });
-  }
-
-  if (iptal) {
-    iptal.addEventListener('click', function () {
-      modal.style.display = 'none';
-    });
-  }
-
-});
+};
 </script>
 </body>
 </html>
- 
