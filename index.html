@@ -635,42 +635,40 @@ function playSfx(type) {
 }
 function toggleSound() { s.sound = !s.sound; document.getElementById('snd-btn').textContent = s.sound ? '🔊' : '🔇'; sv(); }
 
-/* 7 GÜNLÜK GİRİŞ TAKVİMİ */
+/* 7 GÜNLÜK TAKVİM & CANLI ELEME TURNUVASI */
+var DAILY_REWARDS = new Array(5000, 10000, 20000, 35000, 50000, 80000, 150000);
+
 function openDailyCalendar() {
+  var day = (s.dailyDay || 0) + 1;
   var today = new Date().toDateString();
-  var canClaim = s.lastDailyDate !== today;
-  document.getElementById('m-in').innerHTML = `
-    <h3 style="color:var(--gold)">📅 7 GÜNLÜK ÖDÜL TAKVİMİ</h3>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
-      ${DAILY_REWARDS.map((rw, idx) => {
-        var done = idx < s.dailyDay;
-        var cur = idx === s.dailyDay && canClaim;
-        return `<div style="background:${done?'rgba(0,245,160,.2)':cur?'rgba(255,213,0,.25)':'rgba(0,0,0,.4)'};border:1px solid ${cur?'var(--gold)':'var(--border)'};border-radius:10px;padding:6px 2px;font-size:10px">
-          <b>Gün ${idx+1}</b><br>${done?'✅':(rw/1000)+'K'}
-        </div>`;
-      }).join('')}
-    </div>
-    <button class="cta mint" ${canClaim?'':'disabled'} onclick="claimDaily()">${canClaim ? '🎁 BUGÜNÜN ÖDÜLÜNÜ AL!' : '✅ Bugünkü Ödül Alındı'}</button>
-    <button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>`;
+  var claimed = s.lastDailyDate === today;
+  var html = '<h3 style="color:var(--gold)">📅 7 GÜNLÜK ÖDÜL TAKVİMİ</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">';
+  for (var i = 0; i < 7; i++) {
+    var active = (i + 1 === day);
+    html += '<div style="background:rgba(0,0,0,.45);border:1px solid ' + (active ? 'var(--gold)' : 'var(--border)') + ';padding:8px 4px;border-radius:10px;font-size:10px"><b>Gün ' + (i + 1) + '</b><br>' + (DAILY_REWARDS[i] / 1000) + 'K</div>';
+  }
+  html += '</div><button class="cta mint" ' + (claimed ? 'disabled' : '') + ' onclick="claimDaily()">' + (claimed ? '✅ Bugün Alındı' : '🎁 ÖDÜLÜ AL') + '</button><button class="cta" style="background:rgba(255,255,255,.12)" onclick="closeModal()">Kapat</button>';
+  document.getElementById('m-in').innerHTML = html;
   document.getElementById('modal').classList.add('on');
 }
+
 function claimDaily() {
   var today = new Date().toDateString();
   if (s.lastDailyDate === today) return;
-  var rw = DAILY_REWARDS[s.dailyDay % 7];
+  var idx = Math.min(6, s.dailyDay || 0);
+  var rw = DAILY_REWARDS[idx];
   s.lastDailyDate = today;
-  s.dailyDay = (s.dailyDay + 1) % 7;
+  s.dailyDay = ((s.dailyDay || 0) + 1) % 7;
   var net = earnCoins(rw);
   playSfx('win'); spawnParticles(190, 260, 40);
   up(); sv(); closeModal();
-  toast(`📅 Günlük Ödül: +${net.toLocaleString('tr-TR')} ⚽!`);
+  toast('📅 Günlük Ödül: +' + net.toLocaleString('tr-TR') + ' ⚽');
 }
 
 function openTournament() {
   document.getElementById('m-in').innerHTML = `
     <h3 style="color:var(--gold)">🏆 CANLI ELEME TURNUVASI</h3>
     <small style="color:var(--muted)">Çeyrek Finalden başla, 3 maç üst üste kazan ve <b>250.000 ⚽</b> Büyük Ödülü kap!</small>
-
     <div style="background:rgba(0,0,0,.45);padding:12px;border-radius:14px;font-size:12px;display:grid;gap:6px">
       <div>1️⃣ Çeyrek Final: <b>SEN</b> vs Berlin Titans</div>
       <div>2️⃣ Yarı Final: Kazanan vs Madrid Galacticos</div>
@@ -688,12 +686,14 @@ function playTournamentRound() {
   if (Math.random() < winChance) {
     var net = earnCoins(85000);
     playSfx('win'); spawnParticles(190, 260, 55);
-    toast(`🏆 ŞAMPİYON OLDUN! +${net.toLocaleString('tr-TR')} ⚽ Kazandın!`);
+    toast('🏆 ŞAMPİYON OLDUN! +' + net.toLocaleString('tr-TR') + ' ⚽ Kazandın!');
   } else {
     toast('😢 Yarı finalde elendin! Kostümünü güçlendirip tekrar dene.');
   }
   up(); sv(); closeModal();
 }
+
+
 
 /* CÜZDAN, ÇEKİM TALEBİ & GİZLİ YÖNETİCİ PANELİ */
 function openWalletModal() {
