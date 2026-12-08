@@ -464,6 +464,25 @@ up = function() {
   }
 };
 up();
+/* === RESMI WHATSAPP GRUBU GOREV & DAVET BAGLANTISI === */
+var OFFICIAL_WA = 'https://chat.whatsapp.com/EfkoxCcmvRtCq72q4CMA7z?s=cl&p=a&iam=2';
+
+var _waUp = up;
+up = function() {
+  _waUp();
+  var tasksEl = document.getElementById('l-tasks');
+  if (tasksEl && !document.getElementById('wa-task-row')) {
+    var d = document.createElement('div');
+    d.id = 'wa-task-row';
+    d.className = 'row';
+    d.style.borderColor = '#25d366';
+    d.innerHTML = '<div class="tx"><b>💬 Resmi WhatsApp Grubuna Katıl</b><small>+50.000 ⚽ + 500 GFC</small></div>' +
+      '<a href="' + OFFICIAL_WA + '" target="_blank" style="background:#25d366;color:#000" onclick="if(!s.tasks.soc_wa){s.tasks.soc_wa=true;earn(50000,500);sv();}">Katıl</a>';
+    tasksEl.appendChild(d);
+  }
+};
+up();
 </script>
 </body>
 </html>
+
