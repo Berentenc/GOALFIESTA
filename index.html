@@ -663,6 +663,15 @@ connectTonNow = function() {
     toast('💎 Telegram Wallet açılıyor! Adresini kopyalayıp kutuya yapıştırabilirsin.');
   }
 };
+
+/* === TON CUZDAN BUTONU TIKLAMA BAGLANTISI === */
+document.addEventListener('click', function(ev) {
+  var el = ev.target && ev.target.closest('button');
+  if (el && el.textContent && el.textContent.indexOf('TON Cüzdan Bağla') > -1) {
+    ev.preventDefault(); ev.stopPropagation();
+    connectTonNow();
+  }
+}, true);
 </script>
 </body>
 </html>
