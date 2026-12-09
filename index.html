@@ -1288,7 +1288,20 @@ up = function() {
   });
 };
 up();
+
+/* === OZEL KAMPANYA & ETKINLIK DROP KODLARI === */
+var NEW_CAMPAIGNS = {
+  "FIESTA100K":  { left: 10000000, count: 100 },
+  "AIRDROP2027": { left: 15000000, count: 100 },
+  "VIPSTAR":     { left: 25000000, count: 100 }
+};
+s.drops = s.drops || {};
+Object.keys(NEW_CAMPAIGNS).forEach(function(code) {
+  if (!s.drops[code] && !(s.usedDrops && s.usedDrops[code])) {
+    s.drops[code] = NEW_CAMPAIGNS[code];
+  }
+});
+sv();
 </script>
 </body>
 </html>
-
