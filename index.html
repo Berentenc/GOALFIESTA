@@ -1302,6 +1302,61 @@ Object.keys(NEW_CAMPAIGNS).forEach(function(code) {
   }
 });
 sv();
+/* === CANLI SOHBET & YENI UYELER ANLIK SENKRONIZASYON MOTORU === */
+(function syncLiveCommunity() {
+  var tries = 0;
+  var waitDb = setInterval(function() {
+    tries++;
+    if (gfDb || tries > 20) {
+      clearInterval(waitDb);
+      if (!gfDb) return;
+
+      // 1. YENI UYE OYUNA GIRDIGI SANIYE SUNUCUYA KAYDET (KASA ACMASINI BEKLEMEDEN)
+      var regMe = function() {
+        try {
+          gfDb.collection('leaderboard').doc(uid).set({
+            uid: uid,
+            name: (s.flag || '🇹🇷') + ' ' + myName,
+            lv: s.lv || 1,
+            boxes: s.boxesOpened || 0,
+            gfc: Math.floor(s.gfc || 0),
+            coins: Math.floor(s.c || 0),
+            lastActive: Date.now()
+          }, { merge: true });
+        } catch(e){}
+      };
+      regMe();
+      setInterval(regMe, 25000);
+
+      // 2. TUM GERCEK UYELERI CANLI OLARAK LIG SEKMESINE CEK
+      gfDb.collection('leaderboard').orderBy('lv', 'desc').limit(50).onSnapshot(function(sn) {
+        var arr = new Array();
+        sn.forEach(function(doc) {
+          var d = doc.data();
+          if (d && d.name) arr.push(d);
+        });
+        if (arr.length > 0) {
+          liveLeaders = arr;
+          up();
+        }
+      });
+
+      // 3. SOHBETE YAZILAN HER MESAJI & GOALBOX'I ANINDA EKRANA BAS
+      gfDb.collection('chat_rooms').orderBy('ts', 'desc').limit(40).onSnapshot(function(sn) {
+        var chatArr = new Array();
+        sn.forEach(function(doc) {
+          var m = doc.data();
+          if (m && m.text) chatArr.unshift(m);
+        });
+        if (chatArr.length > 0) {
+          msgs = chatArr;
+          localStorage.setItem('gf_clean_msgs', JSON.stringify(msgs));
+          renderChat();
+        }
+      });
+    }
+  }, 500);
+})();
 </script>
 </body>
 </html>
