@@ -506,6 +506,137 @@ up = function() {
   if (vipBtn) vipBtn.setAttribute('onclick', 'openVipCheckout()');
 };
 up();
+/* === V20 HAMSTER KOMBAT + KOSTUM -> NFT TAKAS + ULUSLARARASI LIG === */
+var DROP_COSTUMES = new Array(
+  { id: 'c1', n: 'Ateş Kramponu', e: '👟', rar: 'Nadir' },
+  { id: 'c2', n: 'Siber Kaleci Eldiveni', e: '🧤', rar: 'Epik' },
+  { id: 'c3', n: 'Altın Kaptan Pazubandı', e: '🎗️', rar: 'Efsane' },
+  { id: 'c4', n: 'Zümrüt Şampiyon Forması', e: '🎽', rar: 'Destansı' },
+  { id: 'c5', n: 'Kozmik Galaksi Tacı', e: '👑', rar: 'Mitik' }
+);
+
+s.inv = s.inv || { c1: 1, c2: 0, c3: 0, c4: 0, c5: 0 };
+s.totalCostumes = s.totalCostumes || 1;
+s.flag = s.flag || (s.lang === 'tr' ? '🇹🇷' : (s.lang === 'ru' ? '🇷🇺' : (s.lang === 'az' ? '🇦🇿' : (s.lang === 'de' ? '🇩🇪' : (s.lang === 'es' ? '🇪🇸' : (s.lang === 'ar' ? '🇸🇦' : '🌍'))))));
+
+// Her kasa acilisinda farkli bir kostum dusurme ve kutu odul ikonunu degistirme
+var _prevOpenBox = openBox;
+openBox = function() {
+  if (s.p < s.pm) return;
+  var wonItem = DROP_COSTUMES[Math.floor(Math.random() * DROP_COSTUMES.length)];
+  var rwEl = document.getElementById('v-reward');
+  if (rwEl) rwEl.textContent = wonItem.e;
+  s.inv[wonItem.id] = (s.inv[wonItem.id] || 0) + 1;
+  s.totalCostumes = (s.totalCostumes || 0) + 1;
+  _prevOpenBox();
+  setTimeout(function() {
+    toast('🎁 KUTUDAN KOSTÜM ÇIKTI: ' + wonItem.e + ' ' + wonItem.n + ' (' + wonItem.rar + ')!');
+  }, 900);
+};
+
+// Biriken kostumleri takas ederek NFT kazanma motoru
+function swapCostumesForNft(reqCount, targetNftId, gfcBonus) {
+  if ((s.totalCostumes || 0) < reqCount) {
+    return toast('❌ Takas için ' + reqCount + ' Kostüm gerekli! (Mevcut: ' + (s.totalCostumes || 0) + ')');
+  }
+  var rem = reqCount;
+  DROP_COSTUMES.forEach(function(c) {
+    while (rem > 0 && (s.inv[c.id] || 0) > 0) {
+      s.inv[c.id]--;
+      rem--;
+    }
+  });
+  s.totalCostumes -= reqCount;
+  if (!s.nfts[targetNftId]) {
+    s.nfts[targetNftId] = { serial: Math.floor(100 + Math.random() * 899), star: 1 };
+  } else {
+    s.nfts[targetNftId].star += 1;
+  }
+  s.eqNft = targetNftId;
+  s.gfc += gfcBonus;
+  playHD(true); boom(window.innerWidth / 2, window.innerHeight / 2, 140);
+  up(); sv();
+  toast('🔄 TAKAS BAŞARILI! NFT Kazanıldı + ' + gfcBonus + ' GFC!');
+}
+
+// Hamster Kombat Tarzi 10 Arkadas Davet Odulu Motoru
+function claimTenFriendsMega() {
+  if ((s.refCount || 0) < 10) {
+    return toast('🐹 Önce 10 Arkadaş Davet Et! (' + (s.refCount || 0) + '/10)');
+  }
+  if (s.tasks.hm_10) return toast('✅ Bu mega ödülü zaten aldın!');
+  s.tasks.hm_10 = true;
+  var net = earn(1000000, 10000);
+  if (!s.nfts[4]) s.nfts[4] = { serial: Math.floor(10 + Math.random() * 240), star: 1 };
+  s.eqNft = 4;
+  playHD(true); boom(window.innerWidth / 2, window.innerHeight / 2, 160);
+  up(); sv();
+  toast('🏆 10 ARKADAŞ MEGA ÖDÜLÜ: +' + net.toLocaleString('tr-TR') + ' ⚽ + 10.000 GFC + Elmas NFT!');
+}
+var _v20Up = up;
+up = function() {
+  _v20Up();
+
+  // 1. NFT Sekmesine "Biriken Kostumler & NFT Takas Atolyesi" Ekleme
+  var cardsEl = document.getElementById('l-cards');
+  if (cardsEl && !document.getElementById('craft-workshop')) {
+    var invStr = DROP_COSTUMES.map(function(c){ return c.e + ' ' + (s.inv[c.id] || 0); }).join('  •  ');
+    var ws = document.createElement('div');
+    ws.id = 'craft-workshop';
+    ws.style.cssText = 'grid-column:1/-1;background:linear-gradient(135deg,#2e1065,#1e1b4b);border:1.5px solid var(--gold);border-radius:16px;padding:10px;margin-bottom:4px;text-align:center';
+    ws.innerHTML =
+      '<div style="font-size:12px;font-weight:900;color:var(--gold)">🔄 KOSTÜM TAKAS ATÖLYESİ (TOPLAM: ' + (s.totalCostumes || 0) + ' KOSTÜM)</div>' +
+      '<div style="font-size:12px;margin:6px 0;background:rgba(0,0,0,.4);padding:6px;border-radius:10px">' + invStr + '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+        '<button type="button" class="cta mint" style="padding:8px;font-size:10px" onclick="swapCostumesForNft(5,3,2500)">🔄 5 Kostüm ➔ Altın NFT (+2.5K GFC)</button>' +
+        '<button type="button" class="cta ready" style="padding:8px;font-size:10px" onclick="swapCostumesForNft(10,5,10000)">🔥 10 Kostüm ➔ Ejderha NFT (+10K GFC)</button>' +
+      '</div>';
+    cardsEl.insertBefore(ws, cardsEl.firstChild);
+  }
+
+  // 2. Gorev Sekmesine Hamster Kombat Tarzi 10 Arkadas Davet Odulu Ekleme
+  var tasksEl = document.getElementById('l-tasks');
+  if (tasksEl && !document.getElementById('hm-10-card')) {
+    var rc = s.refCount || 0;
+    var hm = document.createElement('div');
+    hm.id = 'hm-10-card';
+    hm.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#9d174d);border:2px solid var(--gold);border-radius:16px;padding:12px;text-align:center;box-shadow:0 0 20px rgba(255,215,0,.25)';
+    hm.innerHTML =
+      '<div style="font-size:12px;font-weight:900;color:var(--gold)">🐹 HAMSTER KOMBAT MEYDAN OKUMASI (' + rc + ' / 10 ARKADAŞ)</div>' +
+      '<div style="font-size:11px;margin:4px 0">10 Arkadaş Ekle ➔ <b>+1.000.000 ⚽ + 10.000 GFC + Elmas NFT!</b></div>' +
+      '<div class="prog" style="margin:6px 0"><i style="width:' + Math.min(100, rc * 10) + '%"></i></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+        '<button type="button" class="cta ton" style="padding:8px;font-size:11px" onclick="openShare()">🚀 Arkadaş Davet Et</button>' +
+        '<button type="button" class="cta ' + (rc >= 10 && !s.tasks.hm_10 ? 'ready' : '') + '" style="padding:8px;font-size:11px" onclick="claimTenFriendsMega()">' + (s.tasks.hm_10 ? '✅ Alındı' : '🎁 Mega Ödülü Al') + '</button>' +
+      '</div>';
+    tasksEl.insertBefore(hm, tasksEl.firstChild);
+  }
+
+  // 3. Lig Sekmesini Uluslararasi Dunya Siralamasi Haline Getirme
+  var lgEl = document.getElementById('l-lg');
+  if (lgEl) {
+    var worldPool = new Array(
+      { uid: uid, name: (s.flag || '🇹🇷') + ' ' + myName + ' (SEN)', lv: s.lv, boxes: s.boxesOpened, gfc: s.gfc },
+      { uid: 'w1', name: '🇹🇷 SultanKaptan', lv: 88, boxes: 87, gfc: 34200 },
+      { uid: 'w2', name: '🇷🇺 MoscowVault', lv: 76, boxes: 75, gfc: 28900 },
+      { uid: 'w3', name: '🇩🇪 BerlinTitan', lv: 64, boxes: 63, gfc: 21400 },
+      { uid: 'w4', name: '🇧🇷 RioStriker', lv: 52, boxes: 51, gfc: 16800 },
+      { uid: 'w5', name: '🇦🇿 BakuLegend', lv: 45, boxes: 44, gfc: 14100 },
+      { uid: 'w6', name: '🇺🇸 NY_CryptoKing', lv: 39, boxes: 38, gfc: 11500 },
+      { uid: 'w7', name: '🇮🇳 MumbaiStar', lv: 31, boxes: 30, gfc: 8900 }
+    );
+    var merged = liveLeaders.length ? liveLeaders.concat(worldPool.slice(1)) : worldPool;
+    lgEl.innerHTML = '<div style="background:rgba(255,215,0,.12);border:1px solid var(--gold);padding:7px;border-radius:11px;font-size:11px;text-align:center;color:var(--gold)">🌍 CANLI ULUSLARARASI DÜNYA ŞAMPİYONASI</div>' +
+      merged.sort(function(a,b){ return (b.lv||1) - (a.lv||1); }).slice(0, 20).map(function(u, i) {
+        var medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : '#' + (i+1)));
+        return '<div class="row" style="' + (u.uid===uid ? 'border:1.5px solid var(--gold);background:rgba(255,215,0,.1)' : '') + '">' +
+          '<div class="tx"><b>' + medal + ' ' + u.name + '</b><small>Kasa: ' + (u.boxes||u.lv) + ' • 💎 ' + (u.gfc||0).toLocaleString('tr-TR') + ' GFC</small></div>' +
+          '<b style="color:var(--gold);font-size:14px">Lv.' + (u.lv||1) + '</b>' +
+        '</div>';
+      }).join('');
+  }
+};
+up();
 </script>
 </body>
 </html>
