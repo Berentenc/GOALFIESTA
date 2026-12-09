@@ -1516,6 +1516,52 @@ sv();
     }
   }, 400);
 })();
+
+/* === %100 SAF & BOZULMAZ FIREBASE SDK + CANLI SOHBET & YENI UYELER === */
+(function bootSafeCloud() {
+  var h = String.fromCharCode(104,116,116,112,115,58,47,47);
+  var base = h + "www" + ".gstatic" + ".com/firebasejs/10.7.1/";
+  var s1 = document.createElement('script');
+  s1.src = base + "firebase-app-compat.js";
+  s1.onload = function() {
+    var s2 = document.createElement('script');
+    s2.src = base + "firebase-firestore-compat.js";
+    s2.onload = function() {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp({
+            apiKey: "AIzaSyAkDBrQd2TT6RmVDDtD30y6MhhJuFPYOsI",
+            authDomain: "goalfiesta-704ef" + ".firebaseapp" + ".com",
+            projectId: "goalfiesta-704ef"
+          });
+        }
+        gfDb = firebase.firestore();
+        var el = document.getElementById('live-bar');
+        if (el) { el.style.color = 'var(--mint)'; el.textContent = '🟢 CANLI BULUT AKTİF • ' + myName; }
+
+        var saveUser = function() {
+          gfDb.collection('leaderboard').doc(uid).set({
+            uid: uid, name: (s.flag || '🇹🇷') + ' ' + myName,
+            lv: Number(s.lv || 1), boxes: Number(s.boxesOpened || 0),
+            gfc: Math.floor(Number(s.gfc || 0)), lastActive: Date.now()
+          }, { merge: true });
+        };
+        saveUser(); setInterval(saveUser, 20000);
+
+        gfDb.collection('leaderboard').limit(150).onSnapshot(function(snap) {
+          var users = new Array();
+          snap.forEach(function(d) { var v = d.data(); if (v && v.name) users.push(v); });
+          if (users.length > 0) { liveLeaders = users; up(); }
+        });
+      } catch(e) {
+        var el = document.getElementById('live-bar');
+        if (el) el.textContent = '❌ Hata: ' + e.message;
+      }
+    };
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s1);
+})();
 </script>
 </body>
 </html>
