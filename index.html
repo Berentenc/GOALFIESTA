@@ -804,7 +804,36 @@ document.addEventListener('click', function(ev) {
     base.appendChild(r);
   }
 })();
+/* === PREMIUM 8K KAVISLI ALTIN HAZINE SANDIGI (GF MUHURLU) === */
+(function applyPremiumRoyalVault() {
+  var st = document.createElement('style');
+  st.textContent =
+    '@keyframes royalGlow{0%,100%{box-shadow:0 28px 52px rgba(0,0,0,.95),0 0 36px rgba(255,200,0,.45),inset 0 -18px 30px rgba(0,0,0,.8)}50%{box-shadow:0 28px 52px rgba(0,0,0,.95),0 0 58px rgba(255,220,60,.8),inset 0 -18px 30px rgba(0,0,0,.8)}}' +
+    '.chest-stage{width:238px;height:238px}' +
+    '.chest-lid{width:218px;height:78px;filter:none!important}' +
+    '.lid-top{width:196px;height:38px!important;clip-path:none!important;animation:none!important;' +
+      'border-radius:100px 100px 8px 8px!important;' +
+      'background:radial-gradient(ellipse at 50% 22%,#ffffff 0%,#fef08a 24%,#f59e0b 65%,#78350f 100%)!important;' +
+      'border:3.5px solid #fef08a!important;border-bottom:0!important;' +
+      'box-shadow:inset 0 10px 16px rgba(255,255,255,.95),0 -10px 28px rgba(255,215,0,.55)!important}' +
+    '.lid-front{width:218px;height:42px!important;margin-top:-4px!important;' +
+      'border-radius:10px 10px 4px 4px!important;' +
+      'background:linear-gradient(180deg,#fde047 0%,#d97706 48%,#78350f 100%)!important;' +
+      'border:3.5px solid #fef08a!important;' +
+      'box-shadow:0 8px 20px rgba(0,0,0,.85),0 0 18px rgba(255,215,0,.7)!important}' +
+    '.chest-base{width:206px;height:114px!important;border-radius:4px 4px 28px 28px!important;' +
+      'background:repeating-linear-gradient(180deg,rgba(25,10,0,.38) 0px,rgba(25,10,0,.38) 18px,transparent 18px,transparent 38px),' +
+      'radial-gradient(circle at 50% 15%,#f59e0b 0%,#92400e 52%,#3b1502 100%)!important;' +
+      'border:3.5px solid #fef08a!important;border-top:3px solid #ffffff!important;' +
+      'animation:royalGlow 3s ease-in-out infinite!important}' +
+    '.chest-crown{display:block!important;top:-26px;font-size:30px;filter:drop-shadow(0 0 14px #ffd700)}' +
+    '.chest-lock{width:64px;height:52px;margin-left:-32px;bottom:-26px;border-radius:50%;' +
+      'background:radial-gradient(circle at 35% 30%,#ffffff,#fef08a 30%,#f59e0b 65%,#78350f 100%)!important;' +
+      'border:3.5px solid #ffffff!important;box-shadow:0 0 32px #ffd700,0 6px 14px rgba(0,0,0,.9)!important;' +
+      'font-size:18px;font-weight:950;color:#271100}' +
+    '.crown-jewels,.mythic-runes{display:none!important}';
+  document.head.appendChild(st);
+})();
 </script>
 </body>
 </html>
-
