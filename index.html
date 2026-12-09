@@ -1439,6 +1439,83 @@ sv();
     });
   }, 400);
 })();
+/* === KESIN CANLI SOHBET DURUM CUBUGU + BULUT GONDERIM + CANLI UYE === */
+(function forceLiveCloudChat() {
+  try {
+    var tgU = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+    if (tgU && tgU.id) {
+      uid = String(tgU.id);
+      myName = tgU.first_name || ('Oyuncu_' + uid.slice(-4));
+    }
+  } catch(e){}
+
+  // 1. Sohbet ustune Canli Durum Cubugunu zorla ekle
+  var chatSec = document.getElementById('v-chat');
+  if (chatSec && !document.getElementById('live-bar')) {
+    var b = document.createElement('div');
+    b.id = 'live-bar';
+    b.style.cssText = 'font-size:10px;text-align:center;padding:4px;border-radius:8px;background:rgba(0,245,160,.15);border:1px solid var(--mint);color:var(--mint);font-weight:900';
+    b.textContent = '⏳ Sunucu kontrol ediliyor...';
+    chatSec.insertBefore(b, chatSec.firstChild);
+  }
+
+  // 2. Mesaj gondermeyi dogrudan buluta bagla
+  addChat = function(txt, tp, cd) {
+    var clean = String(txt || '').trim().slice(0, 180);
+    if (!clean) return;
+    var it = {
+      uid: uid,
+      name: (s.flag || '🇹🇷') + ' ' + myName + ' (Lv.' + s.lv + ')',
+      text: clean,
+      type: tp || 'text',
+      code: cd || '',
+      ts: Date.now()
+    };
+    msgs.push(it);
+    renderChat();
+    if (gfDb) {
+      gfDb.collection('chat_rooms').add(it).catch(function(err) {
+        toast('❌ Bulut Yazma Hatası: ' + err.code);
+      });
+    } else {
+      toast('⚠️ Sunucu bağlı değil!');
+    }
+  };
+
+  // 3. Firebase baglantisini kur ve durumu ekrana yaz
+  var boot = setInterval(function() {
+    var bar = document.getElementById('live-bar');
+    if (window.firebase && firebase.firestore) {
+      if (!gfDb) {
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp({
+              apiKey: "AIzaSyAkDBrQd2TT6RmVDDtD30y6MhhJuFPYOsI",
+              authDomain: "goalfiesta-704ef" + ".firebaseapp." + "com",
+              projectId: "goalfiesta-704ef"
+            });
+          }
+          gfDb = firebase.firestore();
+        } catch(e) {
+          if (bar) { bar.style.color = 'var(--pink)'; bar.textContent = '❌ Başlatma Hatası: ' + e.message; }
+        }
+      }
+      if (gfDb) {
+        clearInterval(boot);
+        if (bar) bar.textContent = '🟢 CANLI BULUT AKTİF • Kimlik: ' + myName;
+
+        gfDb.collection('chat_rooms').limit(50).onSnapshot(function(snap) {
+          var arr = new Array();
+          snap.forEach(function(d) { var v = d.data(); if (v && v.text) arr.push(v); });
+          arr.sort(function(a, b) { return (a.ts || 0) - (b.ts || 0); });
+          if (arr.length > 0) { msgs = arr.slice(-35); renderChat(); }
+        }, function(err) {
+          if (bar) { bar.style.color = 'var(--pink)'; bar.textContent = '❌ Firebase İzin Hatası: ' + err.code; }
+        });
+      }
+    }
+  }, 400);
+})();
 </script>
 </body>
 </html>
