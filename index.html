@@ -952,6 +952,72 @@ var _flagLang = setLang;
 setLang = function(k) { s.flag = FLAG_MAP[k] || '🌍'; _flagLang(k); };
 
 up();
+/* === TUM SOSYAL MEDYALAR & GERCEK BOT DAVET LINKI KESIN COZUM === */
+function getRealRefLink() {
+  var u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+  var realId = (u && u.id) ? String(u.id) : uid;
+  return "https://t.me_" + realId;
+}
+
+function openExternalSafe(url, isTg) {
+  try {
+    if (isTg && tg && tg.openTelegramLink) { tg.openTelegramLink(url); return; }
+    if (!isTg && tg && tg.openLink) { tg.openLink(url, { try_instant_view: false }); return; }
+  } catch(e){}
+  window.open(url, "_blank");
+}
+
+copyRef = function() {
+  var link = getRealRefLink();
+  var msg = "👑 GOALFIESTA 8K ALTIN SANDIK ARENASI!\n🎁 Sandıkları aç, NFT kostümleri kap & GFC Airdrop kazan!\n🧧 Kod: GOAL2026\n👉 " + link;
+  try { navigator.clipboard.writeText(msg); toast("📋 Davet linki kopyalandı!"); } catch(e) { prompt("Kopyala:", msg); }
+  if (!s.tasks.t2) { s.tasks.t2 = true; earn(50000, 500); up(); sv(); }
+};
+
+natShare = function() {
+  var link = getRealRefLink();
+  if (navigator.share) navigator.share({ title: "GOALFIESTA 8K", text: "👑 GOALFIESTA 8K ALTIN SANDIK ARENASI! Kod: GOAL2026 🚀", url: link }).catch(function(){});
+  else copyRef();
+};
+
+openShare = function() {
+  var link = getRealRefLink();
+  var txt = "👑 GOALFIESTA 8K ALTIN SANDIK ARENASI! 🎁 Sandıkları aç, NFT kostümleri kap & GFC Airdrop kazan! Kod: GOAL2026 🚀";
+  var full = txt + "\n👉 " + link;
+  var tgUrl = "https://t.me" + encodeURIComponent(link) + "&text=" + encodeURIComponent(txt);
+  var waUrl = "https://whatsapp.com" + encodeURIComponent(full);
+  var xUrl  = "https://x.com" + encodeURIComponent(full);
+
+  showM('<h3 style="color:var(--gold)">🚀 YAYINLA & DAVET ET (+50K)</h3>' +
+    '<div style="background:rgba(0,0,0,.45);padding:6px;border-radius:9px;font-size:10px;color:var(--cyan);word-break:break-all">' + link + '</div>' +
+    '<button type="button" class="cta mint" onclick="natShare()">📲 Tüm Uygulamalarda Yayınla</button>' +
+    '<button type="button" class="cta ton" onclick="if(!s.tasks.t2){s.tasks.t2=true;earn(50000,500);sv();}openExternalSafe(\'' + tgUrl + '\',true)">✈️ Telegram\'da Yayınla</button>' +
+    '<button type="button" class="cta" style="background:#25d366;color:#000" onclick="if(!s.tasks.t2){s.tasks.t2=true;earn(50000,500);sv();}openExternalSafe(\'' + waUrl + '\',false)">💬 WhatsApp\'ta Yayınla</button>' +
+    '<button type="button" class="cta" style="background:#000;border:1px solid #fff;color:#fff" onclick="if(!s.tasks.t2){s.tasks.t2=true;earn(50000,500);sv();}openExternalSafe(\'' + xUrl + '\',false)">🐦 X (Twitter)\'da Yayınla</button>' +
+    '<button type="button" class="cta" style="background:#111;border:1px solid #ff2a6d;color:#fff" onclick="copyRef()">🎵 TikTok / Instagram Açıklamasını Kopyala</button>' +
+    '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
+};
+
+var _allSocUp = up;
+up = function() {
+  _allSocUp();
+  var tasksEl = document.getElementById('l-tasks');
+  if (tasksEl) {
+    tasksEl.querySelectorAll('a, button').forEach(function(el) {
+      var href = el.getAttribute('href') || '';
+      if (href.indexOf('http') === 0) {
+        el.onclick = function(e) {
+          e.preventDefault();
+          var key = href.indexOf('whatsapp') > -1 ? 'soc_wa' : (href.indexOf('tiktok') > -1 ? 'soc_tt' : 'soc_x');
+          if (!s.tasks[key]) { s.tasks[key] = true; earn(50000, 500); playHD(true); sv(); }
+          openExternalSafe(href, href.indexOf('t.me') > -1);
+        };
+      }
+    });
+  }
+};
+up();
 </script>
 </body>
 </html>
+
