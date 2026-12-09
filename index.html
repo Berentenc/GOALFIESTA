@@ -1135,6 +1135,51 @@ up = function() {
   }
 };
 up();
+/* === GFC CANLI PAZAR, TOKENOMIK & AIRDROP LANSMAN SAYACI === */
+var LAUNCH_TARGET_TS = Date.now() + (45 * 86400000); // 45 Gunluk Lansman Sayaci
+try {
+  var savedTarget = parseInt(localStorage.getItem('gf_launch_ts') || '0');
+  if (savedTarget > Date.now()) LAUNCH_TARGET_TS = savedTarget;
+  else localStorage.setItem('gf_launch_ts', String(LAUNCH_TARGET_TS));
+} catch(e){}
+
+var _marketWallet = openWallet;
+openWallet = function() {
+  _marketWallet();
+  var pane = document.getElementById('m-in');
+  if (pane && !document.getElementById('gfc-market-box')) {
+    var estTon = ((s.gfc || 0) * 0.00005).toFixed(3);
+    var eligible = (s.lv || 1) >= 5 && (s.gfc || 0) >= 500;
+    var mb = document.createElement('div');
+    mb.id = 'gfc-market-box';
+    mb.style.cssText = 'background:linear-gradient(145deg,#0f172a,#1e1b4b);border:1.5px solid var(--cyan);border-radius:14px;padding:10px;text-align:left;display:grid;gap:6px';
+    mb.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<b style="color:var(--cyan);font-size:11px">📈 GFC CANLI PAZAR & LANSMAN</b>' +
+        '<span style="background:rgba(0,245,160,.18);color:var(--mint);padding:2px 7px;border-radius:99px;font-size:9px;font-weight:900">' + (eligible ? '✅ AIRDROP ONAYLI' : '⏳ MİN LV.5 GEREKLİ') + '</span>' +
+      '</div>' +
+      '<div style="background:rgba(0,0,0,.5);border:1px solid rgba(255,215,0,.35);border-radius:10px;padding:7px;text-align:center">' +
+        '<small style="color:var(--muted);font-size:10px">TON DEX Listeleme & Airdrop Sayacı</small><br>' +
+        '<b id="gfc-cd-txt" style="color:var(--gold);font-size:15px;letter-spacing:1px">44g 23s 59dk 59sn</b>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:10px;background:rgba(255,255,255,.04);padding:7px;border-radius:9px">' +
+        '<div><span style="color:var(--muted)">Toplam Arz:</span><br><b>1.000.000.000 GFC</b></div>' +
+        '<div><span style="color:var(--muted)">Tahmini Değerin:</span><br><b style="color:var(--mint)">≈ ' + estTon + ' TON</b></div>' +
+      '</div>';
+    pane.insertBefore(mb, pane.children[2]);
+  }
+};
+
+setInterval(function() {
+  var el = document.getElementById('gfc-cd-txt');
+  if (!el) return;
+  var diff = Math.max(0, LAUNCH_TARGET_TS - Date.now());
+  var d = Math.floor(diff / 86400000);
+  var h = Math.floor((diff % 86400000) / 3600000);
+  var m = Math.floor((diff % 3600000) / 60000);
+  var sec = Math.floor((diff % 60000) / 1000);
+  el.textContent = d + 'g ' + h + 's ' + m + 'dk ' + sec + 'sn';
+}, 1000);
 </script>
 </body>
 </html>
