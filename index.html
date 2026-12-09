@@ -2106,6 +2106,91 @@ sv();
   b.onclick = function() { if (typeof openPenaltyDuel === 'function') openPenaltyDuel(); };
   document.getElementById('v-home').appendChild(b);
 })();
+<script>
+/* === BAGIMSIZ YENI SCRIPT: YUKARIDAKI HATALARDAN ETKILENMEZ === */
+(function initStandalonePenalty() {
+  // 1. Sol kenara sabit, gorunur Penalti butonu ekle
+  if (!document.getElementById('pen-standalone-btn')) {
+    var b = document.createElement('button');
+    b.id = 'pen-standalone-btn';
+    b.type = 'button';
+    b.style.cssText = 'position:fixed;left:10px;top:63%;z-index:180;background:linear-gradient(145deg,#0f172a,#1e1b4b);border:1.5px solid #00f5a0;border-radius:14px;padding:7px 10px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.85);cursor:pointer';
+    b.innerHTML = '<span style="font-size:20px">🥅</span><b>Penaltı</b>';
+    b.onclick = function() {
+      if (typeof openPenaltyDuel === 'function') { openPenaltyDuel(); return; }
+      document.getElementById('stad-standalone').style.display = 'flex';
+    };
+    document.body.appendChild(b);
+  }
+
+  // 2. Eger stadyum arenasi yukarida yuklenmediyse burada bagimsiz olustur
+  if (!document.getElementById('stad-overlay') && !document.getElementById('stad-standalone')) {
+    var st = document.createElement('style');
+    st.textContent = '@keyframes kMove{0%{left:12%}50%{left:72%}100%{left:12%}}';
+    document.head.appendChild(st);
+
+    var ov = document.createElement('div');
+    ov.id = 'stad-standalone';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:260;display:none;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at 50% 15%,#1e3a8a 0%,#090d16 55%,#04070d 100%);color:#fff;user-select:none';
+    ov.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px">' +
+        '<b style="color:#ffd700;font-size:13px">🏟️ 8K PES STADYUM PENALTI ARENASI</b>' +
+        '<button type="button" onclick="document.getElementById(\'stad-standalone\').style.display=\'none\'" style="background:#ff2a6d;border:0;color:#fff;padding:7px 14px;border-radius:10px;font-weight:900">✖ Çık</button>' +
+      '</div>' +
+      '<div id="st-pitch" style="position:relative;flex:1;margin:8px 12px;border-radius:22px;border:2px solid rgba(255,255,255,.3);background:repeating-linear-gradient(0deg,#15803d 0,#15803d 34px,#166534 34px,#166534 68px);overflow:hidden">' +
+        '<div style="position:absolute;top:24px;left:50%;transform:translateX(-50%);width:82%;height:126px;border:6px solid #fff;border-bottom:0;border-radius:8px 8px 0 0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.15) 0,rgba(255,255,255,.15) 2px,transparent 2px,transparent 12px)">' +
+          '<div id="st-gloves" style="position:absolute;bottom:8px;left:12%;width:56px;display:flex;justify-content:space-between;font-size:22px;animation:kMove 2s ease-in-out infinite"><span>🧤</span><span>🧤</span></div>' +
+        '</div>' +
+        '<div id="st-msg" style="position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);font-size:28px;font-weight:950;color:#ffd700;text-shadow:0 3px 12px #000;display:none">⚽ GOOOOOOL!</div>' +
+        '<div id="st-ball" onclick="shootStandalone()" style="position:absolute;bottom:52px;left:50%;transform:translateX(-50%);font-size:50px;cursor:pointer;transition:all .45s ease-out">⚽</div>' +
+      '</div>' +
+      '<div style="padding:12px;text-align:center">' +
+        '<button type="button" onclick="shootStandalone()" style="width:100%;padding:13px;border-radius:14px;border:0;background:linear-gradient(90deg,#ffd700,#ff8c00);color:#000;font-weight:950;font-size:14px">⚡ ŞUT ÇEK (+150K ⚽ + 750 GFC)</button>' +
+      '</div>';
+    document.body.appendChild(ov);
+
+    var busy = false;
+    window.shootStandalone = function() {
+      if (busy) return;
+      if (typeof s !== 'undefined') {
+        if ((s.keys || 0) >= 1) s.keys -= 1;
+        else if (s.c >= 50000) s.c -= 50000;
+        else { alert('1 Anahtar veya 50.000 Coin gerekli!'); return; }
+      }
+      busy = true;
+      var ball = document.getElementById('st-ball'), gl = document.getElementById('st-gloves'), msg = document.getElementById('st-msg'), pt = document.getElementById('st-pitch');
+      var gr = gl.getBoundingClientRect(), pr = pt.getBoundingClientRect();
+      var ratio = ((gr.left + gr.right) / 2 - pr.left) / pr.width;
+      var saved = (ratio > 0.38 && ratio < 0.62);
+      ball.style.bottom = (pr.height - 110) + 'px';
+      ball.style.left = saved ? '50%' : (ratio > 0.5 ? '24%' : '76%');
+      ball.style.transform = 'translateX(-50%) scale(0.46) rotate(720deg)';
+      setTimeout(function() {
+        msg.style.display = 'block';
+        if (!saved) {
+          msg.style.color = '#ffd700'; msg.textContent = '⚽ GOOOOOOL! +150.000';
+          if (typeof earn === 'function') earn(150000, 750);
+          if (typeof up === 'function') up();
+          if (typeof sv === 'function') sv();
+        } else {
+          msg.style.color = '#ff2a6d'; msg.textContent = '🧤 KALECİ KURTARDI!';
+        }
+      }, 450);
+      setTimeout(function() {
+        msg.style.display = 'none';
+        ball.style.transition = 'none'; ball.style.bottom = '52px'; ball.style.left = '50%'; ball.style.transform = 'translateX(-50%) scale(1)';
+        setTimeout(function() { ball.style.transition = 'all .45s ease-out'; busy = false; }, 60);
+      }, 1450);
+    };
+  }
+
+  // 3. Sadece Vault (Ana) sekmesindeyken butonu goster
+  setInterval(function() {
+    var vh = document.getElementById('v-home');
+    var btn = document.getElementById('pen-standalone-btn');
+    if (vh && btn) btn.style.display = vh.classList.contains('on') ? 'flex' : 'none';
+  }, 300);
+})();
 </script>
 </body>
 </html>
