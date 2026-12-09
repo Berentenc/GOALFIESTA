@@ -2027,6 +2027,57 @@ sv();
   }
   up();
 })();
+/* === KURUCU ADMIN ZIRVE KONUMU + SOHBET UST SABITLEME + PENALTI & CUZDAN AYARI === */
+(function founderTopAndPenFix() {
+  // 1. Sag ust cuzdan hizasi & Penalti butonu yerlesimi
+  var st = document.createElement('style');
+  st.textContent =
+    'header{padding:5px 6px!important;gap:2px!important}' +
+    '.stat-pill{padding:3px 4px!important;font-size:9.5px!important}' +
+    '#w-btn{padding:4px 6px!important;font-size:9.5px!important;margin-right:3px!important}';
+  document.head.appendChild(st);
+
+  var dailyBtn = document.querySelector('button[onclick*="Daily"], button[onclick*="daily"]');
+  if (dailyBtn && !document.getElementById('btn-pen-fix')) {
+    var pb = dailyBtn.cloneNode(true);
+    pb.id = 'btn-pen-fix';
+    pb.style.marginTop = '72px';
+    pb.innerHTML = '<span style="font-size:20px">🥅</span><b>Penaltı</b>';
+    pb.onclick = function() { if (typeof openPenaltyDuel === 'function') openPenaltyDuel(); };
+    dailyBtn.parentNode.appendChild(pb);
+  }
+
+  // 2. Sohbet ekraninin en tepesine Kurucu Admin Sabit Vitrini ekle
+  var chatSec = document.getElementById('v-chat');
+  if (chatSec && !document.getElementById('founder-pin')) {
+    var pin = document.createElement('div');
+    pin.id = 'founder-pin';
+    pin.style.cssText = 'background:linear-gradient(90deg,rgba(255,215,0,.22),rgba(255,42,109,.18));border:1.5px solid var(--gold);border-radius:11px;padding:6px 10px;font-size:10.5px;display:flex;justify-content:space-between;align-items:center';
+    pin.innerHTML = '<div><b style="color:var(--gold)">👑 KURUCU: GOALFIESTA ADMIN</b><br><small style="color:#fff">Resmi 8K Arena • Mesaja dokunarak yönet!</small></div>' +
+      (s.role === 'admin' ? '<button type="button" class="cta ready" style="width:auto;padding:5px 9px;font-size:10px" onclick="openFounderCardPanel()">💳 Kart Onay</button>' : '');
+    chatSec.insertBefore(pin, chatSec.children[1] || chatSec.firstChild);
+  }
+
+  // 3. Dunya Liginde Kurucu Admin (seni) her zaman #1 Zirvede goster
+  var _topFounderUp = up;
+  up = function() {
+    _topFounderUp();
+    var lgEl = document.getElementById('l-lg');
+    if (!lgEl) return;
+    var rows = Array.prototype.slice.call(lgEl.querySelectorAll('.row'));
+    rows.forEach(function(r) {
+      if ((r.textContent || '').indexOf('GOALFIESTA ADMIN') > -1) {
+        r.style.border = '2px solid var(--gold)';
+        r.style.background = 'linear-gradient(90deg,rgba(255,215,0,.24),rgba(168,85,247,.18))';
+        var b = r.querySelector('.tx b');
+        if (b) b.innerHTML = '👑 #1 GOALFIESTA ADMIN (KURUCU) 🟢';
+        var firstRow = lgEl.querySelector('.row');
+        if (firstRow && firstRow !== r) lgEl.insertBefore(r, firstRow);
+      }
+    });
+  };
+  up();
+})();
 </script>
 </body>
 </html>
