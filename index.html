@@ -637,6 +637,90 @@ up = function() {
   }
 };
 up();
+/* === GORKEMLI 8K KRALIYET KASASI & TIKLANABILIR NFT DETAY ARAYUZU === */
+
+// 1. ANA KASAYI COK DAHA GORKEMLI HALE GETIRME (TAC, YAKUT, PERCIN & HALE)
+(function upgradeVaultLook() {
+  var st = document.createElement('style');
+  st.textContent =
+    '.chest-stage{width:225px;height:225px}' +
+    '.chest-lid{width:206px;height:66px}' +
+    '.lid-top{width:178px;height:26px;border-radius:18px 18px 0 0;box-shadow:inset 0 6px 12px rgba(255,255,255,.9),0 -6px 20px rgba(255,215,0,.45)}' +
+    '.lid-front{width:206px;height:44px;border-width:3.5px;border-radius:12px 12px 4px 4px;box-shadow:0 10px 24px rgba(0,0,0,.75),inset 0 3px 8px rgba(255,255,255,.7)}' +
+    '.chest-base{width:194px;height:110px;border-width:3.5px;border-radius:4px 4px 24px 24px;box-shadow:0 26px 45px rgba(0,0,0,.9),0 0 38px rgba(255,215,0,.35),inset 0 -14px 24px rgba(0,0,0,.65)}' +
+    '.chest-lock{width:48px;height:38px;margin-left:-24px;bottom:-18px;font-size:18px;border-width:3px;box-shadow:0 0 26px #00f5a0,0 0 10px #fff}' +
+    '.chest-crown{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:28px;filter:drop-shadow(0 0 12px #ffd700);z-index:8;pointer-events:none}' +
+    '.chest-aura{position:absolute;width:230px;height:230px;border-radius:50%;border:2px dashed rgba(255,215,0,.35);animation:spinRays 24s linear infinite reverse;pointer-events:none;z-index:1}';
+  document.head.appendChild(st);
+
+  var box = document.getElementById('box');
+  var lid = document.getElementById('v-lid');
+  if (box && !document.getElementById('v-aura')) {
+    var aura = document.createElement('div');
+    aura.id = 'v-aura'; aura.className = 'chest-aura';
+    box.insertBefore(aura, box.firstChild);
+  }
+  if (lid && !document.getElementById('v-crown')) {
+    var cr = document.createElement('div');
+    cr.id = 'v-crown'; cr.className = 'chest-crown'; cr.textContent = '👑';
+    lid.appendChild(cr);
+  }
+})();
+
+// 2. NFT KARTINA VEYA KOSTUME TIKLAYINCA ACIKLAYICI DETAY ARAYUZU ACMA
+function openNftInspect(id) {
+  var x = NFT_SUITS.find(function(item){ return item.id === id; });
+  if (!x) return;
+  var ow = s.nfts[x.id], eq = s.eqNft === x.id, st = ow ? ow.star : 0;
+  var upPr = ow ? Math.floor(x.cost * Math.pow(1.6, st)) : x.cost;
+  var btnTxt = !ow ? ('🪙 Satın Al / Mint (' + x.cost.toLocaleString('tr-TR') + ' ⚽)') : (!eq ? '👕 Bu NFT\'yi Kuşan' : ('⭐ Yıldız Yükselt: Lv.' + (st+1) + ' (' + upPr.toLocaleString('tr-TR') + ' ⚽)'));
+
+  showM(
+    '<div style="font-size:11px;font-weight:900;color:' + x.col + ';letter-spacing:1px">' + x.rar + ' NFT KOLEKSİYONU</div>' +
+    '<div style="font-size:68px;margin:4px 0;filter:drop-shadow(0 0 20px ' + x.col + ')">' + x.e + '</div>' +
+    '<h3 style="color:#fff;margin-bottom:2px">' + x.n + '</h3>' +
+    '<small style="color:var(--muted)">' + (ow ? 'Sertifika Seri No: <b style="color:var(--gold)">#' + ow.serial + '</b> • Seviye: <b>★' + st + '</b>' : 'Toplam Dünya Arzı: <b>' + x.supply + ' Adet</b>') + '</small>' +
+    '<div style="background:rgba(255,255,255,.06);border:1px solid ' + x.col + ';border-radius:14px;padding:10px;text-align:left;font-size:12px;display:grid;gap:5px">' +
+      '<div>⚡ <b>Tıklama Çarpanı:</b> <span style="color:var(--mint)">x' + (x.mult + (st||1)*0.3).toFixed(1) + ' Güç</span></div>' +
+      '<div>⏱️ <b>Pasif Kazım Hızı:</b> <span style="color:var(--mint)">+' + (x.pwr * (st||1)).toLocaleString('tr-TR') + ' ⚽/sn</span></div>' +
+      '<div>💎 <b>Borsa Airdrop Değeri:</b> <span style="color:var(--gold)">' + x.gfcVal.toLocaleString('tr-TR') + ' GFC</span></div>' +
+      '<div style="font-size:11px;color:var(--muted);margin-top:2px">ℹ️ Bu NFT kuşanıldığında hem kasa açılış hızını katlar hem de GFC token dağıtımında ekstra hisse sağlar.</div>' +
+    '</div>' +
+    '<button type="button" class="cta ready" onclick="closeM();buyOrUpgradeNft(' + x.id + ')">' + btnTxt + '</button>' +
+    '<button type="button" class="cta" onclick="closeM()">Kapat</button>'
+  );
+}
+
+function openCostumeHelp() {
+  var listHtml = DROP_COSTUMES.map(function(c) {
+    return '<div style="display:flex;justify-content:space-between;background:rgba(0,0,0,.4);padding:7px 10px;border-radius:10px;font-size:12px"><span>' + c.e + ' <b>' + c.n + '</b> (' + c.rar + ')</span><b style="color:var(--gold)">' + (s.inv[c.id]||0) + ' Adet</b></div>';
+  }).join('');
+  showM(
+    '<h3 style="color:var(--gold)">🎒 KOSTÜM ENVANTERİ & TAKAS REHBERİ</h3>' +
+    '<small style="color:var(--muted)">Ana ekranda her kasa açtığında içinden sürpriz kostüm düşer. Biriken kostümleri NFT\'ye dönüştürebilirsin!</small>' +
+    '<div style="display:grid;gap:5px;margin:4px 0">' + listHtml + '</div>' +
+    '<button type="button" class="cta mint" onclick="closeM();swapCostumesForNft(5,3,2500)">🔄 5 Kostüm Ver ➔ Altın NFT Al (+2.5K GFC)</button>' +
+    '<button type="button" class="cta ready" onclick="closeM();swapCostumesForNft(10,5,10000)">🔥 10 Kostüm Ver ➔ Ejderha NFT Al (+10K GFC)</button>' +
+    '<button type="button" class="cta" onclick="closeM()">Kapat</button>'
+  );
+}
+
+// Kartlara ve Atolyeye tiklandiginda bu arayuzleri acma
+document.addEventListener('click', function(ev) {
+  var ws = ev.target && ev.target.closest('#craft-workshop');
+  if (ws && !ev.target.closest('button')) {
+    openCostumeHelp();
+    return;
+  }
+  var card = ev.target && ev.target.closest('#l-cards .card');
+  if (card && !ev.target.closest('button')) {
+    var btn = card.querySelector('button');
+    if (btn) {
+      var m = (btn.getAttribute('onclick') || '').match(/\((\d+)\)/);
+      if (m && m[1]) openNftInspect(parseInt(m[1]));
+    }
+  }
+});
 </script>
 </body>
 </html>
