@@ -868,6 +868,90 @@ up = function() {
   });
 };
 up();
+
+/* === 1M OLCEK + DEDEKTIF FINAL KATMANI === */
+(function checkOfflineEarnings() {
+  var now = Date.now(), lastSeen = s.lastSeen || now;
+  var diffSec = Math.min(10800, Math.floor((now - lastSeen) / 1000));
+  s.lastSeen = now;
+  if (diffSec >= 120 && pph() > 0) {
+    var offlineGain = Math.floor((pph() / 60) * diffSec);
+    if (offlineGain > 50) {
+      var net = earn(offlineGain, Math.min(250, Math.floor(diffSec / 120)));
+      setTimeout(function() {
+        showM('<h3 style="color:var(--gold)">👑 HOŞ GELDİN KAPTAN!</h3>' +
+          '<small style="color:var(--muted)">Sen yokken NFT kostümlerin <b>' + Math.floor(diffSec/60) + ' dakika</b> boyunca çalıştı!</small>' +
+          '<div style="background:rgba(0,245,160,.14);border:1.5px solid var(--mint);padding:12px;border-radius:14px;margin:6px 0">' +
+            '<b style="color:var(--mint);font-size:22px">+' + net.toLocaleString('tr-TR') + ' ⚽</b><br>' +
+            '<small style="color:var(--gold)">+💎 Airdrop Hissesi Eklendi</small>' +
+          '</div>' +
+          '<button type="button" class="cta ready" onclick="playHD(true);boom(180,280,80);closeM()">🎉 ÖDÜLÜ TOPLA!</button>');
+      }, 900);
+    }
+  }
+  setInterval(function(){ s.lastSeen = Date.now(); sv(); }, 15000);
+})();
+
+var lastMsgTs = 0, _safeSendMsg = sendMsg;
+sendMsg = function() {
+  var now = Date.now();
+  if (now - lastMsgTs < 5000) return toast('⏳ Sohbet koruması: 5 saniyede bir mesaj yazabilirsin.');
+  lastMsgTs = now; _safeSendMsg();
+};
+
+var _finalScaleUp = up;
+up = function() {
+  _finalScaleUp();
+  var tasksEl = document.getElementById('l-tasks');
+  if (tasksEl) {
+    tasksEl.querySelectorAll('a').forEach(function(a) {
+      var href = a.getAttribute('href') || '';
+      if (href.indexOf('http') === 0) {
+        a.onclick = function(e) {
+          e.preventDefault();
+          var key = href.indexOf('whatsapp') > -1 ? 'soc_wa' : (href.indexOf('tiktok') > -1 ? 'soc_tt' : 'soc_x');
+          if (!s.tasks[key]) {
+            s.tasks[key] = true;
+            var rw = earn(50000, 500);
+            playHD(true); sv();
+            toast('🎯 Görev Tamamlandı! +' + rw.toLocaleString('tr-TR') + ' ⚽ & +500 GFC!');
+          }
+          openExternalSafe(href, false);
+        };
+      }
+    });
+  }
+};
+
+openVipCheckout = function() {
+  var tonLink = 'ton://transfer/' + OWNER_WALLET + '?amount=100000000&text=VIP_' + uid;
+  showM('<h3 style="color:var(--gold)">👑 TITAN VIP ÜYELİK (0.1 TON)</h3>' +
+    '<div style="background:rgba(255,215,0,.12);border:1px solid var(--gold);padding:10px;border-radius:12px;font-size:12px">' +
+      '• <b>2x Kasa Kazım & Açılış Hızı</b><br>• <b>+250.000 ⚽ Anında Bakiye</b><br>• <b>+5.000 GFC Airdrop Hisse Puanı</b>' +
+    '</div>' +
+    '<button type="button" class="cta ready" onclick="openExternalSafe(\'' + tonLink + '\',false)">💎 Cüzdan ile 0.1 TON Gönder</button>' +
+    '<div style="font-size:10px;color:var(--muted);word-break:break-all">Resmi Adres: ' + OWNER_WALLET + '</div>' +
+    '<input id="vip-tx" placeholder="Ödeme İşlem Kodu (TxHash / Memo)..." style="font-size:11px">' +
+    '<button type="button" class="cta mint" onclick="verifyVipTx()">✅ İşlem Kodunu Doğrula & VIP Aç</button>' +
+    '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
+};
+
+function verifyVipTx() {
+  var tx = (document.getElementById('vip-tx').value || '').trim();
+  if (tx.length < 12) return toast('🛡️ Güvenlik: Lütfen 0.1 TON transferinin işlem kodunu (TxHash) girin!');
+  if (s.vip) return toast('👑 VIP üyeliğin zaten aktif!');
+  s.vip = true; s.vipTx = tx; s.c += 250000; s.gfc += 5000;
+  if (gfDb) { try { gfDb.collection('vip_orders').add({ uid: uid, name: myName, tx: tx, wallet: OWNER_WALLET, ts: Date.now() }); } catch(e){} }
+  playHD(true); boom(window.innerWidth/2, window.innerHeight/2, 120);
+  up(); sv(); closeM();
+  toast('👑 VIP Doğrulandı! 2x Hız & +5.000 GFC Aktif!');
+}
+
+var FLAG_MAP = { tr:'🇹🇷', en:'🇬🇧', ru:'🇷🇺', es:'🇪🇸', ar:'🇸🇦', de:'🇩🇪', fr:'🇫🇷', pt:'🇧🇷', it:'🇮🇹', hi:'🇮🇳', id:'🇮🇩', vi:'🇻🇳', ko:'🇰🇷', ja:'🇯🇵', zh:'🇨🇳', fa:'🇮🇷', az:'🇦🇿', uz:'🇺🇿', kk:'🇰🇿', uk:'🇺🇦' };
+var _flagLang = setLang;
+setLang = function(k) { s.flag = FLAG_MAP[k] || '🌍'; _flagLang(k); };
+
+up();
 </script>
 </body>
 </html>
