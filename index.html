@@ -1017,7 +1017,124 @@ up = function() {
   }
 };
 up();
+/* === PI NETWORK + TAPCOINS + MPAY ENTEGRASYON KATMANI === */
+s.keys = s.keys || 3;
+s.piEndTs = s.piEndTs || 0;
+s.squad = s.squad || '🇹🇷 TITAN TÜRKİYE KLUBÜ';
+s.cardJoined = s.cardJoined || false;
+
+// 1. HER SANDIK ACILISINDA +1 ALTIN ANAHTAR (TAPCOINS MANTIGI)
+var _keyOpenBox = openBox;
+openBox = function() {
+  if (s.p < s.pm) return;
+  s.keys = (s.keys || 0) + 1;
+  _keyOpenBox();
+  setTimeout(function(){ toast('🗝️ +1 Altın Anahtar Kazandın! (Toplam: ' + s.keys + ' 🗝️)'); }, 1600);
+};
+
+// 2. PI NETWORK 24 SAATLIK KAZIM & GUVEN CEMBERI MOTORU
+function startPiMining() {
+  var now = Date.now();
+  if (s.piEndTs > now) return toast('⚡ Pi-Titan Kazım Motoru zaten aktif!');
+  s.piEndTs = now + 86400000; // 24 Saat
+  playHD(true); boom(window.innerWidth/2, window.innerHeight/2, 90);
+  up(); sv();
+  toast('⚡ 24 Saatlik Otomatik GFC & Coin Kazımı Başladı!');
+}
+
+setInterval(function() {
+  if (s.piEndTs && s.piEndTs > Date.now()) {
+    var circleBonus = 1 + ((s.refCount || 0) * 0.15); // Her arkadas +%15 Guven Cemberi carpani
+    var tickGain = Math.floor(25 * circleBonus * (s.vip ? 2 : 1));
+    earn(tickGain, 0);
+  }
+}, 2000);
+
+// 3. TAPCOINS TARZI ANAHTARLI & COKLU ODULLU CARK (TON + GFC + COIN + KOSTUM)
+openSpin = function() {
+  var remMs = Math.max(0, (s.piEndTs || 0) - Date.now());
+  var remH = Math.floor(remMs / 3600000), remM = Math.floor((remMs % 3600000) / 60000);
+  showM(
+    '<h3 style="color:var(--gold)">🎡 TITAN MEGA ÖDÜL ÇARKI</h3>' +
+    '<div style="display:flex;justify-content:center;gap:10px;font-size:12px">' +
+      '<span style="background:rgba(255,215,0,.15);border:1px solid var(--gold);padding:4px 10px;border-radius:9px">🗝️ Anahtarın: <b>' + (s.keys||0) + '</b></span>' +
+      '<span style="background:rgba(0,245,160,.15);border:1px solid var(--mint);padding:4px 10px;border-radius:9px">💎 <b>' + s.gfc.toLocaleString('tr-TR') + ' GFC</b></span>' +
+    '</div>' +
+    '<div id="wh-ic" style="font-size:68px;margin:4px 0;transition:transform 1.3s cubic-bezier(.17,.67,.21,1)">🎡</div>' +
+    '<small style="color:var(--cyan)">Ödüller: <b>0.05 TON Puanı • +2.500 GFC • +500K ⚽ • +2 🗝️</b></small>' +
+    '<button id="sp-bt" type="button" class="cta ready" onclick="doMegaSpin()">🗝️ 1 Anahtar ile Çevir (Mevcut: ' + (s.keys||0) + ')</button>' +
+    '<button type="button" class="cta mint" onclick="startPiMining()">' + (remMs > 0 ? ('⚡ 24s Kazım Aktif (' + remH + 's ' + remM + 'dk)') : '⚡ Pi-Titan 24s Kazımı Başlat') + '</button>' +
+    '<button type="button" class="cta" onclick="closeM()">Kapat</button>'
+  );
+};
+
+function doMegaSpin() {
+  if ((s.keys || 0) < 1) return toast('🗝️ Anahtarın bitti! Sandık açarak yeni Altın Anahtar kazan!');
+  var b = document.getElementById('sp-bt'), ic = document.getElementById('wh-ic');
+  if (!b || b.disabled) return;
+  b.disabled = true; s.keys -= 1; sv();
+  if (ic) ic.style.transform = 'rotate(1800deg)';
+  setTimeout(function() {
+    var pool = new Array(
+      { txt: '💎 +2.500 GFC Airdrop Hissesi!', fn: function(){ s.gfc += 2500; } },
+      { txt: '⚽ +500.000 Altın Coin!', fn: function(){ earn(500000, 0); } },
+      { txt: '💠 +0.05 TON Değerinde Hazine!', fn: function(){ earn(50000, 5000); } },
+      { txt: '🗝️ +2 Bonus Altın Anahtar!', fn: function(){ s.keys += 2; } }
+    );
+    var win = pool[Math.floor(Math.random() * pool.length)];
+    win.fn(); playHD(true); boom(window.innerWidth/2, window.innerHeight/2, 110);
+    up(); sv(); closeM();
+    toast('🎊 ÇARK ÖDÜLÜ: ' + win.txt);
+  }, 1350);
+}
+// 4. MPAY TARZI GOALFIESTA SANAL KART VIZYONU (CUZDAN EKRANINA ENTEGRE)
+var _cardWallet = openWallet;
+openWallet = function() {
+  _cardWallet();
+  var pane = document.getElementById('m-in');
+  if (pane && !document.getElementById('gf-vcard')) {
+    var vc = document.createElement('div');
+    vc.id = 'gf-vcard';
+    vc.style.cssText = 'background:linear-gradient(135deg,#4f46e5,#9333ea,#ec4899);border:1.5px solid #fff;border-radius:14px;padding:10px;text-align:left;box-shadow:0 8px 20px rgba(147,51,234,.45)';
+    vc.innerHTML =
+      '<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:900"><span>💳 GOALFIESTA TITAN CARD</span><span>VISA / WEB3</span></div>' +
+      '<div style="font-size:12px;font-weight:900;margin:6px 0;letter-spacing:1.5px">••••  ••••  ••••  8842</div>' +
+      '<div style="font-size:10px;opacity:.9;margin-bottom:6px">Faz-3 Borsa Listelemesi sonrası GFC & TON bakiyeni dünya çapında harca!</div>' +
+      '<button type="button" class="cta" style="background:#fff;color:#1e1b4b;padding:6px;font-size:10px" onclick="s.cardJoined=true;s.gfc+=500;up();sv();closeM();toast(\'💳 Sanal Kart Bekleme Listesine Katıldın! +500 GFC!\')">' +
+        (s.cardJoined ? '✅ Bekleme Listesindesin (Sıra Onaylandı)' : '🚀 Ücretsiz Kart Sırasına Gir (+500 GFC)') +
+      '</button>';
+    pane.insertBefore(vc, pane.children[2]);
+  }
+};
+
+// 5. TAPCOINS TAKIM (SQUAD) SISTEMI & PI KAZIM DURUM GOSTERGESI
+function openSquadModal() {
+  var squads = new Array('🇹🇷 TITAN TÜRKİYE KLUBÜ', '🌍 GLOBAL WHALES SQUAD', '⚡ CRYPTO RAIDERS', '👑 ROYAL VAULT HUNTERS');
+  var h = '<h3 style="color:var(--gold)">🛡️ TAKIM (SQUAD) SEÇ & BİRLİKTE KAZAN</h3><small style="color:var(--muted)">Takımının toplam puanı Dünya Liginde ekstra ödül kazandırır!</small>';
+  squads.forEach(function(sq) {
+    h += '<button type="button" class="cta ' + (s.squad === sq ? 'mint' : '') + '" style="padding:9px;font-size:11px" onclick="s.squad=\'' + sq + '\';sv();closeM();up();toast(\'🛡️ Takım Seçildi: ' + sq + '\')">' + sq + (s.squad === sq ? ' (Aktif)' : '') + '</button>';
+  });
+  h += '<button type="button" class="cta" onclick="closeM()">Kapat</button>';
+  showM(h);
+}
+
+var _superUp = up;
+up = function() {
+  _superUp();
+  var spinBtn = document.querySelector('header button[onclick="openSpin()"]');
+  if (spinBtn) spinBtn.textContent = '🎡' + (s.keys || 0);
+
+  var lgEl = document.getElementById('l-lg');
+  if (lgEl && !document.getElementById('squad-bar')) {
+    var sb = document.createElement('div');
+    sb.id = 'squad-bar';
+    sb.style.cssText = 'background:linear-gradient(90deg,#1e1b4b,#311075);border:1px solid var(--cyan);border-radius:12px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px';
+    sb.innerHTML = '<div style="font-size:11px"><small style="color:var(--muted)">Aktif Takımın:</small><br><b style="color:var(--cyan)">' + (s.squad || '🇹🇷 TITAN TÜRKİYE KLUBÜ') + '</b></div>' +
+      '<button type="button" class="cta ton" style="width:auto;padding:6px 10px;font-size:10px" onclick="openSquadModal()">🛡️ Takım Değiştir</button>';
+    lgEl.insertBefore(sb, lgEl.firstChild);
+  }
+};
+up();
 </script>
 </body>
 </html>
-
