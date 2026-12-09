@@ -2078,6 +2078,23 @@ sv();
   };
   up();
 })();
+/* === DAILY ALTINA PENALTI BUTONU EKLEME (DIV/BUTTON UYUMLU) === */
+(function addPenUnderDaily() {
+  if (document.getElementById('btn-pen-final')) return;
+  var nodes = document.querySelectorAll('#v-home div, #v-home button');
+  for (var i = 0; i < nodes.length; i++) {
+    if ((nodes[i].textContent || '').trim() === 'Daily' && nodes[i].children.length <= 2) {
+      var pb = nodes[i].cloneNode(true);
+      pb.id = 'btn-pen-final';
+      pb.style.top = 'calc(50% + 58px)';
+      pb.style.marginTop = '58px';
+      pb.innerHTML = '<span style="font-size:20px">🥅</span><b>Penaltı</b>';
+      pb.onclick = function() { if (typeof openPenaltyDuel === 'function') openPenaltyDuel(); };
+      nodes[i].parentNode.appendChild(pb);
+      break;
+    }
+  }
+})();
 </script>
 </body>
 </html>
