@@ -1853,6 +1853,180 @@ sv();
     toast(state ? '🛡️ Gönüllü Moderatör yetkisi ve özel kostüm verildi!' : '❌ Moderatör yetkisi alındı!');
   };
 })();
+/* === GOALFIESTA TAM PAKET (PARCA 1/2) === */
+(function buildPart1() {
+  var EXTRA_15 = [
+    { id:101, n:'8K Bakır Kalkan', e:'🛡️', rar:'Nadir', col:'#cd7f32', cost:150000, pwr:120, mult:2.8, supply:900, gfcVal:3000 },
+    { id:102, n:'8K Zümrüt Eldiven', e:'🧤', rar:'Nadir', col:'#10b981', cost:300000, pwr:250, mult:3.4, supply:800, gfcVal:6000 },
+    { id:103, n:'8K Fırtına Forması', e:'🎽', rar:'Nadir', col:'#06b6d4', cost:550000, pwr:420, mult:4.2, supply:700, gfcVal:10000 },
+    { id:104, n:'8D Alev Topu', e:'🔥', rar:'Epik', col:'#f97316', cost:900000, pwr:680, mult:5.0, supply:600, gfcVal:16000 },
+    { id:105, n:'8D Buzul Zırhı', e:'❄️', rar:'Epik', col:'#38bdf8', cost:1500000, pwr:1100, mult:6.0, supply:500, gfcVal:25000 },
+    { id:106, n:'8D Aslan Yürek Seti', e:'🦁', rar:'Epik', col:'#f59e0b', cost:2500000, pwr:1800, mult:7.2, supply:400, gfcVal:40000 },
+    { id:107, n:'8D Platin Kupa', e:'🏆', rar:'Epik', col:'#e2e8f0', cost:4000000, pwr:2900, mult:8.5, supply:320, gfcVal:65000 },
+    { id:108, n:'8K İmparator Tacı', e:'👑', rar:'Efsane', col:'#ffd700', cost:7000000, pwr:5000, mult:10.5, supply:250, gfcVal:100000 },
+    { id:109, n:'8K Poseidon Mızrağı', e:'🔱', rar:'Efsane', col:'#00f5d4', cost:12000000, pwr:8200, mult:13.0, supply:180, gfcVal:160000 },
+    { id:110, n:'8K Zeus Yıldırımı', e:'🌩️', rar:'Efsane', col:'#fde047', cost:20000000, pwr:13000, mult:16.0, supply:140, gfcVal:250000 },
+    { id:111, n:'8D Galaksi Küresi', e:'🌌', rar:'Efsane', col:'#818cf8', cost:35000000, pwr:21000, mult:19.5, supply:100, gfcVal:400000 },
+    { id:112, n:'8K HD Kozmik Ejderha', e:'🐲', rar:'Mitik', col:'#ff2a6d', cost:65000000, pwr:35000, mult:24.0, supply:60, gfcVal:700000 },
+    { id:113, n:'8K HD Kuantum Zırh', e:'⚛️', rar:'Mitik', col:'#00f5a0', cost:120000000, pwr:60000, mult:30.0, supply:35, gfcVal:1200000 },
+    { id:114, n:'8D HD Karun Hazinedarı', e:'⚱️', rar:'Mitik', col:'#fde047', cost:250000000, pwr:110000, mult:40.0, supply:15, gfcVal:2500000 },
+    { id:115, n:'8D HD GOALFIESTA TANRISI', e:'👑', rar:'TANRISAL', col:'#ffd700', cost:500000000, pwr:220000, mult:60.0, supply:5, gfcVal:5000000 }
+  ];
+  if (typeof NFT_SUITS !== 'undefined' && NFT_SUITS.length < 10) {
+    EXTRA_15.forEach(function(item) { NFT_SUITS.push(item); });
+  }
+
+  var _wOrig = openWallet;
+  openWallet = function() {
+    _wOrig();
+    var vc = document.getElementById('gf-vcard');
+    if (!vc) return;
+    var ok = (s.lv >= 25 && s.gfc >= 10000 && s.wallet);
+    var lbl = s.cardApproved ? '👑 KURUCU ONAYLI (VIP TITAN CARD)' : (s.cardJoined ? '⏳ Kurucu Onayı Bekleniyor...' : (ok ? '🚀 Kart Başvurusu Yap (+500 GFC)' : '🔒 Şart: Min Lv.25 + 10K GFC + Cüzdan'));
+    vc.innerHTML = '<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:900"><span>💳 GOALFIESTA TITAN CARD (8K)</span><span>VISA / WEB3</span></div>' +
+      '<div style="font-size:12px;font-weight:900;margin:5px 0;letter-spacing:1.5px">••••  ••••  ••••  ' + (uid.slice(-4) || '8842') + '</div>' +
+      '<div style="font-size:10px;opacity:.9;margin-bottom:6px">Yalnızca <b>Lv.25+ ve 10.000+ GFC</b> sahibi onaylı üyelere açılır.</div>' +
+      '<button type="button" class="cta" style="background:' + (s.cardApproved ? '#00f5a0' : '#fff') + ';color:#1e1b4b;padding:6px;font-size:10px" onclick="applyForTitanCard()">' + lbl + '</button>' +
+      (s.role === 'admin' ? '<button type="button" class="cta ready" style="margin-top:5px;padding:6px;font-size:10px" onclick="openFounderCardPanel()">👑 Kurucu Paneli: Kart Başvurularını Yönet</button>' : '');
+  };
+
+  window.applyForTitanCard = function() {
+    if (s.cardApproved) return toast('👑 Kartın zaten onaylandı!');
+    if (s.cardJoined) return toast('⏳ Başvurun Kurucu Admin onayında!');
+    if (s.lv < 25 || s.gfc < 10000 || !s.wallet) return toast('🔒 Min Lv.25, 10.000 GFC ve bağlı cüzdan gerekli!');
+    s.cardJoined = true; s.gfc += 500; sv();
+    if (gfDb) gfDb.collection('card_waitlist').doc(uid).set({ uid: uid, name: myName, lv: s.lv, gfc: Math.floor(s.gfc), wallet: s.wallet, status: 'pending', ts: Date.now() }, { merge: true });
+    closeM(); up(); toast('💳 Başvurun Kurucu Admin onayına gönderildi! (+500 GFC)');
+  };
+
+  window.openFounderCardPanel = function() {
+    if (s.role !== 'admin') return;
+    showM('<h3 style="color:var(--gold)">👑 KURUCU SANAL KART ONAY PANELİ</h3><div id="fc-list" style="display:grid;gap:6px;max-height:240px;overflow:auto"><small>Yükleniyor...</small></div><button type="button" class="cta" onclick="closeM()">Kapat</button>');
+    if (!gfDb) return;
+    gfDb.collection('card_waitlist').limit(30).get().then(function(snap) {
+      var box = document.getElementById('fc-list');
+      if (!box) return;
+      if (snap.empty) { box.innerHTML = '<small style="color:var(--muted)">Henüz başvuru yok.</small>'; return; }
+      var h = '';
+      snap.forEach(function(doc) {
+        var d = doc.data();
+        h += '<div style="background:rgba(255,255,255,.07);padding:8px;border-radius:10px;text-align:left;font-size:11px"><b>' + d.name + '</b> (Lv.' + d.lv + ' • ' + d.gfc + ' GFC)<br><small style="color:var(--cyan)">' + (d.wallet || '').slice(0,12) + '...</small><div style="display:flex;gap:6px;margin-top:5px"><button type="button" class="cta mint" style="padding:5px;font-size:10px" onclick="decideCard(\'' + doc.id + '\',true)">✅ Onayla</button><button type="button" class="cta" style="background:var(--pink);color:#fff;padding:5px;font-size:10px" onclick="decideCard(\'' + doc.id + '\',false)">❌ Reddet</button></div></div>';
+      });
+      box.innerHTML = h;
+    });
+  };
+
+  window.decideCard = function(targetUid, ok) {
+    if (s.role !== 'admin' || !gfDb) return;
+    gfDb.collection('card_waitlist').doc(targetUid).set({ status: ok ? 'approved' : 'rejected' }, { merge: true });
+    toast(ok ? '👑 Kart Onaylandı!' : '❌ Başvuru Reddedildi.');
+    openFounderCardPanel();
+  };
+
+  setInterval(function() {
+    if (document.hidden || document.getElementById('meteor-ball')) return;
+    var m = document.createElement('div');
+    m.id = 'meteor-ball'; m.textContent = '☄️⚽';
+    m.style.cssText = 'position:fixed;top:' + (18 + Math.random()*45) + '%;left:-60px;font-size:44px;z-index:999;cursor:pointer;filter:drop-shadow(0 0 18px #ffd700);transition:left 4.2s linear,top 4.2s ease-in-out;user-select:none';
+    document.body.appendChild(m);
+    setTimeout(function() { m.style.left = '115%'; m.style.top = (25 + Math.random()*45) + '%'; }, 60);
+    m.onclick = function() {
+      m.remove(); var winC = earn(100000, 500); s.keys = (s.keys || 0) + 1;
+      playHD(true); boom(window.innerWidth/2, window.innerHeight/2, 110); up(); sv();
+      toast('☄️ METEOR YAKALANDI! +' + winC.toLocaleString('tr-TR') + ' ⚽ + 500 GFC + 1 🗝️!');
+    };
+    setTimeout(function() { if (m.parentNode) m.remove(); }, 4400);
+  }, 38000);
+
+  var streakRewards = new Array(50000, 100000, 200000, 400000, 750000, 1200000, 2500000);
+  claimDaily = function() {
+    var today = new Date().toDateString(), yest = new Date(Date.now() - 86400000).toDateString();
+    if (s.lastDaily === today) return toast('✅ Bugünün seri ödülünü zaten aldın!');
+    s.streak = (s.lastDaily === yest) ? Math.min(7, (s.streak || 1) + 1) : 1;
+    s.lastDaily = today;
+    var net = earn(streakRewards[s.streak - 1] || 100000, s.streak * 500);
+    s.keys = (s.keys || 0) + 1;
+    if (s.streak === 7 && !s.nfts[106]) { s.nfts[106] = { serial: Math.floor(10 + Math.random()*300), star: 1 }; s.eqNft = 106; }
+    playHD(true); boom(window.innerWidth/2, window.innerHeight/2, 140); up(); sv();
+    toast('🔥 ' + s.streak + '. GÜN SERİ ÖDÜLÜ: +' + net.toLocaleString('tr-TR') + ' ⚽ + ' + (s.streak*500) + ' GFC + 1 🗝️!');
+  };
+})();
+/* === GOALFIESTA TAM PAKET (PARCA 2/2 - PENALTI ARENASI) === */
+(function buildPart2() {
+  var st = document.createElement('style');
+  st.textContent = '@keyframes keeperMove{0%{left:12%}50%{left:72%}100%{left:12%}}' +
+    '#stad-overlay{position:fixed;inset:0;z-index:250;display:none;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at 50% 15%,#1e3a8a 0%,#090d16 52%,#04070d 100%);color:#fff;overflow:hidden;user-select:none}' +
+    '#stad-overlay.on{display:flex}' +
+    '.stad-pitch{position:relative;flex:1;margin:8px 10px;border-radius:22px;border:2px solid rgba(255,255,255,.25);background:repeating-linear-gradient(0deg,#15803d 0px,#15803d 34px,#166534 34px,#166534 68px);overflow:hidden}' +
+    '.stad-goal{position:absolute;top:24px;left:50%;transform:translateX(-50%);width:82%;height:128px;border:6px solid #f8fafc;border-bottom:0;border-radius:8px 8px 0 0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0,rgba(255,255,255,.14) 2px,transparent 2px,transparent 12px)}' +
+    '#stad-gloves{position:absolute;bottom:8px;left:12%;width:56px;display:flex;justify-content:space-between;font-size:22px;animation:keeperMove 2s ease-in-out infinite;pointer-events:none}' +
+    '#stad-ball{position:absolute;bottom:54px;left:50%;transform:translateX(-50%) scale(1);font-size:50px;cursor:pointer;z-index:10;transition:all .45s ease-out}' +
+    '.stad-banner{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) scale(.5);font-size:30px;font-weight:950;color:#ffd700;text-shadow:0 0 20px #000;opacity:0;pointer-events:none;transition:all .25s;z-index:20}';
+  document.head.appendChild(st);
+
+  var ov = document.createElement('div');
+  ov.id = 'stad-overlay';
+  ov.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px">' +
+      '<div style="font-size:12px;font-weight:900;color:var(--gold)">🏟️ 8K PES STADYUM ARENASI<br><small id="stad-bal" style="color:var(--mint)">🗝️ 0 • ⚽ 0</small></div>' +
+      '<button type="button" class="cta" style="width:auto;padding:7px 14px;background:var(--pink);color:#fff;font-size:11px" onclick="closeStadium()">✖ Çık</button>' +
+    '</div>' +
+    '<div class="stad-pitch" id="stad-pitch">' +
+      '<div class="stad-goal"><div id="stad-gloves"><span>🧤</span><span>🧤</span></div></div>' +
+      '<div id="stad-banner" class="stad-banner">⚽ GOOOOOOL!</div>' +
+      '<div id="stad-ball" onclick="kickStadiumBall()">⚽</div>' +
+    '</div>' +
+    '<div style="padding:10px 12px 14px;text-align:center">' +
+      '<div style="font-size:11px;color:var(--cyan);margin-bottom:6px">Eldivenler köşedeyken şut çek! (+150K ⚽ + 750 GFC)</div>' +
+      '<button type="button" class="cta ready" style="padding:12px;font-size:14px" onclick="kickStadiumBall()">⚡ ŞUT ÇEK (1 🗝️ veya 50K ⚽)</button>' +
+    '</div>';
+  document.body.appendChild(ov);
+
+  var kicking = false;
+  window.openPenaltyDuel = function() {
+    var bal = document.getElementById('stad-bal');
+    if (bal) bal.textContent = '🗝️ ' + (s.keys || 0) + ' • ⚽ ' + Math.floor(s.c).toLocaleString('tr-TR');
+    document.getElementById('stad-overlay').classList.add('on');
+  };
+  window.closeStadium = function() { document.getElementById('stad-overlay').classList.remove('on'); up(); };
+  window.kickStadiumBall = function() {
+    if (kicking) return;
+    if ((s.keys || 0) >= 1) s.keys -= 1; else if (s.c >= 50000) s.c -= 50000; else return toast('❌ 1 🗝️ veya 50.000 ⚽ gerekli!');
+    kicking = true;
+    var ball = document.getElementById('stad-ball'), gloves = document.getElementById('stad-gloves'), banner = document.getElementById('stad-banner'), pitch = document.getElementById('stad-pitch');
+    var gRect = gloves.getBoundingClientRect(), pRect = pitch.getBoundingClientRect();
+    var gRatio = ((gRect.left + gRect.right) / 2 - pRect.left) / pRect.width;
+    var isSaved = (gRatio > 0.38 && gRatio < 0.62);
+    ball.style.bottom = (pRect.height - 110) + 'px';
+    ball.style.left = isSaved ? '50%' : (gRatio > 0.5 ? '24%' : '76%');
+    ball.style.transform = 'translateX(-50%) scale(0.46) rotate(720deg)';
+    setTimeout(function() {
+      if (!isSaved) {
+        var prize = earn(150000, 750); playHD(true); boom(window.innerWidth / 2, 160, 130);
+        banner.style.color = '#ffd700'; banner.textContent = '⚽ GOOOOOOL! +' + prize.toLocaleString('tr-TR');
+      } else {
+        playHD(false); banner.style.color = '#ff2a6d'; banner.textContent = '🧤 KALECİ KURTARDI!';
+      }
+      banner.style.opacity = '1'; banner.style.transform = 'translate(-50%,-50%) scale(1.05)';
+      var bal = document.getElementById('stad-bal');
+      if (bal) bal.textContent = '🗝️ ' + (s.keys || 0) + ' • ⚽ ' + Math.floor(s.c).toLocaleString('tr-TR');
+      up(); sv();
+    }, 450);
+    setTimeout(function() {
+      banner.style.opacity = '0'; banner.style.transform = 'translate(-50%,-50%) scale(.5)';
+      ball.style.transition = 'none'; ball.style.bottom = '54px'; ball.style.left = '50%'; ball.style.transform = 'translateX(-50%) scale(1) rotate(0deg)';
+      setTimeout(function() { ball.style.transition = 'all .45s ease-out'; kicking = false; }, 60);
+    }, 1450);
+  };
+
+  var leftCol = document.querySelector('.side-col');
+  if (leftCol && !document.getElementById('btn-pen')) {
+    var pb = document.createElement('button');
+    pb.id = 'btn-pen'; pb.type = 'button'; pb.className = 'side-btn';
+    pb.innerHTML = '<span>🥅</span><b>Penaltı</b>'; pb.onclick = openPenaltyDuel;
+    leftCol.appendChild(pb);
+  }
+  up();
+})();
 </script>
 </body>
 </html>
