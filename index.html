@@ -1213,6 +1213,82 @@ openShare = function() {
     '<button type="button" class="cta" style="background:#111;border:1px solid #ff2a6d;color:#fff" onclick="copyRef()">🎵 TikTok / Instagram Açıklamasını Kopyala</button>' +
     '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
 };
+/* === ADMIN FINAL DENETIM: TUM PAYLASIM & GOREV LINKLERI %100 SENKRON === */
+var P = "https://";
+var URL_TG_BOT   = P + "t.me/" + "goalfiesta_arena_bot";
+var URL_TG_GROUP = P + "t.me/" + "+OTFJ3Ac1h4cyMTE8";
+var URL_WA_GROUP = P + "chat.whatsapp." + "com/EfkoxCcmvRtCq72q4CMA7z?s=cl&p=a&iam=2";
+var URL_TIKTOK   = P + "www.tiktok." + "com/@goal.fiesta";
+var URL_X_HOME   = P + "x." + "com";
+
+function goSocial(url, isTg) {
+  try {
+    if (isTg && tg && tg.openTelegramLink) { tg.openTelegramLink(url); return; }
+    if (!isTg && tg && tg.openLink) { tg.openLink(url, { try_instant_view: false }); return; }
+  } catch(e){}
+  window.open(url, '_blank');
+}
+
+function getRealRefLink() {
+  var u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+  return URL_TG_BOT + '?start=ref_' + ((u && u.id) ? String(u.id) : uid);
+}
+
+copyRef = function() {
+  var link = getRealRefLink();
+  var msg = '👑 GOALFIESTA 8K ALTIN SANDIK ARENASI!\n🎁 Sandıkları aç, NFT kostümleri kap & GFC Airdrop kazan!\n🧧 Kod: GOAL2026\n👉 ' + link;
+  try { navigator.clipboard.writeText(msg); toast('📋 Davet linki kopyalandı!'); } catch(e) { prompt('Kopyala:', msg); }
+  if (!s.tasks.t2) { s.tasks.t2 = true; earn(50000, 500); up(); sv(); }
+};
+
+natShare = function() {
+  var link = getRealRefLink();
+  if (navigator.share) {
+    navigator.share({ title: 'GOALFIESTA 8K', text: '👑 GOALFIESTA 8K ALTIN SANDIK ARENASI! Kod: GOAL2026 🚀', url: link })
+      .then(function(){ if(!s.tasks.t2){s.tasks.t2=true;earn(50000,500);up();sv();} }).catch(function(){});
+  } else { copyRef(); }
+};
+
+openShare = function() {
+  var link = getRealRefLink();
+  var text = '👑 GOALFIESTA 8K ALTIN SANDIK ARENASI! 🎁 Sandıkları aç, NFT kostümleri kap & GFC Airdrop kazan! Kod: GOAL2026 🚀';
+  var full = text + '\n👉 ' + link;
+  var tgShare = P + 't.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text);
+  var waShare = P + 'api.whatsapp.' + 'com/send?text=' + encodeURIComponent(full);
+  var xShare  = P + 'x.' + 'com/intent/tweet?text=' + encodeURIComponent(full);
+
+  showM('<h3 style="color:var(--gold)">🚀 YAYINLA & DAVET ET (+50K)</h3>' +
+    '<div style="background:rgba(0,0,0,.45);padding:6px;border-radius:9px;font-size:10px;color:var(--cyan);word-break:break-all">' + link + '</div>' +
+    '<button type="button" class="cta mint" onclick="natShare()">📲 Tüm Uygulamalarda Yayınla</button>' +
+    '<button type="button" class="cta ton" onclick="goSocial(\'' + tgShare + '\',true)">✈️ Telegram\'da Yayınla</button>' +
+    '<button type="button" class="cta" style="background:#25d366;color:#000" onclick="goSocial(\'' + waShare + '\',false)">💬 WhatsApp\'ta Yayınla</button>' +
+    '<button type="button" class="cta" style="background:#000;border:1px solid #fff;color:#fff" onclick="goSocial(\'' + xShare + '\',false)">🐦 X (Twitter)\'da Yayınla</button>' +
+    '<button type="button" class="cta" style="background:#111;border:1px solid #ff2a6d;color:#fff" onclick="copyRef()">🎵 TikTok / Instagram Açıklamasını Kopyala</button>' +
+    '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
+};
+
+var _adminVerifiedUp = up;
+up = function() {
+  _adminVerifiedUp();
+  var tBox = document.getElementById('l-tasks');
+  if (!tBox) return;
+  tBox.querySelectorAll('.row').forEach(function(row) {
+    var txt = row.textContent || '';
+    var btn = row.querySelector('a, button');
+    if (!btn) return;
+    if (txt.indexOf('Resmi Telegram') > -1) {
+      btn.onclick = function(e) { e.preventDefault(); if(!s.tasks.soc_tg){s.tasks.soc_tg=true;earn(50000,500);sv();} goSocial(URL_TG_GROUP, true); };
+    } else if (txt.indexOf('Resmi WhatsApp') > -1) {
+      btn.onclick = function(e) { e.preventDefault(); if(!s.tasks.soc_wa){s.tasks.soc_wa=true;earn(50000,500);sv();} goSocial(URL_WA_GROUP, false); };
+    } else if (txt.indexOf('TikTok') > -1) {
+      btn.onclick = function(e) { e.preventDefault(); if(!s.tasks.soc_tt){s.tasks.soc_tt=true;earn(50000,500);sv();} goSocial(URL_TIKTOK, false); };
+    } else if (txt.indexOf('Twitter') > -1) {
+      btn.onclick = function(e) { e.preventDefault(); if(!s.tasks.soc_x){s.tasks.soc_x=true;earn(50000,500);sv();} goSocial(URL_X_HOME, false); };
+    }
+  });
+};
+up();
 </script>
 </body>
 </html>
+
