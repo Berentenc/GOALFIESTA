@@ -1180,6 +1180,14 @@ setInterval(function() {
   var sec = Math.floor((diff % 60000) / 1000);
   el.textContent = d + 'g ' + h + 's ' + m + 'dk ' + sec + 'sn';
 }, 1000);
+/* === BOT DAVET LINKI TAM ADRES DUZELTMESI === */
+var BOT_USER = "goalfiesta_arena_bot";
+OFFICIAL_BOT = "https://t.me" + BOT_USER;
+function getRealRefLink() {
+  var u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+  return "https://t.me" + BOT_USER + "?start=ref_" + ((u && u.id) ? String(u.id) : uid);
+}
+myRefLink = getRealRefLink();
 </script>
 </body>
 </html>
