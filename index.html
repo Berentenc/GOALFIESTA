@@ -2095,6 +2095,17 @@ sv();
     }
   }
 })();
+
+/* === KESIN GARANTILI SOL KENAR PENALTI BUTONU === */
+(function forceShowPenBtn() {
+  if (document.getElementById('btn-pen-real')) return;
+  var b = document.createElement('button');
+  b.id = 'btn-pen-real'; b.type = 'button';
+  b.style.cssText = 'position:fixed;left:10px;top:63%;z-index:90;background:rgba(15,23,42,.92);border:1.5px solid #00f5a0;border-radius:14px;padding:7px 10px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.7)';
+  b.innerHTML = '<span style="font-size:20px">🥅</span><b>Penaltı</b>';
+  b.onclick = function() { if (typeof openPenaltyDuel === 'function') openPenaltyDuel(); };
+  document.getElementById('v-home').appendChild(b);
+})();
 </script>
 </body>
 </html>
