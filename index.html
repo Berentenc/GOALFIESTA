@@ -1188,6 +1188,31 @@ function getRealRefLink() {
   return "https://t.me" + BOT_USER + "?start=ref_" + ((u && u.id) ? String(u.id) : uid);
 }
 myRefLink = getRealRefLink();
+/* === DOGRUDAN UYGULAMA PAYLASIM PROTOKOLLERI (TELEGRAM, WHATSAPP, X) === */
+function getCleanBotLink() {
+  var u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+  var id = (u && u.id) ? String(u.id) : uid;
+  return "https://t.me_" + id;
+}
+
+openShare = function() {
+  var link = getCleanBotLink();
+  var text = "👑 GOALFIESTA 8K ALTIN SANDIK ARENASI! 🎁 Sandıkları aç, NFT kostümleri kap & GFC Airdrop kazan! Kod: GOAL2026 🚀";
+  var fullMsg = text + "\n👉 " + link;
+
+  var tgDirect = "https://t.me" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
+  var waDirect = "https://wa.me" + encodeURIComponent(fullMsg);
+  var xDirect  = "https://twitter.com" + encodeURIComponent(fullMsg);
+
+  showM('<h3 style="color:var(--gold)">🚀 YAYINLA & DAVET ET (+50K)</h3>' +
+    '<div style="background:rgba(0,0,0,.45);padding:6px;border-radius:9px;font-size:10px;color:var(--cyan);word-break:break-all">' + link + '</div>' +
+    '<button type="button" class="cta mint" onclick="natShare()">📲 Tüm Uygulamalarda Yayınla</button>' +
+    '<a href="' + tgDirect + '" onclick="if(tg&&tg.openTelegramLink){tg.openTelegramLink(\'' + tgDirect + '\');return false;}" class="cta ton">✈️ Telegram\'da Yayınla</a>' +
+    '<a href="' + waDirect + '" onclick="if(tg&&tg.openLink){tg.openLink(\'' + waDirect + '\');return false;}" class="cta" style="background:#25d366;color:#000">💬 WhatsApp\'ta Yayınla</a>' +
+    '<a href="' + xDirect + '" onclick="if(tg&&tg.openLink){tg.openLink(\'' + xDirect + '\');return false;}" class="cta" style="background:#000;border:1px solid #fff;color:#fff">🐦 X (Twitter)\'da Yayınla</a>' +
+    '<button type="button" class="cta" style="background:#111;border:1px solid #ff2a6d;color:#fff" onclick="copyRef()">🎵 TikTok / Instagram Açıklamasını Kopyala</button>' +
+    '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
+};
 </script>
 </body>
 </html>
