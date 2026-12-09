@@ -834,6 +834,40 @@ document.addEventListener('click', function(ev) {
     '.crown-jewels,.mythic-runes{display:none!important}';
   document.head.appendChild(st);
 })();
+
+/* === FINAL AYAR: NFT IKON TIKLAMA + TAM TON BUTONU + ZARIF 8K SANDIK === */
+(function finalPolish() {
+  var st = document.createElement('style');
+  st.textContent =
+    'header{gap:2px!important;padding:5px 4px!important}' +
+    '.stat-pill{padding:3px 5px!important;font-size:10px!important}' +
+    '.ic-btn{padding:3px 5px!important;font-size:9.5px!important}' +
+    '#w-btn{padding:4px 7px!important;font-size:10px!important;flex-shrink:0}' +
+    '.chest-stage{width:196px!important;height:196px!important}' +
+    '.chest-lid{width:180px!important;height:66px!important}' +
+    '.lid-top{width:162px!important;height:32px!important}' +
+    '.lid-front{width:180px!important;height:36px!important}' +
+    '.chest-base{width:170px!important;height:94px!important}' +
+    '.chest-lock{width:52px!important;height:42px!important;margin-left:-26px!important;bottom:-21px!important;font-size:15px!important}' +
+    '.chest-crown{top:-22px!important;font-size:24px!important}' +
+    '.gf-coins{bottom:6px!important;font-size:14px!important}';
+  document.head.appendChild(st);
+})();
+
+var _polishUp = up;
+up = function() {
+  _polishUp();
+  document.querySelectorAll('#l-cards .card').forEach(function(card, idx) {
+    var item = NFT_SUITS[idx];
+    if (!item) return;
+    var ic = card.querySelector('div');
+    if (ic) {
+      ic.style.cursor = 'pointer';
+      ic.setAttribute('onclick', 'openNftInspect(' + item.id + ')');
+    }
+  });
+};
+up();
 </script>
 </body>
 </html>
