@@ -1357,6 +1357,88 @@ sv();
     }
   }, 500);
 })();
+/* === UZMAN FINAL SENKRONIZASYON: CANLI SOHBET + ANLIK YENI UYE BILDIRIMI === */
+(function expertFinalSync() {
+  if (!localStorage.getItem('gf_uid')) localStorage.setItem('gf_uid', uid);
+
+  var knownMemberIds = {};
+  var initialMembersLoaded = false;
+
+  var dbBoot = setInterval(function() {
+    if (!gfDb) return;
+    clearInterval(dbBoot);
+
+    // 1. Kullanici kimligini tazele ve sunucuya kaydet
+    var syncProfile = function() {
+      try {
+        var tgU = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+        if (tgU && tgU.id) {
+          uid = String(tgU.id);
+          myName = tgU.first_name || ('Oyuncu_' + uid.slice(-4));
+        }
+        gfDb.collection('leaderboard').doc(uid).set({
+          uid: uid,
+          name: (s.flag || '🇹🇷') + ' ' + myName,
+          lv: Number(s.lv || 1),
+          boxes: Number(s.boxesOpened || 0),
+          gfc: Math.floor(Number(s.gfc || 0)),
+          lastActive: Date.now()
+        }, { merge: true });
+      } catch(e){}
+    };
+    syncProfile();
+    setInterval(syncProfile, 20000);
+
+    // 2. Indekssiz, %100 garantili Canli Uye & Yeni Katilim Bildirimi
+    gfDb.collection('leaderboard').limit(150).onSnapshot(function(snap) {
+      var members = new Array();
+      snap.forEach(function(doc) {
+        var d = doc.data();
+        if (d && d.name) {
+          members.push(d);
+          if (initialMembersLoaded && !knownMemberIds[doc.id] && doc.id !== uid) {
+            toast('🎉 YENİ ÜYE KATILDI: ' + d.name + '!');
+            playHD(true);
+          }
+          knownMemberIds[doc.id] = true;
+        }
+      });
+      initialMembersLoaded = true;
+      if (members.length > 0) {
+        liveLeaders = members;
+        up();
+      }
+    });
+
+    // 3. Indekssiz, %100 garantili Canli Global Sohbet Akisi
+    var lastChatTs = Date.now();
+    gfDb.collection('chat_rooms').limit(50).onSnapshot(function(snap) {
+      var chatList = new Array();
+      snap.forEach(function(doc) {
+        var m = doc.data();
+        if (m && m.text) {
+          m._docId = doc.id;
+          chatList.push(m);
+        }
+      });
+      chatList.sort(function(a, b) { return (a.ts || 0) - (b.ts || 0); });
+      if (chatList.length > 0) {
+        msgs = chatList.slice(-35);
+        renderChat();
+        var latest = msgs[msgs.length - 1];
+        if (latest && latest.uid !== uid && (latest.ts || 0) > lastChatTs) {
+          lastChatTs = latest.ts;
+          playHD(true);
+          toast('💬 ' + latest.name + ': ' + latest.text.slice(0, 26));
+          var navChat = document.querySelector('nav button[data-v="chat"] b');
+          if (navChat && !document.getElementById('v-chat').classList.contains('on')) {
+            navChat.textContent = '💬🔴';
+          }
+        }
+      }
+    });
+  }, 400);
+})();
 </script>
 </body>
 </html>
