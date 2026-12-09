@@ -721,6 +721,50 @@ document.addEventListener('click', function(ev) {
     }
   }
 });
+/* === GOALFIESTA (GF) OZEL KRALIYET MUHRU & MARKA SANDIGI === */
+(function applyGoalFiestaSeal() {
+  var st = document.createElement('style');
+  st.textContent =
+    '.chest-stage{width:236px;height:236px}' +
+    '.chest-lid{width:216px;height:76px}' +
+    '.lid-top{width:194px;height:36px;border-radius:95px 95px 8px 8px;background:radial-gradient(ellipse at 50% 25%,#fffbeb 0%,#fde047 35%,#d97706 80%,#78350f 100%)!important;border:3px solid #fef08a!important;border-bottom:0!important;transform:none!important;box-shadow:inset 0 8px 14px rgba(255,255,255,.9),0 -8px 26px rgba(255,215,0,.55)}' +
+    '.lid-front{width:216px;height:42px;margin-top:-4px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#fbbf24 0%,#b45309 65%,#78350f 100%)!important;border:3.5px solid #fde047!important;box-shadow:0 6px 18px rgba(0,0,0,.8),0 2px 12px #ffd700}' +
+    '.chest-base{width:204px;height:112px;border-radius:4px 4px 28px 28px;background:repeating-linear-gradient(180deg,rgba(0,0,0,.18) 0px,rgba(0,0,0,.18) 18px,transparent 18px,transparent 36px),linear-gradient(180deg,#b45309 0%,#78350f 55%,#451a03 100%)!important;border:3.5px solid #fde047!important;border-top:2px solid #fffbeb!important;box-shadow:0 28px 48px rgba(0,0,0,.95),0 0 42px rgba(255,215,0,.45),inset 0 -18px 28px rgba(0,0,0,.75)}' +
+    '.lid-front::before,.chest-base::before{left:18px;width:18px;background:linear-gradient(90deg,#fef08a,#eab308,#854d0e);box-shadow:0 0 8px rgba(255,215,0,.6)}' +
+    '.lid-front::after,.chest-base::after{right:18px;width:18px;background:linear-gradient(90deg,#fef08a,#eab308,#854d0e);box-shadow:0 0 8px rgba(255,215,0,.6)}' +
+    '.chest-lock{width:62px;height:50px;margin-left:-31px;bottom:-25px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbeb,#fde047 35%,#b45309 75%,#451a03 100%);border:3.5px solid #fff;box-shadow:0 0 30px #ffd700,inset 0 0 10px rgba(0,0,0,.6);font-size:17px;font-weight:950;color:#271100;letter-spacing:-0.5px;text-shadow:0 1px 0 rgba(255,255,255,.8)}' +
+    '.gf-gems{position:absolute;inset:0;pointer-events:none;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:13px;filter:drop-shadow(0 0 6px #fff)}' +
+    '.gf-coins{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:17px;letter-spacing:2px;z-index:4;filter:drop-shadow(0 4px 8px #000);pointer-events:none}';
+  document.head.appendChild(st);
+
+  var lk = document.getElementById('v-lock');
+  if (lk) lk.textContent = 'GF';
+
+  var base = document.getElementById('v-body');
+  var stage = document.getElementById('box');
+  if (base && !document.getElementById('gf-gems')) {
+    var g = document.createElement('div');
+    g.id = 'gf-gems'; g.className = 'gf-gems';
+    g.innerHTML = '<span>♦️</span><span>💎</span>';
+    base.appendChild(g);
+  }
+  if (stage && !document.getElementById('gf-coins')) {
+    var c = document.createElement('div');
+    c.id = 'gf-coins'; c.className = 'gf-coins';
+    c.textContent = '🪙💎👑🪙';
+    stage.appendChild(c);
+  }
+
+  var _gfOpenBox = openBox;
+  openBox = function() {
+    _gfOpenBox();
+    setTimeout(function() {
+      var l = document.getElementById('v-lock');
+      if (l) l.textContent = 'GF';
+    }, 1500);
+  };
+})();
 </script>
 </body>
 </html>
+
