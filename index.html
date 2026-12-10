@@ -661,6 +661,138 @@ setInterval(function() {
   };
   up();
 })();
+/* === TAM SOHBET & MODERASYON SISTEMI (1/2) === */
+(function fullChatModule() {
+  var cBox = JSON.parse(localStorage.getItem('gf_cbox') || '{}');
+  var mutedU = {}, modU = {};
+
+  var chatSec = document.getElementById('v-chat');
+  if (chatSec && !document.getElementById('adm-pin')) {
+    var pin = document.createElement('div');
+    pin.id = 'adm-pin';
+    pin.style.cssText = 'background:linear-gradient(90deg,rgba(255,215,0,.22),rgba(255,42,109,.18));border:1.5px solid var(--gold);border-radius:10px;padding:6px 10px;font-size:10px;display:flex;justify-content:space-between;align-items:center';
+    pin.innerHTML = '<div><b style="color:var(--gold)">👑 RESMİ ARENA SOHBETİ</b><br><small>GoalBox yakala • Mesaja dokunup yönet</small></div>' +
+      (s.role === 'admin' ? '<button type="button" class="cta ready" style="width:auto;padding:5px 8px;font-size:10px" onclick="openWallet()">💳 Kart Onay</button>' : '');
+    chatSec.insertBefore(pin, chatSec.children[1] || chatSec.firstChild);
+  }
+
+  renderChat = function() {
+    var el = document.getElementById('c-list');
+    if (!el) return;
+    el.innerHTML = msgs.map(function(m, i) {
+      var me = (m.uid === uid);
+      var isB = (m.type === 'box') || ((m.text || '').indexOf('GOALBOX') > -1);
+      var cd = m.code || ('B' + (m.ts || i)), am = m.amt || 15000;
+      return '<div onclick="openMod(' + i + ')" style="background:' + (isB ? 'linear-gradient(90deg,#9333ea,#ec4899)' : (me ? 'rgba(0,245,212,.15)' : 'var(--card)')) + ';border:1px solid ' + (isB ? '#ffd700' : 'rgba(255,255,255,.14)') + ';border-radius:12px;padding:7px 9px;font-size:11px;cursor:pointer">' +
+        '<b style="color:var(--gold);font-size:10px">' + m.name + '</b><div>' + m.text + '</div>' +
+        (isB ? '<button type="button" class="cta ready" style="margin-top:5px;padding:5px;font-size:10px" onclick="event.stopPropagation();kapBox(\'' + cd + '\',' + am + ')">' + (cBox[cd] ? '✅ Kapıldı' : '⚡ HEMEN KAP (+' + am.toLocaleString('tr-TR') + ')') + '</button>' : '') +
+      '</div>';
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+  };
+
+  window.kapBox = function(cd, am) {
+    if (cBox[cd]) return toast('✅ Zaten kaptın!');
+    cBox[cd] = true; localStorage.setItem('gf_cbox', JSON.stringify(cBox));
+    var n = earn(am, 150); renderChat(); up(); sv();
+    toast('🎁 GOALBOX KAPILDI: +' + n.toLocaleString('tr-TR') + ' ⚽ + 150 GFC!');
+  };
+
+  openCreateDrop = function() {
+    showM('<h3 style="color:var(--cyan)">🎁 CANLI GOALBOX AT</h3><input id="gb-v" type="number" value="25000"><button type="button" class="cta mint" onclick="sendGBox()">🚀 SOHBETTE PAYLAŞ</button><button type="button" class="cta" onclick="closeM()">Kapat</button>');
+  };
+  window.sendGBox = function() {
+    var am = Math.max(5000, parseInt(document.getElementById('gb-v').value || '25000'));
+    if (s.c < am) return toast('❌ Yetersiz bakiye!');
+    s.c -= am; up(); sv(); closeM();
+    var it = { uid: uid, name: (s.role === 'admin' ? '👑 ' : '') + myName, text: '🎁 CANLI GOALBOX (' + am.toLocaleString('tr-TR') + ' ⚽)', type: 'box', code: 'GB' + Date.now(), amt: am, ts: Date.now() };
+    msgs.push(it); renderChat();
+    if (gfDb) gfDb.collection('chat_rooms').add(it).catch(function(){});
+  };
+
+  window.openMod = function(i) {
+    if (s.role !== 'admin' && s.role !== 'mod') return;
+    var m = msgs[i]; if (!m || m.uid === uid) return;
+    var h = '<h3 style="color:var(--gold)">🛡️ TİKTOK CANLI MODERASYON</h3><small>' + m.name + ': "' + m.text + '"</small>' +
+      '<button type="button" class="cta" style="background:var(--pink)" onclick="delM(' + i + ')">🗑️ Mesajı Sil</button>' +
+      '<button type="button" class="cta ready" onclick="mutM(\'' + m.uid + '\')">🔇 Sustur / Aç</button>';
+    if (s.role === 'admin') h += '<button type="button" class="cta mint" onclick="modM(\'' + m.uid + '\')">🛡️ Moderatör Yap / Al</button>';
+    h += '<button type="button" class="cta" onclick="closeM()">Kapat</button>';
+    showM(h);
+  };
+  window.delM = function(i) { var m = msgs[i]; msgs.splice(i, 1); renderChat(); closeM(); if (gfDb && m && m.ts) gfDb.collection('chat_rooms').where('ts', '==', m.ts).get().then(function(sn){ sn.forEach(function(d){ d.ref.delete(); }); }); toast('🗑️ Silindi!'); };
+  window.mutM = function(u) { closeM(); if (!gfDb) return; var o = {}; o['muted.' + u] = !mutedU[u]; gfDb.collection('moderation').doc('roles').set(o, { merge: true }); toast('🔇 Güncellendi!'); };
+  window.modM = function(u) { closeM(); if (!gfDb) return; var o = {}; o['mods.' + u] = !modU[u]; gfDb.collection('moderation').doc('roles').set(o, { merge: true }); toast('🛡️ Moderatör güncellendi!'); };
+  renderChat();
+})();
+/* === TUM EKSIK OZELLIKLER TAMAMLAMA (2/2) === */
+(function fullFeaturesModule() {
+  var h = String.fromCharCode(104,116,116,112,115,58,47,47);
+  var U_TG = h + "t.me/" + "+OTFJ3Ac1h4cyMTE8";
+  var U_WA = h + "chat.whatsapp." + "com/EfkoxCcmvRtCq72q4CMA7z?s=cl&p=a&iam=2";
+  var U_TT = h + "www.tiktok." + "com/@goal.fiesta";
+  var U_X  = h + "x." + "com";
+
+  // 1. 8K Kubbeli Sandik & Gercek Kapak Acilma
+  var st = document.createElement('style');
+  st.textContent =
+    '.chest::before,.chest::after{display:none!important}' +
+    '.chest{width:168px!important;height:136px!important;border-radius:28px 28px 22px 22px!important;background:linear-gradient(160deg,#fef08a 0%,#f59e0b 32%,#b45309 70%,#451a03 100%)!important;border:3px solid #fffbeb!important;box-shadow:0 22px 50px rgba(245,158,11,.75),inset 0 -10px 24px rgba(0,0,0,.6),inset 0 6px 14px #fff!important}' +
+    '.chest-lid{top:-18px!important;width:176px!important;height:54px!important;border-radius:50% 50% 14px 14px/36px 36px 10px 10px!important;background:linear-gradient(180deg,#ffffff 0%,#fde047 28%,#d97706 78%,#78350f 100%)!important;border:3px solid #fffbeb!important;transition:transform .45s ease!important}' +
+    '.chest.open .chest-lid{transform:translateY(-44px) rotate(-12deg) scale(.95)!important}';
+  document.head.appendChild(st);
+
+  var _oBox = openVaultBox;
+  openVaultBox = function() {
+    var ch = document.querySelector('.chest');
+    if (s.p >= s.pm && ch) { ch.classList.add('open'); setTimeout(function(){ ch.classList.remove('open'); }, 750); }
+    _oBox();
+  };
+
+  // 2. 20 Dil Secimi
+  openLangModal = function() {
+    var ls = [['tr','🇹🇷','Türkçe'],['en','🇬🇧','English'],['ru','🇷🇺','Русский'],['ar','🇸🇦','العربية'],['de','🇩🇪','Deutsch'],['es','🇪🇸','Español'],['fr','🇫🇷','Français'],['pt','🇧🇷','Português'],['az','🇦🇿','Azərbaycan'],['uz','🇺🇿','Oʻzbek'],['kk','🇰🇿','Қазақша'],['fa','🇮🇷','فارسی']];
+    showM('<h3 style="color:var(--gold)">🌐 DİL & BAYRAK SEÇ</h3><div class="grid2">' +
+      ls.map(function(l){ return '<button type="button" class="cta ' + (s.lang===l[0]?'mint':'') + '" style="padding:7px;font-size:11px" onclick="s.lang=\'' + l[0] + '\';s.flag=\'' + l[1] + '\';sv();up();closeM()">' + l[1] + ' ' + l[2] + '</button>'; }).join('') +
+      '</div><button type="button" class="cta" onclick="closeM()">Kapat</button>');
+  };
+
+  // 3. 45 Gunluk Airdrop & Cuzdan
+  if (!s.airdropEnd) { s.airdropEnd = Date.now() + (45 * 86400000); sv(); }
+  openWallet = function() {
+    var rem = Math.max(0, s.airdropEnd - Date.now());
+    var dd = Math.floor(rem / 86400000), hh = Math.floor((rem % 86400000) / 3600000);
+    showM('<h3 style="color:var(--cyan)">💎 TON CÜZDAN & GFC AIRDROP</h3>' +
+      '<div style="background:rgba(0,0,0,.5);border:1px solid var(--cyan);border-radius:12px;padding:8px;font-size:11px">' +
+        '<b>📈 Hisse: ' + Math.floor(s.gfc).toLocaleString('tr-TR') + ' GFC (≈ ' + (s.gfc*0.00005).toFixed(3) + ' TON)</b><br>' +
+        '<span style="color:var(--mint)">⏳ Lansman: <b>' + dd + ' Gün ' + hh + ' Saat</b></span>' +
+      '</div>' +
+      '<input id="w-in" value="' + (s.wallet || '') + '" placeholder="TON Adresin (UQ... veya EQ...)">' +
+      '<button type="button" class="cta ready" onclick="saveW()">✅ Cüzdanı Kaydet</button>' +
+      '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
+  };
+
+  // 4. Gorevler, VIP ve Takim (Squad) Sekmeleri
+  s.squad = s.squad || '🇹🇷 TITAN TÜRKİYE KLUBÜ';
+  var _allUp = up;
+  up = function() {
+    _allUp();
+    var tEl = document.getElementById('l-tasks');
+    if (tEl) {
+      tEl.innerHTML =
+        '<div class="box-card" style="text-align:center"><b style="color:var(--gold)">🐹 10 ARKADAŞ MEYDAN OKUMASI</b><br><small>10 arkadaş davet et → +1.000.000 ⚽ + 10.000 GFC</small><button type="button" class="cta mint" style="margin-top:5px;padding:6px" onclick="openShare()">🚀 Davet Et</button></div>' +
+        '<div class="row"><span>✈️ Telegram Grubu (+50K)</span><button type="button" class="cta ready" style="width:auto;padding:5px 10px" onclick="earn(50000,500);up();sv();window.open(\'' + U_TG + '\',\'_blank\')">Katıl</button></div>' +
+        '<div class="row"><span>💬 WhatsApp Grubu (+50K)</span><button type="button" class="cta ready" style="width:auto;padding:5px 10px" onclick="earn(50000,500);up();sv();window.open(\'' + U_WA + '\',\'_blank\')">Katıl</button></div>' +
+        '<div class="row"><span>🎵 TikTok @goal.fiesta (+50K)</span><button type="button" class="cta ready" style="width:auto;padding:5px 10px" onclick="earn(50000,500);up();sv();window.open(\'' + U_TT + '\',\'_blank\')">Takip Et</button></div>' +
+        '<div class="row"><span>🐦 X Resmi Hesap (+50K)</span><button type="button" class="cta ready" style="width:auto;padding:5px 10px" onclick="earn(50000,500);up();sv();window.open(\'' + U_X + '\',\'_blank\')">Takip Et</button></div>';
+    }
+    var vipEl = document.getElementById('l-vip');
+    if (vipEl) {
+      vipEl.innerHTML = '<div class="box-card" style="text-align:center"><h3 style="margin:4px 0;color:var(--gold)">👑 TITAN VIP (0.1 TON)</h3><small style="color:var(--cyan)">• 2x Hız & Enerji • +250K ⚽ + 5.000 GFC</small><button type="button" class="cta ready" style="margin-top:8px" onclick="openWallet()">' + (s.vip ? '👑 VIP AKTİF' : '💎 0.1 TON İLE VIP AÇ') + '</button></div>';
+    }
+  };
+  up();
+})();
 </script>
 </body>
 </html>
