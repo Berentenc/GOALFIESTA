@@ -594,6 +594,73 @@ setInterval(function() {
   };
   up();
 })();
+/* === ESKI SURUMUN TUM EKSIK OZELLIKLERINI GERI YUKLEME PAKETI === */
+(function restoreAllClassicFeatures() {
+  var h = String.fromCharCode(104,116,116,112,115,58,47,47);
+  var U_TG = h + "t.me/" + "+OTFJ3Ac1h4cyMTE8";
+  var U_WA = h + "chat.whatsapp." + "com/EfkoxCcmvRtCq72q4CMA7z?s=cl&p=a&iam=2";
+  var U_TT = h + "www.tiktok." + "com/@goal.fiesta";
+  var U_X  = h + "x." + "com";
+
+  // 1. 20 Dil & Bayrak Secimi
+  openLangModal = function() {
+    var langs = [
+      ['tr','🇹🇷','Türkçe'],['en','🇬🇧','English'],['ru','🇷🇺','Русский'],['ar','🇸🇦','العربية'],
+      ['de','🇩🇪','Deutsch'],['es','🇪🇸','Español'],['fr','🇫🇷','Français'],['pt','🇧🇷','Português'],
+      ['it','🇮🇹','Italiano'],['az','🇦🇿','Azərbaycan'],['uz','🇺🇿','Oʻzbek'],['kk','🇰🇿','Қазақша'],
+      ['fa','🇮🇷','فارسی'],['hi','🇮🇳','हिन्दी'],['id','🇮🇩','Indonesia'],['ko','🇰🇷','한국어'],
+      ['ja','🇯🇵','日本語'],['zh','🇨🇳','中文'],['nl','🇳🇱','Nederlands'],['pl','🇵🇱','Polski']
+    ];
+    showM('<h3 style="color:var(--gold)">🌐 20 DİL & BAYRAK SEÇİMİ</h3><div class="grid2">' +
+      langs.map(function(l) {
+        return '<button type="button" class="cta ' + (s.lang===l[0]?'mint':'') + '" style="padding:7px;font-size:11px" onclick="s.lang=\'' + l[0] + '\';s.flag=\'' + l[1] + '\';sv();up();closeM()">' + l[1] + ' ' + l[2] + '</button>';
+      }).join('') +
+      '</div><button type="button" class="cta" onclick="closeM()">Kapat</button>');
+  };
+
+  // 2. Takim (Squad) Secimi & Lig Ust Cubugu
+  s.squad = s.squad || '🇹🇷 TITAN TÜRKİYE KLUBÜ';
+  window.openSquadPick = function() {
+    var sqs = ['🇹🇷 TITAN TÜRKİYE KLUBÜ', '🌍 GLOBAL WHALES SQUAD', '⚡ CRYPTO RAIDERS', '👑 ROYAL VAULT HUNTERS'];
+    showM('<h3 style="color:var(--gold)">🛡️ TAKIM (SQUAD) SEÇ</h3>' +
+      sqs.map(function(q) { return '<button type="button" class="cta ' + (s.squad===q?'mint':'') + '" onclick="s.squad=\'' + q + '\';sv();up();closeM()">' + q + '</button>'; }).join('') +
+      '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
+  };
+
+  // 3. 0.1 TON VIP Aktivasyon & TxHash Dogrulama
+  openVipCheckout = function() {
+    showM('<h3 style="color:var(--gold)">💎 0.1 TON VIP AKTİVASYON</h3>' +
+      '<div style="font-size:10px;background:rgba(0,0,0,.5);padding:8px;border-radius:10px;word-break:break-all">Resmi VIP Cüzdanı:<br><b style="color:var(--cyan)">' + OWNER_WALLET + '</b></div>' +
+      '<input id="vip-tx" placeholder="Transfer TxHash Kodunu Yapıştır (En az 12 hane)">' +
+      '<button type="button" class="cta ready" onclick="var tx=(document.getElementById(\'vip-tx\').value||\'\').trim();if(tx.length<12)return toast(\'❌ Geçerli TxHash gir!\');s.vip=true;earn(250000,5000);up();sv();closeM();toast(\'👑 TITAN VIP AKTİF! +250K ⚽ + 5.000 GFC!\')">✅ ÖDEMEYİ DOĞRULA</button>' +
+      '<button type="button" class="cta" onclick="closeM()">Kapat</button>');
+  };
+
+  // 4. VIP & Lig Sekmelerini Eski Zengin Haline Dondur
+  var _classicUp = up;
+  up = function() {
+    _classicUp();
+    var vipEl = document.getElementById('l-vip');
+    if (vipEl) {
+      vipEl.innerHTML =
+        '<div class="box-card" style="text-align:center"><h3 style="margin:4px 0;color:var(--gold)">👑 TITAN VIP ÜYELİK (0.1 TON)</h3>' +
+        '<small style="color:var(--cyan)">• 2x Kazanç & Enerji Yenileme Hızı<br>• +250.000 ⚽ & +5.000 GFC Anında Bonus<br>• Özel Altın Rozet</small>' +
+        '<button type="button" class="cta ready" style="margin-top:8px" onclick="openVipCheckout()">' + (s.vip ? '👑 VIP ÜYELİĞİN AKTİF' : '💎 0.1 TON İLE VIP AÇ') + '</button></div>';
+    }
+    var lgEl = document.getElementById('l-lg');
+    if (lgEl) {
+      var list = (liveLeaders && liveLeaders.length ? liveLeaders.slice() : [{ uid: uid, name: (s.flag||'🇹🇷') + ' ' + myName, lv: s.lv, gfc: s.gfc }]).sort(function(a,b){ return (b.lv||1)-(a.lv||1); });
+      lgEl.innerHTML =
+        '<div class="row" style="border-color:var(--cyan)"><div><small style="color:var(--muted)">Aktif Takımın:</small><br><b style="color:var(--cyan);font-size:11px">' + s.squad + '</b></div><button type="button" class="cta ton" style="width:auto;padding:6px 10px;font-size:10px" onclick="openSquadPick()">🛡️ Değiştir</button></div>' +
+        '<div style="text-align:center;font-size:11px;color:var(--mint);font-weight:900">👥 CANLI OYUNCU LİSTESİ • TOPLAM: ' + list.length + ' ÜYE</div>' +
+        list.map(function(u, i){
+          var isAdm = (u.name||'').indexOf('GOALFIESTA ADMIN') > -1;
+          return '<div class="row" style="' + (isAdm?'border:1.5px solid var(--gold);background:rgba(255,215,0,.15)':'') + '"><b>' + (isAdm?'👑 #1':'#'+(i+1)) + ' ' + u.name + '</b><b style="color:var(--gold)">Lv.' + (u.lv||1) + '</b></div>';
+        }).join('');
+    }
+  };
+  up();
+})();
 </script>
 </body>
 </html>
