@@ -2078,6 +2078,50 @@ sv();
   };
   up();
 })();
+
+<script>
+/* === 100% ORIGINAL GFC 24H AUTONOMOUS MINING & SECURITY CIRCLE (TRADEMARK-SAFE) === */
+(function installCleanGfcTasksEn() {
+  var _origUp = up;
+  up = function() {
+    _origUp();
+    var tEl = document.getElementById('l-tasks');
+    if (!tEl) return;
+
+    var rem = Math.max(0, (s.piEndTs || 0) - Date.now());
+    var isMining = rem > 0;
+    var hh = Math.floor(rem / 3600000), mm = Math.floor((rem % 3600000) / 60000);
+    var refCnt = Math.min(5, s.invites || (s.tasks && s.tasks.inv ? 1 : 0));
+
+    tEl.innerHTML =
+      /* 1. GFC 24H ONE-TAP AUTONOMOUS MINING HUB */
+      '<div class="box-card" style="text-align:center;border-color:#a855f7;background:linear-gradient(145deg,#1e1b4b,#0f172a);padding:14px">' +
+        '<div style="font-size:11px;color:#c084fc;font-weight:900;letter-spacing:1px">⚡ GFC 24H AUTONOMOUS MINING</div>' +
+        '<div style="font-size:22px;font-weight:950;color:#fff;margin:6px 0">' + (isMining ? ('🟢 ACTIVE (' + hh + 'h ' + mm + 'm)') : '⚪ IDLE') + '</div>' +
+        '<small style="color:var(--muted)">Tap once daily to passively generate <b>GFC</b> for 24 hours.</small>' +
+        '<button type="button" class="cta ' + (isMining ? 'mint' : 'ready') + '" style="margin-top:10px;padding:12px;font-size:13px" onclick="startPiMining()">' +
+          (isMining ? '⚡ 24h Mining Active (+150 GFC/h)' : '⚡ START MINING (24 HOURS)') +
+        '</button>' +
+      '</div>' +
+
+      /* 2. TITAN SECURITY CIRCLE (5 FRIENDS = +100% BOOST) */
+      '<div class="box-card" style="text-align:center;border-color:var(--cyan);padding:12px">' +
+        '<div class="row-sb"><b style="color:var(--cyan);font-size:11.5px">🛡️ TITAN SECURITY CIRCLE (' + refCnt + ' / 5)</b><span style="color:var(--mint);font-size:11px">+' + (refCnt * 20) + '% Boost</span></div>' +
+        '<div class="bar"><div class="fill en" style="width:' + (refCnt * 20) + '%"></div></div>' +
+        '<small style="color:var(--muted)">Complete your 5-member circle → <b>2x Mining Speed + Diamond NFT</b></small>' +
+        '<button type="button" class="cta ton" style="margin-top:8px;padding:9px;font-size:11.5px" onclick="openShare()">➕ Add Member to Circle</button>' +
+      '</div>' +
+
+      /* 3. CLEAN ONE-TAP COMMUNITY CHANNELS */
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+        '<button type="button" class="cta" style="padding:10px;font-size:11px;border:1px solid rgba(255,255,255,.15)" onclick="doSocTask(\'tg\',URL_TG_GROUP,true)">✈️ Telegram (+50K)</button>' +
+        '<button type="button" class="cta" style="padding:10px;font-size:11px;border:1px solid rgba(255,255,255,.15)" onclick="doSocTask(\'wa\',URL_WA_GROUP,false)">💬 WhatsApp (+50K)</button>' +
+        '<button type="button" class="cta" style="padding:10px;font-size:11px;border:1px solid rgba(255,255,255,.15)" onclick="doSocTask(\'tt\',URL_TIKTOK,false)">🎵 TikTok (+50K)</button>' +
+        '<button type="button" class="cta" style="padding:10px;font-size:11px;border:1px solid rgba(255,255,255,.15)" onclick="doSocTask(\'tw\',URL_X_HOME,false)">🐦 X Official (+50K)</button>' +
+      '</div>';
+  };
+  up();
+})();
 </script>
 </body>
 </html>
