@@ -793,6 +793,69 @@ setInterval(function() {
   };
   up();
 })();
+/* === TEK PARCA KESIN RESTORASYON (SOHBET + KASA + CUZDAN + GOREV) === */
+(function restoreAllInOne() {
+  var st = document.createElement('style');
+  st.textContent =
+    '.chest::before,.chest::after{display:none!important}' +
+    '.chest{width:168px!important;height:136px!important;border-radius:28px 28px 22px 22px!important;background:linear-gradient(160deg,#fef08a 0%,#f59e0b 32%,#b45309 70%,#451a03 100%)!important;border:3px solid #fffbeb!important;box-shadow:0 22px 50px rgba(245,158,11,.75),inset 0 -10px 24px rgba(0,0,0,.6),inset 0 6px 14px #fff!important}' +
+    '.chest-lid{top:-18px!important;width:176px!important;height:54px!important;border-radius:50% 50% 14px 14px/36px 36px 10px 10px!important;background:linear-gradient(180deg,#ffffff 0%,#fde047 28%,#d97706 78%,#78350f 100%)!important;border:3px solid #fffbeb!important;transition:transform .45s ease!important}' +
+    '.chest.open .chest-lid{transform:translateY(-44px) rotate(-12deg) scale(.95)!important}';
+  document.head.appendChild(st);
+
+  var _oBox = openVaultBox;
+  openVaultBox = function() {
+    var ch = document.querySelector('.chest');
+    if (s.p >= s.pm && ch) { ch.classList.add('open'); setTimeout(function(){ ch.classList.remove('open'); }, 750); }
+    _oBox();
+  };
+
+  var cBox = JSON.parse(localStorage.getItem('gf_cbox') || '{}');
+  renderChat = function() {
+    var el = document.getElementById('c-list');
+    if (!el) return;
+    el.innerHTML = msgs.map(function(m, i) {
+      var isB = (m.type === 'box') || ((m.text || '').indexOf('GOALBOX') > -1);
+      var cd = m.code || ('B' + (m.ts || i)), am = m.amt || 15000;
+      return '<div onclick="if(s.role===\'admin\'||s.role===\'mod\'){msgs.splice(' + i + ',1);renderChat();toast(\'🗑️ Silindi\')}" style="background:' + (isB ? 'linear-gradient(90deg,#9333ea,#ec4899)' : 'var(--card)') + ';border:1px solid ' + (isB ? '#ffd700' : 'rgba(255,255,255,.15)') + ';border-radius:12px;padding:7px 9px;font-size:11px">' +
+        '<b style="color:var(--gold);font-size:10px">' + m.name + '</b><div>' + m.text + '</div>' +
+        (isB ? '<button type="button" class="cta ready" style="margin-top:5px;padding:5px;font-size:10px" onclick="event.stopPropagation();kapBox(\'' + cd + '\',' + am + ')">' + (cBox[cd] ? '✅ Kapıldı' : '⚡ HEMEN KAP!') + '</button>' : '') +
+      '</div>';
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+  };
+  window.kapBox = function(cd, am) {
+    if (cBox[cd]) return toast('✅ Zaten kaptın!');
+    cBox[cd] = true; localStorage.setItem('gf_cbox', JSON.stringify(cBox));
+    var n = earn(am, 150); renderChat(); up(); sv(); toast('🎁 +' + n.toLocaleString('tr-TR') + ' ⚽ + 150 GFC!');
+  };
+
+  openCreateDrop = function() {
+    showM('<h3 style="color:var(--cyan)">🎁 CANLI GOALBOX AT</h3><input id="gb-v" type="number" value="25000"><button type="button" class="cta mint" onclick="var am=Math.max(5000,parseInt(document.getElementById(\'gb-v\').value||\'25000\'));if(s.c<am)return toast(\'❌ Yetersiz bakiye\');s.c-=am;up();sv();closeM();var it={uid:uid,name:(s.role===\'admin\'?\'👑 \':\'\')+myName,text:\'🎁 CANLI GOALBOX (\'+am.toLocaleString(\'tr-TR\')+\' ⚽)\',type:\'box\',code:\'GB\'+Date.now(),amt:am,ts:Date.now()};msgs.push(it);renderChat();if(gfDb)gfDb.collection(\'chat_rooms\').add(it);">🚀 PAYLAŞ</button><button type="button" class="cta" onclick="closeM()">Kapat</button>');
+  };
+
+  if (!s.airdropEnd) { s.airdropEnd = Date.now() + (45 * 86400000); sv(); }
+  openWallet = function() {
+    var rem = Math.max(0, s.airdropEnd - Date.now());
+    var dd = Math.floor(rem / 86400000), hh = Math.floor((rem % 86400000) / 3600000);
+    showM('<h3 style="color:var(--cyan)">💎 TON CÜZDAN & GFC AIRDROP</h3>' +
+      '<div style="background:rgba(0,0,0,.5);border:1px solid var(--cyan);border-radius:12px;padding:8px;font-size:11px"><b>📈 Hisse: ' + Math.floor(s.gfc).toLocaleString('tr-TR') + ' GFC</b><br><span style="color:var(--mint)">⏳ Lansman: <b>' + dd + ' Gün ' + hh + ' Saat</b></span></div>' +
+      '<input id="w-in" value="' + (s.wallet || '') + '" placeholder="TON Adresin (UQ...)">' +
+      '<button type="button" class="cta ready" onclick="saveW()">✅ Kaydet</button><button type="button" class="cta" onclick="closeM()">Kapat</button>');
+  };
+
+  var _u = up;
+  up = function() {
+    _u();
+    var tEl = document.getElementById('l-tasks');
+    if (tEl) tEl.innerHTML =
+      '<div class="box-card" style="text-align:center"><b style="color:var(--gold)">🐹 10 ARKADAŞ MEYDAN OKUMASI (+1M ⚽)</b><button type="button" class="cta mint" style="margin-top:5px;padding:6px" onclick="openShare()">🚀 Davet Et</button></div>' +
+      '<div class="row"><span>✈️ Telegram Grubu (+50K)</span><button type="button" class="cta ready" style="width:auto;padding:5px 10px" onclick="earn(50000,500);up();sv();window.open(\'https://t.me\')">Katıl</button></div>' +
+      '<div class="row"><span>💬 WhatsApp Grubu (+50K)</span><button type="button" class="cta ready" style="width:auto;padding:5px 10px" onclick="earn(50000,500);up();sv();window.open(\'https://whatsapp.com\')">Katıl</button></div>' +
+      '<div class="row"><span>🎵 TikTok @goal.fiesta (+50K)</span><button type="button" class="cta ready" style="width:auto;padding:5px 10px" onclick="earn(50000,500);up();sv();window.open(\'https://tiktok.com\')">Takip Et</button></div>';
+  };
+  renderChat(); up();
+})();
 </script>
 </body>
 </html>
