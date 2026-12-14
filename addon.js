@@ -418,3 +418,25 @@ setInterval(()=>{const topGfc=Array.from(document.querySelectorAll("span,div,b")
     if(!chatInputs.length){var old=document.getElementById("gf-tribun-bar");if(old)old.remove();return;}
     if(document.getElementById("gf-tribun-bar"))return;
     var bar=document.createElement("div");bar.id="gf-tribun-bar";var voted=localStorage.getItem("gf_poll_v1");
+    bar.innerHTML='<div class="gft-head"><span><span class="gft-live-dot"></span><strong style="color:#10b981" id="gft-online">18 Taraftar Tribünde</strong></span><button id="gft-quick-gift" style="background:#f59e0b;color:#000;border:none;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:800;cursor:pointer">🎁 Hediye At</button></div><div style="font-size:11px;color:#cbd5e1;margin-bottom:5px;font-weight:700">📊 Günün Derbi Anketi (Oy Ver +100 GFC Kazan):</div><div class="gft-poll"><div class="gft-pbtn '+(voted==="1"?"voted":"")+'" data-v="1">🏠 Ev Sahibi (%54)</div><div class="gft-pbtn '+(voted==="X"?"voted":"")+'" data-v="X">🤝 Berabere (%19)</div><div class="gft-pbtn '+(voted==="2"?"voted":"")+'" data-v="2">✈️ Deplasman (%27)</div></div><div class="gft-cheers"><div class="gft-cbtn">⚽ GOOOOOL!</div><div class="gft-cbtn">🔥 ŞAMPİYON!</div><div class="gft-cbtn">💎 KASA PATLADI</div><div class="gft-cbtn">👏 HELAL OLSUN</div><div class="gft-cbtn">😱 YOK ARTIK!</div></div>';
+    var container=chatInputs[0].closest("div[class*='chat'],div[id*='chat']")||(chatInputs[0].parentElement&&chatInputs[0].parentElement.parentElement);
+    if(container)container.prepend(bar);
+    document.getElementById("gft-quick-gift").onclick=function(){var gm=document.getElementById("gf-gift-modal");if(gm)gm.classList.add("open")};
+    bar.querySelectorAll(".gft-cbtn").forEach(function(b){b.onclick=function(){sendQuick(b.textContent)}});
+    bar.querySelectorAll(".gft-pbtn").forEach(function(b){b.onclick=function(){
+      if(localStorage.getItem("gf_poll_v1"))return;localStorage.setItem("gf_poll_v1",this.dataset.v);
+      bar.querySelectorAll(".gft-pbtn").forEach(function(x){x.classList.remove("voted")});this.classList.add("voted");
+      addTopGfc(100);sendQuick("📊 Derbi anketinde oyumu kullandım: "+this.textContent);
+    }});
+    if(window.firebase&&firebase.firestore){
+      firebase.firestore().collection("online_users").where("lastSeen",">",Date.now()-180000).get().then(function(s){
+        var el=document.getElementById("gft-online");if(el)el.textContent=Math.max(12,s.size+11)+" Taraftar Tribünde";
+      }).catch(function(){});
+    }
+  },1000);
+
+  setInterval(function(){
+    var uid=localStorage.getItem("gf_uid"),uname=localStorage.getItem("gf_uname");
+    if(uid&&window.firebase&&firebase.firestore)firebase.firestore().collection("online_users").doc(uid).set({name:uname||"Taraftar",lastSeen:Date.now()},{merge:true}).catch(function(){});
+  },45000);
+})();
