@@ -2206,6 +2206,90 @@ sv();
   }, 1500);
 })();
 </script>
+  <script>
+(function(){
+  ["gf-gift-fab","gf-gift-modal","gf-live-stage"].forEach(id=>document.getElementById(id)?.remove());
+  const tg=window.Telegram?.WebApp, u=tg?.initDataUnsafe?.user||{};
+  const myId=String(u.id||localStorage.getItem("gf_uid")||("u_"+Math.floor(10000+Math.random()*90000)));
+  localStorage.setItem("gf_uid",myId);
+  const myName=(u.first_name||localStorage.getItem("gf_uname")||"Taraftar").trim();
+  localStorage.setItem("gf_uname",myName);
+
+  const GIFTS=[
+    {id:"duduk",name:"Altın Düdük",icon:"📣",cost:100,color:"#fbbf24"},
+    {id:"ates",name:"Ateş Topu",icon:"🔥",cost:500,color:"#f97316"},
+    {id:"forma",name:"Efsane Forma",icon:"👕",cost:1000,color:"#38bdf8"},
+    {id:"kupa",name:"Şampiyonluk Kupası",icon:"🏆",cost:5000,color:"#eab308"},
+    {id:"tac",name:"Kral Tacı",icon:"👑",cost:15000,color:"#a855f7"},
+    {id:"stadyum",name:"8K Stadyum Şovu",icon:"🏟️",cost:50000,color:"#ec4899"}
+  ];
+
+  const st=document.createElement("style");
+  st.innerHTML=`#gf-gift-fab{position:fixed;bottom:148px;right:14px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#d97706);box-shadow:0 0 20px rgba(251,191,36,.8);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;z-index:99990;border:2px solid #fff}#gf-gift-modal{position:fixed;bottom:-100%;left:0;width:100%;max-height:82vh;overflow-y:auto;background:linear-gradient(180deg,#131b2e,#090d16);border-top:2px solid #fbbf24;border-radius:24px 24px 0 0;padding:16px;z-index:99999;transition:bottom .3s ease;color:#fff;font-family:sans-serif;box-sizing:border-box}#gf-gift-modal.open{bottom:0}.gf-tabs{display:flex;gap:8px;margin:10px 0;background:#1e293b;padding:4px;border-radius:12px}.gf-tab{flex:1;text-align:center;padding:7px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;color:#94a3b8}.gf-tab.active{background:linear-gradient(90deg,#f59e0b,#d97706);color:#000}.gf-input{width:100%;background:#1e293b;border:1px solid #334155;color:#fff;padding:9px 12px;border-radius:12px;font-size:13px;margin-bottom:10px;box-sizing:border-box}.gf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gf-card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer}.gf-price{background:linear-gradient(90deg,#fbbf24,#d97706);color:#000;font-weight:800;font-size:10px;padding:3px 7px;border-radius:8px;display:inline-block;margin-top:5px}#gf-live-stage{position:fixed;top:16%;left:50%;transform:translateX(-50%);pointer-events:none;z-index:100000;text-align:center;width:92%;max-width:350px}.gf-anim-box{background:radial-gradient(circle at top,#1e293b,#090d16);border:2px solid #fbbf24;padding:16px 20px;border-radius:24px;color:#fff;animation:gfPop 4s forwards;box-shadow:0 0 35px rgba(251,191,36,.85)}.gf-rank-row{display:flex;justify-content:space-between;background:#1e293b;padding:10px 12px;border-radius:12px;margin-bottom:6px;font-size:13px;border:1px solid #334155}.gf-toast{position:fixed;top:55px;left:50%;transform:translateX(-50%);background:#10b981;color:#fff;padding:10px 18px;border-radius:12px;font-size:12px;font-weight:800;z-index:100001;white-space:nowrap}@keyframes gfPop{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.06)}84%{opacity:1}100%{opacity:0;transform:scale(.85)}}`;
+  document.head.appendChild(st);
+
+  const findGfc=()=>Array.from(document.querySelectorAll("span,div,b")).find(e=>e.children.length===0&&/[\d.,]+\s*GFC/.test(e.textContent));
+  const getGfc=()=>{const e=findGfc();return e?Number(e.textContent.replace(/[^0-9]/g,""))||0:0};
+  const addGfc=(d)=>{const n=Math.max(0,getGfc()+d),e=findGfc();if(e)e.textContent=n.toLocaleString("tr-TR")+" GFC";if(typeof window.gfc==="number")window.gfc=n;document.getElementById("gf-bal").textContent=n.toLocaleString("tr-TR")+" GFC"};
+  const toast=(m,err)=>{const t=document.createElement("div");t.className="gf-toast";if(err)t.style.background="#ef4444";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)};
+
+  const fab=document.createElement("div");fab.id="gf-gift-fab";fab.innerHTML="🎁";document.body.appendChild(fab);
+  const stage=document.createElement("div");stage.id="gf-live-stage";document.body.appendChild(stage);
+  const modal=document.createElement("div");modal.id="gf-gift-modal";
+  modal.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div><strong style="font-size:15px;color:#fbbf24">🎁 CANLI TARAFTAR HEDİYESİ</strong><div style="font-size:11px;color:#94a3b8">Bakiye: <span id="gf-bal" style="color:#34d399;font-weight:800">0 GFC</span></div></div><button id="gf-close" style="background:#1e293b;border:1px solid #334155;color:#fff;width:30px;height:30px;border-radius:50%">✖</button></div><div class="gf-tabs"><div class="gf-tab active" id="t-send">🎁 Gönder</div><div class="gf-tab" id="t-rank">🏆 En Cömertler</div></div><div id="v-send"><input id="gf-rec" class="gf-input" placeholder="Alıcı Adı (Boş bırakılırsa Tüm Tribüne)"/><div class="gf-grid" id="gf-list"></div></div><div id="v-rank" style="display:none"><div id="gf-rlist" style="text-align:center;color:#94a3b8;font-size:12px;padding:12px">Yükleniyor...</div></div>`;
+  document.body.appendChild(modal);
+
+  document.getElementById("t-send").onclick=function(){this.classList.add("active");document.getElementById("t-rank").classList.remove("active");document.getElementById("v-send").style.display="block";document.getElementById("v-rank").style.display="none"};
+  document.getElementById("t-rank").onclick=function(){this.classList.add("active");document.getElementById("t-send").classList.remove("active");document.getElementById("v-send").style.display="none";document.getElementById("v-rank").style.display="block";loadRank()};
+
+  GIFTS.forEach(g=>{
+    const c=document.createElement("div");c.className="gf-card";
+    c.innerHTML=`<span style="font-size:30px;display:block">${g.icon}</span><strong style="font-size:11px;display:block;margin-top:4px">${g.name}</strong><span class="gf-price">💎 ${g.cost.toLocaleString("tr-TR")}</span>`;
+    c.onclick=()=>{
+      if(getGfc()<g.cost)return toast("⚠️ Yetersiz GFC!",true);
+      addGfc(-g.cost);modal.classList.remove("open");
+      const r=document.getElementById("gf-rec").value.trim(),rec=r||"Tüm Tribüne";
+      const ev={id:Date.now(),sender:myName,receiver:rec,gift:g};playAnim(ev);
+      if(window.firebase&&firebase.firestore){
+        const db=firebase.firestore();
+        db.collection("live_gifts").doc("latest").set(ev).catch(()=>{});
+        if(r)db.collection("gift_inbox").add({toNameLower:r.toLowerCase(),from:myName,gift:g,claimed:false}).catch(()=>{});
+        db.collection("gift_leaderboard").doc(myId).set({name:myName,totalSent:firebase.firestore.FieldValue.increment(g.cost)},{merge:true}).catch(()=>{});
+        db.collection("chat").add({user:"🎁 CANLI HEDİYE",text:`${myName} ➔ ${rec} ${g.icon} ${g.name} (${g.cost.toLocaleString("tr-TR")} GFC) gönderdi!`,timestamp:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+      }
+    };
+    document.getElementById("gf-list").appendChild(c);
+  });
+
+  fab.onclick=()=>{document.getElementById("gf-bal").textContent=getGfc().toLocaleString("tr-TR")+" GFC";modal.classList.add("open")};
+  document.getElementById("gf-close").onclick=()=>modal.classList.remove("open");
+
+  function playAnim(d){
+    if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
+    stage.innerHTML=`<div class="gf-anim-box" style="border-color:${d.gift.color}"><div style="font-size:56px">${d.gift.icon}</div><div style="font-weight:800;color:#fbbf24;font-size:15px;margin-top:6px">${d.sender} ➔ ${d.receiver}</div><div style="font-size:13px;margin-top:3px"><strong>${d.gift.name}</strong> gönderdi! (💎 ${d.gift.cost.toLocaleString("tr-TR")})</div></div>`;
+    setTimeout(()=>{stage.innerHTML=""},4000);
+  }
+
+  function loadRank(){
+    const l=document.getElementById("gf-rlist");
+    if(!window.firebase||!firebase.firestore)return l.innerHTML="Bağlantı yok";
+    firebase.firestore().collection("gift_leaderboard").orderBy("totalSent","desc").limit(10).get().then(s=>{
+      if(s.empty)return l.innerHTML="İlk hediyeyi sen gönder! 🎁";
+      let h="",i=1;s.forEach(d=>{const x=d.data(),m=i===1?"🥇":i===2?"🥈":i===3?"🥉":"#"+i;h+=`<div class="gf-rank-row"><span><strong>${m}</strong> ${x.name}</span><span style="color:#fbbf24;font-weight:800">💎 ${Number(x.totalSent).toLocaleString("tr-TR")}</span></div>`;i++});l.innerHTML=h;
+    }).catch(()=>{l.innerHTML="Yüklenemedi"});
+  }
+
+  let lastId=Date.now();
+  setTimeout(()=>{
+    if(!window.firebase||!firebase.firestore)return;
+    const db=firebase.firestore();
+    db.collection("live_gifts").doc("latest").onSnapshot(d=>{if(d.exists&&d.data().id>lastId){lastId=d.data().id;playAnim(d.data())}});
+    db.collection("gift_inbox").where("toNameLower","==",myName.toLowerCase()).where("claimed","==",false).onSnapshot(s=>{
+      s.forEach(d=>{const x=d.data();d.ref.update({claimed:true}).then(()=>{addGfc(x.gift.cost);toast(`🎉 ${x.from} sana ${x.gift.icon} ${x.gift.name} (+${x.gift.cost} GFC) gönderdi!`)})});
+    });
+  },2000);
+})();
+</script>
 </body>
 </html>
 
