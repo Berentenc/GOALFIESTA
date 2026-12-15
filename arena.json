@@ -1,0 +1,12 @@
+{
+  "gameTitle": "GOALFIESTA ARENA",
+  "startingEnergy": 5,
+  "maxEnergy": 10,
+  "winRewardMultiplier": 25000,
+  "clanWinPoints": 150,
+  "units": {
+    "scout": { "cost": 2, "hp": 90, "speed": 1.6, "range": 65, "dmg": 14, "rate": 35, "color": "#38bdf8", "radius": 12 },
+    "tank": { "cost": 4, "hp": 280, "speed": 0.8, "range": 55, "dmg": 28, "rate": 55, "color": "#34d399", "radius": 18 },
+    "sniper": { "cost": 3, "hp": 70, "speed": 1.1, "range": 165, "dmg": 35, "rate": 70, "color": "#a855f7", "radius": 13 }
+  }
+}
