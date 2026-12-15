@@ -440,3 +440,60 @@ setInterval(()=>{const topGfc=Array.from(document.querySelectorAll("span,div,b")
     if(uid&&window.firebase&&firebase.firestore)firebase.firestore().collection("online_users").doc(uid).set({name:uname||"Taraftar",lastSeen:Date.now()},{merge:true}).catch(function(){});
   },45000);
 })();
+/* GOOGLE CLEAN UI - OTOMATİK BUTON DÜZENLEYİCİ */
+(function() {
+  function applyCleanGamesUI() {
+    document.querySelectorAll('div').forEach(el => {
+      const txt = (el.innerText || '').trim();
+      if ((txt === 'ARENA' || txt === 'BEAST KINGS') && el.style.position === 'fixed') {
+        el.style.display = 'none';
+      }
+    });
+
+    if (document.getElementById('gf-clean-fab')) return;
+
+    const fab = document.createElement('div');
+    fab.id = 'gf-clean-fab';
+    fab.innerHTML = '<span>🎮</span><span>Oyunlar</span>';
+    fab.style.cssText = 'position:fixed; bottom:84px; left:14px; z-index:99999; background:rgba(15,23,32,0.94); backdrop-filter:blur(10px); color:#f8fafc; padding:9px 15px; border-radius:999px; font-family:-apple-system,sans-serif; font-size:12px; font-weight:700; border:1px solid rgba(255,255,255,0.16); box-shadow:0 4px 16px rgba(0,0,0,0.45); cursor:pointer; display:flex; align-items:center; gap:6px;';
+
+    const sheet = document.createElement('div');
+    sheet.id = 'gf-clean-sheet';
+    sheet.style.cssText = 'display:none; position:fixed; inset:0; z-index:100000; background:rgba(5,8,15,0.82); backdrop-filter:blur(8px); align-items:flex-end; justify-content:center; padding:16px;';
+    sheet.innerHTML = `
+      <div style="width:100%; max-width:360px; background:#111827; border:1px solid rgba(255,255,255,0.12); border-radius:24px; padding:18px; font-family:-apple-system,sans-serif; color:#fff; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <span style="font-size:16px; font-weight:700;">Oyun Seçin</span>
+          <span id="gf-sheet-close" style="background:rgba(255,255,255,0.1); width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer;">✕</span>
+        </div>
+        <div onclick="window.location.href='kingofbeasts.html'" style="display:flex; align-items:center; justify-content:space-between; background:#16202c; padding:14px; border-radius:16px; margin-bottom:10px; border:1px solid rgba(255,255,255,0.08); cursor:pointer;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="font-size:26px;">👑</span>
+            <div><div style="font-size:14px; font-weight:700;">King of Beasts</div><div style="font-size:11px; color:#94a3b8;">Hayvan Ordusu & 7 Kıta Fethi</div></div>
+          </div>
+          <span style="color:#38bdf8; font-size:13px; font-weight:700;">Oyna ›</span>
+        </div>
+        <div onclick="window.location.href='arena.html'" style="display:flex; align-items:center; justify-content:space-between; background:#16202c; padding:14px; border-radius:16px; border:1px solid rgba(255,255,255,0.08); cursor:pointer;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="font-size:26px;">⚔️</span>
+            <div><div style="font-size:14px; font-weight:700;">Mecha Arena</div><div style="font-size:11px; color:#94a3b8;">Siber Robot & Boss Savaşı</div></div>
+          </div>
+          <span style="color:#38bdf8; font-size:13px; font-weight:700;">Oyna ›</span>
+        </div>
+      </div>
+    `;
+
+    fab.onclick = () => { sheet.style.display = 'flex'; };
+    sheet.onclick = (e) => { if (e.target === sheet || e.target.id === 'gf-sheet-close') sheet.style.display = 'none'; };
+
+    document.body.appendChild(fab);
+    document.body.appendChild(sheet);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyCleanGamesUI);
+  } else {
+    applyCleanGamesUI();
+  }
+  setTimeout(applyCleanGamesUI, 600);
+})();
