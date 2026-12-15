@@ -497,3 +497,6 @@ setInterval(()=>{const topGfc=Array.from(document.querySelectorAll("span,div,b")
   }
   setTimeout(applyCleanGamesUI, 600);
 })();
+setInterval(() => {
+  document.querySelectorAll('div[onclick*="arena.html"], div[onclick*="kingofbeasts.html"]').forEach(e => { if (e.style.position === 'fixed') e.style.display = 'none'; });
+}, 400);
