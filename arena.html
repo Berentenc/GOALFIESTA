@@ -8,60 +8,50 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
   body { background: #090d16; color: #fff; font-family: 'Segoe UI', Roboto, sans-serif; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
-  
   .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: linear-gradient(180deg, #131b2e 0%, #0b101d 100%); border-bottom: 1px solid #1e2d4a; z-index: 10; gap: 6px; }
   .btn-back { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 5px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .badge { background: #18233c; border: 1px solid #2c4270; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
   .gold { color: #ffd700; }
   .lvl { color: #00f2fe; }
   .clan-tag { background: linear-gradient(90deg, #ff8c00, #ff2e63); padding: 5px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; cursor: pointer; }
-
   #game-container { position: relative; flex: 1; width: 100%; background: radial-gradient(circle at center, #14213d 0%, #070b14 100%); overflow: hidden; }
   canvas { display: block; width: 100%; height: 100%; }
-
   .controls { background: #0e1525; border-top: 2px solid #1f3052; padding: 10px 12px 18px; display: flex; flex-direction: column; gap: 10px; z-index: 10; }
   .energy-wrap { width: 100%; background: #1a243b; height: 14px; border-radius: 7px; overflow: hidden; position: relative; border: 1px solid #2e4372; }
   .energy-fill { height: 100%; width: 50%; background: linear-gradient(90deg, #00c6ff, #0072ff); transition: width 0.1s linear; }
   .energy-text { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 800; line-height: 13px; text-shadow: 0 1px 2px #000; }
-
   .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .card { background: linear-gradient(180deg, #1b2845 0%, #11192c 100%); border: 1.5px solid #324b80; border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer; transition: transform 0.1s, border-color 0.2s; }
-  .card:active { transform: scale(0.94); }
-  .card.disabled { opacity: 0.45; filter: grayscale(0.8); pointer-events: none; }
+  .card { background: linear-gradient(180deg, #1b2845 0%, #11192c 100%); border: 1.5px solid #324b80; border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer; }
+  .card.disabled { opacity: 0.45; filter: grayscale(0.8); }
   .card-icon { font-size: 22px; margin-bottom: 2px; }
   .card-name { font-size: 11px; font-weight: 700; color: #e2e8f0; }
   .card-cost { font-size: 11px; font-weight: 800; color: #38bdf8; margin-top: 2px; }
   .card.ult { border-color: #f59e0b; background: linear-gradient(180deg, #451a03 0%, #1c0a00 100%); }
   .card.ult .card-cost { color: #fbbf24; }
-
-  #modal, #clan-modal { position: absolute; inset: 0; background: rgba(5, 8, 15, 0.9); backdrop-filter: blur(6px); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 20; text-align: center; padding: 20px; }
-  #modal h2, #clan-modal h2 { font-size: 24px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; color: #ffd700; }
+  #modal, #clan-modal { position: absolute; inset: 0; background: rgba(5, 8, 15, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 20; text-align: center; padding: 20px; }
+  #modal h2, #clan-modal h2 { font-size: 24px; margin-bottom: 8px; color: #ffd700; }
   #modal p, #clan-modal p { color: #94a3b8; font-size: 14px; margin-bottom: 18px; }
-  .btn-next { background: linear-gradient(90deg, #00f2fe, #4facfe); color: #05080f; border: none; padding: 13px 28px; border-radius: 25px; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 0 20px rgba(0, 242, 254, 0.4); }
+  .btn-next { background: linear-gradient(90deg, #00f2fe, #4facfe); color: #05080f; border: none; padding: 13px 28px; border-radius: 25px; font-size: 15px; font-weight: 800; cursor: pointer; }
   .clan-input { background: #1e293b; border: 1px solid #38bdf8; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 15px; width: 85%; max-width: 280px; margin-bottom: 14px; text-align: center; outline: none; }
 </style>
 </head>
 <body>
-
 <div class="top-bar">
   <button class="btn-back" onclick="window.location.href='index.html'">◀ Kasa</button>
   <div class="badge"><span class="lvl">⚡ LVL <span id="ui-lvl">1</span></span></div>
   <div class="clan-tag" onclick="openClanModal()">🛡️ <span id="ui-clan">KLAN KUR</span></div>
-  <div class="badge"><span class="gold">💎 <span id="ui-gfc">0</span></span></div>
+  <div class="badge"><span class="gold">💎 <span id="ui-gfc">8.900.600</span></span></div>
 </div>
-
 <div id="game-container">
   <canvas id="arena"></canvas>
-  
   <div id="modal">
     <h2 id="modal-title">ZAFER!</h2>
     <p id="modal-desc">+25.000 GFC & +150 Klan Puanı Kazanıldı</p>
     <button class="btn-next" onclick="nextLevel()">SONRAKİ SAVAŞA GEÇ ▶</button>
   </div>
-
   <div id="clan-modal">
     <h2>🛡️ KLAN MERKEZİ</h2>
-    <p id="clan-stats">Klan Puanı: 0 | Dünya Sırası: #428</p>
+    <p id="clan-stats">Klan Puanı: 0 | Global Lig: Bronz</p>
     <input type="text" id="clan-name-input" class="clan-input" placeholder="Yeni Klan Adı Yaz..." maxlength="16">
     <div style="display:flex; gap:10px;">
       <button class="btn-next" onclick="saveClan()">KAYDET</button>
@@ -69,148 +59,18 @@
     </div>
   </div>
 </div>
-
 <div class="controls">
   <div class="energy-wrap">
     <div class="energy-fill" id="energy-bar"></div>
     <div class="energy-text">ENERJİ: <span id="ui-energy">5</span> / 10</div>
   </div>
   <div class="cards">
-    <div class="card" id="btn-scout" onclick="spawnUnit('scout')">
-      <div class="card-icon">🤖</div>
-      <div class="card-name">Komando</div>
-      <div class="card-cost">⚡ 2</div>
-    </div>
-    <div class="card" id="btn-tank" onclick="spawnUnit('tank')">
-      <div class="card-icon">🛡️</div>
-      <div class="card-name">Ağır Tank</div>
-      <div class="card-cost">⚡ 4</div>
-    </div>
-    <div class="card" id="btn-sniper" onclick="spawnUnit('sniper')">
-      <div class="card-icon">🚀</div>
-      <div class="card-name">Roketatar</div>
-      <div class="card-cost">⚡ 3</div>
-    </div>
-    <div class="card ult" id="btn-nuke" onclick="fireUltimate()">
-      <div class="card-icon">☄️</div>
-      <div class="card-name">SÜPER ATIŞ</div>
-      <div class="card-cost">⚡ 7</div>
-    </div>
+    <div class="card" id="btn-scout" onclick="spawnUnit('scout')"><div class="card-icon">🤖</div><div class="card-name">Komando</div><div class="card-cost">⚡ 2</div></div>
+    <div class="card" id="btn-tank" onclick="spawnUnit('tank')"><div class="card-icon">🛡️</div><div class="card-name">Ağır Tank</div><div class="card-cost">⚡ 4</div></div>
+    <div class="card" id="btn-sniper" onclick="spawnUnit('sniper')"><div class="card-icon">🚀</div><div class="card-name">Roketatar</div><div class="card-cost">⚡ 3</div></div>
+    <div class="card ult" id="btn-nuke" onclick="fireUltimate()"><div class="card-icon">☄️</div><div class="card-name">SÜPER ATIŞ</div><div class="card-cost">⚡ 7</div></div>
   </div>
 </div>
-
-<script>
-  const tg = window.Telegram?.WebApp;
-  if (tg) { tg.expand(); }
-
-  const canvas = document.getElementById('arena');
-  const ctx = canvas.getContext('2d');
-  let W, H;
-
-  function resize() {
-    W = canvas.width = canvas.parentElement.clientWidth;
-    H = canvas.height = canvas.parentElement.clientHeight;
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  let level = parseInt(localStorage.getItem('gf_arena_lvl')) || 1;
-  let gfc = parseInt(localStorage.getItem('gf_gfc')) || 8900600;
-  let clanName = localStorage.getItem('gf_clan_name') || 'KLAN KUR';
-  let clanPoints = parseInt(localStorage.getItem('gf_clan_pts')) || 0;
-  let energy = 5;
-  let gameOver = false;
-
-  function updateUI() {
-    document.getElementById('ui-lvl').innerText = level;
-    document.getElementById('ui-gfc').innerText = gfc.toLocaleString('tr-TR');
-    document.getElementById('ui-clan').innerText = clanName;
-    document.getElementById('clan-stats').innerText = `Klan Puanı: ${clanPoints.toLocaleString('tr-TR')} | Global Lig: Bronz`;
-  }
-  updateUI();
-
-  function openClanModal() {
-    document.getElementById('clan-name-input').value = clanName === 'KLAN KUR' ? '' : clanName;
-    document.getElementById('clan-modal').style.display = 'flex';
-  }
-  function closeClanModal() {
-    document.getElementById('clan-modal').style.display = 'none';
-  }
-  function saveClan() {
-    const val = document.getElementById('clan-name-input').value.trim().toUpperCase();
-    if (val.length >= 2) {
-      clanName = val;
-      localStorage.setItem('gf_clan_name', clanName);
-      updateUI();
-      closeClanModal();
-    }
-  }
-
-  let playerBase = { x: 0, y: 0, hp: 1000, maxHp: 1000 };
-  let enemyBase = { x: 0, y: 0, hp: 1000, maxHp: 1000 };
-  let units = [];
-  let bullets = [];
-  let particles = [];
-  let enemySpawnTimer = 0;
-
-  const UNIT_TYPES = {
-    scout:  { cost: 2, hp: 90,  speed: 1.6, range: 60,  dmg: 14, rate: 35, color: '#38bdf8', radius: 12 },
-    tank:   { cost: 4, hp: 280, speed: 0.8, range: 50,  dmg: 28, rate: 55, color: '#34d399', radius: 18 },
-    sniper: { cost: 3, hp: 70,  speed: 1.1, range: 160, dmg: 35, rate: 70, color: '#a855f7', radius: 13 }
-  };
-
-  function resetBases() {
-    playerBase = { x: W / 2, y: H - 45, hp: 1000 + (level * 150), maxHp: 1000 + (level * 150) };
-    enemyBase  = { x: W / 2, y: 45,     hp: 900 + (level * 250),  maxHp: 900 + (level * 250) };
-  }
-  resetBases();
-
-  function spawnUnit(type, isEnemy = false) {
-    if (gameOver) return;
-    const spec = UNIT_TYPES[type];
-    if (!isEnemy) {
-      if (energy < spec.cost) return;
-      energy -= spec.cost;
-    }
-    const laneOffset = (Math.random() - 0.5) * (W * 0.65);
-    units.push({
-      isEnemy,
-      x: W / 2 + laneOffset,
-      y: isEnemy ? enemyBase.y + 35 : playerBase.y - 35,
-      hp: isEnemy ? spec.hp * (1 + level * 0.12) : spec.hp * (1 + level * 0.08),
-      maxHp: isEnemy ? spec.hp * (1 + level * 0.12) : spec.hp * (1 + level * 0.08),
-      speed: spec.speed,
-      range: spec.range,
-      dmg: spec.dmg * (1 + level * 0.08),
-      rate: spec.rate,
-      cooldown: 0,
-      color: isEnemy ? '#f43f5e' : spec.color,
-      radius: spec.radius
-    });
-  }
-
-  function fireUltimate() {
-    if (gameOver || energy < 7) return;
-    energy -= 7;
-    bullets.push({
-      x: W / 2, y: playerBase.y - 20,
-      tx: enemyBase.x, ty: enemyBase.y,
-      speed: 9, dmg: 320 + (level * 40),
-      color: '#fbbf24', radius: 12, isUlt: true, isEnemy: false
-    });
-  }
-
-  function createExplosion(x, y, color, count = 14) {
-    for (let i = 0; i < count; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = Math.random() * 4 + 1;
-      particles.push({
-        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        life: 25 + Math.random() * 15, color, size: Math.random() * 4 + 2
-      });
-    }
-  }
-
-  function update() {
-    if (gameOver) return;
-
+<script src="arena.js"></script>
+</body>
+</html>
